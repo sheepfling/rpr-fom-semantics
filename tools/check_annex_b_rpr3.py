@@ -6,11 +6,12 @@ import argparse
 import re
 from hashlib import file_digest, sha256
 from pathlib import Path
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from rpr_3_0_framing import ANNEX_B_OMT_SHA256, ANNEX_B_SHA256, EXTENDED_LAYOUTS
 
-from rpr3_semantics import dynamic
+from rpr3_semantics import dynamic, registry
 from rpr3_semantics.catalog_cabi import CatalogCAbi
 
 
@@ -36,12 +37,88 @@ def components(omt: str) -> dict[str, list[tuple[str, str, str]]]:
     return records
 
 
+type Signature = tuple[str, str, dict[str, tuple[tuple[str, ...], str]]]
+
+
+def normative_variants() -> dict[str, Signature]:
+    result = {}
+    for name in EXTENDED_LAYOUTS:
+        members = registry.children("variant_record:" + name)
+        (disc,) = [item for item in members if item.kind == "discriminant"]
+        result[name] = (
+            disc.name,
+            disc.datatype.split(":", 1)[1],
+            {
+                arm.name: (
+                    tuple(rule.rsplit(".", 1)[1] for rule in arm.selectors),
+                    arm.datatype.split(":", 1)[1],
+                )
+                for arm in members
+                if arm.kind == "variant_arm"
+            },
+        )
+    return result
+
+
+def informative_variants(xml: bytes) -> dict[str, Signature]:
+    def text_fields(node: ET.Element) -> dict[str, str]:
+        return {
+            **{
+                child.tag.rsplit("}", 1)[-1]: (child.text or "").strip()
+                for child in node
+            },
+            **dict(node.attrib),
+        }
+
+    out = {}
+    for node in ET.fromstring(xml).iter():
+        if node.tag.rsplit("}", 1)[-1] != "variantRecordData":
+            continue
+        fields = text_fields(node)
+        if fields.get("encoding") != "RPRextendedVariantRecord":
+            continue
+        arms = [text_fields(child) for child in node.findall("{*}alternative")]
+        out[fields["name"]] = (
+            fields["discriminant"],
+            fields["dataType"],
+            {
+                arm["name"]: (
+                    tuple(part.strip() for part in arm["enumerator"].split(",")),
+                    arm["dataType"],
+                )
+                for arm in arms
+            },
+        )
+    return out
+
+
+def check_xml_profiles(bundle: ZipFile) -> None:
+    normative = normative_variants()
+    seen_2010 = informative_variants(bundle.read("RPR_FOM_v3.0_1516-2010.xml"))
+    if seen_2010 != normative:
+        raise ValueError(
+            "the monolithic 1516-2010 custom variants diverge from Annex A"
+        )
+    seen_2000 = informative_variants(bundle.read("RPR_FOM_v3.0_1516-2000.xml"))
+    placeholder = seen_2000["ModeSDownlinkAircraftParameterVariantStruct"][2].pop(
+        "None"
+    )
+    if (
+        placeholder != (("Not_Used_Invalid_Value_",), "RPRnoData")
+        or seen_2000 != normative
+    ):
+        raise ValueError(
+            "the 1516-2000 custom variants diverge beyond the known no-data placeholder"
+        )
+
+
 def check(archive: Path, *, library: Path | None = None) -> None:
     with archive.open("rb") as stream:
         if file_digest(stream, "sha256").hexdigest() != ANNEX_B_SHA256:
             raise ValueError("not the observed SISO-STD-001.1-2025 Annex B bundle")
     with ZipFile(archive) as bundle:
         omt = bundle.read("RPR_FOM_v3.0_1.3.omt")
+        check_xml_profiles(bundle)
     if sha256(omt).hexdigest() != ANNEX_B_OMT_SHA256:
         raise ValueError("Annex B OMT content hash mismatch")
     records = components(omt.decode("utf-8-sig").replace("\r\n", "\n"))
@@ -123,6 +200,9 @@ def main() -> int:
     check(args.annex_b, library=args.library)
     print(
         "Annex B: all 13 prefixes, a narrow-tag case, and a nested-sibling layout match."
+    )
+    print(
+        "Annex A agrees with monolithic 1516-2010; the older 1516-2000 no-data arm was not imported."
     )
     print("This is a documentary cross-check, not a live vendor encoder capture.")
     return 0

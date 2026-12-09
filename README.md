@@ -274,8 +274,11 @@ assert native.decode(key, wire) == (1.0, 2.0, 3.0)
 Source qualification uses the official **2025** Annex B archive separately
 from the normative Annex A generator. The audit pins both the archive and the
 OMT member hashes, compares the prefix order and padding for all 13
-definitions, and builds independent narrow and nested-sibling examples from
-the OMT. Example values are synthetic; no raw SISO files are included.
+definitions, checks the 1516-2010 monolithic declarations against the
+normative registry, and builds narrow and nested-sibling examples from
+the OMT. The 1516-2000 projection adds one Mode S no-data placeholder,
+which is not imported into normative 1516-2010 semantics. Example values
+are synthetic; no raw SISO files are included.
 
 ```sh
 PYTHONPATH=src python3 tools/check_annex_b_rpr3.py /path/to/2025-annex-b.zip \
