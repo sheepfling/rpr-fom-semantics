@@ -110,7 +110,7 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "from types import MappingProxyType",
         "from typing import ClassVar",
         "",
-        "from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _output_view, _wire_view",
+        "from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into",
         "from . import enums as _enums",
         "from ._enum_values import enum_or_int",
         "from .composite_records import (",
@@ -259,9 +259,12 @@ def render(
                 f"        memoryview(wire)[{offset}:{end}] = self.{field}.encode()"
             )
             direct.extend([
-                f"        if not isinstance(self.{field}, {layout.name}):",
+                f"        if type(self.{field}) is {layout.name}:",
+                f"            self.{field}._pack_into(wire, base + {offset})",
+                f"        elif isinstance(self.{field}, {layout.name}):",
+                f"            wire[base + {offset}:base + {end}] = self.{field}.encode()",
+                "        else:",
                 f'            raise TypeError("expected {layout.name} for {field}")',
-                f"        {layout.name}._pack_into(self.{field}, wire, base + {offset})",
             ])
             pd.append(
                 f"            {field}={layout.name}.decode(wire[{offset}:{end}]),"
@@ -328,9 +331,7 @@ def render(
         "",
         '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
         '        """Write into a reusable buffer and return the number of bytes written."""',
-        '        wire, offset = _output_view(buffer, offset, self.wire_size)',
-        '        self._pack_into(wire, offset)',
-        '        return self.wire_size',
+        '        return _write_into(buffer, offset, self.wire_size, self._pack_into)',
         '',
         '    def _pack_into(self, wire: memoryview, base: int) -> None:',
         *direct,

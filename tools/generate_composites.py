@@ -108,7 +108,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "from struct import Struct",
         "from typing import ClassVar",
         "",
-        "from . import DecodeError, Location, Orientation, _output_view, _wire_view",
+        "from . import DecodeError, Location, Orientation, _wire_view, _write_into",
         "from .cabi import CLocation, COrientation",
         "from .records import (",
         "    AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,",
@@ -193,9 +193,12 @@ def generate(archive, flat_records, child, snake, *, notes=None):
             pe.append(f"        memoryview(out)[{offset}:{end}] = self.{name}.encode()")
             pd.append(f"            {name}={n}.decode(wire[{offset}:{end}]),")
             direct.extend([
-                f"        if not isinstance(self.{name}, {n}):",
+                f"        if type(self.{name}) is {n}:",
+                f"            self.{name}._pack_into(wire, offset + {offset})",
+                f"        elif isinstance(self.{name}, {n}):",
+                f"            wire[offset + {offset}:offset + {end}] = self.{name}.encode()",
+                "        else:",
                 f'            raise TypeError("expected {n} for {name}")',
-                f"        {n}._pack_into(self.{name}, wire, offset + {offset})",
             ])
         if not names:
             raise ValueError(f"{symbol}: empty record")
@@ -278,9 +281,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
             "",
             '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
             '        """Write into a reusable buffer and return the number of bytes written."""',
-            '        wire, offset = _output_view(buffer, offset, self.wire_size)',
-            '        self._pack_into(wire, offset)',
-            '        return self.wire_size',
+            '        return _write_into(buffer, offset, self.wire_size, self._pack_into)',
             '',
             '    def _pack_into(self, wire: memoryview, offset: int) -> None:',
             *direct,

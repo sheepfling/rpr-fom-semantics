@@ -57,3 +57,44 @@ class EncodeIntoTests(TestCase):
         with self.assertRaisesRegex(TypeError, "expected Location for corner_location"):
             value.encode_into(target)
         self.assertEqual(target, b"!" * value.wire_size)
+
+    def test_owned_views_release_on_validation_and_packing_failure(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        short = bytearray()
+        with self.assertRaises(ValueError) as caught:
+            value.encode_into(short)
+        self.assertIsNotNone(caught.exception)
+        # Keep the traceback alive in an ordinary exception handler.
+        try:
+            value.encode_into(short)
+        except ValueError:
+            short.extend(b"!" * value.wire_size)
+        self.assertEqual(value.encode_into(short), value.wire_size)
+        target = bytearray(b"!" * Dimension.wire_size)
+        try:
+            Dimension(1e99, 0.0, 0.0).encode_into(target)
+        except OverflowError:
+            target.extend(b"!")
+        else:
+            self.fail("expected binary32 overflow")
+        self.assertEqual(len(target), Dimension.wire_size + 1)
+
+    def test_caller_owned_view_survives_failure(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = memoryview(array("I", [0] * 8))
+        with self.assertRaises(ValueError):
+            value.encode_into(target, 10)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+
+    def test_subclass_can_override_nested_encoding(self) -> None:
+        class CustomLocation(Location):
+            def encode(self) -> bytes:
+                return Location(self.x_m + 3, self.y_m, self.z_m).encode()
+
+        value = RectVol1GeomRec(
+            CustomLocation(1.0, 2.0, 3.0), Dimension(4.0, 5.0, 6.0),
+            Orientation(0.0, 0.5, 1.0),
+        )
+        target = bytearray(value.wire_size)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+        self.assertEqual(target, value.encode())

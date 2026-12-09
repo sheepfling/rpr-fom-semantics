@@ -1,6 +1,6 @@
 """Small RPR FOM 3.0 semantic values and standalone fixed-record codecs."""
 
-from collections.abc import Buffer
+from collections.abc import Buffer, Callable
 from dataclasses import dataclass
 from operator import index
 from struct import Struct
@@ -42,19 +42,32 @@ def _wire_view(data: Buffer) -> memoryview:
     return view.cast("B")
 
 
-def _output_view(buffer: Buffer, offset: int, size: int) -> tuple[memoryview, int]:
-    """Validate the writable byte region before any record fields are packed."""
+def _write_into(
+    buffer: Buffer,
+    offset: int,
+    size: int,
+    pack: Callable[[memoryview, int], None],
+) -> int:
+    """Validate the target and release only views created by this call."""
     offset = index(offset)
-    view = buffer if isinstance(buffer, memoryview) else memoryview(buffer)
-    if view.readonly:
-        raise TypeError("encode_into requires a writable buffer")
-    if not view.c_contiguous:
-        raise ValueError("encode_into requires a C-contiguous buffer")
-    if view.ndim != 1 or view.format != "B":
-        view = view.cast("B")
-    if offset < 0 or offset > len(view) - size:
-        raise ValueError("encode_into record region is outside the buffer")
-    return view, offset
+    original = buffer if isinstance(buffer, memoryview) else memoryview(buffer)
+    view = original
+    try:
+        if view.readonly:
+            raise TypeError("encode_into requires a writable buffer")
+        if not view.c_contiguous:
+            raise ValueError("encode_into requires a C-contiguous buffer")
+        if view.ndim != 1 or view.format != "B":
+            view = original.cast("B")
+        if offset < 0 or offset > len(view) - size:
+            raise ValueError("encode_into record region is outside the buffer")
+        pack(view, offset)
+        return size
+    finally:
+        if view is not original:
+            view.release()
+        if original is not buffer:
+            original.release()
 
 
 def _require_size(value: Buffer, record: Struct) -> memoryview:
@@ -99,9 +112,7 @@ class EntityIdentifier:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        wire, offset = _output_view(buffer, offset, self.wire_size)
-        self._pack_into(wire, offset)
-        return self.wire_size
+        return _write_into(buffer, offset, self.wire_size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ID.pack_into(wire, offset, self.federate.site_id, self.federate.application_id, self.entity_number)
@@ -146,9 +157,7 @@ class EntityType:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        wire, offset = _output_view(buffer, offset, self.wire_size)
-        self._pack_into(wire, offset)
-        return self.wire_size
+        return _write_into(buffer, offset, self.wire_size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _TYPE.pack_into(
@@ -177,9 +186,7 @@ class Location:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        wire, offset = _output_view(buffer, offset, self.wire_size)
-        self._pack_into(wire, offset)
-        return self.wire_size
+        return _write_into(buffer, offset, self.wire_size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _LOCATION.pack_into(wire, offset, self.x_m, self.y_m, self.z_m)
@@ -219,9 +226,7 @@ class Orientation:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        wire, offset = _output_view(buffer, offset, self.wire_size)
-        self._pack_into(wire, offset)
-        return self.wire_size
+        return _write_into(buffer, offset, self.wire_size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ORIENTATION.pack_into(wire, offset, self.psi_rad, self.theta_rad, self.phi_rad)
