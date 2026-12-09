@@ -128,7 +128,7 @@ class EntityIdentifier:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, _ID.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ID.pack_into(wire, offset, self.federate.site_id, self.federate.application_id, self.entity_number)
@@ -173,7 +173,7 @@ class EntityType:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, _TYPE.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _TYPE.pack_into(
@@ -202,7 +202,7 @@ class Location:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, _LOCATION.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _LOCATION.pack_into(wire, offset, self.x_m, self.y_m, self.z_m)
@@ -242,7 +242,7 @@ class Orientation:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, _ORIENTATION.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ORIENTATION.pack_into(wire, offset, self.psi_rad, self.theta_rad, self.phi_rad)

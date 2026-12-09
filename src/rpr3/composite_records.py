@@ -38,7 +38,7 @@ class Cone1GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 44, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -101,7 +101,7 @@ class Cone2GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 76, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -172,7 +172,7 @@ class Ellipsoid1GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -231,7 +231,7 @@ class Ellipsoid2GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 84, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -300,7 +300,7 @@ class Line1GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
@@ -349,7 +349,7 @@ class Line2GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 72, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
@@ -406,7 +406,7 @@ class Point2GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 36, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.location) is Location:
@@ -453,7 +453,7 @@ class RectVol1GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.corner_location) is Location:
@@ -506,7 +506,7 @@ class RectVol3GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.center_location) is Location:
@@ -557,7 +557,7 @@ class Sphere1GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 28, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -605,7 +605,7 @@ class Sphere2GeomRec:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(buffer, offset, 56, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:

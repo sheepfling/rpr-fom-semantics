@@ -281,7 +281,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
             "",
             '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
             '        """Write into a reusable buffer and return the number of bytes written."""',
-            "        return _write_into(buffer, offset, self.wire_size, self._pack_into)",
+            f"        return _write_into(buffer, offset, {end}, self._pack_into)",
             '',
             '    def _pack_into(self, wire: memoryview, offset: int) -> None:',
             *direct,

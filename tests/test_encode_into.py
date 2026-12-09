@@ -140,3 +140,16 @@ class EncodeIntoTests(TestCase):
         self.assertEqual(target, b"!" * value.wire_size)
         self.assertEqual(value.encode_into(target), value.wire_size)
         self.assertEqual(target, value.encode())
+
+    def test_inherited_writer_uses_declared_width(self) -> None:
+        class NarrowLocation(Location):
+            wire_size = 8
+
+        value = NarrowLocation(1.0, 2.0, 3.0)
+        tiny = bytearray(b"!" * value.wire_size)
+        with self.assertRaises(ValueError):
+            value.encode_into(tiny)
+        self.assertEqual(tiny, b"!" * value.wire_size)
+        target = bytearray(b"!" * (Location.wire_size + 2))
+        self.assertEqual(value.encode_into(target, 1), Location.wire_size)
+        self.assertEqual(target, b"!" + Location(1.0, 2.0, 3.0).encode() + b"!")
