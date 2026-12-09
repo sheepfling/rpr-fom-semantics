@@ -137,7 +137,10 @@ def check_staging_destinations(
     """Preflight every generated file, including existing nested checkouts."""
     root = output.resolve()
     for key in keys:
-        target = (root / key).resolve()
+        destination = root / key
+        target = destination.resolve()
         if not target.is_relative_to(root):
             raise ValueError(f"generated path escapes output root: {key}")
-        require_staging_root(target.parent, checkout)
+        require_staging_root(destination.parent, checkout)
+        if target.parent != destination.parent.resolve():
+            require_staging_root(target.parent, checkout)

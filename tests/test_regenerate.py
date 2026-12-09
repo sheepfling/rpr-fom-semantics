@@ -52,6 +52,9 @@ class RegenerateTests(TestCase):
             with self.assertRaisesRegex(ValueError, "outside any source checkout"):
                 check_staging_destinations(["docs/annex-source.json"], stage, ROOT)
             if sys.platform != "win32":
+                (nested / "annex-source.json").symlink_to(stage / "valid.json")
+                with self.assertRaisesRegex(ValueError, "outside any source checkout"):
+                    check_staging_destinations(["docs/annex-source.json"], stage, ROOT)
                 (stage / "src").symlink_to(root, target_is_directory=True)
                 with self.assertRaisesRegex(ValueError, "escapes output root"):
                     check_staging_destinations(["src/record_semantics.py"], stage, ROOT)
