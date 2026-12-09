@@ -25,7 +25,7 @@ python -m pip install .
 For C++23 or C consumers, build and install the CMake package:
 
 ```sh
-cmake -S . -B build/native -DBUILD_TESTING=OFF
+cmake -S . -B build/native -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build/native --config Release
 cmake --install build/native --config Release --prefix "$PWD/build/installed"
 ```
