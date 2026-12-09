@@ -3,6 +3,7 @@
 from typing import NamedTuple
 
 from rpr3 import EntityType
+from siso_ref010 import EntityType as Ref010EntityType
 from siso_ref010 import SisoRef010API
 
 # RPR FOM 3.0's enumerated datatypes were based on REF-010 edition 35.
@@ -19,19 +20,18 @@ class LabeledEntityType(NamedTuple):
 
 def inspect_entity_type(wire: bytes, catalog: SisoRef010API) -> LabeledEntityType:
     value = EntityType.decode(wire)
-    # RPR exposes a typed country enum where known. The lookup takes its
-    # numeric code, not its Python enum name.
-    fields = (
-        value.kind,
-        value.domain,
-        int(value.country_code),
-        value.category,
-        value.subcategory,
-        value.specific,
-        value.extra,
+    # Keep the mapping between the two public models explicit. In particular,
+    # REF-010 calls the numeric RPR country_code field country.
+    classification = Ref010EntityType(
+        kind=int(value.kind),
+        domain=int(value.domain),
+        country=int(value.country_code),
+        category=int(value.category),
+        subcategory=int(value.subcategory),
+        specific=int(value.specific),
+        extra=int(value.extra),
     )
-    code = ".".join(map(str, fields))
-    result = catalog.resolve_entity(code)
+    result = catalog.resolve_entity(classification)
     status = result.status.value
     # Do not present a partial or ambiguous ancestor match as the requested
     # entity. A zero-filled suffix may be unspecified without losing the label.
@@ -40,7 +40,7 @@ def inspect_entity_type(wire: bytes, catalog: SisoRef010API) -> LabeledEntityTyp
         if status in {"exact", "unspecified"} and result.matched_path
         else None
     )
-    return LabeledEntityType(value, code, status, label)
+    return LabeledEntityType(value, str(classification), status, label)
 
 
 def main() -> None:

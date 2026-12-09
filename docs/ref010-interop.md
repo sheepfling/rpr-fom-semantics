@@ -16,8 +16,9 @@ python -m unittest discover -s examples -p "test_ref010_*.py"
 ```
 
 The [runnable example](../examples/ref010_entity_type.py) decodes an
-eight-byte `EntityTypeStruct`, passes the seven numeric fields in DIS order
-to REF-010, and prints the civilian label:
+eight-byte `EntityTypeStruct`, maps its seven numeric fields into a
+typed REF-010 `EntityType`, and calls `resolve_entity` with that object. The
+dotted string is only for display:
 
 ```text
 1.2.225.40.1.0.0: Cessna 172 (unspecified)

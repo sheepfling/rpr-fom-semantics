@@ -1,8 +1,10 @@
 """Optional integration tests against an installed REF-010 package."""
 
 from unittest import TestCase
+from unittest.mock import patch
 
 from rpr3 import registry
+from siso_ref010 import EntityType as Ref010EntityType
 from siso_ref010 import SisoRef010API
 
 from examples.ref010_entity_type import (
@@ -22,7 +24,14 @@ class Ref010ExampleTest(TestCase):
         cls.catalog = SisoRef010API.bundled(RPR3_REFERENCE_EDITION)
 
     def test_known_civilian_type_keeps_original_wire_bytes(self) -> None:
-        result = inspect_entity_type(CESSNA_172_WIRE, self.catalog)
+        with patch.object(
+            self.catalog, "resolve_entity", wraps=self.catalog.resolve_entity,
+        ) as resolve:
+            result = inspect_entity_type(CESSNA_172_WIRE, self.catalog)
+        resolve.assert_called_once()
+        classification = resolve.call_args.args[0]
+        self.assertIsInstance(classification, Ref010EntityType)
+        self.assertEqual(classification.as_tuple(), (1, 2, 225, 40, 1, 0, 0))
         self.assertEqual(result.code, "1.2.225.40.1.0.0")
         self.assertEqual(result.status, "unspecified")
         self.assertEqual(result.label, "Cessna 172")
