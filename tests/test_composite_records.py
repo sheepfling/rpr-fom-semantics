@@ -4,9 +4,9 @@ import os
 from pathlib import Path
 from unittest import TestCase
 
-from rpr3_semantics import DecodeError, Location, Orientation
-from rpr3_semantics import composite_records as cr
-from rpr3_semantics.records import AngularVelocityVector, Dimension, VelocityVector
+from rpr3 import DecodeError, Location, Orientation
+from rpr3 import composite_records as cr
+from rpr3.records import AngularVelocityVector, Dimension, VelocityVector
 
 P = ("location", Location(1, 2, 3), "3ff000000000000040000000000000004008000000000000")
 V = ("velocity_vector", VelocityVector(1, 2, 3), "3f8000004000000040400000")

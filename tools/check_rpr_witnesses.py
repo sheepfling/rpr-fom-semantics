@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 from typing import cast
 
-from rpr3_semantics import dynamic
-from rpr3_semantics.catalog_cabi import CatalogCAbi
+from rpr3 import dynamic
+from rpr3.catalog_cabi import CatalogCAbi
 
 PROFILE = dynamic.Profile.RPR_3_0
 REQUIRED = frozenset({"narrow-known-selector", "extended-before-sibling"})

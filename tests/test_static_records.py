@@ -2,7 +2,7 @@ from pathlib import Path
 from re import fullmatch
 from unittest import TestCase
 
-from rpr3_semantics import DecodeError, EntityType, registry, static_records
+from rpr3 import DecodeError, EntityType, registry, static_records
 
 
 class StaticRecordTests(TestCase):

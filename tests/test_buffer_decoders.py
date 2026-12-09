@@ -10,7 +10,7 @@ from unittest import TestCase, skipUnless
 from test_composite_records import CASES as COMPOSITE_CASES
 from test_records import CASES as RECORD_CASES
 
-from rpr3_semantics import (
+from rpr3 import (
     DecodeError,
     EntityIdentifier,
     EntityType,

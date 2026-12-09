@@ -33,7 +33,7 @@ class _Layout:
 @cache
 def _layouts() -> dict[str, _Layout]:
     layouts = {}
-    source = files("rpr3_semantics").joinpath("dynamic_layouts.jsonl")
+    source = files("rpr3").joinpath("dynamic_layouts.jsonl")
     for line in source.read_text(encoding="utf-8").splitlines():
         key, kind, align, code, low, high, edges, requires_rpr = json.loads(line)
         layouts[key] = _Layout(

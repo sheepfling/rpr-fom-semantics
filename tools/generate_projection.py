@@ -158,7 +158,7 @@ def artifacts(p: Projection) -> dict[str, str]:
         "modules": p.modules,
         "bindings": p.bindings,
     }
-    path = "src/rpr3_semantics"
+    path = "src/rpr3"
     out = {
         f"{path}/projection_{key}.tsv": "".join(
             "\t".join(
@@ -219,10 +219,10 @@ def main() -> None:
     if args.include_source_values:
         for reader in (
             "include/rpr3/projection.hpp",
-            "src/rpr3_semantics/projection.py",
+            "src/rpr3/projection.py",
         ):
             outputs[reader] = (root / reader).read_text(encoding="utf-8")
-        outputs["src/rpr3_semantics/__init__.py"] = (
+        outputs["src/rpr3/__init__.py"] = (
             '"""Private Annex A projection."""\n'
         )
     for name, value in outputs.items():

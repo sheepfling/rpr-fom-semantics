@@ -4,8 +4,8 @@ import os
 from pathlib import Path
 from unittest import TestCase, skipUnless
 
-from rpr3_semantics import DecodeError, dynamic, registry
-from rpr3_semantics.catalog_cabi import CatalogCAbi
+from rpr3 import DecodeError, dynamic, registry
+from rpr3.catalog_cabi import CatalogCAbi
 
 
 class CatalogNamesTests(TestCase):

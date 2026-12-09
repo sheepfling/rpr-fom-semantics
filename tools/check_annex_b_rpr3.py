@@ -11,8 +11,8 @@ from zipfile import ZipFile
 
 from rpr_3_0_framing import ANNEX_B_OMT_SHA256, ANNEX_B_SHA256, EXTENDED_LAYOUTS
 
-from rpr3_semantics import dynamic, registry
-from rpr3_semantics.catalog_cabi import CatalogCAbi
+from rpr3 import dynamic, registry
+from rpr3.catalog_cabi import CatalogCAbi
 
 
 def components(omt: str) -> dict[str, list[tuple[str, str, str]]]:

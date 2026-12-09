@@ -5,7 +5,7 @@ from pathlib import Path
 from struct import error as StructError
 from unittest import TestCase
 
-from rpr3_semantics import DecodeError, records
+from rpr3 import DecodeError, records
 
 FLT = "3f800000c00000003f000000"  # 1, -2, 0.5
 THREE = (1.0, -2.0, 0.5)

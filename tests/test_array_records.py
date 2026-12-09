@@ -3,10 +3,10 @@ from ctypes import POINTER, byref, c_size_t, c_uint8
 from pathlib import Path
 from unittest import TestCase
 
-from rpr3_semantics import DecodeError, Orientation
-from rpr3_semantics.array_records import ClockTimeArray, OrientationArray
-from rpr3_semantics.cabi import COrientation
-from rpr3_semantics.records import ClockTime, RecordsCAbi, _CClockTime
+from rpr3 import DecodeError, Orientation
+from rpr3.array_records import ClockTimeArray, OrientationArray
+from rpr3.cabi import COrientation
+from rpr3.records import ClockTime, RecordsCAbi, _CClockTime
 
 VECTORS = (
     (

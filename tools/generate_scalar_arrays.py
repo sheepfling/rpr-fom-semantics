@@ -65,6 +65,6 @@ def artifacts(registry: list[Entry], scalar_table: str) -> dict[str, str]:
     header.extend(("} // namespace rpr3::scalar_arrays", ""))
     return {
         "include/rpr3/scalar_arrays.hpp": "\n".join(header),
-        "src/rpr3_semantics/scalar_arrays.tsv": "".join(table),
+        "src/rpr3/scalar_arrays.tsv": "".join(table),
         "tests/scalar_array_vectors.inc": "".join(vectors),
     }

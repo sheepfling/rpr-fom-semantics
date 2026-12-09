@@ -159,5 +159,5 @@ def generate(archive, child):
             h + ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
         ),
         "cpp/cabi_array_records.cpp": "\n".join(abi),
-        "src/rpr3_semantics/array_records.py": "\n".join(py).rstrip() + "\n",
+        "src/rpr3/array_records.py": "\n".join(py).rstrip() + "\n",
     }

@@ -180,7 +180,7 @@ def artifacts(entries: list[Entry], scalars: str) -> dict[str, str]:
     headers += ["", "} // namespace rpr3::static_records", ""]
     return {
         "include/rpr3/static_records.hpp": "\n".join(headers),
-        "src/rpr3_semantics/static_records.py": "\n".join(py),
+        "src/rpr3/static_records.py": "\n".join(py),
         "tests/static_record_vectors.inc": "// Generated from Annex A.\n"
         + "".join(vectors),
         **array_artifacts(entries, layouts, leaves),
@@ -382,6 +382,6 @@ def array_artifacts(
     cpp += ["} // namespace rpr3::static_record_arrays", ""]
     return {
         "include/rpr3/static_record_arrays.hpp": "\n".join(cpp),
-        "src/rpr3_semantics/_static_record_arrays.py": "\n".join(py),
+        "src/rpr3/_static_record_arrays.py": "\n".join(py),
         "tests/static_record_array_vectors.inc": "".join(vectors),
     }

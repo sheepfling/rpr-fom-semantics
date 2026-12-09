@@ -28,7 +28,7 @@ class Entry:
 def _index() -> dict[str, Entry]:
     out: dict[str, Entry] = {}
     for line in (
-        files("rpr3_semantics")
+        files("rpr3")
         .joinpath("registry.tsv")
         .read_text(encoding="utf-8")
         .splitlines()

@@ -3,7 +3,7 @@
 from struct import error
 from unittest import TestCase
 
-from rpr3_semantics import DecodeError, registry, scalars
+from rpr3 import DecodeError, registry, scalars
 
 
 class ScalarTests(TestCase):

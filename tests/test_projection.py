@@ -6,8 +6,8 @@ from unittest import TestCase
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from rpr3_semantics import projection as p
-from rpr3_semantics import registry
+from rpr3 import projection as p
+from rpr3 import registry
 
 
 class ProjectionTests(TestCase):

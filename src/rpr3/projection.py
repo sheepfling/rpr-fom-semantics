@@ -63,7 +63,7 @@ class _Projection:
 
 
 def _rows(name: str) -> Iterator[list[str]]:
-    resource = files("rpr3_semantics").joinpath(f"projection_{name}.tsv")
+    resource = files("rpr3").joinpath(f"projection_{name}.tsv")
     with resource.open(encoding="utf-8") as stream:
         for line in stream:
             yield line.rstrip("\n").split("\t")

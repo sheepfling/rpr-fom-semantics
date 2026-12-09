@@ -313,7 +313,7 @@ def artifacts(records: list[Record]) -> dict[str, str]:
         ),
         "include/rpr3/records.hpp": "\n".join(cpp + ["} // namespace rpr3", ""]),
         "cpp/cabi_records.cpp": "\n".join(abi),
-        "src/rpr3_semantics/records.py": "\n".join(py + py_abi + [""]),
+        "src/rpr3/records.py": "\n".join(py + py_abi + [""]),
     }
 
 

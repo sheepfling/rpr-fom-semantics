@@ -1,7 +1,7 @@
 from collections import Counter
 from unittest import TestCase
 
-from rpr3_semantics import registry
+from rpr3 import registry
 
 
 class RegistryTests(TestCase):

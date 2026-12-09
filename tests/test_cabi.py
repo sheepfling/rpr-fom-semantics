@@ -2,14 +2,14 @@ import os
 from pathlib import Path
 from unittest import TestCase, skipUnless
 
-from rpr3_semantics import (
+from rpr3 import (
     DecodeError,
     EntityIdentifier,
     EntityType,
     Location,
     Orientation,
 )
-from rpr3_semantics.cabi import CAbi
+from rpr3.cabi import CAbi
 
 
 @skipUnless(

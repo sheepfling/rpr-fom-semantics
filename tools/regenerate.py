@@ -38,14 +38,14 @@ def render(source: Annex) -> dict[str, str]:
         | generate_registry.artifacts(registry)
         | scalars
         | generate_scalar_arrays.artifacts(
-            registry, scalars["src/rpr3_semantics/scalars.tsv"]
+            registry, scalars["src/rpr3/scalars.tsv"]
         )
         | generate_static_records.artifacts(
-            registry, scalars["src/rpr3_semantics/scalars.tsv"]
+            registry, scalars["src/rpr3/scalars.tsv"]
         )
         | generate_catalog_cabi.artifacts(registry)
         | generate_dynamic.artifacts(
-            registry, scalars["src/rpr3_semantics/scalars.tsv"]
+            registry, scalars["src/rpr3/scalars.tsv"]
         )
         | generate_projection.artifacts(generate_projection.project(source))
         | {

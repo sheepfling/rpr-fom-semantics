@@ -1,7 +1,7 @@
 from pathlib import Path
 from unittest import TestCase
 
-from rpr3_semantics import (
+from rpr3 import (
     DecodeError,
     EntityIdentifier,
     EntityType,

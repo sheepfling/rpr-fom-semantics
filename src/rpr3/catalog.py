@@ -17,7 +17,7 @@ class Symbol:
 def _index() -> dict[str, Symbol]:
     result: dict[str, Symbol] = {}
     for row in (
-        files("rpr3_semantics")
+        files("rpr3")
         .joinpath("catalog.tsv")
         .read_text(encoding="utf-8")
         .splitlines()
