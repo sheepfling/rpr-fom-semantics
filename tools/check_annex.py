@@ -25,6 +25,9 @@ RECORDS = {
         ("Specific", "UnsignedInteger8"),
         ("Extra", "UnsignedInteger8"),
     ),
+    "OrientationStruct": tuple(
+        (axis, "AngleRadianFloat32") for axis in ("Psi", "Theta", "Phi")
+    ),
     "LocationStruct": tuple((axis, "MeterFloat64") for axis in "XYZ"),
 }
 
@@ -53,6 +56,7 @@ def check(annex: Path) -> None:
         ("Base", "simpleData", "UnsignedInteger16", "RPRunsignedInteger16BE"),
         ("Base", "simpleData", "UnsignedInteger8", "RPRunsignedInteger8BE"),
         ("Base", "simpleData", "MeterFloat64", "HLAfloat64BE"),
+        ("Base", "simpleData", "AngleRadianFloat32", "HLAfloat32BE"),
         ("Enumerations", "enumeratedData", "CountryEnum16", "RPRunsignedInteger16BE"),
     ):
         typename = next(
@@ -75,7 +79,7 @@ def check(annex: Path) -> None:
         or primitive.findtext("{*}size") != "16"
     ):
         raise ValueError("RPR unsigned 16-bit representation mismatch")
-    print(f"Annex A {SHA256}: four fixed records and primitive representations match")
+    print(f"Annex A {SHA256}: five fixed records and primitive representations match")
 
 
 if __name__ == "__main__":

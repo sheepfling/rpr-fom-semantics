@@ -42,7 +42,15 @@ struct Location {
     friend bool operator==(const Location&, const Location&) = default;
 };
 
-enum class DecodeError : std::uint8_t { wrong_size, nonfinite_location };
+// RPR Z/Y/X Euler angles in radians. No coordinate conversion or normalization.
+struct Orientation {
+    float psi_rad;
+    float theta_rad;
+    float phi_rad;
+    friend bool operator==(const Orientation&, const Orientation&) = default;
+};
+
+enum class DecodeError : std::uint8_t { wrong_size, nonfinite_location, nonfinite_orientation };
 
 namespace detail {
 
@@ -150,6 +158,36 @@ decode_location(const std::span<const std::byte> in) noexcept {
     };
     if (!detail::finite(value)) {
         return std::unexpected{DecodeError::nonfinite_location};
+    }
+    return value;
+}
+
+static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
+
+[[nodiscard]] inline std::expected<std::array<std::byte, 12>, DecodeError>
+encode(const Orientation& value) noexcept {
+    if (!std::isfinite(value.psi_rad) || !std::isfinite(value.theta_rad) || !std::isfinite(value.phi_rad)) {
+        return std::unexpected{DecodeError::nonfinite_orientation};
+    }
+    std::array<std::byte, 12> out{};
+    detail::put(out, 0, std::bit_cast<std::uint32_t>(value.psi_rad));
+    detail::put(out, 4, std::bit_cast<std::uint32_t>(value.theta_rad));
+    detail::put(out, 8, std::bit_cast<std::uint32_t>(value.phi_rad));
+    return out;
+}
+
+[[nodiscard]] inline std::expected<Orientation, DecodeError>
+decode_orientation(const std::span<const std::byte> in) noexcept {
+    if (in.size() != 12) {
+        return std::unexpected{DecodeError::wrong_size};
+    }
+    const Orientation value{
+        .psi_rad = std::bit_cast<float>(detail::get<std::uint32_t>(in, 0)),
+        .theta_rad = std::bit_cast<float>(detail::get<std::uint32_t>(in, 4)),
+        .phi_rad = std::bit_cast<float>(detail::get<std::uint32_t>(in, 8)),
+    };
+    if (!std::isfinite(value.psi_rad) || !std::isfinite(value.theta_rad) || !std::isfinite(value.phi_rad)) {
+        return std::unexpected{DecodeError::nonfinite_orientation};
     }
     return value;
 }

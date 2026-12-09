@@ -2,7 +2,13 @@ import os
 from pathlib import Path
 from unittest import TestCase, skipUnless
 
-from rpr3_semantics import DecodeError, EntityIdentifier, EntityType, Location
+from rpr3_semantics import (
+    DecodeError,
+    EntityIdentifier,
+    EntityType,
+    Location,
+    Orientation,
+)
 from rpr3_semantics.cabi import CAbi
 
 
@@ -41,6 +47,10 @@ class CAbiTests(TestCase):
                             abi.decode_location(wire), Location.decode(wire)
                         )
                         self.assertEqual(abi.encode(Location.decode(wire)), wire)
+                    case "orientation":
+                        value = Orientation.decode(wire)
+                        self.assertEqual(abi.decode_orientation(wire), value)
+                        self.assertEqual(abi.encode(value), wire)
                     case _:
                         self.fail(f"unknown kind {kind}")
 

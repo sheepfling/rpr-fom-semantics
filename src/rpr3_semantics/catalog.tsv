@@ -886,7 +886,7 @@ fixed_record:MunitionStruct	RPR-SIMAN_v3.0	-	-
 fixed_record:NETIDStruct	RPR-Communication_v3.0	-	-
 fixed_record:NamedLocationIdentificationStruct	RPR-Base_v3.0	-	-
 fixed_record:NamedLocationStruct	RPR-Base_v3.0	-	-
-fixed_record:OrientationStruct	RPR-Base_v3.0	-	-
+fixed_record:OrientationStruct	RPR-Base_v3.0	-	standalone
 fixed_record:OwnershipStatusStruct	RPR-SIMAN_v3.0	-	-
 fixed_record:PerimeterPointStruct	RPR-Minefield_v3.0	-	-
 fixed_record:PlumeDimensionRateStruct	RPR-SE_v3.0	-	-

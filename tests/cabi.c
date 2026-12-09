@@ -32,5 +32,16 @@ int main(void) {
         || invalid.x_m != 1.0 || invalid.y_m != -2.0 || !signbit(invalid.z_m)) {
         return 3;
     }
+    const rpr3_orientation angles = {0.25f, -0.5f, -0.0f};
+    rpr3_orientation received = {9.0f, 9.0f, 9.0f};
+    const uint8_t expected_angles[] = {0x3e,0x80,0,0,0xbf,0,0,0,0x80,0,0,0};
+    const rpr3_orientation bad_angles = {INFINITY, 0, 0};
+    if (rpr3_encode_orientation(&angles, buf, sizeof expected_angles) != RPR3_OK
+        || memcmp(buf, expected_angles, sizeof expected_angles)
+        || rpr3_encode_orientation(&bad_angles, buf, sizeof expected_angles) != RPR3_NONFINITE_ORIENTATION
+        || rpr3_decode_orientation(buf, sizeof expected_angles, &received) != RPR3_OK
+        || received.psi_rad != 0.25f || received.theta_rad != -0.5f || !signbit(received.phi_rad)) {
+        return 4;
+    }
     return 0;
 }

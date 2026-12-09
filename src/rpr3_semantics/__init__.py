@@ -10,6 +10,7 @@ __all__ = [
     "EntityType",
     "FederateIdentifier",
     "Location",
+    "Orientation",
 ]
 
 
@@ -117,3 +118,35 @@ class Location:
     def decode(cls, data: bytes) -> "Location":
         _require_size(data, _LOCATION)
         return cls(*_LOCATION.unpack(data))
+
+
+_ANGLE = Struct(">f")
+_ORIENTATION = Struct(">fff")
+
+
+@dataclass(frozen=True, slots=True)
+class Orientation:
+    """RPR Z/Y/X Euler angles in radians; rounds once to the binary32 field type."""
+
+    psi_rad: float
+    theta_rad: float
+    phi_rad: float
+
+    def __post_init__(self) -> None:
+        for name in ("psi_rad", "theta_rad", "phi_rad"):
+            value = getattr(self, name)
+            try:
+                (rounded,) = _ANGLE.unpack(_ANGLE.pack(value))
+            except OverflowError as exc:
+                raise DecodeError("nonfinite_orientation") from exc
+            if not isfinite(rounded):
+                raise DecodeError("nonfinite_orientation")
+            object.__setattr__(self, name, rounded)
+
+    def encode(self) -> bytes:
+        return _ORIENTATION.pack(self.psi_rad, self.theta_rad, self.phi_rad)
+
+    @classmethod
+    def decode(cls, data: bytes) -> "Orientation":
+        _require_size(data, _ORIENTATION)
+        return cls(*_ORIENTATION.unpack(data))

@@ -56,6 +56,13 @@ int main(int argc, char** argv) {
             valid = bool(row >> x >> y >> z) && decoded == rpr3::Location{x, y, z}
                 && matches(rpr3::encode(*decoded).value());
         }
+        else if (kind == "orientation") {
+            float psi{}, theta{}, phi{};
+            const auto decoded = rpr3::decode_orientation(in);
+            valid = bool(row >> psi >> theta >> phi)
+                && decoded == rpr3::Orientation{psi, theta, phi}
+                && matches(rpr3::encode(*decoded).value());
+        }
         if (!valid) {
             std::cerr << "vector failed: " << line << '\n';
             return 4;
@@ -65,7 +72,7 @@ int main(int argc, char** argv) {
     const std::array<std::byte, 5> short_id{};
     const std::array<std::byte, 9> long_type{};
     const std::array<std::byte, 24> nan_position{std::byte{0x7f}, std::byte{0xf8}};
-    if (count != 6
+    if (count != 8
         || rpr3::decode_entity_identifier(short_id) != std::unexpected{rpr3::DecodeError::wrong_size}
         || rpr3::decode_entity_type(long_type) != std::unexpected{rpr3::DecodeError::wrong_size}
         || rpr3::decode_location(nan_position) != std::unexpected{rpr3::DecodeError::nonfinite_location}
@@ -73,5 +80,5 @@ int main(int argc, char** argv) {
             != std::unexpected{rpr3::DecodeError::nonfinite_location}) {
         return 5;
     }
-    std::cout << "6 shared records; short, oversized and nonfinite cases rejected\n";
+    std::cout << "8 shared records; short, oversized and nonfinite cases rejected\n";
 }

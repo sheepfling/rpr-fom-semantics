@@ -28,7 +28,12 @@ NEUTRAL_RECORDS = {
     "AngularVelocityVectorStruct",
 }
 NEUTRAL_ENUMS = {"CountryEnum16", "DeadReckoningAlgorithmEnum8"}
-CODECS = {"EntityIdentifierStruct", "EntityTypeStruct", "LocationStruct"}
+CODECS = {
+    "EntityIdentifierStruct",
+    "EntityTypeStruct",
+    "LocationStruct",
+    "OrientationStruct",
+}
 NEUTRAL_ATTRIBUTES = {"EntityType", "EntityIdentifier", "Spatial"}
 Row = tuple[str, str, str, str]  # key, defining module, data type or literal, codec
 

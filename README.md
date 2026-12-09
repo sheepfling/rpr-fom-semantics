@@ -9,6 +9,7 @@ a compiler ABI or expose C++ memory layouts as a protocol.
 | --- | --- | --- |
 | EntityIdentifier | Nested federate identifier (site and application) plus entity number | Preserve all three unsigned 16-bit values, including symbolic values. An exercise/federation scope belongs outside the record; do not use the triple as a globally unique key. |
 | EntityType | The seven numeric classification fields | Preserve the country and classification codes exactly, including unrecognized values. Resolving them into names needs a separate, versioned vocabulary. |
+| Orientation | Z/Y/X Euler-angle fields Psi, Theta, Phi in radians, encoded as binary32 | No axis wrapping, quaternion conversion, or reference-frame inference. Python rounds once to binary32. |
 | Location | Three Cartesian coordinates in meters | Preserve the axes and numeric values. The containing field/use determines the reference system. Encoding does not silently convert world and relative frames. Nonfinite coordinates are rejected by this helper. |
 
 These codecs accept exactly one standalone record at offset zero. They
@@ -90,7 +91,7 @@ member-to-type lookups for a selected neutral record and attribute
 profile and numeric literals for the country and dead-reckoning
 enumerations. Other declarations are name-only: no interaction parameter
 bindings, schemas for sensitive behaviors, or motion algorithms are
-generated. Only the three existing standalone codecs are marked
+generated. Only the four existing standalone codecs are marked
 `standalone`; a catalog hit does not mean it can be decoded or published.
 
 ~~~python
@@ -138,7 +139,7 @@ on host layout.
 
 C gets its own compilation and linking test. Python's optional ctypes
 bridge mirrors the C records (CFederateIdentifier, CEntityIdentifier,
-CEntityType, CLocation), passes pointers, and returns the typed Python
+CEntityType, CLocation, COrientation), passes pointers, and returns the typed Python
 domain objects. No native library is loaded merely by importing the
 package. Build/install the shared library for the target OS and supply
 its path explicitly:
@@ -158,7 +159,7 @@ assert encoded == value.encode()
 Installed CMake clients link rpr3::cabi. A pure Python installation can
 use the semantic records and byte codecs with no dependency on the
 shared library; the wheel does not bundle native binaries. The ABI
-covers the three records above, not every catalog entry.
+covers the four records above, not every catalog entry.
 
 ~~~sh
 RPR3_CABI_LIBRARY="$PWD/build/native/librpr3_cabi.dylib" \
@@ -169,3 +170,31 @@ The C ABI and Python bridge have been tested on macOS arm64. Linux and
 Windows native compilation, DLL loading, and RTI interoperability remain
 unverified. Only pass correctly aligned C record pointers; the functions
 are not a way to validate arbitrary pointers.
+
+
+## Closure ledger
+
+The [per-module audit](docs/coverage.md) and [machine-readable
+datatype ledger](docs/datatypes.csv) include all 15 Annex A modules and
+all 710 datatype declarations, not just the implementation profile.
+Distinguish inventory coverage from detailed semantics, cross-language
+representation, and interoperability evidence.
+
+1. **Annex A inputs:** pin provenance and verify the declaration inventory
+   and member counts. Audit Annex A dispositions without inferring missing
+   behavior or wire layout from a declaration name.
+2. **Neutral value and member contracts:** confirm field ordering, types,
+   cardinality, enum literals, unit/frame conventions and unknown values.
+   Resolve references before expanding codecs. Do not mistake a nested
+   record codec for a complete attribute codec.
+3. **Wire and ABI qualification:** require independent vectors, malformed
+   input cases, alignment/padding checks, and installed C/C++/Python
+   agreement. Extend the current macOS evidence to Linux and Windows.
+4. **Behavioral evidence:** separately read the applicable published
+   [GRIM](https://www.sisostandards.org/page/StandardsProducts) and track
+   reference implementation or RTI interoperability evidence only where
+   actually available. Annex B examples are informative, not authority
+   to fill in missing normative behavior.
+
+Reproduce the audit with
+`python3 tools/audit_coverage.py /path/to/annex-a.zip --check`.

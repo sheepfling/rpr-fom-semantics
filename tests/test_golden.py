@@ -7,6 +7,7 @@ from rpr3_semantics import (
     EntityType,
     FederateIdentifier,
     Location,
+    Orientation,
 )
 
 
@@ -39,9 +40,13 @@ class GoldenRecords(TestCase):
                         loc = Location.decode(data)
                         self.assertEqual(loc, Location(*map(float, raw)))
                         self.assertEqual(loc.encode(), data)
+                    case "orientation":
+                        orientation = Orientation.decode(data)
+                        self.assertEqual(orientation, Orientation(*map(float, raw)))
+                        self.assertEqual(orientation.encode(), data)
                     case _:
                         self.fail(f"unknown kind: {kind}")
-        self.assertEqual(len(vectors), 6)
+        self.assertEqual(len(vectors), 8)
 
     def test_invalid_record_lengths_and_nonfinite(self) -> None:
         for cls, size in [(EntityIdentifier, 6), (EntityType, 8), (Location, 24)]:
@@ -55,6 +60,13 @@ class GoldenRecords(TestCase):
             Location.decode(bytes.fromhex("7ff8000000000000" + "00" * 16))
         with self.assertRaisesRegex(DecodeError, "nonfinite_location"):
             Location(0, 0, float("inf"))
+
+    def test_orientation_precision(self) -> None:
+        self.assertNotEqual(Orientation(0.1, 0, 0).psi_rad, 0.1)
+        with self.assertRaisesRegex(DecodeError, "nonfinite_orientation"):
+            Orientation(1e99, 0, 0)
+        with self.assertRaisesRegex(DecodeError, "nonfinite_orientation"):
+            Orientation.decode(bytes.fromhex("7f800000" + "00" * 8))
 
     def test_ranges(self) -> None:
         for bad in [-1, 65536, True]:

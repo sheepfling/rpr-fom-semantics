@@ -8,6 +8,7 @@ from ctypes import (
     Structure,
     byref,
     c_double,
+    c_float,
     c_int32,
     c_size_t,
     c_uint8,
@@ -17,7 +18,14 @@ from ctypes import (
 from pathlib import Path
 from typing import TypeVar
 
-from . import DecodeError, EntityIdentifier, EntityType, FederateIdentifier, Location
+from . import (
+    DecodeError,
+    EntityIdentifier,
+    EntityType,
+    FederateIdentifier,
+    Location,
+    Orientation,
+)
 
 
 class CFederateIdentifier(Structure):
@@ -58,13 +66,26 @@ class CLocation(Structure):
     _fields_ = [("x_m", c_double), ("y_m", c_double), ("z_m", c_double)]
 
 
+class COrientation(Structure):
+    psi_rad: float
+    theta_rad: float
+    phi_rad: float
+    _fields_ = [("psi_rad", c_float), ("theta_rad", c_float), ("phi_rad", c_float)]
+
+
 _Record = TypeVar("_Record", bound=Structure)
 _CASES: tuple[tuple[str, type[Structure], int], ...] = (
     ("entity_identifier", CEntityIdentifier, 6),
     ("entity_type", CEntityType, 8),
     ("location", CLocation, 24),
+    ("orientation", COrientation, 12),
 )
-_STATUS = {1: "null_argument", 2: "wrong_size", 3: "nonfinite_location"}
+_STATUS = {
+    1: "null_argument",
+    2: "wrong_size",
+    3: "nonfinite_location",
+    4: "nonfinite_orientation",
+}
 
 
 class CAbi:
@@ -104,7 +125,9 @@ class CAbi:
         self._check(function(raw, size, byref(out)))
         return out
 
-    def encode(self, value: EntityIdentifier | EntityType | Location) -> bytes:
+    def encode(
+        self, value: EntityIdentifier | EntityType | Location | Orientation
+    ) -> bytes:
         if isinstance(value, EntityIdentifier):
             nested = CFederateIdentifier(
                 value.federate.site_id, value.federate.application_id
@@ -126,6 +149,12 @@ class CAbi:
         if isinstance(value, Location):
             return self._encode(
                 "location", CLocation(value.x_m, value.y_m, value.z_m), 24
+            )
+        if isinstance(value, Orientation):
+            return self._encode(
+                "orientation",
+                COrientation(value.psi_rad, value.theta_rad, value.phi_rad),
+                12,
             )
         raise TypeError(f"unsupported record: {type(value).__name__}")
 
@@ -151,3 +180,7 @@ class CAbi:
     def decode_location(self, data: bytes) -> Location:
         raw = self._decode("location", data, CLocation, 24)
         return Location(raw.x_m, raw.y_m, raw.z_m)
+
+    def decode_orientation(self, data: bytes) -> Orientation:
+        raw = self._decode("orientation", data, COrientation, 12)
+        return Orientation(raw.psi_rad, raw.theta_rad, raw.phi_rad)
