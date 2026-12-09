@@ -10,7 +10,7 @@ a manual edit at release time.
 
 ## Read the version
 
-- Python: `importlib.metadata.version("rpr3-semantics")` after installation.
+- Python: `importlib.metadata.version("siso-rpr3")` after installation.
   setuptools-scm supplies the version to the wheel and source distribution.
 - C++: `rpr3::package_version` in `<rpr3/version.hpp>` after a CMake configure.
   The installed package also exposes `rpr3_semantics_VERSION_FULL`.

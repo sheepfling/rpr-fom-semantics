@@ -26,6 +26,7 @@ RESOURCES = frozenset(
 
 SMOKE = """\
 import sys
+from importlib.metadata import distribution
 from pathlib import Path
 
 import rpr3
@@ -33,6 +34,7 @@ from rpr3 import catalog, dynamic, projection, registry, scalar_arrays, scalars
 from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8
 
 assert sys.prefix != sys.base_prefix
+assert distribution("siso-rpr3").metadata["Name"] == "siso-rpr3"
 assert Path(rpr3.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
 assert catalog.lookup("fixed_record:LocationStruct") is not None
 assert len(registry.children("fixed_record:LocationStruct")) == 3

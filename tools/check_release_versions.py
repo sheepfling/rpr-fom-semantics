@@ -150,7 +150,9 @@ def main() -> None:
             meta = next(
                 name for name in zf.namelist() if name.endswith(".dist-info/METADATA")
             )
-            assert BytesParser().parsebytes(zf.read(meta))["Version"] == "0.1.0a1"
+            metadata = BytesParser().parsebytes(zf.read(meta))
+            assert metadata["Name"] == "siso-rpr3"
+            assert metadata["Version"] == "0.1.0a1"
         print(output(fixture, sys.executable, "tools/check_wheel.py", str(wheel)))
 
         output(

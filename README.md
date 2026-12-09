@@ -1,7 +1,7 @@
-# RPR FOM 3.0 semantic helpers
+# RPR FOM 3.0 Semantics
 
-A narrow, RTI-independent C++23 and typed Python alpha for working with
-selected RPR FOM values. A C++ object and a Python object have the same
+An independent C++23 and typed Python toolkit for RPR FOM 3.0
+(SISO-STD-001.1-2025). It does not depend on an RTI. A C++ object and a Python object have the same
 fields and encode to the same standalone record bytes. They do not share
 a compiler ABI or expose C++ memory layouts as a protocol.
 
@@ -24,7 +24,8 @@ record or enum, choose the right API, and round-trip its bytes.
 
 ## Try it
 
-Install the `rpr3-semantics` distribution and import it as `rpr3`.
+The Python distribution is named `siso-rpr3`; the import is still `rpr3`.
+The CMake package remains `rpr3_semantics`.
 
 ~~~python
 from rpr3 import EntityIdentifier
@@ -335,7 +336,7 @@ Build a wheel, then run the wheel check on the resulting file:
 
 ```sh
 python -m pip wheel --no-deps --wheel-dir dist .
-python tools/check_wheel.py dist/rpr3_semantics-0.1.0a1-py3-none-any.whl
+python tools/check_wheel.py dist/siso_rpr3-0.1.0a1-py3-none-any.whl
 ```
 
 The check verifies the generated resources in the archive and installs the
