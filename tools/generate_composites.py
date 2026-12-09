@@ -100,13 +100,14 @@ def generate(archive, flat_records, child, snake):
         "# " + banner,
         '"""General-purpose nested HLA fixed records."""',
         "",
+        "from collections.abc import Buffer",
         "from ctypes import Structure, c_float",
         "from dataclasses import dataclass",
         "from pathlib import Path",
         "from struct import Struct",
         "from typing import ClassVar",
         "",
-        "from . import DecodeError, Location, Orientation",
+        "from . import DecodeError, Location, Orientation, _wire_view",
         "from .cabi import CLocation, COrientation",
         "from .records import (",
         "    AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,",
@@ -163,7 +164,7 @@ def generate(archive, flat_records, child, snake):
                     f"    result.{name} = std::bit_cast<float>(rpr3::detail::get<std::uint32_t>(wire, {offset}));"
                 )
                 pe.append(f"        _FLOAT.pack_into(out, {offset}, self.{name})")
-                pd.append(f"            {name}=_FLOAT.unpack_from(data, {offset})[0],")
+                pd.append(f"            {name}=_FLOAT.unpack_from(wire, {offset})[0],")
                 continue
             n, k = record.name, record.key
             ctypes = f"C{n}" if record.original else f"_C{n}"
@@ -184,7 +185,7 @@ def generate(archive, flat_records, child, snake):
                 f"    if (const auto status = {dec}(in + {offset}, {width}, &result.{name}); status != RPR3_OK) return status;"
             )
             pe.append(f"        memoryview(out)[{offset}:{end}] = self.{name}.encode()")
-            pd.append(f"            {name}={n}.decode(data[{offset}:{end}]),")
+            pd.append(f"            {name}={n}.decode(wire[{offset}:{end}]),")
         if not names:
             raise ValueError(f"{symbol}: empty record")
         macro = f"RPR3_{key.upper()}_BYTES"
@@ -262,8 +263,9 @@ def generate(archive, flat_records, child, snake):
             "        return bytes(out)",
             "",
             "    @classmethod",
-            f"    def decode(cls, data: bytes) -> '{type_name}':",
-            "        if len(data) != cls.wire_size:",
+            f"    def decode(cls, data: Buffer) -> '{type_name}':",
+            "        wire = _wire_view(data)",
+            "        if len(wire) != cls.wire_size:",
             '            raise DecodeError("wrong_size")',
             "        return cls(",
             *pd,
@@ -285,7 +287,7 @@ def generate(archive, flat_records, child, snake):
             f"    def encode_{key}(self, record: C{type_name}) -> bytes:",
             f'        return self._encode("{key}", record, {type_name}.wire_size)',
             "",
-            f"    def decode_{key}(self, data: bytes) -> C{type_name}:",
+            f"    def decode_{key}(self, data: Buffer) -> C{type_name}:",
             f'        return self._decode("{key}", data, C{type_name}, {type_name}.wire_size)',
         ]
     return {

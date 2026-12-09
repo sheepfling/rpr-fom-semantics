@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Buffer
 from ctypes import (
     CDLL,
     POINTER,
@@ -25,6 +26,7 @@ from . import (
     FederateIdentifier,
     Location,
     Orientation,
+    _wire_view,
 )
 
 
@@ -124,11 +126,12 @@ class CAbi:
         return bytes(out)
 
     def _decode(
-        self, name: str, data: bytes, record: type[_Record], size: int
+        self, name: str, data: Buffer, record: type[_Record], size: int
     ) -> _Record:
-        if len(data) != size:
+        wire = _wire_view(data)
+        if len(wire) != size:
             raise DecodeError("wrong_size")
-        raw = (c_uint8 * size).from_buffer_copy(data)
+        raw = (c_uint8 * size).from_buffer_copy(wire)
         out = record()
         function = self._decoders[name]
         self._check(function(raw, size, byref(out)))
@@ -171,7 +174,7 @@ class CAbi:
             )
         raise TypeError(f"unsupported record: {type(value).__name__}")
 
-    def decode_entity_identifier(self, data: bytes) -> EntityIdentifier:
+    def decode_entity_identifier(self, data: Buffer) -> EntityIdentifier:
         raw = self._decode(
             "entity_identifier", data, CEntityIdentifier, EntityIdentifier.wire_size
         )
@@ -180,7 +183,7 @@ class CAbi:
             raw.entity_number,
         )
 
-    def decode_entity_type(self, data: bytes) -> EntityType:
+    def decode_entity_type(self, data: Buffer) -> EntityType:
         raw = self._decode("entity_type", data, CEntityType, EntityType.wire_size)
         return EntityType(
             raw.kind,
@@ -192,10 +195,10 @@ class CAbi:
             raw.extra,
         )
 
-    def decode_location(self, data: bytes) -> Location:
+    def decode_location(self, data: Buffer) -> Location:
         raw = self._decode("location", data, CLocation, Location.wire_size)
         return Location(raw.x_m, raw.y_m, raw.z_m)
 
-    def decode_orientation(self, data: bytes) -> Orientation:
+    def decode_orientation(self, data: Buffer) -> Orientation:
         raw = self._decode("orientation", data, COrientation, Orientation.wire_size)
         return Orientation(raw.psi_rad, raw.theta_rad, raw.phi_rad)

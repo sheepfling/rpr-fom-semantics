@@ -1,5 +1,6 @@
 """Small RPR FOM 3.0 semantic values and standalone fixed-record codecs."""
 
+from collections.abc import Buffer
 from dataclasses import dataclass
 from struct import Struct
 from typing import ClassVar
@@ -27,9 +28,21 @@ def _uint(value: int, size: int, field: str) -> None:
         raise ValueError(f"{field} must be an unsigned {size}-bit integer")
 
 
-def _require_size(value: bytes, record: Struct) -> None:
-    if len(value) != record.size:
+def _wire_view(data: Buffer) -> memoryview:
+    """Normalize a contiguous buffer to a one-dimensional byte view without copying."""
+    view = data if isinstance(data, memoryview) else memoryview(data)
+    if not view.c_contiguous:
+        raise DecodeError("non_contiguous_buffer")
+    if view.ndim == 1 and view.format == "B":
+        return view
+    return view.cast("B")
+
+
+def _require_size(value: Buffer, record: Struct) -> memoryview:
+    view = _wire_view(value)
+    if len(view) != record.size:
         raise DecodeError("wrong_size")
+    return view
 
 
 _FEDERATE_ID = Struct(">HH")
@@ -66,9 +79,9 @@ class EntityIdentifier:
         )
 
     @classmethod
-    def decode(cls, data: bytes) -> "EntityIdentifier":
-        _require_size(data, _ID)
-        site, app, number = _ID.unpack(data)
+    def decode(cls, data: Buffer) -> "EntityIdentifier":
+        wire = _require_size(data, _ID)
+        site, app, number = _ID.unpack(wire)
         return cls(FederateIdentifier(site, app), number)
 
 
@@ -101,9 +114,9 @@ class EntityType:
         )
 
     @classmethod
-    def decode(cls, data: bytes) -> "EntityType":
-        _require_size(data, _TYPE)
-        return cls(*_TYPE.unpack(data))
+    def decode(cls, data: Buffer) -> "EntityType":
+        wire = _require_size(data, _TYPE)
+        return cls(*_TYPE.unpack(wire))
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,9 +133,9 @@ class Location:
         return _LOCATION.pack(self.x_m, self.y_m, self.z_m)
 
     @classmethod
-    def decode(cls, data: bytes) -> "Location":
-        _require_size(data, _LOCATION)
-        return cls(*_LOCATION.unpack(data))
+    def decode(cls, data: Buffer) -> "Location":
+        wire = _require_size(data, _LOCATION)
+        return cls(*_LOCATION.unpack(wire))
 
 
 _BINARY32 = Struct(">f")
@@ -153,6 +166,6 @@ class Orientation:
         return _ORIENTATION.pack(self.psi_rad, self.theta_rad, self.phi_rad)
 
     @classmethod
-    def decode(cls, data: bytes) -> "Orientation":
-        _require_size(data, _ORIENTATION)
-        return cls(*_ORIENTATION.unpack(data))
+    def decode(cls, data: Buffer) -> "Orientation":
+        wire = _require_size(data, _ORIENTATION)
+        return cls(*_ORIENTATION.unpack(wire))

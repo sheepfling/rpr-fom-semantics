@@ -1,12 +1,12 @@
 """Scalar arrays indexed by exact Annex A registry key."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Buffer, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
 from types import MappingProxyType
 
-from . import DecodeError, scalars
+from . import DecodeError, _wire_view, scalars
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,7 +31,8 @@ class Array:
         prefix = count.to_bytes(4, "big") if self.counted else b""
         return prefix + b"".join(self.element.encode(value) for value in values)
 
-    def decode(self, wire: bytes) -> tuple[int | float, ...]:
+    def decode(self, wire: Buffer) -> tuple[int | float, ...]:
+        wire = _wire_view(wire)
         prefix = 4 if self.counted else 0
         if len(wire) < prefix:
             raise DecodeError("wrong_size")

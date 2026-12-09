@@ -88,6 +88,14 @@ narrowing as the wire codec. A value too large for binary32 can still raise
 are quiet NaNs; use the original bytes for exact opaque forwarding,
 especially for signaling NaNs that Python float conversion may quiet.
 
+Python decoders take a `collections.abc.Buffer`: `bytes`, `bytearray`,
+and contiguous `memoryview` slices all work. Lengths and offsets count bytes
+even for views with wider elements. Pure-Python decoding reads the buffer
+without copying the input; the ctypes adapter copies input into native
+storage. Non-C-contiguous views raise
+`DecodeError("non_contiguous_buffer")`. Standalone decoders still require
+the exact encoded length; slice an enclosing packet before decoding.
+
 ## Generated record profile
 
 `tools/generate_records.py` reads the pinned Annex A archive and emits

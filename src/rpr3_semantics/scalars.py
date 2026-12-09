@@ -1,13 +1,13 @@
 """Standalone scalar wire encodings, indexed by exact Annex A registry key."""
 
-from collections.abc import Mapping
+from collections.abc import Buffer, Mapping
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
 from struct import Struct
 from types import MappingProxyType
 
-from . import DecodeError
+from . import DecodeError, _wire_view
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,7 +25,8 @@ class Scalar:
     def encode(self, value: int | float) -> bytes:  # noqa: PYI041
         return self._wire.pack(value)
 
-    def decode(self, wire: bytes) -> int | float:
+    def decode(self, wire: Buffer) -> int | float:
+        wire = _wire_view(wire)
         if len(wire) != self.wire_size:
             raise DecodeError("wrong_size")
         (value,) = self._wire.unpack(wire)
