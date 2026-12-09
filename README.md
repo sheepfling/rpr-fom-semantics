@@ -343,6 +343,9 @@ the OMT. The 1516-2000 projection adds one Mode S no-data placeholder,
 which is not imported into normative 1516-2010 semantics. Example values
 are synthetic; no raw SISO files are included.
 
+Use the same Python environment where you installed `rpr3` in the
+[quickstart](#1-install-from-this-checkout):
+
 ```sh
 python3 -m tools.check_annex_b_rpr3 /path/to/2025-annex-b.zip \
   --library /path/to/librpr3_cabi.dylib

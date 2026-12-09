@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from .annex_source import Annex, load_locked
+from .annex_source import Annex, load_locked, require_staging_root
 from .generate_catalog import KINDS
 from .generate_registry import load as registry_entries
 
@@ -212,11 +212,13 @@ def main() -> None:
     args = parser.parse_args()
     root = args.checkout.resolve()
     output_root = (args.output_root or root).resolve()
-    if args.include_source_values and output_root.is_relative_to(root):
-        parser.error(
-            "--include-source-values requires --output-root outside this checkout"
-        )
-    result = project(load_locked(args.archive, args.checkout), include_source_values=args.include_source_values)
+    if args.include_source_values:
+        try:
+            require_staging_root(output_root, root)
+        except ValueError as exc:
+            parser.error(str(exc))
+    source = load_locked(args.archive, root)
+    result = project(source, include_source_values=args.include_source_values)
     outputs = artifacts(result)
     if args.include_source_values:
         for reader in (

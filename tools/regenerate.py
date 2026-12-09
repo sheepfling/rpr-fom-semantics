@@ -27,7 +27,7 @@ from . import (
     generate_scalars,
     generate_static_records,
 )
-from .annex_source import Annex, load, pinned_manifest
+from .annex_source import Annex, load, pinned_manifest, require_staging_root
 
 
 def render(source: Annex, *, include_record_semantics: bool = False, include_enum_semantics: bool = False) -> dict[str, str]:
@@ -125,12 +125,11 @@ def main() -> int:
     args = parser.parse_args()
     checkout = args.checkout.resolve()
     output_root = (args.output_root or checkout).resolve()
-    if args.include_record_semantics and output_root.is_relative_to(checkout):
-        parser.error("--include-record-semantics requires --output-root outside this checkout")
-    if args.include_enum_semantics and output_root.is_relative_to(checkout):
-        parser.error("--include-enum-semantics requires --output-root outside this checkout")
-    if args.candidate and output_root.is_relative_to(checkout):
-        parser.error("--candidate requires --output-root outside this checkout")
+    if args.include_record_semantics or args.include_enum_semantics or args.candidate:
+        try:
+            require_staging_root(output_root, checkout)
+        except ValueError as exc:
+            parser.error(str(exc))
     try:
         source = load(args.source)
         old = pinned_manifest(checkout)

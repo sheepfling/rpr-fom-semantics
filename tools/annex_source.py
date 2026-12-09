@@ -113,3 +113,19 @@ def load_locked(source: Path, checkout: Path) -> Annex:
 
 def pinned_manifest(checkout: Path) -> Manifest:
     return json.loads((checkout / LOCK_PATH).read_text(encoding="utf-8"))
+
+
+def require_staging_root(output: Path, checkout: Path) -> None:
+    """Reject local-prose or candidate staging inside a source checkout."""
+    root = output.resolve()
+    if root.is_relative_to(checkout.resolve()):
+        raise ValueError("--output-root must be outside this checkout")
+    # Protect other worktrees and unpacked source trees without deriving a
+    # repository path from the location of this module.
+    for parent in (root, *root.parents):
+        marker = parent / ".git"
+        if marker.exists() or marker.is_symlink() or (
+            (parent / LOCK_PATH).is_file()
+            and (parent / "tools" / "regenerate.py").is_file()
+        ):
+            raise ValueError("--output-root must be outside any source checkout")

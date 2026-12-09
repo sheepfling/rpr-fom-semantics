@@ -29,6 +29,18 @@ class RegenerateTests(TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("outside this checkout", result.stderr)
 
+    def test_staging_never_targets_a_second_checkout(self) -> None:
+        with TemporaryDirectory() as tmp:
+            other = Path(tmp)
+            (other / ".git").mkdir()
+            for flag in ("--candidate", "--include-record-semantics"):
+                with self.subTest(flag=flag):
+                    out = other / "nested" / "staging"
+                    result = run(ROOT / "unused.zip", flag, "--output-root", str(out))
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("outside any source checkout", result.stderr)
+                    self.assertFalse(out.exists())
+
     @skipUnless(
         os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
     )
