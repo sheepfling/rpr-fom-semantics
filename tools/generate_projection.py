@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
 
-from check_annex import SHA256
+from annex_source import Annex, opened
 from generate_catalog import KINDS
 from generate_registry import load as registry_entries
 
@@ -71,9 +69,8 @@ def declaration_key(element: ET.Element, parent_key: str) -> str:
     return ""
 
 
-def project(source: Path, *, include_source_values: bool = False) -> Projection:
-    if hashlib.sha256(source.read_bytes()).hexdigest() != SHA256:
-        raise ValueError("only the pinned Annex A archive is accepted")
+def project(source: Annex | Path, *, include_source_values: bool = False) -> Projection:
+    archive = opened(source)
     strings = [""]
     pool = {"": 0}
     withheld: Counter[str] = Counter()
@@ -92,57 +89,56 @@ def project(source: Path, *, include_source_values: bool = False) -> Projection:
     bindings: list[tuple[str, int]] = []
     # IDs are one-based, with zero reserved for no parent/first child.
     nodes.append((0,) * 8)
-    with ZipFile(source) as archive:
-        for filename in sorted(archive.namelist()):
-            root = ET.fromstring(archive.read(filename))
-            module = len(nodes)
-            modules.append((intern(Path(filename).stem), module))
-            queue = [(root, 0, "")]
-            cursor = 0
-            while cursor != len(queue):
-                element, parent, owner_key = queue[cursor]
-                children = list(element)
-                cursor += 1
-                node_id = len(nodes)
-                first_child = module + len(queue) if children else 0
-                key = (
-                    declaration_key(element, owner_key)
-                    if parent
-                    else f"module:{Path(filename).stem}"
+    for filename in sorted(archive.namelist()):
+        root = ET.fromstring(archive.read(filename))
+        module = len(nodes)
+        modules.append((intern(Path(filename).stem), module))
+        queue = [(root, 0, "")]
+        cursor = 0
+        while cursor != len(queue):
+            element, parent, owner_key = queue[cursor]
+            children = list(element)
+            cursor += 1
+            node_id = len(nodes)
+            first_child = module + len(queue) if children else 0
+            key = (
+                declaration_key(element, owner_key)
+                if parent
+                else f"module:{Path(filename).stem}"
+            )
+            if key:
+                bindings.append((key, node_id))
+            queue.extend((child, node_id, key) for child in children)
+            if element.tail and element.tail.strip():
+                raise ValueError(
+                    f"unexpected non-whitespace mixed content: {element.tag}"
                 )
-                if key:
-                    bindings.append((key, node_id))
-                queue.extend((child, node_id, key) for child in children)
-                if element.tail and element.tail.strip():
-                    raise ValueError(
-                        f"unexpected non-whitespace mixed content: {element.tag}"
-                    )
-                value = element.text or ""
-                state = PRESENT if value.strip() else ABSENT
-                if (
-                    state == PRESENT
-                    and not include_source_values
-                    and local(element.tag) in OMIT_TEXT
-                ):
-                    withheld[local(element.tag)] += 1
-                    state = WITHHELD
-                attr_start = len(attrs)
-                attrs.extend((intern(k), intern(v)) for k, v in element.attrib.items())
-                nodes.append(
-                    (
-                        intern(element.tag),
-                        parent,
-                        first_child,
-                        len(children),
-                        attr_start,
-                        len(element.attrib),
-                        intern(value) if state == PRESENT else 0,
-                        state,
-                    )
+            value = element.text or ""
+            state = PRESENT if value.strip() else ABSENT
+            if (
+                state == PRESENT
+                and not include_source_values
+                and local(element.tag) in OMIT_TEXT
+            ):
+                withheld[local(element.tag)] += 1
+                state = WITHHELD
+            attr_start = len(attrs)
+            attrs.extend((intern(k), intern(v)) for k, v in element.attrib.items())
+            nodes.append(
+                (
+                    intern(element.tag),
+                    parent,
+                    first_child,
+                    len(children),
+                    attr_start,
+                    len(element.attrib),
+                    intern(value) if state == PRESENT else 0,
+                    state,
                 )
+            )
     wanted = {
         entry.key
-        for entry in registry_entries(source)
+        for entry in registry_entries(archive)
         if not entry.key.startswith("external_type:")
     }
     actual = {key for key, _ in bindings}
@@ -221,9 +217,14 @@ def main() -> None:
     result = project(args.archive, include_source_values=args.include_source_values)
     outputs = artifacts(result)
     if args.include_source_values:
-        for reader in ("include/rpr3/projection.hpp", "src/rpr3_semantics/projection.py"):
+        for reader in (
+            "include/rpr3/projection.hpp",
+            "src/rpr3_semantics/projection.py",
+        ):
             outputs[reader] = (root / reader).read_text(encoding="utf-8")
-        outputs["src/rpr3_semantics/__init__.py"] = '"""Private Annex A projection."""\n'
+        outputs["src/rpr3_semantics/__init__.py"] = (
+            '"""Private Annex A projection."""\n'
+        )
     for name, value in outputs.items():
         path = args.output_root / name
         data = value.encode("utf-8")

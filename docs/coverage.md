@@ -1,7 +1,7 @@
 # RPR FOM 3.0 Annex A coverage audit
 
 Generated from the pinned SISO-STD-001.1-2025 Annex A archive.
-SHA-256: dd93536035e254d90e6838ae7084479dbeebb0488c52d3eee681a1c162b8fbc8. Reprinted with permission from SISO Inc.
+XML module SHA-256: e1ea71187dad2748702a2cf8f17048fe3bebae7572f2065d1bd0292a34f4e6ab. Reprinted with permission from SISO Inc.
 
 This is a declaration inventory, not proof of behavioral conformance.
 The CSV has one row per datatype definition. Counts for paths below

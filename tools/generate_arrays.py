@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
+
+from annex_source import opened
 
 PROFILE = {
     "ClockTimeStructArray": ("ClockTime", "clock_time", False),
@@ -12,8 +13,7 @@ PROFILE = {
 
 
 def generate(archive, child):
-    with ZipFile(archive) as zf:
-        base = ET.fromstring(zf.read("RPR-Base_v3.0.xml"))
+    base = ET.fromstring(opened(archive).family("Base"))
     declarations = {
         child(e, "name"): e for e in base.findall("./{*}dataTypes/{*}arrayDataTypes/*")
     }

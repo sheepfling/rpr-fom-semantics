@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
+
+from annex_source import opened
 
 PROFILE = frozenset(
     {
@@ -48,9 +49,9 @@ def generate(archive, flat_records, child, snake):
             record.width,
             record.alignment,
         )
-    with ZipFile(archive) as zf:
-        se = ET.fromstring(zf.read("RPR-SE_v3.0.xml"))
-        base = ET.fromstring(zf.read("RPR-Base_v3.0.xml"))
+    source = opened(archive)
+    se = ET.fromstring(source.family("SE"))
+    base = ET.fromstring(source.family("Base"))
     scalar = next(
         e
         for e in base.findall("./{*}dataTypes/{*}simpleDataTypes/*")

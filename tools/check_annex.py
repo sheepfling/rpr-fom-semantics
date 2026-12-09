@@ -1,12 +1,11 @@
 """Check the source fingerprints and field layout of the selected records."""
 
 import argparse
-import hashlib
 from pathlib import Path
 from xml.etree import ElementTree
-from zipfile import ZipFile
 
-SHA256 = "dd93536035e254d90e6838ae7084479dbeebb0488c52d3eee681a1c162b8fbc8"
+from annex_source import Annex, opened
+
 RECORDS = {
     "FederateIdentifierStruct": (
         ("SiteID", "UnsignedInteger16"),
@@ -32,14 +31,12 @@ RECORDS = {
 }
 
 
-def check(annex: Path) -> None:
-    if hashlib.sha256(annex.read_bytes()).hexdigest() != SHA256:
-        raise ValueError("input ZIP does not match the inspected Annex A bytes")
-    with ZipFile(annex) as zf:
-        modules = {
-            name: ElementTree.fromstring(zf.read(f"RPR-{name}_v3.0.xml"))
-            for name in ("Base", "Foundation", "Enumerations")
-        }
+def check(annex: Annex | Path) -> None:
+    source = opened(annex)
+    modules = {
+        name: ElementTree.fromstring(source.family(name))
+        for name in ("Base", "Foundation", "Enumerations")
+    }
     base = modules["Base"]
     records = {
         node.findtext("{*}name"): node for node in base.findall(".//{*}fixedRecordData")
@@ -79,7 +76,7 @@ def check(annex: Path) -> None:
         or primitive.findtext("{*}size") != "16"
     ):
         raise ValueError("RPR unsigned 16-bit representation mismatch")
-    print(f"Annex A {SHA256}: five fixed records and primitive representations match")
+    print("Five handwritten fixed records and their primitive representations match.")
 
 
 if __name__ == "__main__":

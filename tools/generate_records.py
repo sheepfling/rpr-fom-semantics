@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from struct import calcsize
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
 
-from check_annex import SHA256
+from annex_source import Annex, opened
 from generate_arrays import PROFILE as ARRAY_PROFILE
 from generate_arrays import generate as generate_arrays
 from generate_composites import PROFILE as COMPOSITE_PROFILE
@@ -74,11 +72,8 @@ class Record:
     width: int
 
 
-def read_profile(archive: Path) -> list[Record]:
-    if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
-        raise ValueError("expected the pinned Annex A archive")
-    with ZipFile(archive) as zf:
-        root = ET.fromstring(zf.read("RPR-Base_v3.0.xml"))
+def read_profile(archive: Annex | Path) -> list[Record]:
+    root = ET.fromstring(opened(archive).family("Base"))
     definitions: dict[str, ET.Element] = {}
     for node in root.findall("./{*}dataTypes/*/*"):
         name = child(node, "name")
@@ -328,18 +323,22 @@ def artifacts(records: list[Record]) -> dict[str, str]:
     }
 
 
+def outputs_for(source: Annex | Path) -> dict[str, str]:
+    profile = read_profile(source)
+    return (
+        artifacts(profile)
+        | generate_composites(source, profile, child, snake)
+        | generate_arrays(source, child)
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    profile = read_profile(args.archive)
-    outputs = (
-        artifacts(profile)
-        | generate_composites(args.archive, profile, child, snake)
-        | generate_arrays(args.archive, child)
-    )
+    outputs = outputs_for(args.archive)
     for name, output in outputs.items():
         dest = root / name
         if args.check:
@@ -348,7 +347,7 @@ def main() -> None:
         else:
             dest.write_bytes(output.encode("utf-8"))
     print(
-        f"{len(profile) + len(COMPOSITE_PROFILE)} generated record and {len(ARRAY_PROFILE)} array codecs: C++, Python, and C ABI"
+        f"{len(PROFILE) + len(COMPOSITE_PROFILE)} generated record and {len(ARRAY_PROFILE)} array codecs: C++, Python, and C ABI"
     )
 
 

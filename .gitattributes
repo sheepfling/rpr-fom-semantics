@@ -1,0 +1,10 @@
+# The regeneration check compares generated text byte-for-byte.
+include/rpr3/*.hpp text eol=lf
+include/rpr3/*.h text eol=lf
+include/rpr3/*.inc text eol=lf
+cpp/*.cpp text eol=lf
+src/rpr3_semantics/*.py text eol=lf
+src/rpr3_semantics/*.tsv text eol=lf
+docs/annex-source.json text eol=lf
+docs/coverage.md text eol=lf
+docs/*.csv text eol=lf

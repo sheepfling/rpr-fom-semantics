@@ -160,6 +160,36 @@ resolve RTI handles or generate behavior, and only the entries marked
 python3 tools/generate_registry.py /path/to/annex-a.zip --check
 ```
 
+## Regenerate everything
+
+Use Python 3.12+ and a copy of the Annex A ZIP or a directory of its
+extracted XML modules. No network or external package is required:
+
+```sh
+python3 tools/regenerate.py /path/to/annex-a.zip
+python3 tools/regenerate.py /path/to/extracted-xml --check
+```
+
+The content lock in `docs/annex-source.json` hashes each XML file by
+name and bytes, not the ZIP container, so a repack or an extracted
+copy produces identical results. `--check` never writes files and
+lists missing or stale outputs. A changed source is not silently
+accepted. Stage a candidate outside this checkout:
+
+```sh
+python3 tools/regenerate.py /path/to/new-annex-a.zip --candidate \
+  --output-root /tmp/rpr-annex-candidate
+```
+
+This prints the changed XML files and candidate content digest, and
+runs all supported generators before writing any output. Compare the
+staged manifest, coverage, and generated files with the current
+version. To adopt a reviewed candidate deliberately, copy its
+`docs/annex-source.json` into this checkout, rerun regeneration without
+`--candidate`, and requalify the wire profiles and tests. New declaration
+metadata is not proof of a new wire codec. A changed or unsupported
+layout can require generator or profile updates before adoption.
+
 ## Ordered XML projection
 
 The structural projection preserves **all 49,982 element occurrences and

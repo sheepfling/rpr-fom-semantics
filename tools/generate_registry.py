@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
 
-from check_annex import SHA256
+from annex_source import Annex, opened
 from generate_catalog import CODECS, KINDS
 
 # References seen in the pinned Annex A, whose declarations belong to HLA.
@@ -71,14 +69,12 @@ class Entry:
         )
 
 
-def load(annex: Path) -> list[Entry]:
-    if hashlib.sha256(annex.read_bytes()).hexdigest() != SHA256:
-        raise ValueError("only the pinned Annex A archive is accepted")
-    with ZipFile(annex) as zf:
-        roots = {
-            Path(filename).stem: ET.fromstring(zf.read(filename))
-            for filename in sorted(zf.namelist())
-        }
+def load(annex: Annex | Path) -> list[Entry]:
+    source = opened(annex)
+    roots = {
+        Path(filename).stem: ET.fromstring(source.read(filename))
+        for filename in source.namelist()
+    }
     types: dict[str, str] = {name: f"external_type:{name}" for name in EXTERNAL}
     for root in roots.values():
         for entry in root.findall("./{*}dataTypes/*/*"):

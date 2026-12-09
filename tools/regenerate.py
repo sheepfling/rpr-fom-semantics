@@ -1,0 +1,125 @@
+"""Regenerate C++ and Python from a locked Annex A ZIP or flat XML directory."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+from collections.abc import Mapping
+from pathlib import Path
+from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
+
+import audit_coverage
+import check_annex
+import generate_catalog
+import generate_projection
+import generate_records
+import generate_registry
+from annex_source import ROOT, Annex, load, pinned_manifest
+
+
+def render(source: Annex) -> dict[str, str]:
+    check_annex.check(source)
+    entries, _ = generate_catalog.rows(source)
+    return (
+        generate_catalog.artifacts(entries)
+        | generate_records.outputs_for(source)
+        | {f"docs/{name}": text for name, text in audit_coverage.audit(source).items()}
+        | generate_registry.artifacts(generate_registry.load(source))
+        | generate_projection.artifacts(generate_projection.project(source))
+        | {
+            "docs/annex-source.json": json.dumps(source.manifest(), indent=2) + "\n",
+        }
+    )
+
+
+def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
+    root = root.resolve()
+    differing = []
+    destinations = []
+    for key, text in outputs.items():
+        destination = root / key
+        if not destination.resolve().is_relative_to(root):
+            raise ValueError(f"generated path escapes output root: {key}")
+        data = text.encode("utf-8")
+        unchanged = destination.is_file() and destination.read_bytes() == data
+        if not unchanged:
+            destinations.append((destination, data))
+            differing.append(key)
+    if check and differing:
+        raise ValueError(
+            "generated files missing or stale:\n  " + "\n  ".join(differing)
+        )
+    if check:
+        return
+    # Finish every generator before writing. Replace individual files atomically.
+    for destination, data in destinations:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            dir=destination.parent, delete=False
+        ) as stream:
+            path = Path(stream.name)
+            try:
+                stream.write(data)
+                stream.close()
+                path.chmod(0o644)
+                os.replace(path, destination)
+            finally:
+                path.unlink(missing_ok=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "source", type=Path, help="Annex A ZIP or extracted XML directory"
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="verify without modifying files"
+    )
+    parser.add_argument(
+        "--candidate",
+        action="store_true",
+        help="stage changed XML without altering the lock",
+    )
+    parser.add_argument("--output-root", type=Path, default=ROOT)
+    args = parser.parse_args()
+    if args.candidate and args.output_root.resolve().is_relative_to(ROOT):
+        parser.error("--candidate requires --output-root outside this checkout")
+    try:
+        source = load(args.source)
+        old = pinned_manifest()
+        current = source.manifest()
+        if not args.candidate and old != current:
+            raise ValueError(
+                "XML differs from the pin; use --candidate --output-root /path/to/staging"
+            )
+        if args.candidate:
+            previous = old["modules"]
+            proposed = current["modules"]
+            for name in sorted(previous.keys() | proposed.keys()):
+                if previous.get(name) != proposed.get(name):
+                    status = (
+                        "added"
+                        if name not in previous
+                        else "removed"
+                        if name not in proposed
+                        else "changed"
+                    )
+                    print(f"{status}: {name}")
+            print(f"Candidate content SHA-256: {current['modules_sha256']}")
+        outputs = render(source)
+        write(outputs, args.output_root, check=args.check)
+    except (ValueError, OSError, KeyError, BadZipFile, ParseError) as exc:
+        print(f"regeneration failed: {exc}", file=sys.stderr)
+        return 1
+    print(
+        f"{'Verified' if args.check else 'Regenerated'} {len(outputs)} files from {len(source.payloads)} XML modules."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
