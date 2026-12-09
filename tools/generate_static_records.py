@@ -261,10 +261,8 @@ def render(
             direct.extend([
                 f"        if type(self.{field}) is {layout.name}:",
                 f"            self.{field}._pack_into(wire, base + {offset})",
-                f"        elif isinstance(self.{field}, {layout.name}):",
-                f"            wire[base + {offset}:base + {end}] = self.{field}.encode()",
                 "        else:",
-                f'            raise TypeError("expected {layout.name} for {field}")',
+                f"            wire[base + {offset}:base + {end}] = self.{field}.encode()",
             ])
             pd.append(
                 f"            {field}={layout.name}.decode(wire[{offset}:{end}]),"

@@ -136,16 +136,12 @@ class AngleDeceptionStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_azimuth_angle_data) is AngleDeceptionAngleDataStruct:
             self.f_azimuth_angle_data._pack_into(wire, base + 0)
-        elif isinstance(self.f_azimuth_angle_data, AngleDeceptionAngleDataStruct):
-            wire[base + 0:base + 16] = self.f_azimuth_angle_data.encode()
         else:
-            raise TypeError("expected AngleDeceptionAngleDataStruct for f_azimuth_angle_data")
+            wire[base + 0:base + 16] = self.f_azimuth_angle_data.encode()
         if type(self.f_elevation_angle_data) is AngleDeceptionAngleDataStruct:
             self.f_elevation_angle_data._pack_into(wire, base + 16)
-        elif isinstance(self.f_elevation_angle_data, AngleDeceptionAngleDataStruct):
-            wire[base + 16:base + 32] = self.f_elevation_angle_data.encode()
         else:
-            raise TypeError("expected AngleDeceptionAngleDataStruct for f_elevation_angle_data")
+            wire[base + 16:base + 32] = self.f_elevation_angle_data.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'AngleDeceptionStruct':
@@ -689,10 +685,8 @@ class EntityTypeVPStruct:
         wire[base + 1:base + 2] = b'\x00'
         if type(self.f_entity_type) is EntityType:
             self.f_entity_type._pack_into(wire, base + 2)
-        elif isinstance(self.f_entity_type, EntityType):
-            wire[base + 2:base + 10] = self.f_entity_type.encode()
         else:
-            raise TypeError("expected EntityType for f_entity_type")
+            wire[base + 2:base + 10] = self.f_entity_type.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'EntityTypeVPStruct':
@@ -904,10 +898,8 @@ class FlareStateRecStruct:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
         if type(self.f_source) is EntityType:
             self.f_source._pack_into(wire, base + 4)
-        elif isinstance(self.f_source, EntityType):
-            wire[base + 4:base + 12] = self.f_source.encode()
         else:
-            raise TypeError("expected EntityType for f_source")
+            wire[base + 4:base + 12] = self.f_source.encode()
         _WIRE_i.pack_into(wire, base + 12, self.f_number_intensity)
         _WIRE_i.pack_into(wire, base + 16, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, base + 20, self.f_geometry_index)
@@ -2024,10 +2016,8 @@ class SilentAggregateStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_aggregate_type) is EntityType:
             self.f_aggregate_type._pack_into(wire, base + 0)
-        elif isinstance(self.f_aggregate_type, EntityType):
-            wire[base + 0:base + 8] = self.f_aggregate_type.encode()
         else:
-            raise TypeError("expected EntityType for f_aggregate_type")
+            wire[base + 0:base + 8] = self.f_aggregate_type.encode()
         _WIRE_H.pack_into(wire, base + 8, self.f_number_of_aggregates_of_this_type)
 
     @classmethod
@@ -2374,10 +2364,8 @@ class SupplyStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_supply_type) is EntityType:
             self.f_supply_type._pack_into(wire, base + 0)
-        elif isinstance(self.f_supply_type, EntityType):
-            wire[base + 0:base + 8] = self.f_supply_type.encode()
         else:
-            raise TypeError("expected EntityType for f_supply_type")
+            wire[base + 0:base + 8] = self.f_supply_type.encode()
         _WIRE_f.pack_into(wire, base + 8, self.f_quantity)
 
     @classmethod
@@ -2487,10 +2475,8 @@ class AntennaLocationIFFDataStruct:
         _WIRE_B.pack_into(wire, base + 3, self.f_antenna_status)
         if type(self.f_relative_antenna_location) is RelativePosition:
             self.f_relative_antenna_location._pack_into(wire, base + 4)
-        elif isinstance(self.f_relative_antenna_location, RelativePosition):
-            wire[base + 4:base + 16] = self.f_relative_antenna_location.encode()
         else:
-            raise TypeError("expected RelativePosition for f_relative_antenna_location")
+            wire[base + 4:base + 16] = self.f_relative_antenna_location.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'AntennaLocationIFFDataStruct':
@@ -2536,10 +2522,8 @@ class AttachedPartVPStruct:
         _WIRE_I.pack_into(wire, base + 4, self.f_parameter_type)
         if type(self.f_attached_part_type) is EntityType:
             self.f_attached_part_type._pack_into(wire, base + 8)
-        elif isinstance(self.f_attached_part_type, EntityType):
-            wire[base + 8:base + 16] = self.f_attached_part_type.encode()
         else:
-            raise TypeError("expected EntityType for f_attached_part_type")
+            wire[base + 8:base + 16] = self.f_attached_part_type.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'AttachedPartVPStruct':
@@ -2579,10 +2563,8 @@ class BasicHAVEQUICKModulationStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
             self.f_netid._pack_into(wire, base + 0)
-        elif isinstance(self.f_netid, NETIDStruct):
-            wire[base + 0:base + 4] = self.f_netid.encode()
         else:
-            raise TypeError("expected NETIDStruct for f_netid")
+            wire[base + 0:base + 4] = self.f_netid.encode()
         _WIRE_H.pack_into(wire, base + 4, self.f_mwod_index)
         wire[base + 6:base + 8] = b'\x00\x00'
         _WIRE_I.pack_into(wire, base + 8, self.f_time_of_day)
@@ -2632,10 +2614,8 @@ class BeamAntennaStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_beam_orientation) is Orientation:
             self.f_beam_orientation._pack_into(wire, base + 0)
-        elif isinstance(self.f_beam_orientation, Orientation):
-            wire[base + 0:base + 12] = self.f_beam_orientation.encode()
         else:
-            raise TypeError("expected Orientation for f_beam_orientation")
+            wire[base + 0:base + 12] = self.f_beam_orientation.encode()
         _WIRE_f.pack_into(wire, base + 12, self.f_beam_azimuth_beamwidth)
         _WIRE_f.pack_into(wire, base + 16, self.f_beam_elevation_beamwidth)
         _WIRE_B.pack_into(wire, base + 20, self.f_reference_system)
@@ -2700,10 +2680,8 @@ class COMBICStateRecStruct:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
         if type(self.f_munition_source) is EntityType:
             self.f_munition_source._pack_into(wire, base + 4)
-        elif isinstance(self.f_munition_source, EntityType):
-            wire[base + 4:base + 12] = self.f_munition_source.encode()
         else:
-            raise TypeError("expected EntityType for f_munition_source")
+            wire[base + 4:base + 12] = self.f_munition_source.encode()
         _WIRE_i.pack_into(wire, base + 12, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, base + 16, self.f_geometry_index)
         wire[base + 18:base + 20] = b'\x00\x00'
@@ -2714,10 +2692,8 @@ class COMBICStateRecStruct:
         _WIRE_f.pack_into(wire, base + 36, self.f_barrage_downwind_length)
         if type(self.f_detonation_velocity) is VelocityVector:
             self.f_detonation_velocity._pack_into(wire, base + 40)
-        elif isinstance(self.f_detonation_velocity, VelocityVector):
-            wire[base + 40:base + 52] = self.f_detonation_velocity.encode()
         else:
-            raise TypeError("expected VelocityVector for f_detonation_velocity")
+            wire[base + 40:base + 52] = self.f_detonation_velocity.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'COMBICStateRecStruct':
@@ -2769,35 +2745,25 @@ class GaussPlumeGeomRecStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_source_location) is Location:
             self.f_source_location._pack_into(wire, base + 0)
-        elif isinstance(self.f_source_location, Location):
-            wire[base + 0:base + 24] = self.f_source_location.encode()
         else:
-            raise TypeError("expected Location for f_source_location")
+            wire[base + 0:base + 24] = self.f_source_location.encode()
         if type(self.f_orientation) is Orientation:
             self.f_orientation._pack_into(wire, base + 24)
-        elif isinstance(self.f_orientation, Orientation):
-            wire[base + 24:base + 36] = self.f_orientation.encode()
         else:
-            raise TypeError("expected Orientation for f_orientation")
+            wire[base + 24:base + 36] = self.f_orientation.encode()
         if type(self.f_plume_dimension) is PlumeDimensionStruct:
             self.f_plume_dimension._pack_into(wire, base + 36)
-        elif isinstance(self.f_plume_dimension, PlumeDimensionStruct):
-            wire[base + 36:base + 48] = self.f_plume_dimension.encode()
         else:
-            raise TypeError("expected PlumeDimensionStruct for f_plume_dimension")
+            wire[base + 36:base + 48] = self.f_plume_dimension.encode()
         if type(self.f_plume_dimension_rate) is PlumeDimensionRateStruct:
             self.f_plume_dimension_rate._pack_into(wire, base + 48)
-        elif isinstance(self.f_plume_dimension_rate, PlumeDimensionRateStruct):
-            wire[base + 48:base + 60] = self.f_plume_dimension_rate.encode()
         else:
-            raise TypeError("expected PlumeDimensionRateStruct for f_plume_dimension_rate")
+            wire[base + 48:base + 60] = self.f_plume_dimension_rate.encode()
         _WIRE_f.pack_into(wire, base + 60, self.f_leading_edge)
         if type(self.f_leading_edge_velocity) is VelocityVector:
             self.f_leading_edge_velocity._pack_into(wire, base + 64)
-        elif isinstance(self.f_leading_edge_velocity, VelocityVector):
-            wire[base + 64:base + 76] = self.f_leading_edge_velocity.encode()
         else:
-            raise TypeError("expected VelocityVector for f_leading_edge_velocity")
+            wire[base + 64:base + 76] = self.f_leading_edge_velocity.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'GaussPlumeGeomRecStruct':
@@ -2849,46 +2815,32 @@ class GaussPuffGeomRecStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_puff_location) is Location:
             self.f_puff_location._pack_into(wire, base + 0)
-        elif isinstance(self.f_puff_location, Location):
-            wire[base + 0:base + 24] = self.f_puff_location.encode()
         else:
-            raise TypeError("expected Location for f_puff_location")
+            wire[base + 0:base + 24] = self.f_puff_location.encode()
         if type(self.f_origination_location) is Location:
             self.f_origination_location._pack_into(wire, base + 24)
-        elif isinstance(self.f_origination_location, Location):
-            wire[base + 24:base + 48] = self.f_origination_location.encode()
         else:
-            raise TypeError("expected Location for f_origination_location")
+            wire[base + 24:base + 48] = self.f_origination_location.encode()
         if type(self.f_sigma_value) is Dimension:
             self.f_sigma_value._pack_into(wire, base + 48)
-        elif isinstance(self.f_sigma_value, Dimension):
-            wire[base + 48:base + 60] = self.f_sigma_value.encode()
         else:
-            raise TypeError("expected Dimension for f_sigma_value")
+            wire[base + 48:base + 60] = self.f_sigma_value.encode()
         if type(self.f_sigma_rate) is DimensionRateStruct:
             self.f_sigma_rate._pack_into(wire, base + 60)
-        elif isinstance(self.f_sigma_rate, DimensionRateStruct):
-            wire[base + 60:base + 72] = self.f_sigma_rate.encode()
         else:
-            raise TypeError("expected DimensionRateStruct for f_sigma_rate")
+            wire[base + 60:base + 72] = self.f_sigma_rate.encode()
         if type(self.f_orientation) is Orientation:
             self.f_orientation._pack_into(wire, base + 72)
-        elif isinstance(self.f_orientation, Orientation):
-            wire[base + 72:base + 84] = self.f_orientation.encode()
         else:
-            raise TypeError("expected Orientation for f_orientation")
+            wire[base + 72:base + 84] = self.f_orientation.encode()
         if type(self.f_velocity) is VelocityVector:
             self.f_velocity._pack_into(wire, base + 84)
-        elif isinstance(self.f_velocity, VelocityVector):
-            wire[base + 84:base + 96] = self.f_velocity.encode()
         else:
-            raise TypeError("expected VelocityVector for f_velocity")
+            wire[base + 84:base + 96] = self.f_velocity.encode()
         if type(self.f_angular_velocity) is AngularVelocityVector:
             self.f_angular_velocity._pack_into(wire, base + 96)
-        elif isinstance(self.f_angular_velocity, AngularVelocityVector):
-            wire[base + 96:base + 108] = self.f_angular_velocity.encode()
         else:
-            raise TypeError("expected AngularVelocityVector for f_angular_velocity")
+            wire[base + 96:base + 108] = self.f_angular_velocity.encode()
         _WIRE_f.pack_into(wire, base + 108, self.f_centroid_height)
 
     @classmethod
@@ -2945,10 +2897,8 @@ class HighFidelityHAVEQUICKStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
             self.f_netid._pack_into(wire, base + 0)
-        elif isinstance(self.f_netid, NETIDStruct):
-            wire[base + 0:base + 4] = self.f_netid.encode()
         else:
-            raise TypeError("expected NETIDStruct for f_netid")
+            wire[base + 0:base + 4] = self.f_netid.encode()
         _WIRE_B.pack_into(wire, base + 4, self.f_tod_transmit_indicator)
         wire[base + 5:base + 8] = b'\x00\x00\x00'
         _WIRE_i.pack_into(wire, base + 8, self.f_tod_delta)
@@ -2998,10 +2948,8 @@ class InteractiveBasicMode5IFFDataStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_message_formats) is Mode5MessageFormatsStruct:
             self.f_message_formats._pack_into(wire, base + 0)
-        elif isinstance(self.f_message_formats, Mode5MessageFormatsStruct):
-            wire[base + 0:base + 32] = self.f_message_formats.encode()
         else:
-            raise TypeError("expected Mode5MessageFormatsStruct for f_message_formats")
+            wire[base + 0:base + 32] = self.f_message_formats.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'InteractiveBasicMode5IFFDataStruct':
@@ -3069,16 +3017,12 @@ class LinearSegmentStruct:
         wire[base + 4:base + 8] = b'\x00\x00\x00\x00'
         if type(self.f_location) is Location:
             self.f_location._pack_into(wire, base + 8)
-        elif isinstance(self.f_location, Location):
-            wire[base + 8:base + 32] = self.f_location.encode()
         else:
-            raise TypeError("expected Location for f_location")
+            wire[base + 8:base + 32] = self.f_location.encode()
         if type(self.f_orientation) is Orientation:
             self.f_orientation._pack_into(wire, base + 32)
-        elif isinstance(self.f_orientation, Orientation):
-            wire[base + 32:base + 44] = self.f_orientation.encode()
         else:
-            raise TypeError("expected Orientation for f_orientation")
+            wire[base + 32:base + 44] = self.f_orientation.encode()
         _WIRE_f.pack_into(wire, base + 44, self.f_length)
         _WIRE_f.pack_into(wire, base + 48, self.f_width)
         _WIRE_f.pack_into(wire, base + 52, self.f_height)
@@ -3138,10 +3082,8 @@ class MinefieldLaneMarkerStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
-        elif isinstance(self.f_segment_parameters, LinearSegmentStruct):
-            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         else:
-            raise TypeError("expected LinearSegmentStruct for f_segment_parameters")
+            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, base + 66, self.f_visible_side)
 
     @classmethod
@@ -3186,40 +3128,28 @@ class RectVol2GeomRecStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_corner_location) is Location:
             self.f_corner_location._pack_into(wire, base + 0)
-        elif isinstance(self.f_corner_location, Location):
-            wire[base + 0:base + 24] = self.f_corner_location.encode()
         else:
-            raise TypeError("expected Location for f_corner_location")
+            wire[base + 0:base + 24] = self.f_corner_location.encode()
         if type(self.f_dimensions) is Dimension:
             self.f_dimensions._pack_into(wire, base + 24)
-        elif isinstance(self.f_dimensions, Dimension):
-            wire[base + 24:base + 36] = self.f_dimensions.encode()
         else:
-            raise TypeError("expected Dimension for f_dimensions")
+            wire[base + 24:base + 36] = self.f_dimensions.encode()
         if type(self.f_dimensions_rate) is DimensionRateStruct:
             self.f_dimensions_rate._pack_into(wire, base + 36)
-        elif isinstance(self.f_dimensions_rate, DimensionRateStruct):
-            wire[base + 36:base + 48] = self.f_dimensions_rate.encode()
         else:
-            raise TypeError("expected DimensionRateStruct for f_dimensions_rate")
+            wire[base + 36:base + 48] = self.f_dimensions_rate.encode()
         if type(self.f_orientation) is Orientation:
             self.f_orientation._pack_into(wire, base + 48)
-        elif isinstance(self.f_orientation, Orientation):
-            wire[base + 48:base + 60] = self.f_orientation.encode()
         else:
-            raise TypeError("expected Orientation for f_orientation")
+            wire[base + 48:base + 60] = self.f_orientation.encode()
         if type(self.f_velocity) is VelocityVector:
             self.f_velocity._pack_into(wire, base + 60)
-        elif isinstance(self.f_velocity, VelocityVector):
-            wire[base + 60:base + 72] = self.f_velocity.encode()
         else:
-            raise TypeError("expected VelocityVector for f_velocity")
+            wire[base + 60:base + 72] = self.f_velocity.encode()
         if type(self.f_angular_velocity) is AngularVelocityVector:
             self.f_angular_velocity._pack_into(wire, base + 72)
-        elif isinstance(self.f_angular_velocity, AngularVelocityVector):
-            wire[base + 72:base + 84] = self.f_angular_velocity.encode()
         else:
-            raise TypeError("expected AngularVelocityVector for f_angular_velocity")
+            wire[base + 72:base + 84] = self.f_angular_velocity.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'RectVol2GeomRecStruct':
@@ -3263,10 +3193,8 @@ class SpeedBumpStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
-        elif isinstance(self.f_segment_parameters, LinearSegmentStruct):
-            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         else:
-            raise TypeError("expected LinearSegmentStruct for f_segment_parameters")
+            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, base + 66, self.f_color)
         _WIRE_B.pack_into(wire, base + 67, self.f_contrast)
         _WIRE_B.pack_into(wire, base + 68, self.f_material)
@@ -3311,10 +3239,8 @@ class WireStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
-        elif isinstance(self.f_segment_parameters, LinearSegmentStruct):
-            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         else:
-            raise TypeError("expected LinearSegmentStruct for f_segment_parameters")
+            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, base + 66, self.f_color)
         _WIRE_B.pack_into(wire, base + 67, self.f_contrast)
         _WIRE_B.pack_into(wire, base + 68, self.f_is_buried)
@@ -3353,10 +3279,8 @@ class BreachStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
-        elif isinstance(self.f_segment_parameters, LinearSegmentStruct):
-            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         else:
-            raise TypeError("expected LinearSegmentStruct for f_segment_parameters")
+            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
 
     @classmethod
     def decode(cls, data: Buffer) -> 'BreachStruct':
@@ -3395,10 +3319,8 @@ class BreachableSegmentStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
-        elif isinstance(self.f_segment_parameters, LinearSegmentStruct):
-            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         else:
-            raise TypeError("expected LinearSegmentStruct for f_segment_parameters")
+            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, base + 66, self.f_breach_length)
         _WIRE_B.pack_into(wire, base + 67, self.f_breach_state)
         _WIRE_8B.pack_into(wire, base + 68, *self.f_segment_breached)
@@ -3443,10 +3365,8 @@ class ExhaustSmokeStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
-        elif isinstance(self.f_segment_parameters, LinearSegmentStruct):
-            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         else:
-            raise TypeError("expected LinearSegmentStruct for f_segment_parameters")
+            wire[base + 0:base + 66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, base + 66, self.f_opacity_percent)
         _WIRE_B.pack_into(wire, base + 67, self.f_smoke_is_attached)
         _WIRE_B.pack_into(wire, base + 68, self.f_chemical_type)

@@ -195,10 +195,8 @@ def generate(archive, flat_records, child, snake, *, notes=None):
             direct.extend([
                 f"        if type(self.{name}) is {n}:",
                 f"            self.{name}._pack_into(wire, offset + {offset})",
-                f"        elif isinstance(self.{name}, {n}):",
-                f"            wire[offset + {offset}:offset + {end}] = self.{name}.encode()",
                 "        else:",
-                f'            raise TypeError("expected {n} for {name}")',
+                f"            wire[offset + {offset}:offset + {end}] = self.{name}.encode()",
             ])
         if not names:
             raise ValueError(f"{symbol}: empty record")

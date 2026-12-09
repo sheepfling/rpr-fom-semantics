@@ -54,7 +54,7 @@ class EncodeIntoTests(TestCase):
         with self.assertRaises(ValueError):
             value.encode()
         target = bytearray(b"!" * value.wire_size)
-        with self.assertRaisesRegex(TypeError, "expected Location for corner_location"):
+        with self.assertRaises(ValueError):
             value.encode_into(target)
         self.assertEqual(target, b"!" * value.wire_size)
 
@@ -114,3 +114,16 @@ class EncodeIntoTests(TestCase):
         with self.assertRaises(ValueError):
             value.encode_into(target, 1)
         self.assertEqual(target, b"!" * (value.wire_size + 2))
+
+    def test_nested_adapter_remains_supported(self) -> None:
+        class LocationAdapter:
+            def encode(self) -> bytes:
+                return Location(1.0, 2.0, 3.0).encode()
+
+        value = RectVol1GeomRec(
+            cast(Location, LocationAdapter()), Dimension(4.0, 5.0, 6.0),
+            Orientation(0.0, 0.5, 1.0),
+        )
+        target = bytearray(value.wire_size)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+        self.assertEqual(target, value.encode())
