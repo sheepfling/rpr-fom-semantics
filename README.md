@@ -391,9 +391,10 @@ Build a wheel, then run the wheel check on the resulting file:
 
 ```sh
 python -m pip wheel --no-deps --wheel-dir dist .
-python tools/check_wheel.py dist/<wheel-name>.whl
+python tools/check_wheel.py "dist/REPLACE_WITH_THE_BUILT_WHEEL.whl"
 ```
 
+Replace the last argument with the actual wheel path printed by the build.
 The check verifies the generated resources in the archive and installs the
 wheel into a clean temporary environment outside the checkout. It imports
 `rpr3` in isolated mode and exercises the installed catalogs and codecs.
