@@ -1,5 +1,7 @@
 #pragma once
 
+#include <rpr3/wire_sizes.h>
+
 #include <array>
 #include <bit>
 #include <cmath>
@@ -12,18 +14,24 @@
 namespace rpr3 {
 
 struct FederateIdentifier {
+    static constexpr std::size_t wire_size = RPR3_FEDERATE_IDENTIFIER_BYTES;
+
     std::uint16_t site_id;
     std::uint16_t application_id;
     friend bool operator==(const FederateIdentifier&, const FederateIdentifier&) = default;
 };
 
 struct EntityIdentifier {
+    static constexpr std::size_t wire_size = RPR3_ENTITY_IDENTIFIER_BYTES;
+
     FederateIdentifier federate;
     std::uint16_t entity_number;
     friend bool operator==(const EntityIdentifier&, const EntityIdentifier&) = default;
 };
 
 struct EntityType {
+    static constexpr std::size_t wire_size = RPR3_ENTITY_TYPE_BYTES;
+
     std::uint8_t kind;
     std::uint8_t domain;
     std::uint16_t country_code;
@@ -36,6 +44,8 @@ struct EntityType {
 
 // In meters. Reference system comes from the enclosing FOM field/use.
 struct Location {
+    static constexpr std::size_t wire_size = RPR3_LOCATION_BYTES;
+
     double x_m;
     double y_m;
     double z_m;
@@ -44,6 +54,8 @@ struct Location {
 
 // RPR Z/Y/X Euler angles in radians. No coordinate conversion or normalization.
 struct Orientation {
+    static constexpr std::size_t wire_size = RPR3_ORIENTATION_BYTES;
+
     float psi_rad;
     float theta_rad;
     float phi_rad;
@@ -75,8 +87,8 @@ constexpr UInt get(std::span<const std::byte> in, std::size_t pos) noexcept {
 
 // These codecs handle complete standalone attribute/record buffers, not
 // fields at arbitrary byte offsets within enclosing HLA encodings.
-[[nodiscard]] constexpr std::array<std::byte, 6> encode(const EntityIdentifier& value) noexcept {
-    std::array<std::byte, 6> out{};
+[[nodiscard]] constexpr std::array<std::byte, EntityIdentifier::wire_size> encode(const EntityIdentifier& value) noexcept {
+    std::array<std::byte, EntityIdentifier::wire_size> out{};
     detail::put(out, 0, value.federate.site_id);
     detail::put(out, 2, value.federate.application_id);
     detail::put(out, 4, value.entity_number);
@@ -85,7 +97,7 @@ constexpr UInt get(std::span<const std::byte> in, std::size_t pos) noexcept {
 
 [[nodiscard]] constexpr std::expected<EntityIdentifier, DecodeError>
 decode_entity_identifier(const std::span<const std::byte> in) noexcept {
-    if (in.size() != 6) {
+    if (in.size() != EntityIdentifier::wire_size) {
         return std::unexpected{DecodeError::wrong_size};
     }
     return EntityIdentifier{
@@ -97,8 +109,8 @@ decode_entity_identifier(const std::span<const std::byte> in) noexcept {
     };
 }
 
-[[nodiscard]] constexpr std::array<std::byte, 8> encode(const EntityType& value) noexcept {
-    std::array<std::byte, 8> out{
+[[nodiscard]] constexpr std::array<std::byte, EntityType::wire_size> encode(const EntityType& value) noexcept {
+    std::array<std::byte, EntityType::wire_size> out{
         static_cast<std::byte>(value.kind),
         static_cast<std::byte>(value.domain),
         std::byte{},
@@ -114,7 +126,7 @@ decode_entity_identifier(const std::span<const std::byte> in) noexcept {
 
 [[nodiscard]] constexpr std::expected<EntityType, DecodeError>
 decode_entity_type(const std::span<const std::byte> in) noexcept {
-    if (in.size() != 8) {
+    if (in.size() != EntityType::wire_size) {
         return std::unexpected{DecodeError::wrong_size};
     }
     return EntityType{
@@ -130,8 +142,8 @@ decode_entity_type(const std::span<const std::byte> in) noexcept {
 
 static_assert(sizeof(double) == 8 && std::numeric_limits<double>::is_iec559);
 
-[[nodiscard]] constexpr std::array<std::byte, 24> encode(const Location& value) noexcept {
-    std::array<std::byte, 24> out{};
+[[nodiscard]] constexpr std::array<std::byte, Location::wire_size> encode(const Location& value) noexcept {
+    std::array<std::byte, Location::wire_size> out{};
     detail::put(out, 0, std::bit_cast<std::uint64_t>(value.x_m));
     detail::put(out, 8, std::bit_cast<std::uint64_t>(value.y_m));
     detail::put(out, 16, std::bit_cast<std::uint64_t>(value.z_m));
@@ -140,7 +152,7 @@ static_assert(sizeof(double) == 8 && std::numeric_limits<double>::is_iec559);
 
 [[nodiscard]] constexpr std::expected<Location, DecodeError>
 decode_location(const std::span<const std::byte> in) noexcept {
-    if (in.size() != 24) {
+    if (in.size() != Location::wire_size) {
         return std::unexpected{DecodeError::wrong_size};
     }
     return Location{
@@ -157,8 +169,8 @@ decode_location(const std::span<const std::byte> in) noexcept {
 
 static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
 
-[[nodiscard]] constexpr std::array<std::byte, 12> encode(const Orientation& value) noexcept {
-    std::array<std::byte, 12> out{};
+[[nodiscard]] constexpr std::array<std::byte, Orientation::wire_size> encode(const Orientation& value) noexcept {
+    std::array<std::byte, Orientation::wire_size> out{};
     detail::put(out, 0, std::bit_cast<std::uint32_t>(value.psi_rad));
     detail::put(out, 4, std::bit_cast<std::uint32_t>(value.theta_rad));
     detail::put(out, 8, std::bit_cast<std::uint32_t>(value.phi_rad));
@@ -167,7 +179,7 @@ static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
 
 [[nodiscard]] constexpr std::expected<Orientation, DecodeError>
 decode_orientation(const std::span<const std::byte> in) noexcept {
-    if (in.size() != 12) {
+    if (in.size() != Orientation::wire_size) {
         return std::unexpected{DecodeError::wrong_size};
     }
     return Orientation{

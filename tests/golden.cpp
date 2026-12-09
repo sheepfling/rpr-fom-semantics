@@ -8,6 +8,13 @@
 #include <string>
 #include <vector>
 
+static_assert(rpr3::FederateIdentifier::wire_size == 4);
+static_assert(rpr3::EntityIdentifier::wire_size == 6);
+static_assert(rpr3::EntityType::wire_size == 8);
+static_assert(rpr3::Location::wire_size == 24);
+static_assert(rpr3::Orientation::wire_size == 12);
+static_assert(rpr3::encode(rpr3::Location{}).size() == rpr3::Location::wire_size);
+
 int main(int argc, char** argv) {
     if (argc != 2) {
         return 1;

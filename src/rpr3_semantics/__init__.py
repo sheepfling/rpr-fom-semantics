@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from math import isfinite
 from struct import Struct
+from typing import ClassVar
 
 __all__ = [
     "DecodeError",
@@ -32,6 +33,7 @@ def _require_size(value: bytes, record: Struct) -> None:
         raise DecodeError("wrong_size")
 
 
+_FEDERATE_ID = Struct(">HH")
 _ID = Struct(">HHH")
 _TYPE = Struct(">BBHBBBB")
 _LOCATION = Struct(">ddd")
@@ -39,6 +41,8 @@ _LOCATION = Struct(">ddd")
 
 @dataclass(frozen=True, slots=True)
 class FederateIdentifier:
+    wire_size: ClassVar[int] = _FEDERATE_ID.size
+
     site_id: int
     application_id: int
 
@@ -49,6 +53,8 @@ class FederateIdentifier:
 
 @dataclass(frozen=True, slots=True)
 class EntityIdentifier:
+    wire_size: ClassVar[int] = _ID.size
+
     federate: FederateIdentifier
     entity_number: int
 
@@ -69,6 +75,8 @@ class EntityIdentifier:
 
 @dataclass(frozen=True, slots=True)
 class EntityType:
+    wire_size: ClassVar[int] = _TYPE.size
+
     kind: int
     domain: int
     country_code: int
@@ -103,6 +111,8 @@ class EntityType:
 class Location:
     """Cartesian meters; the enclosing attribute/use declares the reference system."""
 
+    wire_size: ClassVar[int] = _LOCATION.size
+
     x_m: float
     y_m: float
     z_m: float
@@ -127,6 +137,8 @@ _ORIENTATION = Struct(">fff")
 @dataclass(frozen=True, slots=True)
 class Orientation:
     """RPR Z/Y/X Euler angles in radians; rounds once to the binary32 field type."""
+
+    wire_size: ClassVar[int] = _ORIENTATION.size
 
     psi_rad: float
     theta_rad: float

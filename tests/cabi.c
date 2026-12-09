@@ -2,6 +2,12 @@
 #include <string.h>
 #include <math.h>
 
+_Static_assert(RPR3_FEDERATE_IDENTIFIER_BYTES == 4, "federate identifier wire size");
+_Static_assert(RPR3_ENTITY_IDENTIFIER_BYTES == 6, "entity identifier wire size");
+_Static_assert(RPR3_ENTITY_TYPE_BYTES == 8, "entity type wire size");
+_Static_assert(RPR3_LOCATION_BYTES == 24, "location wire size");
+_Static_assert(RPR3_ORIENTATION_BYTES == 12, "orientation wire size");
+
 int main(void) {
     const rpr3_entity_identifier id = {{1, 2}, 3};
     const uint8_t expected_id[] = {0, 1, 0, 2, 0, 3};

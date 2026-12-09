@@ -1,6 +1,8 @@
 #ifndef RPR3_CABI_H
 #define RPR3_CABI_H
 
+#include <rpr3/wire_sizes.h>
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -59,10 +61,6 @@ enum {
     /* Reserved legacy status codes; wire codecs do not emit them. */
     RPR3_NONFINITE_LOCATION = 3,
     RPR3_NONFINITE_ORIENTATION = 4,
-    RPR3_ENTITY_IDENTIFIER_BYTES = 6,
-    RPR3_ENTITY_TYPE_BYTES = 8,
-    RPR3_LOCATION_BYTES = 24,
-    RPR3_ORIENTATION_BYTES = 12,
 };
 
 /* Sizes are exact wire sizes. Caller owns storage. Failure preserves output. */

@@ -65,6 +65,14 @@ return fixed-size byte arrays directly and are `noexcept`. Decoding a
 variable-size buffer still reports a wrong length; the C ABI also checks
 for null arguments.
 
+Use `rpr3::Location::wire_size` (C++), `Location.wire_size` (Python),
+or `RPR3_LOCATION_BYTES` from `<rpr3/wire_sizes.h>` (C) to size a buffer
+without constructing a record. All implemented records and the nested
+federate identifier expose their standalone wire width. These widths are
+not native `sizeof` values and exclude enclosing HLA alignment padding.
+Catalog-only types have no size API yet; variable-sized records will need
+a value-dependent encoded size rather than a constant.
+
 Location and orientation wire codecs do not impose a finite-only policy.
 Call `rpr3::is_finite(record)` in C++ or `record.is_finite()` in Python
 when an application needs meaningful finite geometry. Python orientation

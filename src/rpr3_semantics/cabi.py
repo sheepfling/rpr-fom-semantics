@@ -74,7 +74,7 @@ class COrientation(Structure):
 
 
 _Record = TypeVar("_Record", bound=Structure)
-_CASES: tuple[tuple[str, type[Structure], int], ...] = (
+_NATIVE_LAYOUTS: tuple[tuple[str, type[Structure], int], ...] = (
     ("entity_identifier", CEntityIdentifier, 6),
     ("entity_type", CEntityType, 8),
     ("location", CLocation, 24),
@@ -93,7 +93,7 @@ class CAbi:
 
     def __init__(self, library: Path) -> None:
         self._dll = CDLL(str(library.resolve(strict=True)))
-        for name, record, size in _CASES:
+        for name, record, size in _NATIVE_LAYOUTS:
             if sizeof(record) != size:
                 raise RuntimeError(f"unsupported native layout for {name}")
             encode = getattr(self._dll, f"rpr3_encode_{name}")
@@ -133,7 +133,9 @@ class CAbi:
                 value.federate.site_id, value.federate.application_id
             )
             return self._encode(
-                "entity_identifier", CEntityIdentifier(nested, value.entity_number), 6
+                "entity_identifier",
+                CEntityIdentifier(nested, value.entity_number),
+                EntityIdentifier.wire_size,
             )
         if isinstance(value, EntityType):
             raw = CEntityType(
@@ -145,28 +147,32 @@ class CAbi:
                 value.specific,
                 value.extra,
             )
-            return self._encode("entity_type", raw, 8)
+            return self._encode("entity_type", raw, EntityType.wire_size)
         if isinstance(value, Location):
             return self._encode(
-                "location", CLocation(value.x_m, value.y_m, value.z_m), 24
+                "location",
+                CLocation(value.x_m, value.y_m, value.z_m),
+                Location.wire_size,
             )
         if isinstance(value, Orientation):
             return self._encode(
                 "orientation",
                 COrientation(value.psi_rad, value.theta_rad, value.phi_rad),
-                12,
+                Orientation.wire_size,
             )
         raise TypeError(f"unsupported record: {type(value).__name__}")
 
     def decode_entity_identifier(self, data: bytes) -> EntityIdentifier:
-        raw = self._decode("entity_identifier", data, CEntityIdentifier, 6)
+        raw = self._decode(
+            "entity_identifier", data, CEntityIdentifier, EntityIdentifier.wire_size
+        )
         return EntityIdentifier(
             FederateIdentifier(raw.federate.site_id, raw.federate.application_id),
             raw.entity_number,
         )
 
     def decode_entity_type(self, data: bytes) -> EntityType:
-        raw = self._decode("entity_type", data, CEntityType, 8)
+        raw = self._decode("entity_type", data, CEntityType, EntityType.wire_size)
         return EntityType(
             raw.kind,
             raw.domain,
@@ -178,9 +184,9 @@ class CAbi:
         )
 
     def decode_location(self, data: bytes) -> Location:
-        raw = self._decode("location", data, CLocation, 24)
+        raw = self._decode("location", data, CLocation, Location.wire_size)
         return Location(raw.x_m, raw.y_m, raw.z_m)
 
     def decode_orientation(self, data: bytes) -> Orientation:
-        raw = self._decode("orientation", data, COrientation, 12)
+        raw = self._decode("orientation", data, COrientation, Orientation.wire_size)
         return Orientation(raw.psi_rad, raw.theta_rad, raw.phi_rad)

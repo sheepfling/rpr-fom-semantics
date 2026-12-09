@@ -12,6 +12,13 @@ from rpr3_semantics import (
 
 
 class GoldenRecords(TestCase):
+    def test_wire_sizes_without_instances(self) -> None:
+        self.assertEqual(FederateIdentifier.wire_size, 4)
+        self.assertEqual(EntityIdentifier.wire_size, 6)
+        self.assertEqual(EntityType.wire_size, 8)
+        self.assertEqual(Location.wire_size, 24)
+        self.assertEqual(Orientation.wire_size, 12)
+
     def test_shared_wire_values(self) -> None:
         vectors = (
             Path(__file__)
@@ -49,7 +56,12 @@ class GoldenRecords(TestCase):
         self.assertEqual(len(vectors), 8)
 
     def test_invalid_record_lengths(self) -> None:
-        for cls, size in [(EntityIdentifier, 6), (EntityType, 8), (Location, 24), (Orientation, 12)]:
+        for cls, size in [
+            (EntityIdentifier, 6),
+            (EntityType, 8),
+            (Location, 24),
+            (Orientation, 12),
+        ]:
             for length in [0, size - 1, size + 1]:
                 with (
                     self.subTest(cls=cls, length=length),
