@@ -29,7 +29,9 @@ int main(int argc, char* argv[]) {
             std::vector<std::byte> bytes(hex.size() / 2);
             for (std::size_t i = 0; i < bytes.size(); ++i)
                 bytes[i] = static_cast<std::byte>((nibble(hex[i * 2]) << 4) | nibble(hex[i * 2 + 1]));
-            const auto decoded = decode(key, bytes, 1'000'000, profile);
+            const auto decoded = decode(key, bytes);
+            if (!supports(key) || decoded != decode(key, bytes, 1'000'000, profile)
+                || !decoded || encode(key, *decoded) != bytes) return 18;
             if (!decoded || encode(key, *decoded, 1'000'000, profile) != bytes) {
                 std::cerr << "Round trip failed: " << key << '\n';
                 return 4;
@@ -37,7 +39,7 @@ int main(int argc, char* argv[]) {
             bytes.push_back(std::byte{});
             const auto trailing = decode(key, bytes, 1'000'000, profile);
             if (trailing || trailing.error() != Error::wrong_size) return 5;
-            if (input == 2 && supports(key)) return 12;
+            if (input == 2 && supports(key, Profile::strict_hla)) return 12;
         }
         if (count != (input == 1 ? 756 : 111)) return 6;
     }
@@ -70,7 +72,7 @@ int main(int argc, char* argv[]) {
     if (!opaque || *opaque != Value{Value::Sequence{
             Value{std::uint64_t{0x28}}, Value{Value::Opaque{std::byte{0xf1}, std::byte{0x22}}},
         }}) return 13;
-    if (decode(extension, frame, 3).error() != Error::unsupported) return 14;
+    if (decode(extension, frame, 3, Profile::strict_hla).error() != Error::unsupported) return 14;
     constexpr auto environment = "variant_record:EnvironmentRecVariantStruct";
     std::array<std::byte, 32> point{};
     point[1] = std::byte{0x0a};  // Point_Record_1

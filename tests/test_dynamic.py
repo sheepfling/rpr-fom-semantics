@@ -13,7 +13,8 @@ class DynamicTests(TestCase):
             if e.kind
             in {"basic", "simple", "enum", "array", "fixed_record", "variant_record"}
         }
-        coverage = set(dynamic.supported_keys()) & metadata.keys()
+        strict = dynamic.Profile.STRICT_HLA
+        coverage = set(dynamic.supported_keys(strict)) & metadata.keys()
         self.assertEqual(len(coverage), 674)
         blocked = (
             (root.parent / "docs" / "dynamic-profile-required.csv")
@@ -31,6 +32,12 @@ class DynamicTests(TestCase):
                 wire = b"" if hex_wire == "-" else bytes.fromhex(hex_wire)
                 self.assertEqual(
                     dynamic.encode(key, dynamic.decode(key, memoryview(wire))), wire
+                )
+                self.assertEqual(
+                    dynamic.encode(
+                        key, dynamic.decode(key, wire, profile=strict), profile=strict
+                    ),
+                    wire,
                 )
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):
                     dynamic.decode(key, wire + b"\0")
@@ -61,11 +68,13 @@ class DynamicTests(TestCase):
         with self.assertRaisesRegex(DecodeError, "count_out_of_range"):
             dynamic.decode(key, bytes.fromhex("0000000212345678ffffffff"))
 
-    def test_unverified_rpr_extensions_fail_closed(self) -> None:
+    def test_strict_hla_rejects_rpr_extensions(self) -> None:
         key = "variant_record:EnvironmentRecVariantStruct"
-        self.assertNotIn(key, dynamic.supported_keys())
+        strict = dynamic.Profile.STRICT_HLA
+        self.assertNotIn(key, dynamic.supported_keys(strict))
+        self.assertIn(key, dynamic.supported_keys())
         with self.assertRaisesRegex(DecodeError, "unsupported"):
-            dynamic.decode(key, b"")
+            dynamic.decode(key, b"", profile=strict)
 
     def test_signed_logical_time_limits(self) -> None:
         key = "fixed_record:RPRUserDefinedTag"
@@ -74,8 +83,8 @@ class DynamicTests(TestCase):
             self.assertEqual(dynamic.decode(key, wire), (t, 1))
             self.assertEqual(dynamic.encode(key, (t, 1)), wire)
 
-    def test_explicit_profile_covers_every_remaining_catalog_key(self) -> None:
-        profile = dynamic.Profile.RPR_3_0
+    def test_default_profile_covers_every_remaining_catalog_key(self) -> None:
+        strict = dynamic.Profile.STRICT_HLA
         root = Path(__file__).resolve().parent
         expected = {
             item.key
@@ -84,7 +93,7 @@ class DynamicTests(TestCase):
             in {"basic", "simple", "enum", "array", "fixed_record", "variant_record"}
         }
         self.assertEqual(len(expected), 710)
-        self.assertLessEqual(expected, set(dynamic.supported_keys(profile)))
+        self.assertLessEqual(expected, set(dynamic.supported_keys()))
         seen = set()
         vectors = (root / "rpr_extended_vectors.tsv").read_text().splitlines()
         self.assertEqual(len(vectors), 111)
@@ -93,16 +102,16 @@ class DynamicTests(TestCase):
             seen.add(key)
             with self.subTest(key=key, wire=hex_data):
                 wire = b"" if hex_data == "-" else bytes.fromhex(hex_data)
-                value = dynamic.decode(key, memoryview(wire), profile=profile)
-                self.assertEqual(dynamic.encode(key, value, profile=profile), wire)
+                value = dynamic.decode(key, memoryview(wire))
+                self.assertEqual(dynamic.encode(key, value), wire)
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):
-                    dynamic.decode(key, wire + b"\0", profile=profile)
+                    dynamic.decode(key, wire + b"\0")
                 for cut in range(len(wire)):
                     with self.assertRaises(DecodeError):
-                        dynamic.decode(key, memoryview(wire)[:cut], profile=profile)
+                        dynamic.decode(key, memoryview(wire)[:cut])
                 with self.assertRaisesRegex(DecodeError, "unsupported"):
-                    dynamic.decode(key, wire)
-        self.assertEqual(seen, expected - set(dynamic.supported_keys()))
+                    dynamic.decode(key, wire, profile=strict)
+        self.assertEqual(seen, expected - set(dynamic.supported_keys(strict)))
         self.assertEqual(len(seen), 36)
 
     def test_grim_point_and_line_length_examples(self) -> None:

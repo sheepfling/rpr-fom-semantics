@@ -186,7 +186,7 @@ class CatalogCAbi:
         key: str,
         data: Buffer,
         *,
-        profile: dynamic.Profile = dynamic.Profile.STRICT_HLA,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> dynamic.Value:
         name = key.encode("utf-8")
         kind = _Type(name, len(name))
@@ -230,7 +230,7 @@ class CatalogCAbi:
         key: str,
         value: dynamic.Value,
         *,
-        profile: dynamic.Profile = dynamic.Profile.STRICT_HLA,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> bytes:
         mode = _profile(profile)
         if not dynamic._supported(key, profile):

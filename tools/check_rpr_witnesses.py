@@ -1,4 +1,4 @@
-"""Compare independently supplied RPR framing witnesses against the opt-in profile."""
+"""Compare independently supplied RPR framing witnesses against the RPR 3.0 profile."""
 
 from __future__ import annotations
 

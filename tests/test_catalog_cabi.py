@@ -50,22 +50,22 @@ class CatalogAbiTests(TestCase):
                 wire = b"" if hex_bytes == "-" else bytes.fromhex(hex_bytes)
                 with self.subTest(key=key, fixture=n):
                     expected = dynamic.decode(key, wire, profile=profile)
-                    decoded = native.decode(
-                        key, memoryview(b"x" + wire)[1:], profile=profile
-                    )
+                    decoded = native.decode(key, memoryview(b"x" + wire)[1:])
                     self.assertEqual(decoded, expected)
-                    self.assertEqual(
-                        native.encode(key, expected, profile=profile), wire
-                    )
+                    self.assertEqual(native.encode(key, expected), wire)
                 keys.add(key)
                 n += 1
         self.assertEqual(n, 867)
         self.assertEqual(len(keys), 710)
 
-    def test_rejects_unspecified_profile_and_bad_buffers(self) -> None:
+    def test_rejects_strict_profile_extensions_and_bad_buffers(self) -> None:
         api = CatalogCAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
         with self.assertRaisesRegex(DecodeError, "unsupported"):
-            api.decode("variant_record:EnvironmentRecVariantStruct", b"")
+            api.decode(
+                "variant_record:EnvironmentRecVariantStruct",
+                b"",
+                profile=dynamic.Profile.STRICT_HLA,
+            )
         with self.assertRaisesRegex(DecodeError, "wrong_size"):
             api.decode("fixed_record:LocationStruct", bytes(25))
         self.assertEqual(api.encode("array:RPRnoData", ()), b"")

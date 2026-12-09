@@ -48,7 +48,7 @@ def _layouts() -> dict[str, _Layout]:
     return layouts
 
 
-def supported_keys(profile: Profile = Profile.STRICT_HLA) -> tuple[str, ...]:
+def supported_keys(profile: Profile = Profile.RPR_3_0) -> tuple[str, ...]:
     """Exact registry keys available under the selected wire profile."""
     return tuple(
         key
@@ -203,7 +203,7 @@ def decode(
     data: Buffer,
     *,
     node_limit: int = 1_000_000,
-    profile: Profile = Profile.STRICT_HLA,
+    profile: Profile = Profile.RPR_3_0,
 ) -> Value:
     """Decode one full value with no trailing bytes."""
     if not _supported(key, profile):
@@ -220,7 +220,7 @@ def encode(
     value: Value,
     *,
     node_limit: int = 1_000_000,
-    profile: Profile = Profile.STRICT_HLA,
+    profile: Profile = Profile.RPR_3_0,
 ) -> bytes:
     """Encode a value; records and arrays are ordered tuples."""
     if not _supported(key, profile):

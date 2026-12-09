@@ -297,14 +297,14 @@ private:
 } // namespace detail
 
 [[nodiscard]] constexpr bool supports(
-    std::string_view key, Profile profile = Profile::strict_hla) noexcept {
+    std::string_view key, Profile profile = Profile::rpr_3_0) noexcept {
     const auto* shape = detail::lookup(key);
     return shape && (!shape->requires_rpr || profile == Profile::rpr_3_0);
 }
 
 [[nodiscard]] inline std::expected<Value, Error> decode(
     std::string_view key, std::span<const std::byte> wire, std::size_t node_limit = 1'000'000,
-    Profile profile = Profile::strict_hla) {
+    Profile profile = Profile::rpr_3_0) {
     const auto* shape = detail::lookup(key);
     if (!shape || (shape->requires_rpr && profile != Profile::rpr_3_0))
         return std::unexpected{Error::unsupported};
@@ -316,7 +316,7 @@ private:
 
 [[nodiscard]] inline std::expected<std::vector<std::byte>, Error> encode(
     std::string_view key, const Value& value, std::size_t node_limit = 1'000'000,
-    Profile profile = Profile::strict_hla) {
+    Profile profile = Profile::rpr_3_0) {
     const auto* shape = detail::lookup(key);
     if (!shape || (shape->requires_rpr && profile != Profile::rpr_3_0))
         return std::unexpected{Error::unsupported};

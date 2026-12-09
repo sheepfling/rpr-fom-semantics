@@ -46,10 +46,10 @@ int main(void) {
     if (rpr3_catalog_decode(extension, RPR3_PROFILE_RPR_3_0, framed, sizeof framed,
         out, 5, opaque, 1, &nodes_needed, &bytes_needed) != RPR3_INSUFFICIENT_CAPACITY
         || opaque[0] != 0x77 || bytes_needed != 2 || nodes_needed != 3) return 9;
-    if (rpr3_catalog_decode(extension, RPR3_PROFILE_RPR_3_0, framed, sizeof framed,
+    if (rpr3_catalog_decode(extension, RPR3_PROFILE_DEFAULT, framed, sizeof framed,
         out, 5, opaque, 3, &nodes_needed, &bytes_needed) || opaque[2] != 0x77
         || opaque[0] != 0xf1 || opaque[1] != 0x22 || out[2].kind != RPR3_NODE_OPAQUE) return 10;
-    if (rpr3_catalog_encode(extension, RPR3_PROFILE_RPR_3_0, out, 3, opaque, 2,
+    if (rpr3_catalog_encode(extension, RPR3_PROFILE_DEFAULT, out, 3, opaque, 2,
         wire, sizeof wire, &wire_needed) || wire_needed != sizeof framed
         || memcmp(wire, framed, sizeof framed)) return 11;
     out[2].offset = 1;

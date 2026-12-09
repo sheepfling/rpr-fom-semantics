@@ -214,14 +214,17 @@ bytes. Byte-for-byte tests use canonical zero padding.
 
 ### RPR FOM 3.0 extended-variant profile
 
-The default still implements standard HLA framing only (674 Annex A
-datatypes). The remaining 36 declarations are listed in
-`docs/dynamic-profile-required.csv`. They work under the explicit
-`Profile.RPR_3_0` option in Python, `Profile::rpr_3_0` in C++, or
-`RPR3_PROFILE_RPR_3_0` (value 2) through the C ABI. The old draft's
-aligned-u32 profile is withdrawn. C ABI value 1 is rejected rather than
-silently assigning different byte semantics. Incoming bytes never select
-a profile.
+The default in Python and C++ follows Annex A for all 710 datatypes:
+standard HLA encodings where declared, and RPR 3.0 extensions where
+declared. The 674 standard types have identical wire bytes under both
+profiles. Opt out with `Profile.STRICT_HLA` (Python) or
+`Profile::strict_hla` (C++); this rejects the 36 declarations listed in
+`docs/dynamic-profile-required.csv`, including types that nest an extension.
+
+C calls always take an explicit selector: pass `RPR3_PROFILE_DEFAULT`
+(an alias for `RPR3_PROFILE_RPR_3_0`, value 2), or
+`RPR3_PROFILE_STRICT_HLA` (value 0) to opt out. Value 1, the withdrawn
+draft profile, remains invalid. Incoming bytes never select a profile.
 
 | Wire decision | Evidence |
 | --- | --- |
@@ -234,9 +237,8 @@ a profile.
 from rpr3 import dynamic
 
 key = "variant_record:EnvironmentRecVariantStruct"
-profile = dynamic.Profile.RPR_3_0
-wire = dynamic.encode(key, (655360, (1.0, 2.0, 3.0)), profile=profile)
-value = dynamic.decode(key, wire, profile=profile)
+wire = dynamic.encode(key, (655360, (1.0, 2.0, 3.0)))
+value = dynamic.decode(key, wire)
 ```
 
 Known alternatives must consume their entire declared payload; malformed
