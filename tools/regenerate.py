@@ -15,6 +15,7 @@ from zipfile import BadZipFile
 import audit_coverage
 import check_annex
 import generate_catalog
+import generate_catalog_cabi
 import generate_dynamic
 import generate_projection
 import generate_records
@@ -42,6 +43,7 @@ def render(source: Annex) -> dict[str, str]:
         | generate_static_records.artifacts(
             registry, scalars["src/rpr3_semantics/scalars.tsv"]
         )
+        | generate_catalog_cabi.artifacts(registry)
         | generate_dynamic.artifacts(
             registry, scalars["src/rpr3_semantics/scalars.tsv"]
         )

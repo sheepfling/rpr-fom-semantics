@@ -11,7 +11,7 @@ target_include_directories(rpr3_semantics INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-add_library(rpr3_cabi SHARED cpp/cabi.cpp cpp/cabi_records.cpp cpp/cabi_composite_records.cpp cpp/cabi_array_records.cpp)
+add_library(rpr3_cabi SHARED cpp/cabi.cpp cpp/cabi_records.cpp cpp/cabi_composite_records.cpp cpp/cabi_array_records.cpp cpp/catalog_cabi.cpp)
 add_library(rpr3::cabi ALIAS rpr3_cabi)
 set_target_properties(rpr3_cabi PROPERTIES EXPORT_NAME cabi CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 target_compile_definitions(rpr3_cabi PRIVATE RPR3_CABI_BUILD)
@@ -26,6 +26,10 @@ install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
   NAMESPACE rpr3:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics)
 
 if(BUILD_TESTING)
+  add_executable(rpr3_catalog_cabicheck tests/catalog_cabi.c)
+  target_compile_features(rpr3_catalog_cabicheck PRIVATE c_std_11)
+  target_link_libraries(rpr3_catalog_cabicheck PRIVATE rpr3::cabi)
+  add_test(NAME rpr3_catalog_cabicheck COMMAND rpr3_catalog_cabicheck)
   add_executable(rpr3_dynamic tests/dynamic.cpp)
   target_link_libraries(rpr3_dynamic PRIVATE rpr3::semantics)
   add_test(NAME rpr3_dynamic COMMAND rpr3_dynamic "${CMAKE_CURRENT_SOURCE_DIR}/tests/dynamic_vectors.tsv" "${CMAKE_CURRENT_SOURCE_DIR}/tests/rpr_extended_vectors.tsv")

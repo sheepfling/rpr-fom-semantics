@@ -242,6 +242,73 @@ nested framing are not yet qualified against an independent RPR encoder
 or capture. Keep default mode for unqualified data and select this profile
 only where the framing convention is known. No RTI behavior is provided.
 
+## Full catalog C ABI
+
+Include `<rpr3/catalog_cabi.h>` and link `rpr3::cabi`. The XML generator
+exports a named C descriptor such as `rpr3_type_fixed_record_LocationStruct`
+for each Annex A datatype and member-ordinal constants such as
+`rpr3_field_LocationStruct_X`. All 710 use `rpr3_catalog_encode` and
+`rpr3_catalog_decode`. They share a plain, caller-owned semantic value tree:
+typed scalar nodes, preorder sequence nodes, and an opaque byte arena. It
+is not the wire layout. Use zero capacities to obtain required sizes, then
+pass buffers. Capacity failures never partly fill the buffers.
+
+The existing field-specific C ABI structs and fast paths are unchanged.
+The catalog C ABI does not duplicate all record structures as separate
+field-specific C layouts. Python callers can pass semantic values through
+the same ABI, for example:
+
+```python
+from pathlib import Path
+from rpr3_semantics.catalog_cabi import CatalogCAbi
+
+native = CatalogCAbi(Path("/path/to/librpr3_cabi.dylib"))
+key = "fixed_record:LocationStruct"
+wire = native.encode(key, (1.0, 2.0, 3.0))
+assert native.decode(key, wire) == (1.0, 2.0, 3.0)
+```
+
+## Independent RPR framing qualification
+
+Qualification needs bytes from a separate RPR 3.0 encoder or a capture
+with known inputs, not self-round-trip fixtures. The minimum comparison
+covers a known 8- or 16-bit selector and a length-delimited extended value
+followed by a sibling. [SISO's Data Files](https://www.sisostandards.org/page/DataFiles)
+lists the informative 2025 Annex B; the site and community download were
+not accessible without authorization during qualification. The older
+2015 archive and the ordinary-variant example in GRIM §6.9.7 cannot qualify
+this profile.
+
+Supply a JSON bundle with `schema: "rpr-wire-witness-v1"` and a
+`vectors` array. Each item has `id`, `key`, `source` (encoder name and
+version or capture provenance), `expected` (ordered semantic inputs),
+and `wire_hex`. Represent opaque semantic bytes as
+`{"opaque_hex": "..."}`. For example, a **synthetic illustration** of
+the input format (not independent evidence):
+
+```json
+{
+  "schema": "rpr-wire-witness-v1",
+  "vectors": [{
+    "id": "synthetic-narrow",
+    "key": "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct",
+    "source": "handwritten test, not vendor verification",
+    "expected": [0, [2309737967, 66]],
+    "wire_hex": "000000000000000589abcdef42"
+  }]
+}
+```
+
+```sh
+PYTHONPATH=src python3 tools/check_rpr_witnesses.py /path/to/vendor-witness.json \
+  --library /path/to/librpr3_cabi.dylib
+```
+
+The check compares both semantics and exact bytes, and reports missing
+cases separately from mismatches. The tool does not verify source
+provenance or certify interoperation. The aligned RPR profile remains
+explicit and provisional until external evidence is available.
+
 ## Regenerate everything
 
 The XML generator also emits standalone scalar wire codecs for all Annex A
