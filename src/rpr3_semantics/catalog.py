@@ -1,0 +1,43 @@
+"""Immutable exact-name lookup for the pinned RPR FOM declarations."""
+
+from dataclasses import dataclass
+from functools import cache
+from importlib.resources import files
+
+
+@dataclass(frozen=True, slots=True)
+class Symbol:
+    key: str
+    modules: tuple[str, ...]
+    detail: str | None
+    codec: str | None
+
+
+@cache
+def _index() -> dict[str, Symbol]:
+    result: dict[str, Symbol] = {}
+    for row in (
+        files("rpr3_semantics")
+        .joinpath("catalog.tsv")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ):
+        key, modules, detail, codec = row.split("\t")
+        result[key] = Symbol(
+            key,
+            tuple(modules.split(",")),
+            None if detail == "-" else detail,
+            None if codec == "-" else codec,
+        )
+    return result
+
+
+@cache
+def symbols() -> tuple[Symbol, ...]:
+    """Return the catalog in stable lexicographic key order."""
+    return tuple(_index().values())
+
+
+def lookup(key: str) -> Symbol | None:
+    """Exact match only: no case-folding, fuzzy search, or aliases."""
+    return _index().get(key)

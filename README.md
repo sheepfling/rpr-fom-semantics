@@ -76,3 +76,51 @@ The next useful layer is a noncombat object snapshot facade: scoped
 identity and typed optional attributes, with explicit reference frames and
 per-attribute validity. It should preserve omission rather than filling
 a zero, and keep any future gateway or RTI adapter separate.
+
+## Declaration catalog and symbolic names
+
+The generated registry has **1,238 exact keys** from the pinned Annex A.
+It indexes all 15 modules and **710 datatype declarations**, including
+141 fixed and 19 variant records, plus 95 object class names and
+100 interaction class names. Repeated class paths retain all contributing
+modules; that is not a claim that a module owns the class.
+
+The catalog is an inventory, not a compiler for the FOM. It includes
+member-to-type lookups for a selected neutral record and attribute
+profile and numeric literals for the country and dead-reckoning
+enumerations. Other declarations are name-only: no interaction parameter
+bindings, schemas for sensitive behaviors, or motion algorithms are
+generated. Only the three existing standalone codecs are marked
+`standalone`; a catalog hit does not mean it can be decoded or published.
+
+~~~python
+from rpr3_semantics.catalog import lookup
+
+record = lookup("fixed_record:LocationStruct")
+assert record is not None and record.codec == "standalone"
+member = lookup("field:LocationStruct.X")
+assert member is not None and member.detail == "MeterFloat64"
+assert lookup("fixed_record:locationstruct") is None
+~~~
+
+~~~cpp
+#include <rpr3/catalog.hpp>
+
+static_assert(rpr3::catalog::lookup("fixed_record:LocationStruct")->codec == "standalone");
+~~~
+
+Use fully qualified, case-sensitive keys. The prefix distinguishes module,
+object class, interaction class, datatype kind, field, attribute, and
+enumerator. Runtime lookup does not load XML and does not accept a bare
+name by guessing its kind. The catalogue stores the exact enum value
+spelling where included, not an assumed ordinal.
+
+Verify canonical generation against the supplied original archive:
+
+~~~sh
+python3 tools/generate_catalog.py /path/to/annex-a.zip --check
+~~~
+
+Both packaged languages consume the same generated rows. The suite
+checks all keys, requires sorted uniqueness, compares the C++ rows
+with the packaged Python data, and rejects spelling mismatches.
