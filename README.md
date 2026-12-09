@@ -530,7 +530,7 @@ with the packaged Python data, and rejects spelling mismatches.
 ## Passing actual records across the C ABI
 
 The installed shared library exports the C interface in
-[include/rpr3/cabi.h](include/rpr3/cabi.h). Consumers see ordinary C
+[`<rpr3/cabi.h>`](include/rpr3/cabi.h). Consumers see ordinary C
 structs and fixed-width status codes, not C++ classes, templates,
 exceptions or pointers to library-owned memory. Each function uses
 caller-owned record and byte buffers; output is unchanged on failure.
@@ -539,9 +539,9 @@ separate big-endian codec defines bytes and deliberately does not depend
 on host layout.
 
 C gets its own compilation and linking test. Python's optional ctypes
-bridge mirrors the C records (CFederateIdentifier, CEntityIdentifier,
-CEntityType, CLocation, COrientation), passes pointers, and returns the typed Python
-domain objects. No native library is loaded merely by importing the
+bridge mirrors the C records (`CFederateIdentifier`, `CEntityIdentifier`,
+`CEntityType`, `CLocation`, `COrientation`), passes pointers, and returns
+typed Python objects. No native library is loaded merely by importing the
 package. Build/install the shared library for the target OS and supply
 its path explicitly:
 
@@ -557,7 +557,7 @@ assert abi.decode_entity_identifier(encoded) == value
 assert encoded == value.encode()
 ~~~
 
-Installed CMake clients link rpr3::cabi. A pure Python installation can
+Installed CMake clients link `rpr3::cabi`. A pure Python installation can
 use the semantic records and byte codecs with no dependency on the
 shared library; the wheel does not bundle native binaries. These are a
 subset of the typed fast paths. For all 710 datatypes, use the
@@ -604,8 +604,8 @@ Reproduce the audit with
 
 ## Named keys in application code
 
-The generated C++ header rpr3/keys.hpp and Python module
-rpr3.keys expose the exact qualified object and interaction
+The generated C++ header `<rpr3/keys.hpp>` and Python module
+`rpr3.keys` expose the exact qualified object and interaction
 class names. Python's values are string enums; C++ values are constexpr
 string views. They hold names, not handles. The same interface exposes
 named keys for the currently detailed attribute profile.
