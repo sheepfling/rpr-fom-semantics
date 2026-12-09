@@ -10,7 +10,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from annex_source import Annex, opened
-from generate_catalog import CODECS, KINDS
+from generate_catalog import KINDS, codec_status
 
 # References seen in the pinned Annex A, whose declarations belong to HLA.
 EXTERNAL = frozenset(
@@ -148,7 +148,7 @@ def load(annex: Annex | Path) -> list[Entry]:
                     datatype=as_type(reference),
                     encoding=cell(entry, "encoding"),
                     cardinality=cell(entry, "cardinality"),
-                    codec="standalone" if name in CODECS else "",
+                    codec=codec_status(key.partition(":")[0], name),
                 )
             )
             if key.startswith("variant_record:"):

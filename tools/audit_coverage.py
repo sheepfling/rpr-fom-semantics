@@ -10,7 +10,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from annex_source import Annex, opened
-from generate_catalog import CODECS, KINDS, NEUTRAL_RECORDS
+from generate_catalog import KINDS, NEUTRAL_RECORDS, codec_status
 
 RECORD_KINDS = {"fixed_record", "variant_record"}
 
@@ -34,13 +34,14 @@ def audit(source: Annex | Path) -> dict[str, str]:
             kind = KINDS[entry.tag.split("}")[-1]]
             name = cell(entry, "name")
             counts[kind] += 1
-            # Count coverage for all definitions. Only selected neutral
-            # records receive detailed member mappings elsewhere.
             member_count = len(entry.findall("{*}field")) + len(
                 entry.findall("{*}alternative")
             )
             counts["record_members"] += member_count
-            if name in CODECS:
+            codec = codec_status(kind, name)
+            if codec == "scalar":
+                disposition = "cpp_python_scalar"
+            elif codec == "standalone":
                 disposition = "cpp_python_cabi"
             elif kind in RECORD_KINDS and name in NEUTRAL_RECORDS:
                 disposition = "member_names"

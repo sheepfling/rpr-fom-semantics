@@ -25,9 +25,15 @@ class CoverageTests(TestCase):
         self.assertEqual(
             Counter(row["disposition"] for row in rows)["cpp_python_cabi"], 26
         )
+        self.assertEqual(
+            Counter(row["disposition"] for row in rows)["cpp_python_scalar"], 481
+        )
         for key, row in zip(keys, rows, strict=True):
             value = lookup(key)
             assert value is not None
             self.assertEqual(
-                value.codec == "standalone", row["disposition"] == "cpp_python_cabi"
+                value.codec,
+                {"cpp_python_cabi": "standalone", "cpp_python_scalar": "scalar"}.get(
+                    row["disposition"]
+                ),
             )

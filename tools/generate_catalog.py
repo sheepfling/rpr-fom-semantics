@@ -23,6 +23,7 @@ KINDS = {
     "fixedRecordData": "fixed_record",
     "variantRecordData": "variant_record",
 }
+SCALAR_KINDS = frozenset({"basic", "simple", "enum"})
 NEUTRAL_RECORDS = {
     *RECORDS,
     "OrientationStruct",
@@ -42,6 +43,12 @@ CODECS = {
 }
 NEUTRAL_ATTRIBUTES = {"EntityType", "EntityIdentifier", "Spatial"}
 Row = tuple[str, str, str, str]  # key, defining module, data type or literal, codec
+
+
+def codec_status(kind: str, name: str) -> str:
+    if kind in SCALAR_KINDS:
+        return "scalar"
+    return "standalone" if name in CODECS else ""
 
 
 def _value(element: ET.Element, name: str) -> str:
@@ -96,7 +103,7 @@ def rows(annex: Annex | Path) -> tuple[list[Row], int]:
                 for node in group:
                     kind = KINDS[node.tag.split("}")[-1]]
                     name = _value(node, "name")
-                    codec = "standalone" if name in CODECS else ""
+                    codec = codec_status(kind, name)
                     add((f"{kind}:{name}", module, "", codec))
                     if kind == "fixed_record" and name in NEUTRAL_RECORDS:
                         for field in node.findall("{*}field"):

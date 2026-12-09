@@ -653,10 +653,10 @@ attribute:HLAobjectRoot.Minefield.MinefieldType	MinefieldType	RPR-Minefield_v3.0
 attribute:HLAobjectRoot.Minefield.PerimeterPointCoordinates	PerimeterPointCoordinates	RPR-Minefield_v3.0	object_class:HLAobjectRoot.Minefield	array:PerimeterPointStructArray						10
 attribute:HLAobjectRoot.Minefield.ProtocolMode	ProtocolMode	RPR-Minefield_v3.0	object_class:HLAobjectRoot.Minefield	enum:MinefieldStateProtocolModeEnum8						11
 attribute:HLAobjectRoot.Minefield.State	State	RPR-Minefield_v3.0	object_class:HLAobjectRoot.Minefield	enum:MinefieldAppearanceStateEnum8						12
-basic:RPRunsignedInteger16BE	RPRunsignedInteger16BE	RPR-Foundation_v3.0					16-bit unsigned integer.			0
-basic:RPRunsignedInteger32BE	RPRunsignedInteger32BE	RPR-Foundation_v3.0					32-bit unsigned integer.			0
-basic:RPRunsignedInteger64BE	RPRunsignedInteger64BE	RPR-Foundation_v3.0					64-bit unsigned integer.			0
-basic:RPRunsignedInteger8BE	RPRunsignedInteger8BE	RPR-Foundation_v3.0					8-bit unsigned integer.			0
+basic:RPRunsignedInteger16BE	RPRunsignedInteger16BE	RPR-Foundation_v3.0					16-bit unsigned integer.		scalar	0
+basic:RPRunsignedInteger32BE	RPRunsignedInteger32BE	RPR-Foundation_v3.0					32-bit unsigned integer.		scalar	0
+basic:RPRunsignedInteger64BE	RPRunsignedInteger64BE	RPR-Foundation_v3.0					64-bit unsigned integer.		scalar	0
+basic:RPRunsignedInteger8BE	RPRunsignedInteger8BE	RPR-Foundation_v3.0					8-bit unsigned integer.		scalar	0
 discriminant:AntennaPatternVariantStruct.AntennaPatternType	AntennaPatternType	RPR-Communication_v3.0	variant_record:AntennaPatternVariantStruct	enum:TransmitterAntennaPatternTypeEnum16						0
 discriminant:AttachedOrArticulatedPartParameterTypeVariantStruct.AttachedOrArticulatedPart	AttachedOrArticulatedPart	RPR-SIMAN_v3.0	variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct	enum:VariableParameterRecordTypeEnum8						0
 discriminant:DamageDescriptionVariantStruct.DamageDescriptionType	DamageDescriptionType	RPR-Physical_v3.0	variant_record:DamageDescriptionVariantStruct	enum:VariableRecordTypesEnum32						0
@@ -676,408 +676,408 @@ discriminant:StationNameLocationVariantStruct.StationName	StationName	RPR-Base_v
 discriminant:TransponderDeltaAltitudeVariantStruct.Resolution	Resolution	RPR-DER_v3.0	variant_record:TransponderDeltaAltitudeVariantStruct	enum:Mode5SAltitudeResolutionEnum8						0
 discriminant:TransponderRelativeAltitudeVariantStruct.Resolution	Resolution	RPR-DER_v3.0	variant_record:TransponderRelativeAltitudeVariantStruct	enum:Mode5SAltitudeResolutionEnum8						0
 discriminant:VariableParameterVariantStruct.RecordType	RecordType	RPR-Base_v3.0	variant_record:VariableParameterVariantStruct	enum:VariableParameterRecordTypeEnum8						0
-enum:APAParameterIndexAPAStatusEnum8	APAParameterIndexAPAStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AcknowledgeAcknowledgeFlagEnum16	AcknowledgeAcknowledgeFlagEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:AcknowledgeResponseFlagEnum16	AcknowledgeResponseFlagEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:ActionRequestActionIDEnum32	ActionRequestActionIDEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:ActionResponseRequestStatusEnum32	ActionResponseRequestStatusEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:AddSpecificDimensionEnumerationsForSubsurfaceAreaSizeEnum8	AddSpecificDimensionEnumerationsForSubsurfaceAreaSizeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AddVariantsForAirCategory201InsectEnum8	AddVariantsForAirCategory201InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AddVariantsForLandCategory200MammalEnum8	AddVariantsForLandCategory200MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AddVariantsForSubsurfaceCategoriesFishMolluskCrustaceanAndInsectEnum8	AddVariantsForSubsurfaceCategoriesFishMolluskCrustaceanAndInsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AggregateStateAggregateKindEnum8	AggregateStateAggregateKindEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AggregateStateAggregateStateEnum8	AggregateStateAggregateStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AggregateStateFormationEnum32	AggregateStateFormationEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:AggregateStateSpecificEnum8	AggregateStateSpecificEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AggregateStateSubcategoryEnum8	AggregateStateSubcategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AircraftAddressSourceEnum8	AircraftAddressSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AircraftIDSourceEnum8	AircraftIDSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AircraftIdentificationTypeEnum8	AircraftIdentificationTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AircraftPresentDomainEnum8	AircraftPresentDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AircraftTypeWakeEnum8	AircraftTypeWakeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AnimalLifeFormGroupSizeRangeEnumerationForAllDomainsEnum8	AnimalLifeFormGroupSizeRangeEnumerationForAllDomainsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AntennaSelectionEnum8	AntennaSelectionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AntennaStatusEnum8	AntennaStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceAntiCollisionDayNightEnum8	AppearanceAntiCollisionDayNightEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceCamouflageTypeEnum8	AppearanceCamouflageTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceCanopyEnum8	AppearanceCanopyEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceConcealedMovementEnum8	AppearanceConcealedMovementEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceConcealedPositionEnum8	AppearanceConcealedPositionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceDamageEnum8	AppearanceDamageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceEntityOrObjectStateEnum8	AppearanceEntityOrObjectStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceEnvironmentalDensityEnum8	AppearanceEnvironmentalDensityEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceHatchEnum8	AppearanceHatchEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceLauncherOperationalEnum8	AppearanceLauncherOperationalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceLifeFormComplianceStatusEnum8	AppearanceLifeFormComplianceStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceLifeFormHealthEnum8	AppearanceLifeFormHealthEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceLifeFormPostureEnum8	AppearanceLifeFormPostureEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceLifeFormWeaponImplementEnum8	AppearanceLifeFormWeaponImplementEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceLinearObjectLaneMarkerVisibleEnum8	AppearanceLinearObjectLaneMarkerVisibleEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceLinearObjectTankDitchBreachEnum8	AppearanceLinearObjectTankDitchBreachEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceNVGModeEnum8	AppearanceNVGModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceNavigationPositionBrightnessEnum8	AppearanceNavigationPositionBrightnessEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceObjectGeneralDamageEnum8	AppearanceObjectGeneralDamageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceObjectGeneralIEDPresentEnum8	AppearanceObjectGeneralIEDPresentEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceObjectGeneralPredistributedEnum8	AppearanceObjectGeneralPredistributedEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceObjectSpecificBreachStateEnum8	AppearanceObjectSpecificBreachStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceObjectSpecificChemicalTypeEnum8	AppearanceObjectSpecificChemicalTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearancePaintSchemeEnum8	AppearancePaintSchemeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceSubsurfaceHatchEnum8	AppearanceSubsurfaceHatchEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceSupplyDeployedEnum8	AppearanceSupplyDeployedEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AppearanceTrailingEffectsEnum8	AppearanceTrailingEffectsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ArticulatedPartsTypeClassEnum32	ArticulatedPartsTypeClassEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:ArticulatedPartsTypeMetricEnum8	ArticulatedPartsTypeMetricEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AttachedPartDetachedIndicatorEnum8	AttachedPartDetachedIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:AttachedPartsEnum32	AttachedPartsEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:AustralianCategoryOverlayEnum8	AustralianCategoryOverlayEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:BeamStatusBeamStateEnum8	BeamStatusBeamStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:BuildingPaintSchemeEnum8	BuildingPaintSchemeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:CCTTSINCGARSClearChannelEnum8	CCTTSINCGARSClearChannelEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:CCTTSINCGARSStartOfMessageEnum8	CCTTSINCGARSStartOfMessageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:CapabilityReportEnum8	CapabilityReportEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class10SupplyCategoryMaterialToSupportNonMilitaryProgramsEnum8	Class10SupplyCategoryMaterialToSupportNonMilitaryProgramsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class11SupplyCategorySuppliesNonDoctrinalEnum8	Class11SupplyCategorySuppliesNonDoctrinalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class12SupplyCategorySlingLoadsNonDoctrinalEnum8	Class12SupplyCategorySlingLoadsNonDoctrinalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class1SupplyCategorySubsistenceEnum8	Class1SupplyCategorySubsistenceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class2SupplyCategoryClothingIndividualEquipmentToolsAdminSuppliesEnum8	Class2SupplyCategoryClothingIndividualEquipmentToolsAdminSuppliesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class3SupplyCategoryPetroleumOilsLubricantsEnum8	Class3SupplyCategoryPetroleumOilsLubricantsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class4SupplyCategoryConstructionMaterialsEnum8	Class4SupplyCategoryConstructionMaterialsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class6SupplyCategoryPersonnelDemandItemsEnum8	Class6SupplyCategoryPersonnelDemandItemsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class7SupplyCategoryMajorItemsEnum8	Class7SupplyCategoryMajorItemsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class8SupplyCategoryMedicalMaterialEnum8	Class8SupplyCategoryMedicalMaterialEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Class9SupplyCategoryRepairPartsAndComponentsEnum8	Class9SupplyCategoryRepairPartsAndComponentsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ClothingIRSignatureEnum8	ClothingIRSignatureEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:CollisionTypeEnum8	CollisionTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ColorEnum8	ColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ComponentVisualDamageStatusSmokeEnum8	ComponentVisualDamageStatusSmokeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ComponentVisualDamageStatusSurfaceDamageEnum8	ComponentVisualDamageStatusSurfaceDamageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:CountryEnum16	CountryEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:CoverShroudStatusEnum8	CoverShroudStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:CryptoKeyIDCryptoModeEnum8	CryptoKeyIDCryptoModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DEDamageDescriptionComponentDamageStatusEnum8	DEDamageDescriptionComponentDamageStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DEDamageDescriptionComponentVisualSmokeColorEnum8	DEDamageDescriptionComponentVisualSmokeColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DEFireFlagsStateUpdateFlagEnum8	DEFireFlagsStateUpdateFlagEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DEFirePulseShapeEnum8	DEFirePulseShapeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DEPrecisionAimpointBeamSpotTypeEnum8	DEPrecisionAimpointBeamSpotTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DRParametersTypeEnum8	DRParametersTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DamageAreaEnum8	DamageAreaEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DataCategoryEnum8	DataCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DeadReckoningAlgorithmEnum8	DeadReckoningAlgorithmEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DeltaMode5SAltitudePositiveNegativeIndicatorEnum8	DeltaMode5SAltitudePositiveNegativeIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:DesignatorDesignatorCodeEnum16	DesignatorDesignatorCodeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:DesignatorSystemNameEnum16	DesignatorSystemNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:DetonationResultEnum8	DetonationResultEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ElectromagneticEmissionBeamFunctionEnum8	ElectromagneticEmissionBeamFunctionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ElectromagneticEmissionStateUpdateIndicatorEnum8	ElectromagneticEmissionStateUpdateIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EmitterNameEnum16	EmitterNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:EmitterSystemFunctionEnum8	EmitterSystemFunctionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityAssociationAssociationStatusEnum8	EntityAssociationAssociationStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityAssociationAssociationTypeEnum8	EntityAssociationAssociationTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityAssociationGroupMemberTypeEnum8	EntityAssociationGroupMemberTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityAssociationPhysicalAssociationTypeEnum8	EntityAssociationPhysicalAssociationTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityAssociationPhysicalConnectionTypeEnum8	EntityAssociationPhysicalConnectionTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityCapabilitiesEnum32	EntityCapabilitiesEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:EntityDamageStatusComponentIdentificationEnum8	EntityDamageStatusComponentIdentificationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityKindEnum8	EntityKindEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityMarkingCharacterSetEnum8	EntityMarkingCharacterSetEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EntityVPRecordChangeIndicatorEnum8	EntityVPRecordChangeIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EnvironmentRecordTypeGroupsEnum8	EnvironmentRecordTypeGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EnvironmentalProcessModelTypeEnum8	EnvironmentalProcessModelTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EnvironmentalProcessRecordTypeEnum32	EnvironmentalProcessRecordTypeEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:EnvironmentalSubcategoryEnum8	EnvironmentalSubcategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:EventReportEventTypeEnum32	EventReportEventTypeEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:ExpendableAirCategoryEnum8	ExpendableAirCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ExpendableSubsurfaceCategoryEnum8	ExpendableSubsurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ExpendableSurfaceCategoryEnum8	ExpendableSurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ExplosiveMaterialCategoriesEnum16	ExplosiveMaterialCategoriesEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:ExplosiveMaterialGroupsEnum8	ExplosiveMaterialGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:FlareSmokeColorEnum8	FlareSmokeColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:FlareSmokeStatusEnum8	FlareSmokeStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ForceIDEnum8	ForceIDEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:FormatTypeEnum8	FormatTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:FuelLocationEnum8	FuelLocationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:FuelMeasurementUnitsEnum8	FuelMeasurementUnitsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:FundamentalParameterSystemSpecificDataTypeEnum32	FundamentalParameterSystemSpecificDataTypeEnum32	RPR-DER_v3.0		external_type:HLAinteger32BE						0
-enum:GridAxisDescriptorAxisTypeEnum8	GridAxisDescriptorAxisTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:GriddedDataConstantGridEnum8	GriddedDataConstantGridEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:GriddedDataCoordinateSystemEnum16	GriddedDataCoordinateSystemEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:GriddedDataDataRepresentationEnum16	GriddedDataDataRepresentationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:GriddedDataSampleTypeEnum16	GriddedDataSampleTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:HighDensityTrackJamEnum8	HighDensityTrackJamEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:HighFidelityHAVEQUICKTODTransmitIndicatorEnum8	HighFidelityHAVEQUICKTODTransmitIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFAlternateMode4ChallengeReplyEnum8	IFFAlternateMode4ChallengeReplyEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFApplicableModesEnum8	IFFApplicableModesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFDataRecordAvailableEnum8	IFFDataRecordAvailableEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFLayerSpecificInformationEnum8	IFFLayerSpecificInformationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFMode4CodeActiveEnum8	IFFMode4CodeActiveEnum8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFSimulationModeEnum8	IFFSimulationModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFSystemModeEnum8	IFFSystemModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFSystemNameEnum16	IFFSystemNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IFFSystemType1OperationalParameter1Enum8	IFFSystemType1OperationalParameter1Enum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFSystemType1OperationalParameter2Enum8	IFFSystemType1OperationalParameter2Enum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IFFSystemTypeEnum16	IFFSystemTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IOActionIOActionPhaseEnum16	IOActionIOActionPhaseEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IOActionIOActionTypeEnum16	IOActionIOActionTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IOActionIOSimulationSourceEnum16	IOActionIOSimulationSourceEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IOActionIOWarfareTypeEnum16	IOActionIOWarfareTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IOCommsNodeRecordCommsNodeTypeEnum8	IOCommsNodeRecordCommsNodeTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IOEffectsRecordIOEffectEnum8	IOEffectsRecordIOEffectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IOEffectsRecordIOLinkTypeEnum8	IOEffectsRecordIOLinkTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IOEffectsRecordIOProcessEnum16	IOEffectsRecordIOProcessEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IOEffectsRecordIOStatusEnum8	IOEffectsRecordIOStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IOReportIOReportTypeEnum8	IOReportIOReportTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ISLSAntennaTypeEnum8	ISLSAntennaTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IntercomControlCommandEnum8	IntercomControlCommandEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IntercomControlCommunicationsClassEnum8	IntercomControlCommunicationsClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IntercomControlCommunicationsTypeEnum8	IntercomControlCommunicationsTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IntercomControlControlTypeEnum8	IntercomControlControlTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IntercomControlDestinationLineStateCommandEnum8	IntercomControlDestinationLineStateCommandEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IntercomControlRecordTypeEnum16	IntercomControlRecordTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IntercomControlTransmitLineStateEnum8	IntercomControlTransmitLineStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IsGroupOfGroupedEntityCategoryEnum8	IsGroupOfGroupedEntityCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IsGroupOfRestStatusEnum8	IsGroupOfRestStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:IsPartOfNatureEnum16	IsPartOfNatureEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IsPartOfPositionEnum16	IsPartOfPositionEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IsPartOfStationNameEnum16	IsPartOfStationNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:IslandSubcategoryEnum16	IslandSubcategoryEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:JTIDSPrimaryModeEnum8	JTIDSPrimaryModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:JTIDSSecondaryModeEnum8	JTIDSSecondaryModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:JTIDSSynchronizationStateEnum8	JTIDSSynchronizationStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LVCIndicatorEnum8	LVCIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LeafCoverageEnum8	LeafCoverageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Level2SquitterStatusEnum8	Level2SquitterStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormAirCategoriesEnum8	LifeFormAirCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormCategoriesAfghanistanEnum8	LifeFormCategoriesAfghanistanEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormCategoriesUSEnum8	LifeFormCategoriesUSEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormExtraPersonalDataEnum8	LifeFormExtraPersonalDataEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificAnimalCompanionsEnum8	LifeFormHumanSpecificAnimalCompanionsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificAntiMaterielRiflesEnum8	LifeFormHumanSpecificAntiMaterielRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificAntiTankMissilesEnum8	LifeFormHumanSpecificAntiTankMissilesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificAntiTankRocketsEnum8	LifeFormHumanSpecificAntiTankRocketsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificAssaultRiflesEnum8	LifeFormHumanSpecificAssaultRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificDroneGunsEnum8	LifeFormHumanSpecificDroneGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificEquipmentClassEnum8	LifeFormHumanSpecificEquipmentClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificEquipmentNonSpecificEnum8	LifeFormHumanSpecificEquipmentNonSpecificEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificFlameRocketsEnum8	LifeFormHumanSpecificFlameRocketsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificFlameThrowersEnum8	LifeFormHumanSpecificFlameThrowersEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificGrenadeLaunchersEnum8	LifeFormHumanSpecificGrenadeLaunchersEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificGrenadeLaunchingMachineGunEnum8	LifeFormHumanSpecificGrenadeLaunchingMachineGunEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificHandGunsEnum8	LifeFormHumanSpecificHandGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificHighPowerRiflesEnum8	LifeFormHumanSpecificHighPowerRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificLasersClassEnum8	LifeFormHumanSpecificLasersClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificLogisticsEQClassEnum8	LifeFormHumanSpecificLogisticsEQClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificMachineGunsEnum8	LifeFormHumanSpecificMachineGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificManPortableAirDefenseSystemEnum8	LifeFormHumanSpecificManPortableAirDefenseSystemEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificMedicalEquipmentEnum8	LifeFormHumanSpecificMedicalEquipmentEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificMortarsEnum8	LifeFormHumanSpecificMortarsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificPersonalElectronicsClassEnum8	LifeFormHumanSpecificPersonalElectronicsClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificRecoillessRiflesEnum8	LifeFormHumanSpecificRecoillessRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificRocketLaunchersEnum8	LifeFormHumanSpecificRocketLaunchersEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificShotGunsEnum8	LifeFormHumanSpecificShotGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificSniperEnum8	LifeFormHumanSpecificSniperEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificSubMachineGunEnum8	LifeFormHumanSpecificSubMachineGunEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSpecificWeaponNonSpecificEnum8	LifeFormHumanSpecificWeaponNonSpecificEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormHumanSubcategoryEquipmentClassEnum8	LifeFormHumanSubcategoryEquipmentClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormLandCategoriesEnum8	LifeFormLandCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormSubsurfaceCategoriesEnum8	LifeFormSubsurfaceCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormsSubcategoryCISWeaponsEnum8	LifeFormsSubcategoryCISWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormsSubcategoryFrenchWeaponsEnum8	LifeFormsSubcategoryFrenchWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormsSubcategoryGermanWeaponsEnum8	LifeFormsSubcategoryGermanWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormsSubcategoryIranianWeaponsEnum8	LifeFormsSubcategoryIranianWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormsSubcategoryUKWeaponsEnum8	LifeFormsSubcategoryUKWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeFormsSubcategoryUSWeaponsEnum8	LifeFormsSubcategoryUSWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:LifeSavingEquipmentEnum8	LifeSavingEquipmentEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link1111BEncryptionFlagEnum8	Link1111BEncryptionFlagEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link1111BFidelityLevelEnum8	Link1111BFidelityLevelEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11BDataSignalingRateEnum8	Link11BDataSignalingRateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11BLinkStateEnum8	Link11BLinkStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11BMessageSubTypeEnum8	Link11BMessageSubTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11BModeOfOperationEnum16	Link11BModeOfOperationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:Link11BModulationStandardEnum8	Link11BModulationStandardEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11DataSignalingRateEnum8	Link11DataSignalingRateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11DataTerminalSetIndicatorEnum8	Link11DataTerminalSetIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11MessageSubTypeEnum8	Link11MessageSubTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11MessageTypeIdentifierEnum8	Link11MessageTypeIdentifierEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11ModeOfOperationEnum16	Link11ModeOfOperationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:Link11SignalIntegrationIntervalEnum8	Link11SignalIntegrationIntervalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11SignalWaveformEnum8	Link11SignalWaveformEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link11TerminalModeEnum8	Link11TerminalModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Link16VersionEnum8	Link16VersionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MaterialEnum8	MaterialEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MessageTypeIdentifierEnum8	MessageTypeIdentifierEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldAppearanceActiveStatusEnum8	MinefieldAppearanceActiveStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldAppearanceLaneEnum8	MinefieldAppearanceLaneEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldAppearanceMinefieldTypeEnum8	MinefieldAppearanceMinefieldTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldAppearanceStateEnum8	MinefieldAppearanceStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldFusingFuseTypeEnum8	MinefieldFusingFuseTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldPaintSchemeAlgaeEnum8	MinefieldPaintSchemeAlgaeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldPaintSchemePaintSchemeEnum8	MinefieldPaintSchemePaintSchemeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldSensorTypesEnum8	MinefieldSensorTypesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MinefieldSensorTypesFLIREnum16	MinefieldSensorTypesFLIREnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldSensorTypesLaserEnum16	MinefieldSensorTypesLaserEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldSensorTypesMagneticEnum16	MinefieldSensorTypesMagneticEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldSensorTypesMultispectralEnum16	MinefieldSensorTypesMultispectralEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldSensorTypesOpticalEnum16	MinefieldSensorTypesOpticalEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldSensorTypesPhysicalEnum16	MinefieldSensorTypesPhysicalEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldSensorTypesRADAREnum16	MinefieldSensorTypesRADAREnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldSensorTypesSONAREnum16	MinefieldSensorTypesSONAREnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MinefieldStateProtocolModeEnum8	MinefieldStateProtocolModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5IFFMissionEnum8	Mode5IFFMissionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5LevelSelectionEnum8	Mode5LevelSelectionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5LocationErrorsEnum8	Mode5LocationErrorsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5MessageFormatsStatusEnum8	Mode5MessageFormatsStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5PlatformTypeEnum8	Mode5PlatformTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5ReplyEnum8	Mode5ReplyEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5SAltitudeResolutionEnum8	Mode5SAltitudeResolutionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:Mode5SquitterTypeEnum8	Mode5SquitterTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ModeCAltitudeIndicatorEnum8	ModeCAltitudeIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ModeSInterrogatorIdentifierICTypeEnum8	ModeSInterrogatorIdentifierICTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ModeSInterrogatorStatusTransmitStateEnum8	ModeSInterrogatorStatusTransmitStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ModeSSquitterRecordSourceEnum8	ModeSSquitterRecordSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ModeSSquitterTypeEnum8	ModeSSquitterTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MunitionCategoryEnum8	MunitionCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MunitionDescriptorFuseEnum16	MunitionDescriptorFuseEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MunitionDescriptorWarheadEnum16	MunitionDescriptorWarheadEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:MunitionDomainEnum8	MunitionDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:MunitionExpendableStatusEnum8	MunitionExpendableStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:NETIDRecordFrequencyTableEnum8	NETIDRecordFrequencyTableEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:NETIDRecordModeEnum8	NETIDRecordModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:NavigationSourceEnum8	NavigationSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ObjectKindEnum8	ObjectKindEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:OperationalStatusEnum8	OperationalStatusEnum8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE						0
-enum:OwnershipStatusEnum8	OwnershipStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ParachuteEnum8	ParachuteEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PhysicalAssociationTypeGroupsEnum8	PhysicalAssociationTypeGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCategoryEnum8	PlatformAirCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCivilianFixedWingAircraftSubcategoriesEnum8	PlatformAirCivilianFixedWingAircraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCivilianGliderSubcategoriesEnum8	PlatformAirCivilianGliderSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCivilianHelicopterSubcategoriesEnum8	PlatformAirCivilianHelicopterSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCivilianLighterThanAirAirshipSubcategoriesEnum8	PlatformAirCivilianLighterThanAirAirshipSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCivilianLighterThanAirBalloonSubcategoriesEnum8	PlatformAirCivilianLighterThanAirBalloonSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCivilianUltralightNonRigidWingAircraftSubcategoriesEnum8	PlatformAirCivilianUltralightNonRigidWingAircraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformAirCivilianUltralightRigidWingAircraftSubcategoriesEnum8	PlatformAirCivilianUltralightRigidWingAircraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformDomainEnum8	PlatformDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandBusSubcategoriesEnum8	PlatformLandBusSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandCarSubcategoriesEnum8	PlatformLandCarSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandCategoryEnum8	PlatformLandCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandConstructionSpecialtyVehicleSubcategoriesEnum8	PlatformLandConstructionSpecialtyVehicleSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandFarmSpecialtyVehicleSubcategoriesEnum8	PlatformLandFarmSpecialtyVehicleSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandMotorcycleSubcategoriesEnum8	PlatformLandMotorcycleSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandMultipleUnitCargoTruckSubcategoriesEnum8	PlatformLandMultipleUnitCargoTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandMultipleUnitUtilityEmergencyTruckSubcategoriesEnum8	PlatformLandMultipleUnitUtilityEmergencyTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandNonMotorizedSubcategoriesEnum8	PlatformLandNonMotorizedSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandRecreationalSubcategoriesEnum8	PlatformLandRecreationalSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandSingleUnitCargoTruckSubcategoriesEnum8	PlatformLandSingleUnitCargoTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandSingleUnitUtilityEmergencyTruckSubcategoriesEnum8	PlatformLandSingleUnitUtilityEmergencyTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandTrailerSubcategoriesEnum8	PlatformLandTrailerSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandTrainsSubcategoriesEnum8	PlatformLandTrainsSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformLandUtilityEmergencyCarSubcategoriesEnum8	PlatformLandUtilityEmergencyCarSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSpaceCategoryEnum8	PlatformSpaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSubsurfaceCategoryEnum8	PlatformSubsurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSubsurfaceCivilianSemiSubmersiblesSubcategoriesEnum8	PlatformSubsurfaceCivilianSemiSubmersiblesSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfaceCategoryEnum8	PlatformSurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfaceDryCargoShipSubcategoriesEnum8	PlatformSurfaceDryCargoShipSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfaceFishingVesselSubcategoriesEnum8	PlatformSurfaceFishingVesselSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfaceHumanPoweredWatercraftSubcategoriesEnum8	PlatformSurfaceHumanPoweredWatercraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfaceOtherVesselsSubcategoriesEnum8	PlatformSurfaceOtherVesselsSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfacePassengerVesselSubcategoriesEnum8	PlatformSurfacePassengerVesselSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfacePrivateMotorboatSubcategoriesEnum8	PlatformSurfacePrivateMotorboatSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfacePrivateSailboatSubcategoriesEnum8	PlatformSurfacePrivateSailboatSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfaceSupportVesselSubcategoriesEnum8	PlatformSurfaceSupportVesselSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:PlatformSurfaceTankerSubcategoriesEnum8	PlatformSurfaceTankerSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:RPRboolean	RPRboolean	RPR-Foundation_v3.0		external_type:HLAoctet						0
-enum:RadioAttachedIndicatorEnum8	RadioAttachedIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:RadioCategoryEnum8	RadioCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:RadioSubcategoryEnum8	RadioSubcategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ReceiverReceiverStateEnum16	ReceiverReceiverStateEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:RecordQueryREventTypeEnum16	RecordQueryREventTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:RecordREventTypeEnum16	RecordREventTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:RepairCompleteRepairEnum16	RepairCompleteRepairEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:RepairGroupsEnum8	RepairGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:RepairResponseRepairResultEnum8	RepairResponseRepairResultEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ReplyAmplificationEnum8	ReplyAmplificationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:RequiredReliabilityServiceEnum8	RequiredReliabilityServiceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SISOSTD002VersionEnum8	SISOSTD002VersionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SeamarkCategoryAndColorEnum8	SeamarkCategoryAndColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SeamarkTopmarkEnum8	SeamarkTopmarkEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SeamarkTypeEnum8	SeamarkTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SeasonEnum8	SeasonEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SensorEmitterCategoryEnum8	SensorEmitterCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SensorOnOffStatusEnum8	SensorOnOffStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SensorRecordSensorTypeOtherActiveSensorsEnum16	SensorRecordSensorTypeOtherActiveSensorsEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:SensorRecordSensorTypePassiveSensorsEnum16	SensorRecordSensorTypePassiveSensorsEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:SensorTypeSourceEnum8	SensorTypeSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SeparationVPPreEntityIndicatorEnum8	SeparationVPPreEntityIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SeparationVPReasonForSeparationEnum8	SeparationVPReasonForSeparationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:ServiceRequestServiceTypeRequestedEnum8	ServiceRequestServiceTypeRequestedEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SignalEncodingClassEnum8	SignalEncodingClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SignalEncodingTypeEnum16	SignalEncodingTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:SignalTDLTypeEnum16	SignalTDLTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:SignalUserProtocolIdentificationNumberEnum32	SignalUserProtocolIdentificationNumberEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:SpecificDimensionEnumerationsForAirAreaSizeEnum8	SpecificDimensionEnumerationsForAirAreaSizeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SpecificDimensionEnumerationsForLandAreaSizeEnum8	SpecificDimensionEnumerationsForLandAreaSizeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SpotChaffStatusEnum8	SpotChaffStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:StateIndicatorEnum8	StateIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:StopFreezeReasonEnum8	StopFreezeReasonEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForAirCategory200BirdEnum8	SubcategoriesForAirCategory200BirdEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForAirCategory201InsectEnum8	SubcategoriesForAirCategory201InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForAirCategory202MammalEnum8	SubcategoriesForAirCategory202MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForLandCategory200MammalEnum8	SubcategoriesForLandCategory200MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForLandCategory201ReptileEnum8	SubcategoriesForLandCategory201ReptileEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForLandCategory202AmphibianEnum8	SubcategoriesForLandCategory202AmphibianEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForLandCategory203InsectEnum8	SubcategoriesForLandCategory203InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForLandCategory204ArachnidEnum8	SubcategoriesForLandCategory204ArachnidEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForLandCategory205MolluskEnum8	SubcategoriesForLandCategory205MolluskEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForLandCategory206MarsupialEnum8	SubcategoriesForLandCategory206MarsupialEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForSubsurfaceCategory200FishEnum8	SubcategoriesForSubsurfaceCategory200FishEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForSubsurfaceCategory201MammalEnum8	SubcategoriesForSubsurfaceCategory201MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForSubsurfaceCategory202MolluskEnum8	SubcategoriesForSubsurfaceCategory202MolluskEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForSubsurfaceCategory203CrustaceanEnum8	SubcategoriesForSubsurfaceCategory203CrustaceanEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SubcategoriesForSubsurfaceCategory204InsectEnum8	SubcategoriesForSubsurfaceCategory204InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SupplyDomainEnum8	SupplyDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SupplyFuelTypeEnum8	SupplyFuelTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SurfaceCategoriesEnum8	SurfaceCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:SurveillanceStatusEnum8	SurveillanceStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TCASACASBasicAdvancedIndicatorEnum8	TCASACASBasicAdvancedIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TCASACASIndicatorEnum8	TCASACASIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TCASACASSoftwareVersionEnum8	TCASACASSoftwareVersionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TCASACASTypeEnum8	TCASACASTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TCASIIITypeEnum8	TCASIIITypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TILinkTypeEnum16	TILinkTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TimeSlotAllocationLevelEnum8	TimeSlotAllocationLevelEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TimeTypeSourceEnum8	TimeTypeSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TransferControlTransferTypeEnum8	TransferControlTransferTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TransmissionIndicatorEnum8	TransmissionIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TransmitterAntennaPatternReferenceSystemEnum8	TransmitterAntennaPatternReferenceSystemEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TransmitterAntennaPatternTypeEnum16	TransmitterAntennaPatternTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterCryptoSystemEnum16	TransmitterCryptoSystemEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailAmplitudeAndAngleModulationEnum16	TransmitterDetailAmplitudeAndAngleModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailAmplitudeModulationEnum16	TransmitterDetailAmplitudeModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailAngleModulationEnum16	TransmitterDetailAngleModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailCarrierPhaseShiftModulationEnum16	TransmitterDetailCarrierPhaseShiftModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailCombinationModulationEnum16	TransmitterDetailCombinationModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailPulseModulationEnum16	TransmitterDetailPulseModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailSATCOMModulationEnum16	TransmitterDetailSATCOMModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterDetailUnmodulatedModulationEnum16	TransmitterDetailUnmodulatedModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterInputSourceEnum8	TransmitterInputSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TransmitterMajorModulationEnum16	TransmitterMajorModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterModulationTypeSystemEnum16	TransmitterModulationTypeSystemEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:TransmitterTransmitStateEnum8	TransmitterTransmitStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TransponderInterrogatorIndicatorEnum8	TransponderInterrogatorIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:TurnRateSourceEnum8	TurnRateSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:UAAcousticEmitterSystemFunctionEnum8	UAAcousticEmitterSystemFunctionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:UAAcousticSystemNameEnum16	UAAcousticSystemNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:UAActiveEmissionParameterIndexEnum16	UAActiveEmissionParameterIndexEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:UAAdditionalPassiveActivityParameterIndexEnum16	UAAdditionalPassiveActivityParameterIndexEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:UAPassiveParameterIndexEnum16	UAPassiveParameterIndexEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:UAPropulsionPlantConfigurationConfigurationEnum8	UAPropulsionPlantConfigurationConfigurationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:UAScanPatternEnum16	UAScanPatternEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE						0
-enum:UAStateChangeUpdateIndicatorEnum8	UAStateChangeUpdateIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:VariableParameterRecordTypeEnum8	VariableParameterRecordTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:VariableRecordTypesEnum32	VariableRecordTypesEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE						0
-enum:VariantsForAirCategory200BirdEnum8	VariantsForAirCategory200BirdEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8	VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
-enum:VariantsForSubsurfaceCategory201MammalEnum8	VariantsForSubsurfaceCategory201MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE						0
+enum:APAParameterIndexAPAStatusEnum8	APAParameterIndexAPAStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AcknowledgeAcknowledgeFlagEnum16	AcknowledgeAcknowledgeFlagEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:AcknowledgeResponseFlagEnum16	AcknowledgeResponseFlagEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:ActionRequestActionIDEnum32	ActionRequestActionIDEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:ActionResponseRequestStatusEnum32	ActionResponseRequestStatusEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:AddSpecificDimensionEnumerationsForSubsurfaceAreaSizeEnum8	AddSpecificDimensionEnumerationsForSubsurfaceAreaSizeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AddVariantsForAirCategory201InsectEnum8	AddVariantsForAirCategory201InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AddVariantsForLandCategory200MammalEnum8	AddVariantsForLandCategory200MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AddVariantsForSubsurfaceCategoriesFishMolluskCrustaceanAndInsectEnum8	AddVariantsForSubsurfaceCategoriesFishMolluskCrustaceanAndInsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AggregateStateAggregateKindEnum8	AggregateStateAggregateKindEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AggregateStateAggregateStateEnum8	AggregateStateAggregateStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AggregateStateFormationEnum32	AggregateStateFormationEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:AggregateStateSpecificEnum8	AggregateStateSpecificEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AggregateStateSubcategoryEnum8	AggregateStateSubcategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AircraftAddressSourceEnum8	AircraftAddressSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AircraftIDSourceEnum8	AircraftIDSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AircraftIdentificationTypeEnum8	AircraftIdentificationTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AircraftPresentDomainEnum8	AircraftPresentDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AircraftTypeWakeEnum8	AircraftTypeWakeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AnimalLifeFormGroupSizeRangeEnumerationForAllDomainsEnum8	AnimalLifeFormGroupSizeRangeEnumerationForAllDomainsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AntennaSelectionEnum8	AntennaSelectionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AntennaStatusEnum8	AntennaStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceAntiCollisionDayNightEnum8	AppearanceAntiCollisionDayNightEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceCamouflageTypeEnum8	AppearanceCamouflageTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceCanopyEnum8	AppearanceCanopyEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceConcealedMovementEnum8	AppearanceConcealedMovementEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceConcealedPositionEnum8	AppearanceConcealedPositionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceDamageEnum8	AppearanceDamageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceEntityOrObjectStateEnum8	AppearanceEntityOrObjectStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceEnvironmentalDensityEnum8	AppearanceEnvironmentalDensityEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceHatchEnum8	AppearanceHatchEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceLauncherOperationalEnum8	AppearanceLauncherOperationalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceLifeFormComplianceStatusEnum8	AppearanceLifeFormComplianceStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceLifeFormHealthEnum8	AppearanceLifeFormHealthEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceLifeFormPostureEnum8	AppearanceLifeFormPostureEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceLifeFormWeaponImplementEnum8	AppearanceLifeFormWeaponImplementEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceLinearObjectLaneMarkerVisibleEnum8	AppearanceLinearObjectLaneMarkerVisibleEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceLinearObjectTankDitchBreachEnum8	AppearanceLinearObjectTankDitchBreachEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceNVGModeEnum8	AppearanceNVGModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceNavigationPositionBrightnessEnum8	AppearanceNavigationPositionBrightnessEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceObjectGeneralDamageEnum8	AppearanceObjectGeneralDamageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceObjectGeneralIEDPresentEnum8	AppearanceObjectGeneralIEDPresentEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceObjectGeneralPredistributedEnum8	AppearanceObjectGeneralPredistributedEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceObjectSpecificBreachStateEnum8	AppearanceObjectSpecificBreachStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceObjectSpecificChemicalTypeEnum8	AppearanceObjectSpecificChemicalTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearancePaintSchemeEnum8	AppearancePaintSchemeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceSubsurfaceHatchEnum8	AppearanceSubsurfaceHatchEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceSupplyDeployedEnum8	AppearanceSupplyDeployedEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AppearanceTrailingEffectsEnum8	AppearanceTrailingEffectsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ArticulatedPartsTypeClassEnum32	ArticulatedPartsTypeClassEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:ArticulatedPartsTypeMetricEnum8	ArticulatedPartsTypeMetricEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AttachedPartDetachedIndicatorEnum8	AttachedPartDetachedIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:AttachedPartsEnum32	AttachedPartsEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:AustralianCategoryOverlayEnum8	AustralianCategoryOverlayEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:BeamStatusBeamStateEnum8	BeamStatusBeamStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:BuildingPaintSchemeEnum8	BuildingPaintSchemeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:CCTTSINCGARSClearChannelEnum8	CCTTSINCGARSClearChannelEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:CCTTSINCGARSStartOfMessageEnum8	CCTTSINCGARSStartOfMessageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:CapabilityReportEnum8	CapabilityReportEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class10SupplyCategoryMaterialToSupportNonMilitaryProgramsEnum8	Class10SupplyCategoryMaterialToSupportNonMilitaryProgramsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class11SupplyCategorySuppliesNonDoctrinalEnum8	Class11SupplyCategorySuppliesNonDoctrinalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class12SupplyCategorySlingLoadsNonDoctrinalEnum8	Class12SupplyCategorySlingLoadsNonDoctrinalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class1SupplyCategorySubsistenceEnum8	Class1SupplyCategorySubsistenceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class2SupplyCategoryClothingIndividualEquipmentToolsAdminSuppliesEnum8	Class2SupplyCategoryClothingIndividualEquipmentToolsAdminSuppliesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class3SupplyCategoryPetroleumOilsLubricantsEnum8	Class3SupplyCategoryPetroleumOilsLubricantsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class4SupplyCategoryConstructionMaterialsEnum8	Class4SupplyCategoryConstructionMaterialsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class6SupplyCategoryPersonnelDemandItemsEnum8	Class6SupplyCategoryPersonnelDemandItemsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class7SupplyCategoryMajorItemsEnum8	Class7SupplyCategoryMajorItemsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class8SupplyCategoryMedicalMaterialEnum8	Class8SupplyCategoryMedicalMaterialEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Class9SupplyCategoryRepairPartsAndComponentsEnum8	Class9SupplyCategoryRepairPartsAndComponentsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ClothingIRSignatureEnum8	ClothingIRSignatureEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:CollisionTypeEnum8	CollisionTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ColorEnum8	ColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ComponentVisualDamageStatusSmokeEnum8	ComponentVisualDamageStatusSmokeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ComponentVisualDamageStatusSurfaceDamageEnum8	ComponentVisualDamageStatusSurfaceDamageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:CountryEnum16	CountryEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:CoverShroudStatusEnum8	CoverShroudStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:CryptoKeyIDCryptoModeEnum8	CryptoKeyIDCryptoModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DEDamageDescriptionComponentDamageStatusEnum8	DEDamageDescriptionComponentDamageStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DEDamageDescriptionComponentVisualSmokeColorEnum8	DEDamageDescriptionComponentVisualSmokeColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DEFireFlagsStateUpdateFlagEnum8	DEFireFlagsStateUpdateFlagEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DEFirePulseShapeEnum8	DEFirePulseShapeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DEPrecisionAimpointBeamSpotTypeEnum8	DEPrecisionAimpointBeamSpotTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DRParametersTypeEnum8	DRParametersTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DamageAreaEnum8	DamageAreaEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DataCategoryEnum8	DataCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DeadReckoningAlgorithmEnum8	DeadReckoningAlgorithmEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DeltaMode5SAltitudePositiveNegativeIndicatorEnum8	DeltaMode5SAltitudePositiveNegativeIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:DesignatorDesignatorCodeEnum16	DesignatorDesignatorCodeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:DesignatorSystemNameEnum16	DesignatorSystemNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:DetonationResultEnum8	DetonationResultEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ElectromagneticEmissionBeamFunctionEnum8	ElectromagneticEmissionBeamFunctionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ElectromagneticEmissionStateUpdateIndicatorEnum8	ElectromagneticEmissionStateUpdateIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EmitterNameEnum16	EmitterNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:EmitterSystemFunctionEnum8	EmitterSystemFunctionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityAssociationAssociationStatusEnum8	EntityAssociationAssociationStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityAssociationAssociationTypeEnum8	EntityAssociationAssociationTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityAssociationGroupMemberTypeEnum8	EntityAssociationGroupMemberTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityAssociationPhysicalAssociationTypeEnum8	EntityAssociationPhysicalAssociationTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityAssociationPhysicalConnectionTypeEnum8	EntityAssociationPhysicalConnectionTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityCapabilitiesEnum32	EntityCapabilitiesEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:EntityDamageStatusComponentIdentificationEnum8	EntityDamageStatusComponentIdentificationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityKindEnum8	EntityKindEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityMarkingCharacterSetEnum8	EntityMarkingCharacterSetEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EntityVPRecordChangeIndicatorEnum8	EntityVPRecordChangeIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EnvironmentRecordTypeGroupsEnum8	EnvironmentRecordTypeGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EnvironmentalProcessModelTypeEnum8	EnvironmentalProcessModelTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EnvironmentalProcessRecordTypeEnum32	EnvironmentalProcessRecordTypeEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:EnvironmentalSubcategoryEnum8	EnvironmentalSubcategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:EventReportEventTypeEnum32	EventReportEventTypeEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:ExpendableAirCategoryEnum8	ExpendableAirCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ExpendableSubsurfaceCategoryEnum8	ExpendableSubsurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ExpendableSurfaceCategoryEnum8	ExpendableSurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ExplosiveMaterialCategoriesEnum16	ExplosiveMaterialCategoriesEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:ExplosiveMaterialGroupsEnum8	ExplosiveMaterialGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:FlareSmokeColorEnum8	FlareSmokeColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:FlareSmokeStatusEnum8	FlareSmokeStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ForceIDEnum8	ForceIDEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:FormatTypeEnum8	FormatTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:FuelLocationEnum8	FuelLocationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:FuelMeasurementUnitsEnum8	FuelMeasurementUnitsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:FundamentalParameterSystemSpecificDataTypeEnum32	FundamentalParameterSystemSpecificDataTypeEnum32	RPR-DER_v3.0		external_type:HLAinteger32BE					scalar	0
+enum:GridAxisDescriptorAxisTypeEnum8	GridAxisDescriptorAxisTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:GriddedDataConstantGridEnum8	GriddedDataConstantGridEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:GriddedDataCoordinateSystemEnum16	GriddedDataCoordinateSystemEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:GriddedDataDataRepresentationEnum16	GriddedDataDataRepresentationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:GriddedDataSampleTypeEnum16	GriddedDataSampleTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:HighDensityTrackJamEnum8	HighDensityTrackJamEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:HighFidelityHAVEQUICKTODTransmitIndicatorEnum8	HighFidelityHAVEQUICKTODTransmitIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFAlternateMode4ChallengeReplyEnum8	IFFAlternateMode4ChallengeReplyEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFApplicableModesEnum8	IFFApplicableModesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFDataRecordAvailableEnum8	IFFDataRecordAvailableEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFLayerSpecificInformationEnum8	IFFLayerSpecificInformationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFMode4CodeActiveEnum8	IFFMode4CodeActiveEnum8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFSimulationModeEnum8	IFFSimulationModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFSystemModeEnum8	IFFSystemModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFSystemNameEnum16	IFFSystemNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IFFSystemType1OperationalParameter1Enum8	IFFSystemType1OperationalParameter1Enum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFSystemType1OperationalParameter2Enum8	IFFSystemType1OperationalParameter2Enum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IFFSystemTypeEnum16	IFFSystemTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IOActionIOActionPhaseEnum16	IOActionIOActionPhaseEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IOActionIOActionTypeEnum16	IOActionIOActionTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IOActionIOSimulationSourceEnum16	IOActionIOSimulationSourceEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IOActionIOWarfareTypeEnum16	IOActionIOWarfareTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IOCommsNodeRecordCommsNodeTypeEnum8	IOCommsNodeRecordCommsNodeTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IOEffectsRecordIOEffectEnum8	IOEffectsRecordIOEffectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IOEffectsRecordIOLinkTypeEnum8	IOEffectsRecordIOLinkTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IOEffectsRecordIOProcessEnum16	IOEffectsRecordIOProcessEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IOEffectsRecordIOStatusEnum8	IOEffectsRecordIOStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IOReportIOReportTypeEnum8	IOReportIOReportTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ISLSAntennaTypeEnum8	ISLSAntennaTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IntercomControlCommandEnum8	IntercomControlCommandEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IntercomControlCommunicationsClassEnum8	IntercomControlCommunicationsClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IntercomControlCommunicationsTypeEnum8	IntercomControlCommunicationsTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IntercomControlControlTypeEnum8	IntercomControlControlTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IntercomControlDestinationLineStateCommandEnum8	IntercomControlDestinationLineStateCommandEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IntercomControlRecordTypeEnum16	IntercomControlRecordTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IntercomControlTransmitLineStateEnum8	IntercomControlTransmitLineStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IsGroupOfGroupedEntityCategoryEnum8	IsGroupOfGroupedEntityCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IsGroupOfRestStatusEnum8	IsGroupOfRestStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:IsPartOfNatureEnum16	IsPartOfNatureEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IsPartOfPositionEnum16	IsPartOfPositionEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IsPartOfStationNameEnum16	IsPartOfStationNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:IslandSubcategoryEnum16	IslandSubcategoryEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:JTIDSPrimaryModeEnum8	JTIDSPrimaryModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:JTIDSSecondaryModeEnum8	JTIDSSecondaryModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:JTIDSSynchronizationStateEnum8	JTIDSSynchronizationStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LVCIndicatorEnum8	LVCIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LeafCoverageEnum8	LeafCoverageEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Level2SquitterStatusEnum8	Level2SquitterStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormAirCategoriesEnum8	LifeFormAirCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormCategoriesAfghanistanEnum8	LifeFormCategoriesAfghanistanEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormCategoriesUSEnum8	LifeFormCategoriesUSEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormExtraPersonalDataEnum8	LifeFormExtraPersonalDataEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificAnimalCompanionsEnum8	LifeFormHumanSpecificAnimalCompanionsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificAntiMaterielRiflesEnum8	LifeFormHumanSpecificAntiMaterielRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificAntiTankMissilesEnum8	LifeFormHumanSpecificAntiTankMissilesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificAntiTankRocketsEnum8	LifeFormHumanSpecificAntiTankRocketsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificAssaultRiflesEnum8	LifeFormHumanSpecificAssaultRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificDroneGunsEnum8	LifeFormHumanSpecificDroneGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificEquipmentClassEnum8	LifeFormHumanSpecificEquipmentClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificEquipmentNonSpecificEnum8	LifeFormHumanSpecificEquipmentNonSpecificEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificFlameRocketsEnum8	LifeFormHumanSpecificFlameRocketsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificFlameThrowersEnum8	LifeFormHumanSpecificFlameThrowersEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificGrenadeLaunchersEnum8	LifeFormHumanSpecificGrenadeLaunchersEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificGrenadeLaunchingMachineGunEnum8	LifeFormHumanSpecificGrenadeLaunchingMachineGunEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificHandGunsEnum8	LifeFormHumanSpecificHandGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificHighPowerRiflesEnum8	LifeFormHumanSpecificHighPowerRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificLasersClassEnum8	LifeFormHumanSpecificLasersClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificLogisticsEQClassEnum8	LifeFormHumanSpecificLogisticsEQClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificMachineGunsEnum8	LifeFormHumanSpecificMachineGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificManPortableAirDefenseSystemEnum8	LifeFormHumanSpecificManPortableAirDefenseSystemEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificMedicalEquipmentEnum8	LifeFormHumanSpecificMedicalEquipmentEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificMortarsEnum8	LifeFormHumanSpecificMortarsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificPersonalElectronicsClassEnum8	LifeFormHumanSpecificPersonalElectronicsClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificRecoillessRiflesEnum8	LifeFormHumanSpecificRecoillessRiflesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificRocketLaunchersEnum8	LifeFormHumanSpecificRocketLaunchersEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificShotGunsEnum8	LifeFormHumanSpecificShotGunsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificSniperEnum8	LifeFormHumanSpecificSniperEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificSubMachineGunEnum8	LifeFormHumanSpecificSubMachineGunEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSpecificWeaponNonSpecificEnum8	LifeFormHumanSpecificWeaponNonSpecificEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormHumanSubcategoryEquipmentClassEnum8	LifeFormHumanSubcategoryEquipmentClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormLandCategoriesEnum8	LifeFormLandCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormSubsurfaceCategoriesEnum8	LifeFormSubsurfaceCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormsSubcategoryCISWeaponsEnum8	LifeFormsSubcategoryCISWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormsSubcategoryFrenchWeaponsEnum8	LifeFormsSubcategoryFrenchWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormsSubcategoryGermanWeaponsEnum8	LifeFormsSubcategoryGermanWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormsSubcategoryIranianWeaponsEnum8	LifeFormsSubcategoryIranianWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormsSubcategoryUKWeaponsEnum8	LifeFormsSubcategoryUKWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeFormsSubcategoryUSWeaponsEnum8	LifeFormsSubcategoryUSWeaponsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:LifeSavingEquipmentEnum8	LifeSavingEquipmentEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link1111BEncryptionFlagEnum8	Link1111BEncryptionFlagEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link1111BFidelityLevelEnum8	Link1111BFidelityLevelEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11BDataSignalingRateEnum8	Link11BDataSignalingRateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11BLinkStateEnum8	Link11BLinkStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11BMessageSubTypeEnum8	Link11BMessageSubTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11BModeOfOperationEnum16	Link11BModeOfOperationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:Link11BModulationStandardEnum8	Link11BModulationStandardEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11DataSignalingRateEnum8	Link11DataSignalingRateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11DataTerminalSetIndicatorEnum8	Link11DataTerminalSetIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11MessageSubTypeEnum8	Link11MessageSubTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11MessageTypeIdentifierEnum8	Link11MessageTypeIdentifierEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11ModeOfOperationEnum16	Link11ModeOfOperationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:Link11SignalIntegrationIntervalEnum8	Link11SignalIntegrationIntervalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11SignalWaveformEnum8	Link11SignalWaveformEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link11TerminalModeEnum8	Link11TerminalModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Link16VersionEnum8	Link16VersionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MaterialEnum8	MaterialEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MessageTypeIdentifierEnum8	MessageTypeIdentifierEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldAppearanceActiveStatusEnum8	MinefieldAppearanceActiveStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldAppearanceLaneEnum8	MinefieldAppearanceLaneEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldAppearanceMinefieldTypeEnum8	MinefieldAppearanceMinefieldTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldAppearanceStateEnum8	MinefieldAppearanceStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldFusingFuseTypeEnum8	MinefieldFusingFuseTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldPaintSchemeAlgaeEnum8	MinefieldPaintSchemeAlgaeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldPaintSchemePaintSchemeEnum8	MinefieldPaintSchemePaintSchemeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldSensorTypesEnum8	MinefieldSensorTypesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MinefieldSensorTypesFLIREnum16	MinefieldSensorTypesFLIREnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldSensorTypesLaserEnum16	MinefieldSensorTypesLaserEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldSensorTypesMagneticEnum16	MinefieldSensorTypesMagneticEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldSensorTypesMultispectralEnum16	MinefieldSensorTypesMultispectralEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldSensorTypesOpticalEnum16	MinefieldSensorTypesOpticalEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldSensorTypesPhysicalEnum16	MinefieldSensorTypesPhysicalEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldSensorTypesRADAREnum16	MinefieldSensorTypesRADAREnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldSensorTypesSONAREnum16	MinefieldSensorTypesSONAREnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MinefieldStateProtocolModeEnum8	MinefieldStateProtocolModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5IFFMissionEnum8	Mode5IFFMissionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5LevelSelectionEnum8	Mode5LevelSelectionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5LocationErrorsEnum8	Mode5LocationErrorsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5MessageFormatsStatusEnum8	Mode5MessageFormatsStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5PlatformTypeEnum8	Mode5PlatformTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5ReplyEnum8	Mode5ReplyEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5SAltitudeResolutionEnum8	Mode5SAltitudeResolutionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:Mode5SquitterTypeEnum8	Mode5SquitterTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ModeCAltitudeIndicatorEnum8	ModeCAltitudeIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ModeSInterrogatorIdentifierICTypeEnum8	ModeSInterrogatorIdentifierICTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ModeSInterrogatorStatusTransmitStateEnum8	ModeSInterrogatorStatusTransmitStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ModeSSquitterRecordSourceEnum8	ModeSSquitterRecordSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ModeSSquitterTypeEnum8	ModeSSquitterTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MunitionCategoryEnum8	MunitionCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MunitionDescriptorFuseEnum16	MunitionDescriptorFuseEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MunitionDescriptorWarheadEnum16	MunitionDescriptorWarheadEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:MunitionDomainEnum8	MunitionDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:MunitionExpendableStatusEnum8	MunitionExpendableStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:NETIDRecordFrequencyTableEnum8	NETIDRecordFrequencyTableEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:NETIDRecordModeEnum8	NETIDRecordModeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:NavigationSourceEnum8	NavigationSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ObjectKindEnum8	ObjectKindEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:OperationalStatusEnum8	OperationalStatusEnum8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:OwnershipStatusEnum8	OwnershipStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ParachuteEnum8	ParachuteEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PhysicalAssociationTypeGroupsEnum8	PhysicalAssociationTypeGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCategoryEnum8	PlatformAirCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCivilianFixedWingAircraftSubcategoriesEnum8	PlatformAirCivilianFixedWingAircraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCivilianGliderSubcategoriesEnum8	PlatformAirCivilianGliderSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCivilianHelicopterSubcategoriesEnum8	PlatformAirCivilianHelicopterSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCivilianLighterThanAirAirshipSubcategoriesEnum8	PlatformAirCivilianLighterThanAirAirshipSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCivilianLighterThanAirBalloonSubcategoriesEnum8	PlatformAirCivilianLighterThanAirBalloonSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCivilianUltralightNonRigidWingAircraftSubcategoriesEnum8	PlatformAirCivilianUltralightNonRigidWingAircraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformAirCivilianUltralightRigidWingAircraftSubcategoriesEnum8	PlatformAirCivilianUltralightRigidWingAircraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformDomainEnum8	PlatformDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandBusSubcategoriesEnum8	PlatformLandBusSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandCarSubcategoriesEnum8	PlatformLandCarSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandCategoryEnum8	PlatformLandCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandConstructionSpecialtyVehicleSubcategoriesEnum8	PlatformLandConstructionSpecialtyVehicleSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandFarmSpecialtyVehicleSubcategoriesEnum8	PlatformLandFarmSpecialtyVehicleSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandMotorcycleSubcategoriesEnum8	PlatformLandMotorcycleSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandMultipleUnitCargoTruckSubcategoriesEnum8	PlatformLandMultipleUnitCargoTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandMultipleUnitUtilityEmergencyTruckSubcategoriesEnum8	PlatformLandMultipleUnitUtilityEmergencyTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandNonMotorizedSubcategoriesEnum8	PlatformLandNonMotorizedSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandRecreationalSubcategoriesEnum8	PlatformLandRecreationalSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandSingleUnitCargoTruckSubcategoriesEnum8	PlatformLandSingleUnitCargoTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandSingleUnitUtilityEmergencyTruckSubcategoriesEnum8	PlatformLandSingleUnitUtilityEmergencyTruckSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandTrailerSubcategoriesEnum8	PlatformLandTrailerSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandTrainsSubcategoriesEnum8	PlatformLandTrainsSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformLandUtilityEmergencyCarSubcategoriesEnum8	PlatformLandUtilityEmergencyCarSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSpaceCategoryEnum8	PlatformSpaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSubsurfaceCategoryEnum8	PlatformSubsurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSubsurfaceCivilianSemiSubmersiblesSubcategoriesEnum8	PlatformSubsurfaceCivilianSemiSubmersiblesSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfaceCategoryEnum8	PlatformSurfaceCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfaceDryCargoShipSubcategoriesEnum8	PlatformSurfaceDryCargoShipSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfaceFishingVesselSubcategoriesEnum8	PlatformSurfaceFishingVesselSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfaceHumanPoweredWatercraftSubcategoriesEnum8	PlatformSurfaceHumanPoweredWatercraftSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfaceOtherVesselsSubcategoriesEnum8	PlatformSurfaceOtherVesselsSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfacePassengerVesselSubcategoriesEnum8	PlatformSurfacePassengerVesselSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfacePrivateMotorboatSubcategoriesEnum8	PlatformSurfacePrivateMotorboatSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfacePrivateSailboatSubcategoriesEnum8	PlatformSurfacePrivateSailboatSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfaceSupportVesselSubcategoriesEnum8	PlatformSurfaceSupportVesselSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:PlatformSurfaceTankerSubcategoriesEnum8	PlatformSurfaceTankerSubcategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:RPRboolean	RPRboolean	RPR-Foundation_v3.0		external_type:HLAoctet					scalar	0
+enum:RadioAttachedIndicatorEnum8	RadioAttachedIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:RadioCategoryEnum8	RadioCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:RadioSubcategoryEnum8	RadioSubcategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ReceiverReceiverStateEnum16	ReceiverReceiverStateEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:RecordQueryREventTypeEnum16	RecordQueryREventTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:RecordREventTypeEnum16	RecordREventTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:RepairCompleteRepairEnum16	RepairCompleteRepairEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:RepairGroupsEnum8	RepairGroupsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:RepairResponseRepairResultEnum8	RepairResponseRepairResultEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ReplyAmplificationEnum8	ReplyAmplificationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:RequiredReliabilityServiceEnum8	RequiredReliabilityServiceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SISOSTD002VersionEnum8	SISOSTD002VersionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SeamarkCategoryAndColorEnum8	SeamarkCategoryAndColorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SeamarkTopmarkEnum8	SeamarkTopmarkEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SeamarkTypeEnum8	SeamarkTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SeasonEnum8	SeasonEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SensorEmitterCategoryEnum8	SensorEmitterCategoryEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SensorOnOffStatusEnum8	SensorOnOffStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SensorRecordSensorTypeOtherActiveSensorsEnum16	SensorRecordSensorTypeOtherActiveSensorsEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:SensorRecordSensorTypePassiveSensorsEnum16	SensorRecordSensorTypePassiveSensorsEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:SensorTypeSourceEnum8	SensorTypeSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SeparationVPPreEntityIndicatorEnum8	SeparationVPPreEntityIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SeparationVPReasonForSeparationEnum8	SeparationVPReasonForSeparationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:ServiceRequestServiceTypeRequestedEnum8	ServiceRequestServiceTypeRequestedEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SignalEncodingClassEnum8	SignalEncodingClassEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SignalEncodingTypeEnum16	SignalEncodingTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:SignalTDLTypeEnum16	SignalTDLTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:SignalUserProtocolIdentificationNumberEnum32	SignalUserProtocolIdentificationNumberEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:SpecificDimensionEnumerationsForAirAreaSizeEnum8	SpecificDimensionEnumerationsForAirAreaSizeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SpecificDimensionEnumerationsForLandAreaSizeEnum8	SpecificDimensionEnumerationsForLandAreaSizeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SpotChaffStatusEnum8	SpotChaffStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:StateIndicatorEnum8	StateIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:StopFreezeReasonEnum8	StopFreezeReasonEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForAirCategory200BirdEnum8	SubcategoriesForAirCategory200BirdEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForAirCategory201InsectEnum8	SubcategoriesForAirCategory201InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForAirCategory202MammalEnum8	SubcategoriesForAirCategory202MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForLandCategory200MammalEnum8	SubcategoriesForLandCategory200MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForLandCategory201ReptileEnum8	SubcategoriesForLandCategory201ReptileEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForLandCategory202AmphibianEnum8	SubcategoriesForLandCategory202AmphibianEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForLandCategory203InsectEnum8	SubcategoriesForLandCategory203InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForLandCategory204ArachnidEnum8	SubcategoriesForLandCategory204ArachnidEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForLandCategory205MolluskEnum8	SubcategoriesForLandCategory205MolluskEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForLandCategory206MarsupialEnum8	SubcategoriesForLandCategory206MarsupialEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForSubsurfaceCategory200FishEnum8	SubcategoriesForSubsurfaceCategory200FishEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForSubsurfaceCategory201MammalEnum8	SubcategoriesForSubsurfaceCategory201MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForSubsurfaceCategory202MolluskEnum8	SubcategoriesForSubsurfaceCategory202MolluskEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForSubsurfaceCategory203CrustaceanEnum8	SubcategoriesForSubsurfaceCategory203CrustaceanEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SubcategoriesForSubsurfaceCategory204InsectEnum8	SubcategoriesForSubsurfaceCategory204InsectEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SupplyDomainEnum8	SupplyDomainEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SupplyFuelTypeEnum8	SupplyFuelTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SurfaceCategoriesEnum8	SurfaceCategoriesEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:SurveillanceStatusEnum8	SurveillanceStatusEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TCASACASBasicAdvancedIndicatorEnum8	TCASACASBasicAdvancedIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TCASACASIndicatorEnum8	TCASACASIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TCASACASSoftwareVersionEnum8	TCASACASSoftwareVersionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TCASACASTypeEnum8	TCASACASTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TCASIIITypeEnum8	TCASIIITypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TILinkTypeEnum16	TILinkTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TimeSlotAllocationLevelEnum8	TimeSlotAllocationLevelEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TimeTypeSourceEnum8	TimeTypeSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TransferControlTransferTypeEnum8	TransferControlTransferTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TransmissionIndicatorEnum8	TransmissionIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TransmitterAntennaPatternReferenceSystemEnum8	TransmitterAntennaPatternReferenceSystemEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TransmitterAntennaPatternTypeEnum16	TransmitterAntennaPatternTypeEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterCryptoSystemEnum16	TransmitterCryptoSystemEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailAmplitudeAndAngleModulationEnum16	TransmitterDetailAmplitudeAndAngleModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailAmplitudeModulationEnum16	TransmitterDetailAmplitudeModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailAngleModulationEnum16	TransmitterDetailAngleModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailCarrierPhaseShiftModulationEnum16	TransmitterDetailCarrierPhaseShiftModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailCombinationModulationEnum16	TransmitterDetailCombinationModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailPulseModulationEnum16	TransmitterDetailPulseModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailSATCOMModulationEnum16	TransmitterDetailSATCOMModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterDetailUnmodulatedModulationEnum16	TransmitterDetailUnmodulatedModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterInputSourceEnum8	TransmitterInputSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TransmitterMajorModulationEnum16	TransmitterMajorModulationEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterModulationTypeSystemEnum16	TransmitterModulationTypeSystemEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:TransmitterTransmitStateEnum8	TransmitterTransmitStateEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TransponderInterrogatorIndicatorEnum8	TransponderInterrogatorIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:TurnRateSourceEnum8	TurnRateSourceEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:UAAcousticEmitterSystemFunctionEnum8	UAAcousticEmitterSystemFunctionEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:UAAcousticSystemNameEnum16	UAAcousticSystemNameEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:UAActiveEmissionParameterIndexEnum16	UAActiveEmissionParameterIndexEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:UAAdditionalPassiveActivityParameterIndexEnum16	UAAdditionalPassiveActivityParameterIndexEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:UAPassiveParameterIndexEnum16	UAPassiveParameterIndexEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:UAPropulsionPlantConfigurationConfigurationEnum8	UAPropulsionPlantConfigurationConfigurationEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:UAScanPatternEnum16	UAScanPatternEnum16	RPR-Enumerations_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+enum:UAStateChangeUpdateIndicatorEnum8	UAStateChangeUpdateIndicatorEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:VariableParameterRecordTypeEnum8	VariableParameterRecordTypeEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:VariableRecordTypesEnum32	VariableRecordTypesEnum32	RPR-Enumerations_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+enum:VariantsForAirCategory200BirdEnum8	VariantsForAirCategory200BirdEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8	VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+enum:VariantsForSubsurfaceCategory201MammalEnum8	VariantsForSubsurfaceCategory201MammalEnum8	RPR-Enumerations_v3.0		basic:RPRunsignedInteger8BE					scalar	0
 enumerator:APAParameterIndexAPAStatusEnum8.APA_Value_Change_Only	APA_Value_Change_Only	RPR-Enumerations_v3.0	enum:APAParameterIndexAPAStatusEnum8			1				2
 enumerator:APAParameterIndexAPAStatusEnum8.Deselected_Off	Deselected_Off	RPR-Enumerations_v3.0	enum:APAParameterIndexAPAStatusEnum8			0				1
 enumerator:APAParameterIndexAPAStatusEnum8.Record_Activation	Record_Activation	RPR-Enumerations_v3.0	enum:APAParameterIndexAPAStatusEnum8			3				4
@@ -13688,81 +13688,81 @@ parameter:HLAinteractionRoot.TransferOwnership.RecordSetData	RecordSetData	RPR-S
 parameter:HLAinteractionRoot.TransferOwnership.RequestIdentifier	RequestIdentifier	RPR-SIMAN_v3.0	interaction_class:HLAinteractionRoot.TransferOwnership	simple:UnsignedInteger32						3
 parameter:HLAinteractionRoot.TransferOwnership.TransferEntity	TransferEntity	RPR-SIMAN_v3.0	interaction_class:HLAinteractionRoot.TransferOwnership	array:RTIobjectId						5
 parameter:HLAinteractionRoot.TransferOwnership.TransferType	TransferType	RPR-SIMAN_v3.0	interaction_class:HLAinteractionRoot.TransferOwnership	enum:TransferControlTransferTypeEnum8						4
-simple:AccelerationMeterPerSecondSquaredFloat32	AccelerationMeterPerSecondSquaredFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:AngleDegreeFloat32	AngleDegreeFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:AngleRadianFloat32	AngleRadianFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:AngularAccelerationRadianPerSecondSquaredFloat32	AngularAccelerationRadianPerSecondSquaredFloat32	RPR-DER_v3.0		external_type:HLAfloat32BE						0
-simple:AngularVelocityRadianPerSecondFloat32	AngularVelocityRadianPerSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:BitRateBitPerSecondUnsignedInteger32	BitRateBitPerSecondUnsignedInteger32	RPR-Communication_v3.0		basic:RPRunsignedInteger32BE						0
-simple:BitsUnsignedInteger16	BitsUnsignedInteger16	RPR-Base_v3.0		basic:RPRunsignedInteger16BE						0
-simple:BitsUnsignedInteger32	BitsUnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE						0
-simple:CentimeterUnsignedInteger8	CentimeterUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE						0
-simple:ClockTimeHourInteger32	ClockTimeHourInteger32	RPR-Base_v3.0		external_type:HLAinteger32BE						0
-simple:ContrastLevelUnsignedInteger8	ContrastLevelUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE						0
-simple:DecimeterUnsignedInteger8	DecimeterUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE						0
-simple:DepthMeterFloat32	DepthMeterFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:Enumeration16	Enumeration16	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:Enumeration32	Enumeration32	RPR-DER_v3.0		basic:RPRunsignedInteger32BE						0
-simple:Enumeration8	Enumeration8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE						0
-simple:ExplosiveForceKilogramTNTFloat32	ExplosiveForceKilogramTNTFloat32	RPR-Warfare_v3.0		external_type:HLAfloat32BE						0
-simple:FireRateRoundPerMinuteUnsignedInteger16	FireRateRoundPerMinuteUnsignedInteger16	RPR-Warfare_v3.0		basic:RPRunsignedInteger16BE						0
-simple:Float32	Float32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:Float64	Float64	RPR-Base_v3.0		external_type:HLAfloat64BE						0
-simple:FrequencyHertzFloat32	FrequencyHertzFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:FrequencyHertzUnsignedInteger64	FrequencyHertzUnsignedInteger64	RPR-Communication_v3.0		basic:RPRunsignedInteger64BE						0
-simple:Integer16	Integer16	RPR-Base_v3.0		external_type:HLAinteger16BE						0
-simple:Integer32	Integer32	RPR-Base_v3.0		external_type:HLAinteger32BE						0
-simple:InterrogationsPerSecondFloat32	InterrogationsPerSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:IrradianceWattPerMeterSquaredFloat32	IrradianceWattPerMeterSquaredFloat32	RPR-Warfare_v3.0		external_type:HLAfloat32BE						0
-simple:LengthMeterFloat32	LengthMeterFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:MassKilogramFloat32	MassKilogramFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:MeterFloat32	MeterFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:MeterFloat64	MeterFloat64	RPR-Base_v3.0		external_type:HLAfloat64BE						0
-simple:MeterUnsignedInteger8	MeterUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE						0
-simple:MineDielectricDifference	MineDielectricDifference	RPR-Minefield_v3.0		external_type:HLAfloat32BE						0
-simple:MineIdentifier	MineIdentifier	RPR-Minefield_v3.0		basic:RPRunsignedInteger16BE						0
-simple:NetNumberUnsignedInteger16	NetNumberUnsignedInteger16	RPR-Communication_v3.0		basic:RPRunsignedInteger16BE						0
-simple:Octet	Octet	RPR-Base_v3.0		external_type:HLAoctet						0
-simple:PercentFloat32	PercentFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:PercentUnsignedInteger8	PercentUnsignedInteger8	RPR-Base_v3.0		basic:RPRunsignedInteger8BE						0
-simple:PowerRatioDecibelMilliwattFloat32	PowerRatioDecibelMilliwattFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:PowerSettingFloat32	PowerSettingFloat32	RPR-Physical_v3.0		external_type:HLAfloat32BE						0
-simple:PowerWattFloat32	PowerWattFloat32	RPR-DER_v3.0		external_type:HLAfloat32BE						0
-simple:PseudoCode12BitUnsignedInteger16	PseudoCode12BitUnsignedInteger16	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:RRBCodeUnsignedInteger8	RRBCodeUnsignedInteger8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE						0
-simple:RevolutionsPerMinuteFloat32	RevolutionsPerMinuteFloat32	RPR-Physical_v3.0		external_type:HLAfloat32BE						0
-simple:RevolutionsPerMinuteInteger16	RevolutionsPerMinuteInteger16	RPR-Base_v3.0		external_type:HLAinteger16BE						0
-simple:SampleRateHertzUnsignedInteger32	SampleRateHertzUnsignedInteger32	RPR-Communication_v3.0		basic:RPRunsignedInteger32BE						0
-simple:SpeedChangeRateRPMPerSecondInteger32	SpeedChangeRateRPMPerSecondInteger32	RPR-UA_v3.0		external_type:HLAinteger32BE						0
-simple:TemperatureDegreeCelsiusFloat32	TemperatureDegreeCelsiusFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:TimeHundredsOfMicrosecondInteger32	TimeHundredsOfMicrosecondInteger32	RPR-Communication_v3.0		external_type:HLAinteger32BE						0
-simple:TimeHundredthMicrosecond	TimeHundredthMicrosecond	RPR-DER_v3.0		basic:RPRunsignedInteger8BE						0
-simple:TimeMicrosecondFloat32	TimeMicrosecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:TimeMillisecondUnsignedInteger32	TimeMillisecondUnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE						0
-simple:TimeSecondFloat32	TimeSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:TimeSecondInteger32	TimeSecondInteger32	RPR-Base_v3.0		external_type:HLAinteger32BE						0
-simple:TimeSecondUnsignedInteger16	TimeSecondUnsignedInteger16	RPR-IO_v3.0		basic:RPRunsignedInteger16BE						0
-simple:TimestampUnsignedInteger32	TimestampUnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE						0
-simple:TransponderAngle180Degree18Bit	TransponderAngle180Degree18Bit	RPR-DER_v3.0		basic:RPRunsignedInteger32BE						0
-simple:TransponderAngle90Degree18Bit	TransponderAngle90Degree18Bit	RPR-DER_v3.0		basic:RPRunsignedInteger32BE						0
-simple:TransponderAngleError180DegreeInteger32	TransponderAngleError180DegreeInteger32	RPR-DER_v3.0		external_type:HLAinteger32BE						0
-simple:TransponderAngleError90DegreeInteger32	TransponderAngleError90DegreeInteger32	RPR-DER_v3.0		external_type:HLAinteger32BE						0
-simple:TransponderCode4DigitUnsignedInteger16	TransponderCode4DigitUnsignedInteger16	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:TransponderDeltaAltitude100Foot	TransponderDeltaAltitude100Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:TransponderDeltaAltitude25Foot	TransponderDeltaAltitude25Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:TransponderModeCAltitude100Foot	TransponderModeCAltitude100Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:TransponderRelativeAltitude100Foot	TransponderRelativeAltitude100Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:TransponderRelativeAltitude25Foot	TransponderRelativeAltitude25Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE						0
-simple:Undefined2Bit	Undefined2Bit	RPR-DER_v3.0		external_type:HLAoctet						0
-simple:Undefined6Bit	Undefined6Bit	RPR-DER_v3.0		external_type:HLAoctet						0
-simple:UnsignedInteger16	UnsignedInteger16	RPR-Base_v3.0		basic:RPRunsignedInteger16BE						0
-simple:UnsignedInteger32	UnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE						0
-simple:UnsignedInteger64	UnsignedInteger64	RPR-Base_v3.0		basic:RPRunsignedInteger64BE						0
-simple:UnsignedInteger8	UnsignedInteger8	RPR-Base_v3.0		basic:RPRunsignedInteger8BE						0
-simple:VelocityDecimeterPerSecondInteger16	VelocityDecimeterPerSecondInteger16	RPR-Physical_v3.0		basic:RPRunsignedInteger16BE						0
-simple:VelocityMeterPerSecondFloat32	VelocityMeterPerSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:WavelengthMicronFloat32	WavelengthMicronFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE						0
-simple:WordOfDayUnsignedInteger32	WordOfDayUnsignedInteger32	RPR-Communication_v3.0		basic:RPRunsignedInteger32BE						0
+simple:AccelerationMeterPerSecondSquaredFloat32	AccelerationMeterPerSecondSquaredFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:AngleDegreeFloat32	AngleDegreeFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:AngleRadianFloat32	AngleRadianFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:AngularAccelerationRadianPerSecondSquaredFloat32	AngularAccelerationRadianPerSecondSquaredFloat32	RPR-DER_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:AngularVelocityRadianPerSecondFloat32	AngularVelocityRadianPerSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:BitRateBitPerSecondUnsignedInteger32	BitRateBitPerSecondUnsignedInteger32	RPR-Communication_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:BitsUnsignedInteger16	BitsUnsignedInteger16	RPR-Base_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:BitsUnsignedInteger32	BitsUnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:CentimeterUnsignedInteger8	CentimeterUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:ClockTimeHourInteger32	ClockTimeHourInteger32	RPR-Base_v3.0		external_type:HLAinteger32BE					scalar	0
+simple:ContrastLevelUnsignedInteger8	ContrastLevelUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:DecimeterUnsignedInteger8	DecimeterUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:DepthMeterFloat32	DepthMeterFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:Enumeration16	Enumeration16	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:Enumeration32	Enumeration32	RPR-DER_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:Enumeration8	Enumeration8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:ExplosiveForceKilogramTNTFloat32	ExplosiveForceKilogramTNTFloat32	RPR-Warfare_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:FireRateRoundPerMinuteUnsignedInteger16	FireRateRoundPerMinuteUnsignedInteger16	RPR-Warfare_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:Float32	Float32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:Float64	Float64	RPR-Base_v3.0		external_type:HLAfloat64BE					scalar	0
+simple:FrequencyHertzFloat32	FrequencyHertzFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:FrequencyHertzUnsignedInteger64	FrequencyHertzUnsignedInteger64	RPR-Communication_v3.0		basic:RPRunsignedInteger64BE					scalar	0
+simple:Integer16	Integer16	RPR-Base_v3.0		external_type:HLAinteger16BE					scalar	0
+simple:Integer32	Integer32	RPR-Base_v3.0		external_type:HLAinteger32BE					scalar	0
+simple:InterrogationsPerSecondFloat32	InterrogationsPerSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:IrradianceWattPerMeterSquaredFloat32	IrradianceWattPerMeterSquaredFloat32	RPR-Warfare_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:LengthMeterFloat32	LengthMeterFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:MassKilogramFloat32	MassKilogramFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:MeterFloat32	MeterFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:MeterFloat64	MeterFloat64	RPR-Base_v3.0		external_type:HLAfloat64BE					scalar	0
+simple:MeterUnsignedInteger8	MeterUnsignedInteger8	RPR-SE_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:MineDielectricDifference	MineDielectricDifference	RPR-Minefield_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:MineIdentifier	MineIdentifier	RPR-Minefield_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:NetNumberUnsignedInteger16	NetNumberUnsignedInteger16	RPR-Communication_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:Octet	Octet	RPR-Base_v3.0		external_type:HLAoctet					scalar	0
+simple:PercentFloat32	PercentFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:PercentUnsignedInteger8	PercentUnsignedInteger8	RPR-Base_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:PowerRatioDecibelMilliwattFloat32	PowerRatioDecibelMilliwattFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:PowerSettingFloat32	PowerSettingFloat32	RPR-Physical_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:PowerWattFloat32	PowerWattFloat32	RPR-DER_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:PseudoCode12BitUnsignedInteger16	PseudoCode12BitUnsignedInteger16	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:RRBCodeUnsignedInteger8	RRBCodeUnsignedInteger8	RPR-DER_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:RevolutionsPerMinuteFloat32	RevolutionsPerMinuteFloat32	RPR-Physical_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:RevolutionsPerMinuteInteger16	RevolutionsPerMinuteInteger16	RPR-Base_v3.0		external_type:HLAinteger16BE					scalar	0
+simple:SampleRateHertzUnsignedInteger32	SampleRateHertzUnsignedInteger32	RPR-Communication_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:SpeedChangeRateRPMPerSecondInteger32	SpeedChangeRateRPMPerSecondInteger32	RPR-UA_v3.0		external_type:HLAinteger32BE					scalar	0
+simple:TemperatureDegreeCelsiusFloat32	TemperatureDegreeCelsiusFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:TimeHundredsOfMicrosecondInteger32	TimeHundredsOfMicrosecondInteger32	RPR-Communication_v3.0		external_type:HLAinteger32BE					scalar	0
+simple:TimeHundredthMicrosecond	TimeHundredthMicrosecond	RPR-DER_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:TimeMicrosecondFloat32	TimeMicrosecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:TimeMillisecondUnsignedInteger32	TimeMillisecondUnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:TimeSecondFloat32	TimeSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:TimeSecondInteger32	TimeSecondInteger32	RPR-Base_v3.0		external_type:HLAinteger32BE					scalar	0
+simple:TimeSecondUnsignedInteger16	TimeSecondUnsignedInteger16	RPR-IO_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:TimestampUnsignedInteger32	TimestampUnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:TransponderAngle180Degree18Bit	TransponderAngle180Degree18Bit	RPR-DER_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:TransponderAngle90Degree18Bit	TransponderAngle90Degree18Bit	RPR-DER_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:TransponderAngleError180DegreeInteger32	TransponderAngleError180DegreeInteger32	RPR-DER_v3.0		external_type:HLAinteger32BE					scalar	0
+simple:TransponderAngleError90DegreeInteger32	TransponderAngleError90DegreeInteger32	RPR-DER_v3.0		external_type:HLAinteger32BE					scalar	0
+simple:TransponderCode4DigitUnsignedInteger16	TransponderCode4DigitUnsignedInteger16	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:TransponderDeltaAltitude100Foot	TransponderDeltaAltitude100Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:TransponderDeltaAltitude25Foot	TransponderDeltaAltitude25Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:TransponderModeCAltitude100Foot	TransponderModeCAltitude100Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:TransponderRelativeAltitude100Foot	TransponderRelativeAltitude100Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:TransponderRelativeAltitude25Foot	TransponderRelativeAltitude25Foot	RPR-DER_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:Undefined2Bit	Undefined2Bit	RPR-DER_v3.0		external_type:HLAoctet					scalar	0
+simple:Undefined6Bit	Undefined6Bit	RPR-DER_v3.0		external_type:HLAoctet					scalar	0
+simple:UnsignedInteger16	UnsignedInteger16	RPR-Base_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:UnsignedInteger32	UnsignedInteger32	RPR-Base_v3.0		basic:RPRunsignedInteger32BE					scalar	0
+simple:UnsignedInteger64	UnsignedInteger64	RPR-Base_v3.0		basic:RPRunsignedInteger64BE					scalar	0
+simple:UnsignedInteger8	UnsignedInteger8	RPR-Base_v3.0		basic:RPRunsignedInteger8BE					scalar	0
+simple:VelocityDecimeterPerSecondInteger16	VelocityDecimeterPerSecondInteger16	RPR-Physical_v3.0		basic:RPRunsignedInteger16BE					scalar	0
+simple:VelocityMeterPerSecondFloat32	VelocityMeterPerSecondFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:WavelengthMicronFloat32	WavelengthMicronFloat32	RPR-Base_v3.0		external_type:HLAfloat32BE					scalar	0
+simple:WordOfDayUnsignedInteger32	WordOfDayUnsignedInteger32	RPR-Communication_v3.0		basic:RPRunsignedInteger32BE					scalar	0
 variant_arm:AntennaPatternVariantStruct.BeamAntenna	BeamAntenna	RPR-Communication_v3.0	variant_record:AntennaPatternVariantStruct	fixed_record:BeamAntennaStruct	enumerator:TransmitterAntennaPatternTypeEnum16.Beam					2
 variant_arm:AntennaPatternVariantStruct.IsotropicSphericalRadiationPattern	IsotropicSphericalRadiationPattern	RPR-Communication_v3.0	variant_record:AntennaPatternVariantStruct	array:RPRnoData	enumerator:TransmitterAntennaPatternTypeEnum16.Isotropic_Spherical_Radiation_Pattern_					1
 variant_arm:AttachedOrArticulatedPartParameterTypeVariantStruct.ArticulatedPartParameterType	ArticulatedPartParameterType	RPR-SIMAN_v3.0	variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct	fixed_record:ArticulatedPartParameterTypeStruct	enumerator:VariableParameterRecordTypeEnum8.Articulated_Part					2

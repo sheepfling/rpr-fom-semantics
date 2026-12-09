@@ -162,6 +162,15 @@ python3 tools/generate_registry.py /path/to/annex-a.zip --check
 
 ## Regenerate everything
 
+The XML generator also emits standalone scalar wire codecs for all Annex A
+basic, simple and enumerated datatypes (481), plus tests for every enum
+literal. In C++, include `<rpr3/scalars.hpp>` and use, for example,
+`rpr3::scalars::Float32{.value = 1.0f}.encode()`. In Python,
+`scalars.codecs()["simple:Float32"].encode(1.0)` uses the same wire layout.
+These APIs preserve values that fit the wire representation without validating
+enum membership or adding a finite-only policy. This is separate from the C ABI
+record/array profile; it does not add composite codecs or RTI behavior.
+
 Use Python 3.12+ and a copy of the Annex A ZIP or a directory of its
 extracted XML modules. No network or external package is required:
 
