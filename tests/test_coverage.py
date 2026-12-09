@@ -38,5 +38,6 @@ class CoverageTests(TestCase):
                     "cpp_python_scalar": "scalar",
                     "cpp_python_scalar_array": "scalar_array",
                     "cpp_python_static_record": "static_record",
+                    "cpp_python_static_record_array": "static_record_array",
                 }.get(row["disposition"]),
             )

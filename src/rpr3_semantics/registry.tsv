@@ -1,37 +1,37 @@
 array:ASCIIcharArray8	ASCIIcharArray8	RPR-DER_v3.0		external_type:HLAASCIIchar			HLAfixedArray	8		0
-array:AngleDeceptionStructArray	AngleDeceptionStructArray	RPR-DER_v3.0		fixed_record:AngleDeceptionStruct			HLAvariableArray	Dynamic		0
-array:AntennaLocationIFFDataStructArray	AntennaLocationIFFDataStructArray	RPR-DER_v3.0		fixed_record:AntennaLocationIFFDataStruct			HLAvariableArray	Dynamic		0
+array:AngleDeceptionStructArray	AngleDeceptionStructArray	RPR-DER_v3.0		fixed_record:AngleDeceptionStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:AntennaLocationIFFDataStructArray	AntennaLocationIFFDataStructArray	RPR-DER_v3.0		fixed_record:AntennaLocationIFFDataStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:AreaAimpointStructArray	AreaAimpointStructArray	RPR-Warfare_v3.0		fixed_record:AreaAimpointStruct			HLAvariableArray	Dynamic		0
 array:AttributeValuePairStructArray1Plus	AttributeValuePairStructArray1Plus	RPR-SIMAN_v3.0		fixed_record:AttributeValuePairStruct			HLAvariableArray	[1..2147483647]		0
-array:BeamAntennaStructArray	BeamAntennaStructArray	RPR-Warfare_v3.0		fixed_record:BeamAntennaStruct			HLAvariableArray	Dynamic		0
-array:BlankingSectorStructArray	BlankingSectorStructArray	RPR-DER_v3.0		fixed_record:BlankingSectorStruct			HLAvariableArray	Dynamic		0
-array:BreachStructArray	BreachStructArray	RPR-SE_v3.0		fixed_record:BreachStruct			HLAvariableArray	Dynamic		0
-array:BreachableSegmentStructArray	BreachableSegmentStructArray	RPR-SE_v3.0		fixed_record:BreachableSegmentStruct			HLAvariableArray	Dynamic		0
+array:BeamAntennaStructArray	BeamAntennaStructArray	RPR-Warfare_v3.0		fixed_record:BeamAntennaStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:BlankingSectorStructArray	BlankingSectorStructArray	RPR-DER_v3.0		fixed_record:BlankingSectorStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:BreachStructArray	BreachStructArray	RPR-SE_v3.0		fixed_record:BreachStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:BreachableSegmentStructArray	BreachableSegmentStructArray	RPR-SE_v3.0		fixed_record:BreachableSegmentStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:ClockTimeStructArray	ClockTimeStructArray	RPR-Base_v3.0		fixed_record:ClockTimeStruct			HLAvariableArray	Dynamic	standalone	0
 array:DamageDescriptionVariantStructArray	DamageDescriptionVariantStructArray	RPR-Physical_v3.0		variant_record:DamageDescriptionVariantStruct			HLAvariableArray	Dynamic		0
 array:DatumIdentifierArray	DatumIdentifierArray	RPR-SIMAN_v3.0		enum:VariableRecordTypesEnum32			HLAvariableArray	Dynamic	scalar_array	0
 array:DepthMeterFloat32Array	DepthMeterFloat32Array	RPR-Minefield_v3.0		simple:DepthMeterFloat32			HLAvariableArray	Dynamic	scalar_array	0
-array:EntityTypeStructArray	EntityTypeStructArray	RPR-Base_v3.0		fixed_record:EntityTypeStruct			HLAvariableArray	Dynamic		0
+array:EntityTypeStructArray	EntityTypeStructArray	RPR-Base_v3.0		fixed_record:EntityTypeStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:EnvironmentRecStructArray	EnvironmentRecStructArray	RPR-SE_v3.0		fixed_record:EnvironmentRecStruct			HLAvariableArray	Dynamic		0
-array:ExhaustSmokeStructArray	ExhaustSmokeStructArray	RPR-SE_v3.0		fixed_record:ExhaustSmokeStruct			HLAvariableArray	Dynamic		0
-array:FalseTargetsStructArray	FalseTargetsStructArray	RPR-DER_v3.0		fixed_record:FalseTargetsStruct			HLAvariableArray	Dynamic		0
-array:FixedDatumStructArray	FixedDatumStructArray	RPR-SIMAN_v3.0		fixed_record:FixedDatumStruct			HLAvariableArray	Dynamic		0
+array:ExhaustSmokeStructArray	ExhaustSmokeStructArray	RPR-SE_v3.0		fixed_record:ExhaustSmokeStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:FalseTargetsStructArray	FalseTargetsStructArray	RPR-DER_v3.0		fixed_record:FalseTargetsStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:FixedDatumStructArray	FixedDatumStructArray	RPR-SIMAN_v3.0		fixed_record:FixedDatumStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:Float32Array1Plus	Float32Array1Plus	RPR-Base_v3.0		simple:Float32			HLAvariableArray	[1..2147483647]	scalar_array	0
 array:FundamentalParameterDataStructArray	FundamentalParameterDataStructArray	RPR-DER_v3.0		fixed_record:FundamentalParameterDataStruct			HLAvariableArray	Dynamic		0
 array:GridAxisStructArray	GridAxisStructArray	RPR-SE_v3.0		fixed_record:GridAxisStruct			HLAvariableArray	Dynamic		0
 array:GridDataStructArray	GridDataStructArray	RPR-SE_v3.0		fixed_record:GridDataStruct			HLAvariableArray	Dynamic		0
-array:GroundInitiatedCommBIFFDataStructArray	GroundInitiatedCommBIFFDataStructArray	RPR-DER_v3.0		fixed_record:GroundInitiatedCommBIFFDataStruct			HLAvariableArray	Dynamic		0
-array:HighFidelityHAVEQUICKStructArray	HighFidelityHAVEQUICKStructArray	RPR-Communication_v3.0		fixed_record:HighFidelityHAVEQUICKStruct			HLAvariableArray	Dynamic		0
+array:GroundInitiatedCommBIFFDataStructArray	GroundInitiatedCommBIFFDataStructArray	RPR-DER_v3.0		fixed_record:GroundInitiatedCommBIFFDataStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:HighFidelityHAVEQUICKStructArray	HighFidelityHAVEQUICKStructArray	RPR-Communication_v3.0		fixed_record:HighFidelityHAVEQUICKStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:IOCommunicationsNodeStructArray	IOCommunicationsNodeStructArray	RPR-IO_v3.0		fixed_record:IOCommunicationsNodeStruct			HLAvariableArray	Dynamic		0
-array:IOEffectStructArray	IOEffectStructArray	RPR-IO_v3.0		fixed_record:IOEffectStruct			HLAvariableArray	Dynamic		0
-array:LocationStructArray	LocationStructArray	RPR-Base_v3.0		fixed_record:LocationStruct			HLAvariableArray	Dynamic		0
+array:IOEffectStructArray	IOEffectStructArray	RPR-IO_v3.0		fixed_record:IOEffectStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:LocationStructArray	LocationStructArray	RPR-Base_v3.0		fixed_record:LocationStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:MarkingArray11	MarkingArray11	RPR-Physical_v3.0		simple:Octet			HLAfixedArray	11	scalar_array	0
 array:MarkingArray31	MarkingArray31	RPR-Aggregate_v3.0		simple:Octet			HLAfixedArray	31	scalar_array	0
 array:MineDielectricDifferenceArray	MineDielectricDifferenceArray	RPR-Minefield_v3.0		simple:MineDielectricDifference			HLAvariableArray	Dynamic	scalar_array	0
-array:MineFusingStructArray	MineFusingStructArray	RPR-Minefield_v3.0		fixed_record:MineFusingStruct			HLAvariableArray	Dynamic		0
+array:MineFusingStructArray	MineFusingStructArray	RPR-Minefield_v3.0		fixed_record:MineFusingStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:MineIdentifierArray	MineIdentifierArray	RPR-Minefield_v3.0		simple:MineIdentifier			HLAvariableArray	Dynamic	scalar_array	0
-array:MinefieldDataPaintSchemeStructArray	MinefieldDataPaintSchemeStructArray	RPR-Minefield_v3.0		fixed_record:MinefieldDataPaintSchemeStruct			HLAvariableArray	Dynamic		0
-array:MinefieldLaneMarkerStructArray	MinefieldLaneMarkerStructArray	RPR-Minefield_v3.0		fixed_record:MinefieldLaneMarkerStruct			HLAvariableArray	Dynamic		0
+array:MinefieldDataPaintSchemeStructArray	MinefieldDataPaintSchemeStructArray	RPR-Minefield_v3.0		fixed_record:MinefieldDataPaintSchemeStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:MinefieldLaneMarkerStructArray	MinefieldLaneMarkerStructArray	RPR-Minefield_v3.0		fixed_record:MinefieldLaneMarkerStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:MinefieldSensorTypeVariantStructArray	MinefieldSensorTypeVariantStructArray	RPR-Minefield_v3.0		variant_record:MinefieldSensorTypeVariantStruct			HLAvariableArray	Dynamic		0
 array:MissingRecordNumbersArray1Plus	MissingRecordNumbersArray1Plus	RPR-Minefield_v3.0		simple:UnsignedInteger8			HLAvariableArray	[1..2147483647]	scalar_array	0
 array:ModeSDownlinkAircraftParameterVariantStructArray	ModeSDownlinkAircraftParameterVariantStructArray	RPR-DER_v3.0		variant_record:ModeSDownlinkAircraftParameterVariantStruct			HLAvariableArray	Dynamic		0
@@ -43,21 +43,21 @@ array:OpaqueDatum32	OpaqueDatum32	RPR-Base_v3.0		simple:Octet			HLAfixedArray	4	
 array:OpaqueDatum64	OpaqueDatum64	RPR-Base_v3.0		simple:Octet			HLAfixedArray	8	scalar_array	0
 array:OpaqueDatum64Array1Plus	OpaqueDatum64Array1Plus	RPR-Base_v3.0		array:OpaqueDatum64			HLAvariableArray	[1..2147483647]		0
 array:OrientationStructArray	OrientationStructArray	RPR-Base_v3.0		fixed_record:OrientationStruct			HLAvariableArray	Dynamic	standalone	0
-array:PerimeterPointStructArray	PerimeterPointStructArray	RPR-Minefield_v3.0		fixed_record:PerimeterPointStruct			HLAvariableArray	Dynamic		0
+array:PerimeterPointStructArray	PerimeterPointStructArray	RPR-Minefield_v3.0		fixed_record:PerimeterPointStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:PrecisionAimpointStructArray	PrecisionAimpointStructArray	RPR-Warfare_v3.0		fixed_record:PrecisionAimpointStruct			HLAvariableArray	Dynamic		0
-array:PropulsionSystemDataStructArray	PropulsionSystemDataStructArray	RPR-Physical_v3.0		fixed_record:PropulsionSystemDataStruct			HLAvariableArray	Dynamic		0
+array:PropulsionSystemDataStructArray	PropulsionSystemDataStructArray	RPR-Physical_v3.0		fixed_record:PropulsionSystemDataStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:RPRbooleanArray8	RPRbooleanArray8	RPR-SE_v3.0		enum:RPRboolean			HLAfixedArray	8	scalar_array	0
 array:RPRnoData	RPRnoData	RPR-Foundation_v3.0		external_type:HLAbyte			HLAfixedArray	0		0
 array:RTIobjectId	RTIobjectId	RPR-Foundation_v3.0		external_type:HLAunicodeChar			HLAvariableArray	Dynamic		0
 array:RTIobjectIdArray	RTIobjectIdArray	RPR-Foundation_v3.0		array:RTIobjectId			HLAvariableArray	Dynamic		0
 array:RecordSetStructArray1Plus	RecordSetStructArray1Plus	RPR-SIMAN_v3.0		fixed_record:RecordSetStruct			HLAvariableArray	[1..2147483647]		0
 array:RecordStructArray	RecordStructArray	RPR-SIMAN_v3.0		fixed_record:RecordStruct			HLAvariableArray	Dynamic		0
-array:ShaftDataStructArray1Plus	ShaftDataStructArray1Plus	RPR-UA_v3.0		fixed_record:ShaftDataStruct			HLAvariableArray	[1..2147483647]		0
+array:ShaftDataStructArray1Plus	ShaftDataStructArray1Plus	RPR-UA_v3.0		fixed_record:ShaftDataStruct			HLAvariableArray	[1..2147483647]	static_record_array	0
 array:SignalDataArray	SignalDataArray	RPR-Communication_v3.0		simple:Octet			HLAvariableArray	Dynamic	scalar_array	0
-array:SilentAggregateStructArray	SilentAggregateStructArray	RPR-Aggregate_v3.0		fixed_record:SilentAggregateStruct			HLAvariableArray	Dynamic		0
+array:SilentAggregateStructArray	SilentAggregateStructArray	RPR-Aggregate_v3.0		fixed_record:SilentAggregateStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:SilentEntityStructArray	SilentEntityStructArray	RPR-Aggregate_v3.0		fixed_record:SilentEntityStruct			HLAvariableArray	Dynamic		0
-array:SpeedBumpStructArray	SpeedBumpStructArray	RPR-SE_v3.0		fixed_record:SpeedBumpStruct			HLAvariableArray	Dynamic		0
-array:SupplyStructArray	SupplyStructArray	RPR-Logistics_v3.0		fixed_record:SupplyStruct			HLAvariableArray	Dynamic		0
+array:SpeedBumpStructArray	SpeedBumpStructArray	RPR-SE_v3.0		fixed_record:SpeedBumpStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:SupplyStructArray	SupplyStructArray	RPR-Logistics_v3.0		fixed_record:SupplyStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:TargetEnergyDepositionStructArray	TargetEnergyDepositionStructArray	RPR-Warfare_v3.0		fixed_record:TargetEnergyDepositionStruct			HLAvariableArray	Dynamic		0
 array:TemperatureDegreeCelsiusFloat32Array	TemperatureDegreeCelsiusFloat32Array	RPR-Minefield_v3.0		simple:TemperatureDegreeCelsiusFloat32			HLAvariableArray	Dynamic	scalar_array	0
 array:UnsignedInteger16Array1Plus	UnsignedInteger16Array1Plus	RPR-Base_v3.0		simple:UnsignedInteger16			HLAvariableArray	[1..2147483647]	scalar_array	0
@@ -65,8 +65,8 @@ array:UnsignedInteger32Array	UnsignedInteger32Array	RPR-Base_v3.0		simple:Unsign
 array:UnsignedInteger8Array	UnsignedInteger8Array	RPR-Base_v3.0		simple:UnsignedInteger8			HLAvariableArray	Dynamic	scalar_array	0
 array:VariableDatumStructArray	VariableDatumStructArray	RPR-Base_v3.0		fixed_record:VariableDatumStruct			HLAvariableArray	Dynamic		0
 array:VariableParameterVariantStructArray	VariableParameterVariantStructArray	RPR-Base_v3.0		variant_record:VariableParameterVariantStruct			HLAvariableArray	Dynamic		0
-array:VectoringNozzleSystemDataStructArray	VectoringNozzleSystemDataStructArray	RPR-Physical_v3.0		fixed_record:VectoringNozzleSystemDataStruct			HLAvariableArray	Dynamic		0
-array:WireStructArray	WireStructArray	RPR-SE_v3.0		fixed_record:WireStruct			HLAvariableArray	Dynamic		0
+array:VectoringNozzleSystemDataStructArray	VectoringNozzleSystemDataStructArray	RPR-Physical_v3.0		fixed_record:VectoringNozzleSystemDataStruct			HLAvariableArray	Dynamic	static_record_array	0
+array:WireStructArray	WireStructArray	RPR-SE_v3.0		fixed_record:WireStruct			HLAvariableArray	Dynamic	static_record_array	0
 attribute:HLAobjectRoot.ActiveSonarBeam.ActiveEmissionParameterIndex	ActiveEmissionParameterIndex	RPR-UA_v3.0	object_class:HLAobjectRoot.ActiveSonarBeam	enum:UAActiveEmissionParameterIndexEnum16						1
 attribute:HLAobjectRoot.ActiveSonarBeam.ActiveSonarIdentifier	ActiveSonarIdentifier	RPR-UA_v3.0	object_class:HLAobjectRoot.ActiveSonarBeam	array:RTIobjectId						2
 attribute:HLAobjectRoot.ActiveSonarBeam.AzimuthBeamwidth	AzimuthBeamwidth	RPR-UA_v3.0	object_class:HLAobjectRoot.ActiveSonarBeam	simple:AngleRadianFloat32						3

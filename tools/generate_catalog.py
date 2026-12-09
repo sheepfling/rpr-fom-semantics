@@ -51,6 +51,7 @@ def codec_status(
     name: str,
     *,
     element_kind: str = "",
+    element_name: str = "",
     encoding: str = "",
     cardinality: str = "",
     static_records: frozenset[str] = frozenset(),
@@ -61,6 +62,13 @@ def codec_status(
         return "standalone"
     if kind == "fixed_record" and name in static_records:
         return "static_record"
+    if (
+        kind == "array"
+        and encoding == "HLAvariableArray"
+        and element_name in static_records
+    ):
+        bounds("simple", encoding, cardinality)  # Validate the declared count range.
+        return "static_record_array"
     if kind == "array" and bounds(element_kind, encoding, cardinality) is not None:
         return "scalar_array"
     return ""
@@ -112,6 +120,7 @@ def xml_codec_status(
         kind,
         name,
         element_kind=types.get(node.findtext("{*}dataType", "").strip(), ""),
+        element_name=node.findtext("{*}dataType", "").strip(),
         encoding=node.findtext("{*}encoding", "").strip(),
         cardinality=node.findtext("{*}cardinality", "").strip(),
         static_records=static,

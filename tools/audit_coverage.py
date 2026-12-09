@@ -46,6 +46,8 @@ def audit(source: Annex | Path) -> dict[str, str]:
                 disposition = "cpp_python_scalar"
             elif codec == "scalar_array":
                 disposition = "cpp_python_scalar_array"
+            elif codec == "static_record_array":
+                disposition = "cpp_python_static_record_array"
             elif codec == "static_record":
                 disposition = "cpp_python_static_record"
             elif codec == "standalone":

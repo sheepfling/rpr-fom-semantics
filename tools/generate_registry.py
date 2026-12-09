@@ -154,6 +154,7 @@ def load(annex: Annex | Path) -> list[Entry]:
                         key.partition(":")[0],
                         name,
                         element_kind=as_type(reference).partition(":")[0],
+                        element_name=reference,
                         encoding=cell(entry, "encoding"),
                         cardinality=cell(entry, "cardinality"),
                         static_records=static,

@@ -179,6 +179,11 @@ collisions. That does not change wire order. Both languages expose the
 wire size and alignment. An enclosing record aligns each component before
 writing it; the codec does not emit trailing C/C++ struct padding.
 This follows the [IEEE HLA OMT wire model](https://standards.ieee.org/ieee/1516.2/3746/).
+Arrays of those constant-width records are generated in
+`<rpr3/static_record_arrays.hpp>` and `rpr3_semantics.static_record_arrays`.
+An empty counted array contains only its count. Nonempty arrays align
+the first element and pad between elements, without padding the last.
+The C++ API reads and writes caller-owned buffers.
 These codecs do not add C ABI entry points or RTI behavior.
 
 ## Regenerate everything
