@@ -153,3 +153,83 @@ class EncodeIntoTests(TestCase):
         target = bytearray(b"!" * (Location.wire_size + 2))
         self.assertEqual(value.encode_into(target, 1), Location.wire_size)
         self.assertEqual(target, b"!" + Location(1.0, 2.0, 3.0).encode() + b"!")
+
+
+class PreparedEncodeTests(TestCase):
+    def test_repeated_writes_reset_padding_and_keep_sentinels(self) -> None:
+        from rpr3 import EncodeBuffer
+        from rpr3.static_records import ArticulatedPartVPStruct
+
+        value = ArticulatedPartVPStruct(1, 2, 3, 4, 5.0)
+        width = value.wire_size
+        out = bytearray(b"!" * (width * 2 + 2))
+        expected = value.encode()
+        with EncodeBuffer(out) as prepared:
+            self.assertEqual(value.encode_into_prepared(prepared, 1), width)
+            self.assertEqual(value.encode_into_prepared(prepared, width + 1), width)
+        self.assertEqual(out, b"!" + expected * 2 + b"!")
+        self.assertEqual(expected[1:2] + expected[9:12], bytes(4))
+        out.extend(b"!")
+
+    def test_typed_export_is_independent_of_original_view(self) -> None:
+        from rpr3 import EncodeBuffer
+
+        storage = array("I", [0] * 8)
+        view = memoryview(storage)
+        value = Location(1, 2, 3)
+        with EncodeBuffer(view) as prepared:
+            view.release()
+            value.encode_into_prepared(prepared, 3)
+            with self.assertRaises(BufferError):
+                storage.append(1)
+        storage.append(1)
+        self.assertEqual(memoryview(storage).cast("B")[3:27], value.encode())
+
+    def test_prepared_failure_keeps_bounds_and_original_view(self) -> None:
+        from rpr3 import EncodeBuffer
+
+        storage = bytearray(b"!" * 24)
+        original = memoryview(storage)
+        value = Location(1, 2, 3)
+        with EncodeBuffer(original) as prepared:
+            for offset, error in ((-1, ValueError), (1, ValueError), (0.0, TypeError)):
+                with self.assertRaises(error):
+                    value.encode_into_prepared(prepared, offset)
+            self.assertEqual(storage, b"!" * 24)
+        with self.assertRaises(ValueError):
+            value.encode_into_prepared(prepared)
+        prepared.close()
+        self.assertEqual(len(original), 24)
+
+    def test_prepared_rejects_readonly_and_noncontiguous_buffers(self) -> None:
+        from rpr3 import EncodeBuffer
+
+        with self.assertRaises(TypeError):
+            EncodeBuffer(bytes(24))
+        caller_view = memoryview(bytearray(48))[::2]
+        with self.assertRaises(ValueError):
+            EncodeBuffer(caller_view)
+        self.assertEqual(len(caller_view), 24)
+
+    def test_prepared_nested_adapters_use_the_same_width_checks(self) -> None:
+        from rpr3 import EncodeBuffer
+
+        class CustomLocation(Location):
+            def encode(self) -> bytes:
+                return Location(9, 8, 7).encode()
+
+        class ShortLocation(Location):
+            def encode(self) -> bytes:
+                return b""
+
+        dimension = Dimension(4.0, 5.0, 6.0)
+        orientation = Orientation(0.0, 0.5, 1.0)
+        custom = RectVol1GeomRec(CustomLocation(1, 2, 3), dimension, orientation)
+        short = RectVol1GeomRec(ShortLocation(1, 2, 3), dimension, orientation)
+        storage = bytearray(b"!" * custom.wire_size)
+        with EncodeBuffer(storage) as prepared:
+            with self.assertRaises(ValueError):
+                short.encode_into_prepared(prepared)
+            self.assertEqual(storage, b"!" * custom.wire_size)
+            self.assertEqual(custom.encode_into_prepared(prepared), custom.wire_size)
+        self.assertEqual(storage, custom.encode())

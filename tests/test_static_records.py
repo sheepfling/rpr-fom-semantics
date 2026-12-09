@@ -2,7 +2,7 @@ from pathlib import Path
 from re import fullmatch
 from unittest import TestCase
 
-from rpr3 import DecodeError, EntityType, registry, static_records
+from rpr3 import DecodeError, EncodeBuffer, EntityType, registry, static_records
 
 
 class StaticRecordTests(TestCase):
@@ -27,6 +27,10 @@ class StaticRecordTests(TestCase):
                 self.assertEqual(value.encode(), wire)
                 target = bytearray(b"!" * (len(wire) + 2))
                 self.assertEqual(value.encode_into(target, offset=1), len(wire))
+                self.assertEqual(target, b"!" + wire + b"!")
+                target[:] = b"!" * len(target)
+                with EncodeBuffer(target) as prepared:
+                    self.assertEqual(value.encode_into_prepared(prepared, offset=1), len(wire))
                 self.assertEqual(target, b"!" + wire + b"!")
                 self.assertRaisesRegex(
                     DecodeError, "wrong_size", codec.decode, wire + b"\0"

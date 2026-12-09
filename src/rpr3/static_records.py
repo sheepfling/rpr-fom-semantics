@@ -5,11 +5,12 @@ from __future__ import annotations
 
 from collections.abc import Buffer, Mapping
 from dataclasses import dataclass
+from operator import index
 from struct import Struct
 from types import MappingProxyType
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into
+from . import DecodeError, EncodeBuffer, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into
 from . import enums as _enums
 from ._enum_values import enum_or_int
 from .composite_records import (
@@ -54,6 +55,16 @@ class AggregateMarkingStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 32, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 32:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 32
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
         _WIRE_31B.pack_into(wire, base + 1, *self.f_marking_data)
@@ -90,6 +101,16 @@ class AngleDeceptionAngleDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 16, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 16:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 16
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_offset)
         _WIRE_f.pack_into(wire, base + 4, self.f_width)
@@ -125,6 +146,16 @@ class AngleDeceptionStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 32, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 32:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 32
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_azimuth_angle_data) is AngleDeceptionAngleDataStruct:
@@ -164,6 +195,16 @@ class ArticulatedPartParameterTypeStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 5, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 5:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 5
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, base + 4, self.f_parameter_type_metric)
@@ -201,6 +242,16 @@ class ArticulatedPartVPStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 16, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 16:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 16
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -244,6 +295,16 @@ class BeamSpotShapeStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_cross_section_semi_major_axis)
         _WIRE_f.pack_into(wire, base + 4, self.f_cross_section_semi_minor_axis)
@@ -283,6 +344,16 @@ class BlankingSectorStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 20, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 20:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 20
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_left_azimuth)
@@ -332,6 +403,16 @@ class CCTTSINCGARSModulationStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 14, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 14:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 14
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_fh_net_id)
         _WIRE_H.pack_into(wire, base + 2, self.f_hop_set_id)
@@ -374,6 +455,16 @@ class ConstituentPartRelationshipStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_nature)
         _WIRE_H.pack_into(wire, base + 2, self.f_position)
@@ -408,6 +499,16 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 3, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 3:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 3
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_is_fire_present)
         _WIRE_B.pack_into(wire, base + 1, self.f_smoke)
@@ -440,6 +541,16 @@ class DEFireFlagsDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 1, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 1:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 1
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_weapon_on)
 
@@ -471,6 +582,16 @@ class DimensionRateStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_x_rate)
@@ -515,6 +636,16 @@ class EngineFuelReloadStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 19, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 19:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 19
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
@@ -562,6 +693,16 @@ class EngineFuelStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 7, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 7:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 7
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
         _WIRE_B.pack_into(wire, base + 4, self.f_fuel_measurement_units)
@@ -600,6 +741,16 @@ class EntityCoordinateVectorStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_x_component)
         _WIRE_f.pack_into(wire, base + 4, self.f_y_component)
@@ -633,6 +784,16 @@ class EntityTypeVPStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 10, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 10:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 10
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -673,6 +834,16 @@ class EnvironmentObjectTypeStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_domain)
@@ -720,6 +891,16 @@ class FalseTargetsStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 28, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 28:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 28
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_false_target_count)
         wire[base + 2:base + 4] = b'\x00\x00'
@@ -763,6 +944,16 @@ class FederateIdentifierStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_site_id)
         _WIRE_H.pack_into(wire, base + 2, self.f_application_id)
@@ -794,6 +985,16 @@ class FixedDatumStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fixed_datum_identifier)
@@ -832,6 +1033,16 @@ class FlareStateRecStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 22, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 22:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 22
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
@@ -884,6 +1095,16 @@ class GroundInitiatedCommBIFFDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 19, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 19:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 19
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_ti_link_type)
         _WIRE_H.pack_into(wire, base + 2, self.f_message_designator)
@@ -935,6 +1156,16 @@ class IOEffectStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_status)
         _WIRE_B.pack_into(wire, base + 1, self.f_link_type)
@@ -973,6 +1204,16 @@ class InteractiveMode4ReplyIFFDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 1, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 1:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 1
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
 
@@ -1000,6 +1241,16 @@ class InteractiveMode5ReplyIFFDataStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 1, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 1:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 1
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
@@ -1046,6 +1297,16 @@ class InterrogatedModesStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 10, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 10:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 10
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_mode1_included)
@@ -1097,6 +1358,16 @@ class InterrogatorSideLobeSuppressionStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 3, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 3:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 3
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_antenna_type)
         _WIRE_B.pack_into(wire, base + 1, self.f_pulse_rise_time)
@@ -1135,6 +1406,16 @@ class JammingTechniqueStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_kind)
         _WIRE_B.pack_into(wire, base + 1, self.f_category)
@@ -1171,6 +1452,16 @@ class MarkingStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
         _WIRE_11B.pack_into(wire, base + 1, *self.f_marking_data)
@@ -1205,6 +1496,16 @@ class MineFusingStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 3, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 3:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 3
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_primary)
         _WIRE_B.pack_into(wire, base + 1, self.f_secondary)
@@ -1238,6 +1539,16 @@ class MinefieldDataPaintSchemeStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 2, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 2:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 2
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_algae)
@@ -1331,6 +1642,16 @@ class Mode5MessageFormatsStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 32, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 32:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 32
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_message_format0_included)
         _WIRE_B.pack_into(wire, base + 1, self.f_message_format1_included)
@@ -1423,6 +1744,16 @@ class ModeCAltitudeStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_positive_negative_indicator)
         wire[base + 1:base + 2] = b'\x00'
@@ -1467,6 +1798,16 @@ class ModeSDAPSourceStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_indicated_air_speed_data_is_present)
@@ -1518,6 +1859,16 @@ class ModeSLevelsPresentStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 5, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 5:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 5
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_level1_is_present)
         _WIRE_B.pack_into(wire, base + 1, self.f_level2_elementary_surveillance_is_present)
@@ -1558,6 +1909,16 @@ class NETIDStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_net_number)
         _WIRE_B.pack_into(wire, base + 2, self.f_frequency_table)
@@ -1592,6 +1953,16 @@ class NamedLocationIdentificationStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_station_name)
         _WIRE_H.pack_into(wire, base + 2, self.f_station_number)
@@ -1623,6 +1994,16 @@ class PerimeterPointStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_x)
@@ -1657,6 +2038,16 @@ class PlumeDimensionRateStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_length_rate)
@@ -1694,6 +2085,16 @@ class PlumeDimensionStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_length)
         _WIRE_f.pack_into(wire, base + 4, self.f_width)
@@ -1727,6 +2128,16 @@ class PropulsionSystemDataStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_power_setting)
@@ -1770,6 +2181,16 @@ class RadioTypeStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_entity_kind)
         _WIRE_B.pack_into(wire, base + 1, self.f_domain)
@@ -1812,6 +2233,16 @@ class RegularGridAxisStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 4, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 4:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 4
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_number_of_points)
         _WIRE_H.pack_into(wire, base + 2, self.f_initial_index)
@@ -1846,6 +2277,16 @@ class ShaftDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_h.pack_into(wire, base + 0, self.f_current_shaft_rate)
         _WIRE_h.pack_into(wire, base + 2, self.f_ordered_shaft_rate)
@@ -1879,6 +2320,16 @@ class SilentAggregateStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 10, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 10:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 10
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_aggregate_type) is EntityType:
@@ -1926,6 +2377,16 @@ class SquitterAirbornePositionReportIFFDataStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -1981,6 +2442,16 @@ class SquitterAirborneVelocityReportIFFDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 7, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 7:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 7
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, base + 1, self.f_format_type)
@@ -2029,6 +2500,16 @@ class SquitterIdentificationReportIFFDataStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 5, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 5:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 5
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, base + 1, self.f_format_type)
@@ -2074,6 +2555,16 @@ class SquitterSurfacePositionReportIFFDataStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2125,6 +2616,16 @@ class StorageFuelReloadStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 19, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 19:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 19
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, base + 4, self.f_maximum_quantity)
@@ -2171,6 +2672,16 @@ class StorageFuelStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 7, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 7:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 7
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
         _WIRE_B.pack_into(wire, base + 4, self.f_fuel_measurement_units)
@@ -2207,6 +2718,16 @@ class SupplyStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_supply_type) is EntityType:
             self.f_supply_type._pack_into(wire, base + 0)
@@ -2240,6 +2761,16 @@ class UniformGeomRecStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 1, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 1:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 1
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_field1)
 
@@ -2269,6 +2800,16 @@ class VectoringNozzleSystemDataStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 8, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 8:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_horizontal_deflection_angle)
@@ -2305,6 +2846,16 @@ class AntennaLocationIFFDataStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 16, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 16:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 16
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_system_name)
@@ -2349,6 +2900,16 @@ class AttachedPartVPStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 16, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 16:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 16
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_detached_indicator)
         wire[base + 1:base + 2] = b'\x00'
@@ -2390,6 +2951,16 @@ class BasicHAVEQUICKModulationStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 12, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 12:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 12
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
@@ -2438,6 +3009,16 @@ class BeamAntennaStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 36, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 36:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 36
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_beam_orientation) is Orientation:
@@ -2501,6 +3082,16 @@ class COMBICStateRecStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 52, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 52:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 52
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
         if type(self.f_munition_source) is EntityType:
@@ -2563,6 +3154,16 @@ class GaussPlumeGeomRecStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 76, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 76:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 76
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_source_location) is Location:
@@ -2630,6 +3231,16 @@ class GaussPuffGeomRecStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 112, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 112:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 112
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_puff_location) is Location:
@@ -2710,6 +3321,16 @@ class HighFidelityHAVEQUICKStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 36, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 36:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 36
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
             self.f_netid._pack_into(wire, base + 0)
@@ -2757,6 +3378,16 @@ class InteractiveBasicMode5IFFDataStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 32, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 32:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 32
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_message_formats) is Mode5MessageFormatsStruct:
@@ -2818,6 +3449,16 @@ class LinearSegmentStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 66, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 66:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 66
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_segment_number)
@@ -2886,6 +3527,16 @@ class MinefieldLaneMarkerStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 67, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 67:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 67
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
@@ -2928,6 +3579,16 @@ class RectVol2GeomRecStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 84, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 84:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 84
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_corner_location) is Location:
@@ -2991,6 +3652,16 @@ class SpeedBumpStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 69, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 69:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 69
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
@@ -3034,6 +3705,16 @@ class WireStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 69, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 69:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 69
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
@@ -3071,6 +3752,16 @@ class BreachStruct:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 66, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 66:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 66
+
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
             self.f_segment_parameters._pack_into(wire, base + 0)
@@ -3107,6 +3798,16 @@ class BreachableSegmentStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 76, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 76:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 76
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3150,6 +3851,16 @@ class ExhaustSmokeStruct:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 69, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 69:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 69
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from unittest import TestCase
 
-from rpr3 import DecodeError, Location, Orientation
+from rpr3 import DecodeError, EncodeBuffer, Location, Orientation
 from rpr3 import composite_records as cr
 from rpr3.records import AngularVelocityVector, Dimension, VelocityVector
 
@@ -44,6 +44,10 @@ class CompositeRecords(TestCase):
                 self.assertEqual(value.encode(), wire)
                 target = bytearray(b"!" * (len(wire) + 2))
                 self.assertEqual(value.encode_into(target, offset=1), len(wire))
+                self.assertEqual(target, b"!" + wire + b"!")
+                target[:] = b"!" * len(target)
+                with EncodeBuffer(target) as prepared:
+                    self.assertEqual(value.encode_into_prepared(prepared, offset=1), len(wire))
                 self.assertEqual(target, b"!" + wire + b"!")
                 self.assertEqual(typ.decode(wire), value)
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):

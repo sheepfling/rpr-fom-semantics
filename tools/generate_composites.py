@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
 from .generate_record_semantics import cpp_comments, python_docstring
+from .python_buffer_writer import prepared_writer
 
 PROFILE = frozenset(
     {
@@ -106,11 +107,12 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "from collections.abc import Buffer",
         "from ctypes import Structure, c_float",
         "from dataclasses import dataclass",
+        "from operator import index",
         "from pathlib import Path",
         "from struct import Struct",
         "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError, Location, Orientation, _wire_view, _write_into",
+        "from . import DecodeError, EncodeBuffer, Location, Orientation, _wire_view, _write_into",
         "from .cabi import CLocation, COrientation",
         "from .records import (",
         "    AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,",
@@ -282,6 +284,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
             '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
             '        """Write into a reusable buffer and return the number of bytes written."""',
             f"        return _write_into(buffer, offset, {end}, self._pack_into)",
+            *prepared_writer(end),
             '',
             '    def _pack_into(self, wire: memoryview, offset: int) -> None:',
             *direct,

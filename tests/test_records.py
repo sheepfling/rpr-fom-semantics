@@ -5,7 +5,7 @@ from pathlib import Path
 from struct import error as StructError
 from unittest import TestCase
 
-from rpr3 import DecodeError, records
+from rpr3 import DecodeError, EncodeBuffer, records
 
 FLT = "3f800000c00000003f000000"  # 1, -2, 0.5
 THREE = (1.0, -2.0, 0.5)
@@ -40,6 +40,10 @@ class GeneratedRecords(TestCase):
                 self.assertEqual(value.encode(), wire)
                 target = bytearray(b"!" * (len(wire) + 2))
                 self.assertEqual(value.encode_into(target, offset=1), len(wire))
+                self.assertEqual(target, b"!" + wire + b"!")
+                target[:] = b"!" * len(target)
+                with EncodeBuffer(target) as prepared:
+                    self.assertEqual(value.encode_into_prepared(prepared, offset=1), len(wire))
                 self.assertEqual(target, b"!" + wire + b"!")
                 self.assertEqual(typ.decode(wire), value)
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):
