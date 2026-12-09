@@ -261,7 +261,7 @@ def artifacts(entries: list[Row]) -> dict[str, str]:
         "include/rpr3/keys.hpp": keys_hpp,
         "src/rpr3/keys.py": keys_py,
         "include/rpr3/catalog_data.inc": inc,
-        "src/rpr3/catalog.tsv": tsv,
+        "src/rpr3/_data/catalog.tsv": tsv,
     }
 
 

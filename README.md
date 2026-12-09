@@ -405,6 +405,12 @@ The native C ABI is built and installed separately by CMake.
 
 ## Regenerate everything
 
+The generated Python runtime tables live in `src/rpr3/_data/`. The source
+tree and source distribution keep them as text for review and regeneration.
+Wheel builds gzip the three largest tables without changing their contents or
+the public Python API. The readers open them on demand; no extra dependency
+or Annex archive is needed at runtime.
+
 The XML generator also emits standalone scalar wire codecs for all Annex A
 basic, simple and enumerated datatypes (481), plus tests for every enum
 literal. In C++, include `<rpr3/scalars.hpp>` and use, for example,

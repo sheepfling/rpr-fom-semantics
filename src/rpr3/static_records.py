@@ -5,7 +5,7 @@ from collections.abc import Buffer, Mapping
 from dataclasses import dataclass
 from struct import Struct
 from types import MappingProxyType
-from typing import ClassVar
+from typing import ClassVar, Final
 
 from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view
 from . import enums as _enums
@@ -21,18 +21,18 @@ from .records import (
 )
 
 
-_WIRE_11B = Struct(">11B")
-_WIRE_31B = Struct(">31B")
-_WIRE_3B = Struct(">3B")
-_WIRE_4B = Struct(">4B")
-_WIRE_7B = Struct(">7B")
-_WIRE_8B = Struct(">8B")
-_WIRE_B = Struct(">B")
-_WIRE_H = Struct(">H")
-_WIRE_I = Struct(">I")
-_WIRE_f = Struct(">f")
-_WIRE_h = Struct(">h")
-_WIRE_i = Struct(">i")
+_WIRE_11B: Final = Struct(">11B")
+_WIRE_31B: Final = Struct(">31B")
+_WIRE_3B: Final = Struct(">3B")
+_WIRE_4B: Final = Struct(">4B")
+_WIRE_7B: Final = Struct(">7B")
+_WIRE_8B: Final = Struct(">8B")
+_WIRE_B: Final = Struct(">B")
+_WIRE_H: Final = Struct(">H")
+_WIRE_I: Final = Struct(">I")
+_WIRE_f: Final = Struct(">f")
+_WIRE_h: Final = Struct(">h")
+_WIRE_i: Final = Struct(">i")
 
 
 @dataclass(frozen=True, slots=True)
@@ -2288,7 +2288,7 @@ class ExhaustSmokeStruct:
         )
 
 
-CODECS: Mapping[str, type] = MappingProxyType({
+CODECS: Final[Mapping[str, type]] = MappingProxyType({
     "fixed_record:AggregateMarkingStruct": AggregateMarkingStruct,
     "fixed_record:AngleDeceptionAngleDataStruct": AngleDeceptionAngleDataStruct,
     "fixed_record:AngleDeceptionStruct": AngleDeceptionStruct,

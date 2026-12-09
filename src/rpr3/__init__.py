@@ -3,12 +3,12 @@
 from collections.abc import Buffer
 from dataclasses import dataclass
 from struct import Struct
-from typing import ClassVar
+from typing import ClassVar, Final
 
 from ._enum_values import enum_or_int
 from .enums import CountryEnum16
 
-__all__ = [
+__all__: Final = [
     "DecodeError",
     "EntityIdentifier",
     "EntityType",
@@ -48,10 +48,10 @@ def _require_size(value: Buffer, record: Struct) -> memoryview:
     return view
 
 
-_FEDERATE_ID = Struct(">HH")
-_ID = Struct(">HHH")
-_TYPE = Struct(">BBHBBBB")
-_LOCATION = Struct(">ddd")
+_FEDERATE_ID: Final = Struct(">HH")
+_ID: Final = Struct(">HHH")
+_TYPE: Final = Struct(">BBHBBBB")
+_LOCATION: Final = Struct(">ddd")
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,8 +144,8 @@ class Location:
         return cls(*_LOCATION.unpack(wire))
 
 
-_BINARY32 = Struct(">f")
-_ORIENTATION = Struct(">fff")
+_BINARY32: Final = Struct(">f")
+_ORIENTATION: Final = Struct(">fff")
 
 
 def _as_binary32(value: float) -> float:

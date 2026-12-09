@@ -252,7 +252,7 @@ def artifacts(entries: list[Entry], scalar_table: str) -> dict[str, str]:
     )
     return {
         "include/rpr3/dynamic_data.inc": "\n".join(headers),
-        "src/rpr3/dynamic_layouts.jsonl": "\n".join(table) + "\n",
+        "src/rpr3/_data/dynamic_layouts.jsonl": "\n".join(table) + "\n",
         "tests/dynamic_vectors.tsv": fixtures,
         "tests/rpr_extended_vectors.tsv": extended_fixtures,
         "docs/dynamic-profile-required.csv": "registry_key\n"
