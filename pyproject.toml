@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rpr3-semantics"
+version = "0.1.0a1"
+description = "Narrow typed RPR FOM 3.0 semantic record helpers"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rpr3_semantics = ["py.typed"]
