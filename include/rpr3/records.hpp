@@ -33,6 +33,8 @@ struct AccelerationVector {
     };
 }
 
+// Rate of orientation change about the body axes, in radians per second.
+// Annex A field prose says acceleration; the record and type describe angular rate.
 struct AngularVelocityVector {
     static constexpr std::size_t wire_size = 12;
     static constexpr std::size_t wire_alignment = 4;
@@ -226,6 +228,8 @@ struct ScaledWorldOrientationQuaternion {
     };
 }
 
+// Rate of position change along the three axes, in metres per second.
+// The containing declaration supplies the coordinate context.
 struct VelocityVector {
     static constexpr std::size_t wire_size = 12;
     static constexpr std::size_t wire_alignment = 4;

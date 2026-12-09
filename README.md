@@ -19,6 +19,9 @@ Location is a record used within Spatial, not a substitute for a complete
 Spatial attribute. No RTI, DIS transport, PHOS, or Petrova dependency.
 This is not a claim of whole-FOM coverage or RTI conformance.
 
+Start with the [catalog and codec guide](docs/using-the-catalog.md) to find a
+record or enum, choose the right API, and round-trip its bytes.
+
 ## Try it
 
 Install the `rpr3-semantics` distribution and import it as `rpr3`.
@@ -163,8 +166,8 @@ The C++ functions `lookup`, `children`, and `find_class_member` have
 the same exact-key behavior. Direct children preserve source order
 for fields and other members; nested classes sort by key. An inherited
 lookup returns the original declaring entry. The registry does not
-resolve RTI handles or generate behavior, and only the entries marked
-`standalone` have a verified wire codec.
+resolve RTI handles or generate behavior. The codec label identifies a
+named API, not whether a datatype has a registry-keyed codec.
 
 ```sh
 python3 tools/generate_registry.py /path/to/annex-a.zip --check
@@ -419,7 +422,7 @@ not preserved. Neither mode does RTI work or adds wire codecs.
 
 ## Declaration catalog and symbolic names
 
-The generated registry has **1,238 exact keys** from the pinned Annex A.
+The generated symbol catalog has **1,238 exact keys** from the pinned Annex A.
 It indexes all 15 modules and **710 datatype declarations**, including
 141 fixed and 19 variant records, plus 95 object class names and
 100 interaction class names. Repeated class paths retain all contributing

@@ -29,6 +29,17 @@ PROFILE = frozenset(
         "VelocityVectorStruct",
     }
 )
+# Curated summaries, not verbatim Annex A prose.
+RECORD_NOTES = {
+    "AngularVelocityVector": (
+        "Rate of orientation change about the body axes, in radians per second.",
+        "Annex A field prose says acceleration; the record and type describe angular rate.",
+    ),
+    "VelocityVector": (
+        "Rate of position change along the three axes, in metres per second.",
+        "The containing declaration supplies the coordinate context.",
+    ),
+}
 SCALARS = {
     # XML representation: (struct code, C type, bit storage, ctypes scalar)
     "HLAfloat32BE": ("f", "float", "uint32_t", "c_float"),
@@ -185,7 +196,10 @@ def artifacts(records: list[Record]) -> dict[str, str]:
         key = snake(name)
         c = f"rpr3_{key}"
         macro = f"RPR3_{key.upper()}_BYTES"
-        h += [f"enum {{ {macro} = {width} }};", f"typedef struct {c} {{"]
+        notes = RECORD_NOTES.get(name, ())
+        h.append(f"enum {{ {macro} = {width} }};")
+        h.extend(f"/* {line} */" for line in notes)
+        h.append(f"typedef struct {c} {{")
         h += [f"    {f.native} {f.name};" for f in r.fields]
         h += [
             f"}} {c};",
@@ -193,6 +207,7 @@ def artifacts(records: list[Record]) -> dict[str, str]:
             f"RPR3_API int32_t {c}_decode(const uint8_t* in, size_t size, {c}* out);",
             "",
         ]
+        cpp.extend(f"// {line}" for line in notes)
         cpp += [
             f"struct {name} {{",
             f"    static constexpr std::size_t wire_size = {width};",
@@ -262,6 +277,16 @@ def artifacts(records: list[Record]) -> dict[str, str]:
             "",
             "@dataclass(frozen=True, slots=True)",
             f"class {name}:",
+        ]
+        if notes:
+            py += [
+                f'    """{notes[0]}',
+                "",
+                *[f"    {line}" for line in notes[1:]],
+                '    """',
+                "",
+            ]
+        py += [
             f"    wire_size: ClassVar[int] = {layout}.size",
             f"    wire_alignment: ClassVar[int] = {r.alignment}",
         ]

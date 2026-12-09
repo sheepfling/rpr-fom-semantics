@@ -54,6 +54,11 @@ _ANGULAR_VELOCITY_VECTOR = Struct(">fff")
 
 @dataclass(frozen=True, slots=True)
 class AngularVelocityVector:
+    """Rate of orientation change about the body axes, in radians per second.
+
+    Annex A field prose says acceleration; the record and type describe angular rate.
+    """
+
     wire_size: ClassVar[int] = _ANGULAR_VELOCITY_VECTOR.size
     wire_alignment: ClassVar[int] = 4
     x_angular_velocity: float
@@ -262,6 +267,11 @@ _VELOCITY_VECTOR = Struct(">fff")
 
 @dataclass(frozen=True, slots=True)
 class VelocityVector:
+    """Rate of position change along the three axes, in metres per second.
+
+    The containing declaration supplies the coordinate context.
+    """
+
     wire_size: ClassVar[int] = _VELOCITY_VECTOR.size
     wire_alignment: ClassVar[int] = 4
     x_velocity: float

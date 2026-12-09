@@ -1,5 +1,7 @@
 """Read the ordered structural projection of the pinned Annex A XML."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -36,7 +38,7 @@ class Node:
     def local_name(self) -> str:
         return self.tag.rsplit("}", 1)[-1]
 
-    def children(self) -> tuple["Node", ...]:
+    def children(self) -> tuple[Node, ...]:
         return _load().nodes[self.first_child : self.first_child + self.child_count]
 
     def attributes(self) -> tuple[Attribute, ...]:
@@ -44,7 +46,7 @@ class Node:
             self.first_attribute : self.first_attribute + self.attribute_count
         ]
 
-    def child(self, local_name: str) -> "Node | None":
+    def child(self, local_name: str) -> Node | None:
         return next((n for n in self.children() if n.local_name == local_name), None)
 
 

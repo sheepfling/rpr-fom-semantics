@@ -18,6 +18,8 @@ RPR3_API int32_t rpr3_acceleration_vector_encode(const rpr3_acceleration_vector*
 RPR3_API int32_t rpr3_acceleration_vector_decode(const uint8_t* in, size_t size, rpr3_acceleration_vector* out);
 
 enum { RPR3_ANGULAR_VELOCITY_VECTOR_BYTES = 12 };
+/* Rate of orientation change about the body axes, in radians per second. */
+/* Annex A field prose says acceleration; the record and type describe angular rate. */
 typedef struct rpr3_angular_velocity_vector {
     float x_angular_velocity;
     float y_angular_velocity;
@@ -80,6 +82,8 @@ RPR3_API int32_t rpr3_scaled_world_orientation_quaternion_encode(const rpr3_scal
 RPR3_API int32_t rpr3_scaled_world_orientation_quaternion_decode(const uint8_t* in, size_t size, rpr3_scaled_world_orientation_quaternion* out);
 
 enum { RPR3_VELOCITY_VECTOR_BYTES = 12 };
+/* Rate of position change along the three axes, in metres per second. */
+/* The containing declaration supplies the coordinate context. */
 typedef struct rpr3_velocity_vector {
     float x_velocity;
     float y_velocity;
