@@ -211,7 +211,7 @@ class PreparedEncodeTests(TestCase):
             EncodeBuffer(caller_view)
         self.assertEqual(len(caller_view), 24)
 
-    def test_prepared_nested_adapters_use_the_same_width_checks(self) -> None:
+    def test_prepared_first_field_adapter_uses_the_same_width_checks(self) -> None:
         from rpr3 import EncodeBuffer
 
         class CustomLocation(Location):
@@ -233,3 +233,19 @@ class PreparedEncodeTests(TestCase):
             self.assertEqual(storage, b"!" * custom.wire_size)
             self.assertEqual(custom.encode_into_prepared(prepared), custom.wire_size)
         self.assertEqual(storage, custom.encode())
+
+
+    def test_prepared_late_adapter_failure_can_leave_a_partial_record(self) -> None:
+        from rpr3 import EncodeBuffer
+
+        class ShortOrientation(Orientation):
+            def encode(self) -> bytes:
+                return b""
+
+        location = Location(1, 2, 3)
+        dimension = Dimension(4, 5, 6)
+        bad = RectVol1GeomRec(location, dimension, ShortOrientation(0, 0, 0))
+        storage = bytearray(b"!" * (bad.wire_size + 2))
+        with EncodeBuffer(storage) as prepared, self.assertRaises(ValueError):
+            bad.encode_into_prepared(prepared, 1)
+        self.assertEqual(storage, b"!" + location.encode() + dimension.encode() + b"!" * 13)
