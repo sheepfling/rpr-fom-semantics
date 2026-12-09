@@ -124,3 +124,48 @@ python3 tools/generate_catalog.py /path/to/annex-a.zip --check
 Both packaged languages consume the same generated rows. The suite
 checks all keys, requires sorted uniqueness, compares the C++ rows
 with the packaged Python data, and rejects spelling mismatches.
+
+## Passing actual records across the C ABI
+
+The installed shared library exports the C interface in
+[include/rpr3/cabi.h](include/rpr3/cabi.h). Consumers see ordinary C
+structs and fixed-width status codes, not C++ classes, templates,
+exceptions or pointers to library-owned memory. Each function uses
+caller-owned record and byte buffers; output is unchanged on failure.
+Do not write the native struct memory onto a network transport. The
+separate big-endian codec defines bytes and deliberately does not depend
+on host layout.
+
+C gets its own compilation and linking test. Python's optional ctypes
+bridge mirrors the C records (CFederateIdentifier, CEntityIdentifier,
+CEntityType, CLocation), passes pointers, and returns the typed Python
+domain objects. No native library is loaded merely by importing the
+package. Build/install the shared library for the target OS and supply
+its path explicitly:
+
+~~~python
+from pathlib import Path
+from rpr3_semantics import EntityIdentifier, FederateIdentifier
+from rpr3_semantics.cabi import CAbi
+
+abi = CAbi(Path("build/native/librpr3_cabi.dylib"))  # macOS example
+value = EntityIdentifier(FederateIdentifier(1, 2), 3)
+encoded = abi.encode(value)
+assert abi.decode_entity_identifier(encoded) == value
+assert encoded == value.encode()
+~~~
+
+Installed CMake clients link rpr3::cabi. A pure Python installation can
+use the semantic records and byte codecs with no dependency on the
+shared library; the wheel does not bundle native binaries. The ABI
+covers the three records above, not every catalog entry.
+
+~~~sh
+RPR3_CABI_LIBRARY="$PWD/build/native/librpr3_cabi.dylib" \
+  python3 -m unittest discover -s tests -v
+~~~
+
+The C ABI and Python bridge have been tested on macOS arm64. Linux and
+Windows native compilation, DLL loading, and RTI interoperability remain
+unverified. Only pass correctly aligned C record pointers; the functions
+are not a way to validate arbitrary pointers.

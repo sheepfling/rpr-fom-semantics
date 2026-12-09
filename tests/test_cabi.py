@@ -1,0 +1,52 @@
+import os
+from pathlib import Path
+from unittest import TestCase, skipUnless
+
+from rpr3_semantics import DecodeError, EntityIdentifier, EntityType, Location
+from rpr3_semantics.cabi import CAbi
+
+
+@skipUnless(
+    os.environ.get("RPR3_CABI_LIBRARY"),
+    "set RPR3_CABI_LIBRARY to run native round trips",
+)
+class CAbiTests(TestCase):
+    def test_both_directions_match_wire_and_pure_python(self) -> None:
+        abi = CAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        for line in (
+            Path(__file__)
+            .with_name("golden.txt")
+            .read_text(encoding="ascii")
+            .splitlines()
+        ):
+            kind, hex_data, *_ = line.split()
+            wire = bytes.fromhex(hex_data)
+            with self.subTest(kind=kind, wire=hex_data):
+                match kind:
+                    case "identifier":
+                        self.assertEqual(
+                            abi.decode_entity_identifier(wire),
+                            EntityIdentifier.decode(wire),
+                        )
+                        self.assertEqual(
+                            abi.encode(EntityIdentifier.decode(wire)), wire
+                        )
+                    case "type":
+                        self.assertEqual(
+                            abi.decode_entity_type(wire), EntityType.decode(wire)
+                        )
+                        self.assertEqual(abi.encode(EntityType.decode(wire)), wire)
+                    case "location":
+                        self.assertEqual(
+                            abi.decode_location(wire), Location.decode(wire)
+                        )
+                        self.assertEqual(abi.encode(Location.decode(wire)), wire)
+                    case _:
+                        self.fail(f"unknown kind {kind}")
+
+    def test_invalid_buffers(self) -> None:
+        abi = CAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        with self.assertRaisesRegex(DecodeError, "wrong_size"):
+            abi.decode_location(bytes(23))
+        with self.assertRaisesRegex(DecodeError, "nonfinite_location"):
+            abi.decode_location(bytes.fromhex("7ff8000000000000" + "00" * 16))

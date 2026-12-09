@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(rpr3_semantics VERSION 0.1.0 LANGUAGES CXX)
+project(rpr3_semantics VERSION 0.1.0 LANGUAGES C CXX)
 
 include(CTest)
 include(GNUInstallDirs)
@@ -11,12 +11,25 @@ target_include_directories(rpr3_semantics INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-install(TARGETS rpr3_semantics EXPORT rpr3_semantics_targets)
+add_library(rpr3_cabi SHARED cpp/cabi.cpp)
+add_library(rpr3::cabi ALIAS rpr3_cabi)
+set_target_properties(rpr3_cabi PROPERTIES EXPORT_NAME cabi CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+target_compile_definitions(rpr3_cabi PRIVATE RPR3_CABI_BUILD)
+target_link_libraries(rpr3_cabi PRIVATE rpr3::semantics)
+target_include_directories(rpr3_cabi PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+
+install(TARGETS rpr3_semantics rpr3_cabi EXPORT rpr3_semantics_targets)
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
   NAMESPACE rpr3:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics)
 
 if(BUILD_TESTING)
+  add_executable(rpr3_cabicheck tests/cabi.c)
+  target_compile_features(rpr3_cabicheck PRIVATE c_std_11)
+  target_link_libraries(rpr3_cabicheck PRIVATE rpr3::cabi)
+  add_test(NAME rpr3_cabicheck COMMAND rpr3_cabicheck)
   add_executable(rpr3_golden tests/golden.cpp)
   target_link_libraries(rpr3_golden PRIVATE rpr3::semantics)
   add_test(NAME rpr3_golden COMMAND rpr3_golden "${CMAKE_CURRENT_SOURCE_DIR}/tests/golden.txt")

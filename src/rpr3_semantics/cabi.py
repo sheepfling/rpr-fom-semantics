@@ -1,0 +1,153 @@
+"""Explicit-path ctypes adapter for the RPR semantic C ABI."""
+
+from __future__ import annotations
+
+from ctypes import (
+    CDLL,
+    POINTER,
+    Structure,
+    byref,
+    c_double,
+    c_int32,
+    c_size_t,
+    c_uint8,
+    c_uint16,
+    sizeof,
+)
+from pathlib import Path
+from typing import TypeVar
+
+from . import DecodeError, EntityIdentifier, EntityType, FederateIdentifier, Location
+
+
+class CFederateIdentifier(Structure):
+    site_id: int
+    application_id: int
+    _fields_ = [("site_id", c_uint16), ("application_id", c_uint16)]
+
+
+class CEntityIdentifier(Structure):
+    federate: CFederateIdentifier
+    entity_number: int
+    _fields_ = [("federate", CFederateIdentifier), ("entity_number", c_uint16)]
+
+
+class CEntityType(Structure):
+    kind: int
+    domain: int
+    country_code: int
+    category: int
+    subcategory: int
+    specific: int
+    extra: int
+    _fields_ = [
+        ("kind", c_uint8),
+        ("domain", c_uint8),
+        ("country_code", c_uint16),
+        ("category", c_uint8),
+        ("subcategory", c_uint8),
+        ("specific", c_uint8),
+        ("extra", c_uint8),
+    ]
+
+
+class CLocation(Structure):
+    x_m: float
+    y_m: float
+    z_m: float
+    _fields_ = [("x_m", c_double), ("y_m", c_double), ("z_m", c_double)]
+
+
+_Record = TypeVar("_Record", bound=Structure)
+_CASES: tuple[tuple[str, type[Structure], int], ...] = (
+    ("entity_identifier", CEntityIdentifier, 6),
+    ("entity_type", CEntityType, 8),
+    ("location", CLocation, 24),
+)
+_STATUS = {1: "null_argument", 2: "wrong_size", 3: "nonfinite_location"}
+
+
+class CAbi:
+    """Call the native codecs without exposing C++ or retaining pointers."""
+
+    def __init__(self, library: Path) -> None:
+        self._dll = CDLL(str(library.resolve(strict=True)))
+        for name, record, size in _CASES:
+            if sizeof(record) != size:
+                raise RuntimeError(f"unsupported native layout for {name}")
+            encode = getattr(self._dll, f"rpr3_encode_{name}")
+            encode.argtypes = [POINTER(record), POINTER(c_uint8), c_size_t]
+            encode.restype = c_int32
+            decode = getattr(self._dll, f"rpr3_decode_{name}")
+            decode.argtypes = [POINTER(c_uint8), c_size_t, POINTER(record)]
+            decode.restype = c_int32
+
+    @staticmethod
+    def _check(status: int) -> None:
+        if status != 0:
+            raise DecodeError(_STATUS.get(status, f"native_status_{status}"))
+
+    def _encode(self, name: str, value: Structure, size: int) -> bytes:
+        out = (c_uint8 * size)()
+        function = getattr(self._dll, f"rpr3_encode_{name}")
+        self._check(function(byref(value), out, size))
+        return bytes(out)
+
+    def _decode(
+        self, name: str, data: bytes, record: type[_Record], size: int
+    ) -> _Record:
+        if len(data) != size:
+            raise DecodeError("wrong_size")
+        raw = (c_uint8 * size).from_buffer_copy(data)
+        out = record()
+        function = getattr(self._dll, f"rpr3_decode_{name}")
+        self._check(function(raw, size, byref(out)))
+        return out
+
+    def encode(self, value: EntityIdentifier | EntityType | Location) -> bytes:
+        if isinstance(value, EntityIdentifier):
+            nested = CFederateIdentifier(
+                value.federate.site_id, value.federate.application_id
+            )
+            return self._encode(
+                "entity_identifier", CEntityIdentifier(nested, value.entity_number), 6
+            )
+        if isinstance(value, EntityType):
+            raw = CEntityType(
+                value.kind,
+                value.domain,
+                value.country_code,
+                value.category,
+                value.subcategory,
+                value.specific,
+                value.extra,
+            )
+            return self._encode("entity_type", raw, 8)
+        if isinstance(value, Location):
+            return self._encode(
+                "location", CLocation(value.x_m, value.y_m, value.z_m), 24
+            )
+        raise TypeError(f"unsupported record: {type(value).__name__}")
+
+    def decode_entity_identifier(self, data: bytes) -> EntityIdentifier:
+        raw = self._decode("entity_identifier", data, CEntityIdentifier, 6)
+        return EntityIdentifier(
+            FederateIdentifier(raw.federate.site_id, raw.federate.application_id),
+            raw.entity_number,
+        )
+
+    def decode_entity_type(self, data: bytes) -> EntityType:
+        raw = self._decode("entity_type", data, CEntityType, 8)
+        return EntityType(
+            raw.kind,
+            raw.domain,
+            raw.country_code,
+            raw.category,
+            raw.subcategory,
+            raw.specific,
+            raw.extra,
+        )
+
+    def decode_location(self, data: bytes) -> Location:
+        raw = self._decode("location", data, CLocation, 24)
+        return Location(raw.x_m, raw.y_m, raw.z_m)
