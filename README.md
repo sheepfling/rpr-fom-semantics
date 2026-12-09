@@ -123,6 +123,31 @@ RPR 3.0 extensions as appropriate. Strict HLA is an explicit opt-out that
 rejects extension types. A location is Cartesian meters; the containing
 attribute determines its reference frame. The codec does not transform it.
 
+
+## Encode into an existing Python buffer
+
+Named fixed-width Python records offer two ways to produce the same wire bytes:
+
+```python
+from rpr3 import Location
+
+value = Location(1.0, 2.0, 3.0)
+wire = value.encode()  # Immutable bytes; no caller-provided storage needed.
+
+buffer = bytearray(128)
+written = value.encode_into(buffer, offset=8)  # Byte offset; returns bytes written.
+assert memoryview(buffer)[8:8 + written] == wire
+```
+
+Reuse a writable C-contiguous buffer to avoid allocating child byte strings or
+copying the finished record to `bytes`. Capacity and buffer shape are checked
+before writing. A bad field value may leave the target region partially written;
+bytes outside the target region are untouched. This option covers the named
+fixed-width records, not the variable-length arrays or the registry-driven codec.
+An inherited `encode_into()` writes the schema's declared fields; overriding
+`encode()` does not override it. Nested adapter values still use their
+width-checked `encode()` output.
+
 ## Typed codec details
 
 Use `rpr3::Location::wire_size` (C++), `Location.wire_size` (Python),

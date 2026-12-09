@@ -1,0 +1,155 @@
+from array import array
+from typing import cast
+from unittest import TestCase
+from unittest.mock import patch
+
+from rpr3 import Location, Orientation
+from rpr3.composite_records import RectVol1GeomRec
+from rpr3.records import Dimension
+
+
+class EncodeIntoTests(TestCase):
+    def test_reused_typed_view_measures_offset_in_bytes(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = memoryview(array("I", [0] * 8))
+        self.assertEqual(value.encode_into(target, 3), 24)
+        self.assertEqual(target.cast("B")[3:27], value.encode())
+        self.assertEqual(target.cast("B")[:3], bytes(3))
+        self.assertEqual(target.cast("B")[27:], bytes(5))
+
+    def test_invalid_targets_are_rejected_before_writing(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = bytearray(b"!" * 24)
+        for dest, offset, error in (
+            (bytes(24), 0, TypeError),
+            (memoryview(target)[::2], 0, ValueError),
+            (target, -1, ValueError),
+            (target, 1, ValueError),
+        ):
+            with self.subTest(dest=type(dest), offset=offset), self.assertRaises(error):
+                value.encode_into(dest, offset)
+        self.assertEqual(target, b"!" * 24)
+
+    def test_nested_path_does_not_materialize_child_bytes(self) -> None:
+        value = RectVol1GeomRec(
+            Location(1.0, 2.0, 3.0), Dimension(4.0, 5.0, 6.0),
+            Orientation(0.0, 0.5, 1.0),
+        )
+        expected = value.encode()
+        target = bytearray(value.wire_size)
+        with (
+            patch.object(Location, "encode", side_effect=AssertionError),
+            patch.object(Dimension, "encode", side_effect=AssertionError),
+            patch.object(Orientation, "encode", side_effect=AssertionError),
+        ):
+            self.assertEqual(value.encode_into(target), len(expected))
+        self.assertEqual(target, expected)
+
+    def test_swapped_fields_rejected_even_when_combined_width_matches(self) -> None:
+        value = RectVol1GeomRec(
+            cast(Location, Orientation(0.0, 0.5, 1.0)),
+            Dimension(4.0, 5.0, 6.0),
+            cast(Orientation, Location(1.0, 2.0, 3.0)),
+        )
+        with self.assertRaises(ValueError):
+            value.encode()
+        target = bytearray(b"!" * value.wire_size)
+        with self.assertRaises(ValueError):
+            value.encode_into(target)
+        self.assertEqual(target, b"!" * value.wire_size)
+
+    def test_owned_views_release_on_validation_and_packing_failure(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        short = bytearray()
+        with self.assertRaises(ValueError) as caught:
+            value.encode_into(short)
+        self.assertIsNotNone(caught.exception)
+        # Keep the traceback alive in an ordinary exception handler.
+        try:
+            value.encode_into(short)
+        except ValueError:
+            short.extend(b"!" * value.wire_size)
+        self.assertEqual(value.encode_into(short), value.wire_size)
+        target = bytearray(b"!" * Dimension.wire_size)
+        try:
+            Dimension(1e99, 0.0, 0.0).encode_into(target)
+        except OverflowError:
+            target.extend(b"!")
+        else:
+            self.fail("expected binary32 overflow")
+        self.assertEqual(len(target), Dimension.wire_size + 1)
+
+    def test_caller_owned_view_survives_failure(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = memoryview(array("I", [0] * 8))
+        with self.assertRaises(ValueError):
+            value.encode_into(target, 10)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+
+    def test_subclass_can_override_nested_encoding(self) -> None:
+        class CustomLocation(Location):
+            def encode(self) -> bytes:
+                return Location(self.x_m + 3, self.y_m, self.z_m).encode()
+
+        custom = CustomLocation(1.0, 2.0, 3.0)
+        direct = bytearray(custom.wire_size)
+        self.assertEqual(custom.encode_into(direct), custom.wire_size)
+        self.assertEqual(direct, Location(1.0, 2.0, 3.0).encode())
+
+        value = RectVol1GeomRec(
+            custom, Dimension(4.0, 5.0, 6.0),
+            Orientation(0.0, 0.5, 1.0),
+        )
+        target = bytearray(value.wire_size)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+        self.assertEqual(target, value.encode())
+
+    def test_subclass_output_must_fit_the_fixed_width(self) -> None:
+        class ShortLocation(Location):
+            def encode(self) -> bytes:
+                return b""
+
+        value = ShortLocation(1.0, 2.0, 3.0)
+        record = RectVol1GeomRec(
+            value, Dimension(4.0, 5.0, 6.0), Orientation(0.0, 0.5, 1.0),
+        )
+        target = bytearray(b"!" * (record.wire_size + 2))
+        with self.assertRaises(ValueError):
+            record.encode_into(target, 1)
+        self.assertEqual(target, b"!" * (record.wire_size + 2))
+
+    def test_nested_adapter_remains_supported(self) -> None:
+        class LocationAdapter:
+            def encode(self) -> bytes:
+                return Location(1.0, 2.0, 3.0).encode()
+
+        value = RectVol1GeomRec(
+            cast(Location, LocationAdapter()), Dimension(4.0, 5.0, 6.0),
+            Orientation(0.0, 0.5, 1.0),
+        )
+        target = bytearray(value.wire_size)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+        self.assertEqual(target, value.encode())
+
+
+    def test_fast_path_checks_capacity_and_preserves_caller_view(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = memoryview(bytearray(b"!" * value.wire_size))
+        with self.assertRaises(ValueError):
+            value.encode_into(target, 1)
+        self.assertEqual(target, b"!" * value.wire_size)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+        self.assertEqual(target, value.encode())
+
+    def test_inherited_writer_uses_declared_width(self) -> None:
+        class NarrowLocation(Location):
+            wire_size = 8
+
+        value = NarrowLocation(1.0, 2.0, 3.0)
+        tiny = bytearray(b"!" * value.wire_size)
+        with self.assertRaises(ValueError):
+            value.encode_into(tiny)
+        self.assertEqual(tiny, b"!" * value.wire_size)
+        target = bytearray(b"!" * (Location.wire_size + 2))
+        self.assertEqual(value.encode_into(target, 1), Location.wire_size)
+        self.assertEqual(target, b"!" + Location(1.0, 2.0, 3.0).encode() + b"!")
