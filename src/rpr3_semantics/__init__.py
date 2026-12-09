@@ -1,7 +1,6 @@
 """Small RPR FOM 3.0 semantic values and standalone fixed-record codecs."""
 
 from dataclasses import dataclass
-from math import isfinite
 from struct import Struct
 from typing import ClassVar
 
@@ -117,10 +116,6 @@ class Location:
     y_m: float
     z_m: float
 
-    def is_finite(self) -> bool:
-        """Optional application check, separate from the wire codec."""
-        return all(isfinite(value) for value in (self.x_m, self.y_m, self.z_m))
-
     def encode(self) -> bytes:
         return _LOCATION.pack(self.x_m, self.y_m, self.z_m)
 
@@ -130,8 +125,13 @@ class Location:
         return cls(*_LOCATION.unpack(data))
 
 
-_ANGLE = Struct(">f")
+_BINARY32 = Struct(">f")
 _ORIENTATION = Struct(">fff")
+
+
+def _as_binary32(value: float) -> float:
+    """Use the same narrowing as the pure-Python wire codec."""
+    return _BINARY32.unpack(_BINARY32.pack(value))[0]
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,14 +147,7 @@ class Orientation:
     def __post_init__(self) -> None:
         for name in ("psi_rad", "theta_rad", "phi_rad"):
             value = getattr(self, name)
-            (rounded,) = _ANGLE.unpack(_ANGLE.pack(value))
-            object.__setattr__(self, name, rounded)
-
-    def is_finite(self) -> bool:
-        """Optional application check, separate from the wire codec."""
-        return all(
-            isfinite(value) for value in (self.psi_rad, self.theta_rad, self.phi_rad)
-        )
+            object.__setattr__(self, name, _as_binary32(value))
 
     def encode(self) -> bytes:
         return _ORIENTATION.pack(self.psi_rad, self.theta_rad, self.phi_rad)

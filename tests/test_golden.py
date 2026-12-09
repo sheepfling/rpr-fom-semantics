@@ -77,9 +77,7 @@ class GoldenRecords(TestCase):
             with self.subTest(cls=cls):
                 wire = bytes.fromhex(hex_data)
                 record = cls.decode(wire)
-                self.assertFalse(record.is_finite())
                 self.assertEqual(record.encode(), wire)
-                self.assertTrue(cls(0, 1, 2).is_finite())
 
     def test_orientation_precision(self) -> None:
         self.assertNotEqual(Orientation(0.1, 0, 0).psi_rad, 0.1)

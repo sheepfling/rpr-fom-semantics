@@ -68,5 +68,4 @@ class CAbiTests(TestCase):
             with self.subTest(decoder=decode.__name__):
                 wire = bytes.fromhex(hex_data)
                 record = decode(wire)
-                self.assertFalse(record.is_finite())
                 self.assertEqual(abi.encode(record), wire)

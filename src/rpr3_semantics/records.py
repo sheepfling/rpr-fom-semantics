@@ -3,13 +3,12 @@
 
 from ctypes import Structure, c_float, c_int32, c_uint16, c_uint32
 from dataclasses import dataclass
-from math import isfinite
 from operator import index
 from pathlib import Path
 from struct import Struct, error as StructError
 from typing import ClassVar
 
-from . import DecodeError
+from . import DecodeError, _as_binary32
 from .cabi import CAbi
 
 def _integer(value: int, lower: int, upper: int) -> int:
@@ -17,13 +16,6 @@ def _integer(value: int, lower: int, upper: int) -> int:
     if not lower <= result <= upper:
         raise StructError("integer does not fit the wire representation")
     return result
-
-
-def _float32(value: float) -> float:
-    rounded = c_float(value).value
-    if isfinite(value) and not isfinite(rounded):
-        raise OverflowError("float does not fit binary32")
-    return rounded
 
 
 _ACCELERATION_VECTOR = Struct(">fff")
@@ -302,9 +294,9 @@ class RecordsCAbi(CAbi):
 
     def encode_acceleration_vector(self, record: AccelerationVector) -> bytes:
         raw = _CAccelerationVector(
-            _float32(record.x_acceleration),
-            _float32(record.y_acceleration),
-            _float32(record.z_acceleration),
+            _as_binary32(record.x_acceleration),
+            _as_binary32(record.y_acceleration),
+            _as_binary32(record.z_acceleration),
         )
         return self._encode("acceleration_vector", raw, AccelerationVector.wire_size)
 
@@ -314,9 +306,9 @@ class RecordsCAbi(CAbi):
 
     def encode_angular_velocity_vector(self, record: AngularVelocityVector) -> bytes:
         raw = _CAngularVelocityVector(
-            _float32(record.x_angular_velocity),
-            _float32(record.y_angular_velocity),
-            _float32(record.z_angular_velocity),
+            _as_binary32(record.x_angular_velocity),
+            _as_binary32(record.y_angular_velocity),
+            _as_binary32(record.z_angular_velocity),
         )
         return self._encode("angular_velocity_vector", raw, AngularVelocityVector.wire_size)
 
@@ -337,9 +329,9 @@ class RecordsCAbi(CAbi):
 
     def encode_dimension(self, record: Dimension) -> bytes:
         raw = _CDimension(
-            _float32(record.x_axis_length),
-            _float32(record.y_axis_length),
-            _float32(record.z_axis_length),
+            _as_binary32(record.x_axis_length),
+            _as_binary32(record.y_axis_length),
+            _as_binary32(record.z_axis_length),
         )
         return self._encode("dimension", raw, Dimension.wire_size)
 
@@ -349,9 +341,9 @@ class RecordsCAbi(CAbi):
 
     def encode_local_euler_angles(self, record: LocalEulerAngles) -> bytes:
         raw = _CLocalEulerAngles(
-            _float32(record.local_yaw),
-            _float32(record.local_pitch),
-            _float32(record.local_roll),
+            _as_binary32(record.local_yaw),
+            _as_binary32(record.local_pitch),
+            _as_binary32(record.local_roll),
         )
         return self._encode("local_euler_angles", raw, LocalEulerAngles.wire_size)
 
@@ -361,9 +353,9 @@ class RecordsCAbi(CAbi):
 
     def encode_relative_position(self, record: RelativePosition) -> bytes:
         raw = _CRelativePosition(
-            _float32(record.body_x_distance),
-            _float32(record.body_y_distance),
-            _float32(record.body_z_distance),
+            _as_binary32(record.body_x_distance),
+            _as_binary32(record.body_y_distance),
+            _as_binary32(record.body_z_distance),
         )
         return self._encode("relative_position", raw, RelativePosition.wire_size)
 
@@ -373,8 +365,8 @@ class RecordsCAbi(CAbi):
 
     def encode_relative_range_bearing(self, record: RelativeRangeBearing) -> bytes:
         raw = _CRelativeRangeBearing(
-            _float32(record.range),
-            _float32(record.bearing),
+            _as_binary32(record.range),
+            _as_binary32(record.bearing),
         )
         return self._encode("relative_range_bearing", raw, RelativeRangeBearing.wire_size)
 
@@ -385,9 +377,9 @@ class RecordsCAbi(CAbi):
     def encode_scaled_world_orientation_quaternion(self, record: ScaledWorldOrientationQuaternion) -> bytes:
         raw = _CScaledWorldOrientationQuaternion(
             _integer(record.scaled0, 0, 65535),
-            _float32(record.x),
-            _float32(record.y),
-            _float32(record.z),
+            _as_binary32(record.x),
+            _as_binary32(record.y),
+            _as_binary32(record.z),
         )
         return self._encode("scaled_world_orientation_quaternion", raw, ScaledWorldOrientationQuaternion.wire_size)
 
@@ -397,9 +389,9 @@ class RecordsCAbi(CAbi):
 
     def encode_velocity_vector(self, record: VelocityVector) -> bytes:
         raw = _CVelocityVector(
-            _float32(record.x_velocity),
-            _float32(record.y_velocity),
-            _float32(record.z_velocity),
+            _as_binary32(record.x_velocity),
+            _as_binary32(record.y_velocity),
+            _as_binary32(record.z_velocity),
         )
         return self._encode("velocity_vector", raw, VelocityVector.wire_size)
 

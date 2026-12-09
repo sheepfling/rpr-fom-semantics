@@ -150,7 +150,7 @@ def artifacts(records: list[Record]) -> dict[str, str]:
         "from struct import Struct",
         "from typing import ClassVar",
         "",
-        "from . import DecodeError",
+        "from . import DecodeError, _as_binary32",
         "from .cabi import CAbi",
         "",
     ]
@@ -163,7 +163,6 @@ def artifacts(records: list[Record]) -> dict[str, str]:
     ]
     i = py.index("from struct import Struct")
     py[i : i + 1] = [
-        "from math import isfinite",
         "from operator import index",
         "from pathlib import Path",
         "from struct import Struct, error as StructError",
@@ -175,13 +174,6 @@ def artifacts(records: list[Record]) -> dict[str, str]:
             "    if not lower <= result <= upper:",
             '        raise StructError("integer does not fit the wire representation")',
             "    return result",
-            "",
-            "",
-            "def _float32(value: float) -> float:",
-            "    rounded = c_float(value).value",
-            "    if isfinite(value) and not isfinite(rounded):",
-            '        raise OverflowError("float does not fit binary32")',
-            "    return rounded",
             "",
             "",
         )
@@ -301,7 +293,7 @@ def artifacts(records: list[Record]) -> dict[str, str]:
         ]
         for f in fields:
             if f.code == "f":
-                py_abi.append(f"            _float32(record.{f.name}),")
+                py_abi.append(f"            _as_binary32(record.{f.name}),")
             else:
                 lo, hi = bounds[f.code]
                 py_abi.append(f"            _integer(record.{f.name}, {lo}, {hi}),")

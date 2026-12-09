@@ -57,3 +57,16 @@ class GeneratedRecords(TestCase):
             abi.encode_clock_time(records.ClockTime(-7, 2**32))
         with self.assertRaises(OverflowError):
             abi.encode_velocity_vector(records.VelocityVector(1e100, 0, 0))
+
+    def test_native_float_special_values_are_wire_values(self) -> None:
+        lib = os.environ.get("RPR3_CABI_LIBRARY")
+        if not lib:
+            self.skipTest("set RPR3_CABI_LIBRARY to run native round trips")
+        abi = records.RecordsCAbi(Path(lib))
+        wire = bytes.fromhex("7fc012347f80000080000000")
+        for parsed in (
+            records.VelocityVector.decode(wire),
+            abi.decode_velocity_vector(wire),
+        ):
+            self.assertEqual(parsed.encode(), wire)
+            self.assertEqual(abi.encode_velocity_vector(parsed), wire)

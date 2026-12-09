@@ -81,10 +81,10 @@ unequal, and signed zeros compare equal; this is not wire-byte identity.
 Sorting floating records requires a caller-chosen key and NaN policy.
 
 Location and orientation wire codecs do not impose a finite-only policy.
-Call `rpr3::is_finite(record)` in C++ or `record.is_finite()` in Python
-when an application needs meaningful finite geometry. Python orientation
-construction still narrows inputs to binary32, which can raise
-`OverflowError` for out-of-range finite values. The tested NaN examples
+Applications can check finite geometry separately. Python orientation
+construction and the generated Python C ABI wrappers use the same binary32
+narrowing as the wire codec. A value too large for binary32 can still raise
+`OverflowError`; NaN and infinity are accepted. The tested NaN examples
 are quiet NaNs; use the original bytes for exact opaque forwarding,
 especially for signaling NaNs that Python float conversion may quiet.
 
