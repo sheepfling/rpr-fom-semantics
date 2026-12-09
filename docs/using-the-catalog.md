@@ -7,6 +7,7 @@
 | Use a named scalar or record in code | See the README's [named record profiles](../README.md#generated-constant-width-records) and [scalar codecs](../README.md#regenerate-everything) |
 | Encode by name, including types without a dedicated struct | Python `rpr3.dynamic` or C++ `<rpr3/dynamic.hpp>` |
 | Call the native codecs across languages | [Catalog C ABI](../README.md#full-catalog-c-abi) |
+| Attach a human-readable label to a decoded entity type | [Optional REF-010 example](ref010-interop.md) |
 | See how a declaration appears in the original XML modules | [Ordered XML projection](../README.md#ordered-xml-projection) |
 
 The registry describes the schema; the XML projection preserves where and how
