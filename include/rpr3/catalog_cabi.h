@@ -14,7 +14,8 @@ typedef struct rpr3_catalog_type {
 
 enum {
     RPR3_PROFILE_STRICT_HLA = 0,
-    RPR3_PROFILE_RPR_ALIGNED_U32 = 1,
+    /* Value 1 was the retired provisional framing. Do not reuse it. */
+    RPR3_PROFILE_RPR_3_0 = 2,
 };
 
 enum {

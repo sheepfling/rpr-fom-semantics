@@ -16,7 +16,7 @@
 namespace rpr3::dynamic {
 
 enum class Error { unsupported, wrong_size, invalid_value, count_out_of_range, limit };
-enum class Profile { strict_hla, rpr_aligned_u32 };
+enum class Profile { strict_hla, rpr_3_0 };
 
 struct Value {
     using Sequence = std::vector<Value>;
@@ -94,7 +94,7 @@ public:
             }
             return Value{*raw};
         }
-        if (shape.kind == Kind::extended) return extended(shape, start);
+        if (shape.kind == Kind::extended) return extended(shape);
         if (shape.kind == Kind::variant) {
             auto disc = next(layouts[edges[shape.first].index]);
             if (!disc) return std::unexpected{disc.error()};
@@ -132,13 +132,12 @@ public:
     [[nodiscard]] bool done() const noexcept { return pos == in.size(); }
 
 private:
-    [[nodiscard]] std::expected<Value, Error> extended(const Layout& shape, std::size_t start) {
+    [[nodiscard]] std::expected<Value, Error> extended(const Layout& shape) {
         auto disc = next(layouts[edges[shape.first].index]);
         if (!disc) return std::unexpected{disc.error()};
-        if (!skip(padding(pos - start, 4))) return std::unexpected{Error::wrong_size};
         const auto n = bits(4);
         if (!n) return std::unexpected{n.error()};
-        if (!skip(padding(pos - start, shape.low))) return std::unexpected{Error::wrong_size};
+        if (!skip(shape.low)) return std::unexpected{Error::wrong_size};
         const auto begin = pos;
         if (*n > in.size() - begin || !skip(static_cast<std::size_t>(*n)))
             return std::unexpected{Error::wrong_size};
@@ -192,7 +191,7 @@ public:
         if (shape.kind == Kind::scalar) return scalar(shape.code, value);
         const auto* items = std::get_if<Value::Sequence>(&value.data);
         if (!items) return std::unexpected{Error::invalid_value};
-        if (shape.kind == Kind::extended) return extended(shape, *items, start);
+        if (shape.kind == Kind::extended) return extended(shape, *items);
         if (shape.kind == Kind::variant) {
             if (items->empty()) return std::unexpected{Error::invalid_value};
             auto status = next(layouts[edges[shape.first].index], (*items)[0]);
@@ -225,14 +224,12 @@ public:
 
 private:
     [[nodiscard]] std::expected<void, Error> extended(
-        const Layout& shape, const Value::Sequence& values, std::size_t start) {
+        const Layout& shape, const Value::Sequence& values) {
         if (values.size() != 2) return std::unexpected{Error::invalid_value};
         auto status = next(layouts[edges[shape.first].index], values[0]);
         if (!status) return status;
-        pad(start, 4);
         const auto count_at = out.size();
-        bits(0, 4);
-        pad(start, shape.low);
+        out.insert(out.end(), 4 + shape.low, std::byte{});
         const auto begin = out.size();
         if (const auto* selected = arm(shape, values[0])) {
             status = next(*selected, values[1]);
@@ -302,14 +299,14 @@ private:
 [[nodiscard]] constexpr bool supports(
     std::string_view key, Profile profile = Profile::strict_hla) noexcept {
     const auto* shape = detail::lookup(key);
-    return shape && (!shape->requires_rpr || profile == Profile::rpr_aligned_u32);
+    return shape && (!shape->requires_rpr || profile == Profile::rpr_3_0);
 }
 
 [[nodiscard]] inline std::expected<Value, Error> decode(
     std::string_view key, std::span<const std::byte> wire, std::size_t node_limit = 1'000'000,
     Profile profile = Profile::strict_hla) {
     const auto* shape = detail::lookup(key);
-    if (!shape || (shape->requires_rpr && profile != Profile::rpr_aligned_u32))
+    if (!shape || (shape->requires_rpr && profile != Profile::rpr_3_0))
         return std::unexpected{Error::unsupported};
     detail::Reader reader(wire, node_limit);
     auto result = reader.next(*shape);
@@ -321,7 +318,7 @@ private:
     std::string_view key, const Value& value, std::size_t node_limit = 1'000'000,
     Profile profile = Profile::strict_hla) {
     const auto* shape = detail::lookup(key);
-    if (!shape || (shape->requires_rpr && profile != Profile::rpr_aligned_u32))
+    if (!shape || (shape->requires_rpr && profile != Profile::rpr_3_0))
         return std::unexpected{Error::unsupported};
     detail::Writer writer(node_limit);
     auto result = writer.next(*shape, value);

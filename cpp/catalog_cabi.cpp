@@ -15,7 +15,7 @@ constexpr std::size_t depth_limit = 64;
 
 [[nodiscard]] std::expected<Profile, Error> profile_for(std::uint32_t raw) noexcept {
     if (raw == RPR3_PROFILE_STRICT_HLA) return Profile::strict_hla;
-    if (raw == RPR3_PROFILE_RPR_ALIGNED_U32) return Profile::rpr_aligned_u32;
+    if (raw == RPR3_PROFILE_RPR_3_0) return Profile::rpr_3_0;
     return std::unexpected{Error::invalid_value};
 }
 

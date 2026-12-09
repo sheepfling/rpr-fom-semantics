@@ -23,7 +23,7 @@ class WitnessHarnessTests(TestCase):
                         "key": "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct",
                         "source": "Handwritten synthetic test; not independent encoder data",
                         "expected": [0, [0x89ABCDEF, 0x42]],
-                        "wire_hex": "000000000000000589abcdef42",
+                        "wire_hex": "000000000500000089abcdef42",
                     },
                     {
                         "id": "synthetic-sibling",
@@ -34,9 +34,9 @@ class WitnessHarnessTests(TestCase):
                             [3, [20, [1, 2, 0x5678, 3, 4, 5, 6]]],
                         ],
                         "wire_hex": (
-                            "0000000200000000"
-                            "030000000000000a0a000102123403040506000000000000"
-                            "030000000000000a14000102567803040506"
+                            "00000002"
+                            "030000000a0000000a0001021234030405060000"
+                            "030000000a00000014000102567803040506"
                         ),
                     },
                 ],
@@ -46,7 +46,7 @@ class WitnessHarnessTests(TestCase):
             bundle["vectors"].pop()
             path.write_text(json.dumps(bundle), encoding="utf-8")
             self.assertEqual(verify(path), {"narrow-known-selector"})
-            bundle["vectors"][0]["wire_hex"] = "000000000000000589abcdef43"
+            bundle["vectors"][0]["wire_hex"] = "000000000500000089abcdef43"
             path.write_text(json.dumps(bundle), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "supplied semantics"):
                 verify(path)

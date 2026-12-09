@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from struct import Struct
 
 from generate_registry import Entry
+from rpr_3_0_framing import EXTENDED_LAYOUTS, RECORD_ALIGNMENTS
 from scalar_array_profile import HLA_ARRAY_SCALARS, MAX_COUNT, bounds
 
 
@@ -50,6 +51,11 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
         high=MAX_COUNT,
         edges=(("external_type:HLAunicodeChar", 0),),
     )
+    declared = {e.name for e in entries if e.encoding == "RPRextendedVariantRecord"}
+    if declared != EXTENDED_LAYOUTS.keys():
+        raise ValueError(
+            f"Annex B extended framing table drift: {sorted(declared ^ EXTENDED_LAYOUTS.keys())}"
+        )
     pending = {
         item.key: item
         for item in entries
@@ -72,7 +78,10 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                     continue
                 shape = Layout(
                     "record",
-                    max(shapes[m.datatype].align for m in members),
+                    max(
+                        RECORD_ALIGNMENTS.get(item.name, 1),
+                        *(shapes[m.datatype].align for m in members),
+                    ),
                     edges=tuple((m.datatype, 0) for m in members),
                 )
             elif item.encoding in {"HLAvariantRecord", "RPRextendedVariantRecord"}:
@@ -93,14 +102,17 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                             raise ValueError(f"{key}: conflicting selector {value}")
                 align = max((shapes[arm.datatype].align for arm in arms), default=1)
                 extended = item.encoding == "RPRextendedVariantRecord"
-                if extended and (disc.align > 8 or align > 8):
-                    raise ValueError(
-                        f"{key}: aligned-u32 does not support >8 byte boundaries"
-                    )
+                prefix_pad, enclosing = (
+                    EXTENDED_LAYOUTS[item.name]
+                    if extended
+                    else (align, max(disc.align, align))
+                )
+                if extended and (disc.align > 4 or align > 8):
+                    raise ValueError(f"{key}: unsupported RPR 3.0 discriminator or arm")
                 shape = Layout(
                     "extended" if extended else "variant",
-                    8 if extended else max(disc.align, align),
-                    low=8 if extended else align,
+                    enclosing,
+                    low=prefix_pad,
                     edges=(
                         (item.datatype, 0),
                         *[(ty, tag) for tag, ty in sorted(selectors.items())],
@@ -152,8 +164,7 @@ def samples(key: str, shapes: dict[str, Layout], turn: int = 0) -> list[bytes]:
             def framed(tag: int, payload: bytes) -> bytes:
                 discriminator = prefix.pack(tag)
                 length = len(payload).to_bytes(4, "big")
-                head = discriminator + bytes(-len(discriminator) % 4) + length
-                return head + bytes(-len(head) % 8) + payload
+                return discriminator + length + bytes(layout.low) + payload
 
             return [
                 *[

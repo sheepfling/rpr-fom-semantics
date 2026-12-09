@@ -75,7 +75,7 @@ class DynamicTests(TestCase):
             self.assertEqual(dynamic.encode(key, (t, 1)), wire)
 
     def test_explicit_profile_covers_every_remaining_catalog_key(self) -> None:
-        profile = dynamic.Profile.RPR_ALIGNED_U32
+        profile = dynamic.Profile.RPR_3_0
         root = Path(__file__).resolve().parent
         expected = {
             item.key
@@ -106,7 +106,7 @@ class DynamicTests(TestCase):
         self.assertEqual(len(seen), 36)
 
     def test_grim_point_and_line_length_examples(self) -> None:
-        profile = dynamic.Profile.RPR_ALIGNED_U32
+        profile = dynamic.Profile.RPR_3_0
         key = "variant_record:EnvironmentRecVariantStruct"
         # GRIM §6.9.5.1 specifies lengths 24 and 48 for these alternatives.
         # The selector values come from Annex A; the coordinates are fixture values.
@@ -130,10 +130,10 @@ class DynamicTests(TestCase):
                 dynamic.decode(key, changed, profile=profile)
 
     def test_opaque_unknown_frame_round_trips_without_guessing(self) -> None:
-        profile = dynamic.Profile.RPR_ALIGNED_U32
+        profile = dynamic.Profile.RPR_3_0
         key = "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct"
         value = (0x28, b"\xf1\x22")
-        framed = bytes.fromhex("2800000000000002f122")
+        framed = bytes.fromhex("2800000002000000f122")
         self.assertEqual(dynamic.encode(key, value, profile=profile), framed)
         self.assertEqual(dynamic.decode(key, framed, profile=profile), value)
         with self.assertRaisesRegex(DecodeError, "limit"):

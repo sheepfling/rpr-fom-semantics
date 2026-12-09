@@ -58,8 +58,8 @@ class _Node(Structure):
 def _profile(profile: dynamic.Profile) -> int:
     if profile is dynamic.Profile.STRICT_HLA:
         return 0
-    if profile is dynamic.Profile.RPR_ALIGNED_U32:
-        return 1
+    if profile is dynamic.Profile.RPR_3_0:
+        return 2
     raise TypeError("expected dynamic.Profile")
 
 

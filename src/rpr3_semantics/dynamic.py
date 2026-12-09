@@ -16,7 +16,7 @@ type Value = int | float | bytes | tuple[Value, ...]
 
 class Profile(Enum):
     STRICT_HLA = "strict-hla"
-    RPR_ALIGNED_U32 = "rpr-aligned-u32"
+    RPR_3_0 = "rpr-3.0"
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,15 +53,13 @@ def supported_keys(profile: Profile = Profile.STRICT_HLA) -> tuple[str, ...]:
     return tuple(
         key
         for key, shape in _layouts().items()
-        if not shape.requires_rpr or profile is Profile.RPR_ALIGNED_U32
+        if not shape.requires_rpr or profile is Profile.RPR_3_0
     )
 
 
 def _supported(key: str, profile: Profile) -> bool:
     shape = _layouts().get(key)
-    return shape is not None and (
-        not shape.requires_rpr or profile is Profile.RPR_ALIGNED_U32
-    )
+    return shape is not None and (not shape.requires_rpr or profile is Profile.RPR_3_0)
 
 
 def _alt(shape: _Layout, discriminant: Value) -> str | None:
@@ -92,9 +90,8 @@ class _Reader:
             return shape.scalar.unpack(self.take(shape.scalar.size))[0]
         if shape.kind == "extended":
             tag = self.next(shape.edges[0][0])
-            self.take((start - self.pos) % 4)
             size = int.from_bytes(self.take(4), "big")
-            self.take((start - self.pos) % shape.low)
+            self.take(shape.low)
             payload = self.take(size)
             selected = _alt(shape, tag)
             if not selected:
@@ -154,10 +151,8 @@ class _Writer:
                 raise ValueError("invalid_value")
             tag, body = value
             self.next(shape.edges[0][0], tag)
-            self.out.extend(bytes((start - len(self.out)) % 4))
             length_at = len(self.out)
-            self.out.extend(bytes(4))
-            self.out.extend(bytes((start - len(self.out)) % shape.low))
+            self.out.extend(bytes(4 + shape.low))
             begin = len(self.out)
             selected = _alt(shape, tag)
             if selected:

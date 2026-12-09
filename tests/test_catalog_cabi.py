@@ -43,7 +43,7 @@ class CatalogAbiTests(TestCase):
         n = 0
         for name, profile in (
             ("dynamic_vectors.tsv", dynamic.Profile.STRICT_HLA),
-            ("rpr_extended_vectors.tsv", dynamic.Profile.RPR_ALIGNED_U32),
+            ("rpr_extended_vectors.tsv", dynamic.Profile.RPR_3_0),
         ):
             for line in (root / name).read_text().splitlines():
                 key, hex_bytes = line.split("\t")

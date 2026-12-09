@@ -210,37 +210,38 @@ The recursive profile uses the [IEEE 1516.2-2010 OMT](https://standards.ieee.org
 value-tree budget. Encoders write zero padding; decoders ignore padding
 bytes. Byte-for-byte tests use canonical zero padding.
 
-### RPR extended-variant profile
+### RPR FOM 3.0 extended-variant profile
 
 The default still implements standard HLA framing only (674 Annex A
 datatypes). The remaining 36 declarations are listed in
-`docs/dynamic-profile-required.csv`. They all work under the explicit
-`Profile.RPR_ALIGNED_U32` option in Python or `Profile::rpr_aligned_u32`
-in C++. No profile is inferred from incoming bytes.
+`docs/dynamic-profile-required.csv`. They work under the explicit
+`Profile.RPR_3_0` option in Python, `Profile::rpr_3_0` in C++, or
+`RPR3_PROFILE_RPR_3_0` (value 2) through the C ABI. The old draft's
+aligned-u32 profile is withdrawn. C ABI value 1 is rejected rather than
+silently assigning different byte semantics. Incoming bytes never select
+a profile.
 
-| Wire decision | Source or qualification |
+| Wire decision | Evidence |
 | --- | --- |
-| Length field counts the encoded alternative in bytes; use big-endian unsigned 32-bit. | RPR FOM 3.0 GRIM §6.9.5.1. Its environment-record examples give lengths 24 and 48; the tests reproduce both. |
-| Align length to 4 bytes, payload and enclosing value to 8 bytes; do not count padding in the length. | Explicit profile choice, informed by GRIM §6.9.3 and the structurally similar IEEE 1516.2-2025 §4.14.10.3 layout. The 2025 HLA length is signed, not the RPR unsigned length. |
-| Unknown selectors yield the tag and exact length-delimited payload. | GRIM §6.9.5.1 describes skipping future alternatives. This library preserves those bytes for re-encoding and does not infer their structure. |
+| Read the big-endian unsigned 32-bit length immediately after the discriminator. | GRIM §6.9.5.1 and all 13 extended-variant definitions in the RPR 3.0 Annex B HLA 1.3 OMT. |
+| Place padding **after** the length, with a record-specific count. | Annex B shows 0, 1, 2 or 3 octets. Narrow tags do not acquire padding ahead of the length. |
+| Keep the alternative strictly inside the declared length. | GRIM §6.9.5.1 counts the alternative bytes. Unknown selectors preserve those bytes without interpreting them. |
+| Align enclosing records and array siblings separately from the prefix. | HLA 2010 record and array rules; the profile's variant alignment is informed by Annex B's enclosing fields and explicit padding. A Grid Data array provides a source-derived sibling check. |
 
 ```python
 from rpr3_semantics import dynamic
 
 key = "variant_record:EnvironmentRecVariantStruct"
-profile = dynamic.Profile.RPR_ALIGNED_U32
+profile = dynamic.Profile.RPR_3_0
 wire = dynamic.encode(key, (655360, (1.0, 2.0, 3.0)), profile=profile)
 value = dynamic.decode(key, wire, profile=profile)
 ```
 
-Known alternatives must consume the entire declared payload. Decoders
-bound nested parsing at that length, so a malformed record cannot consume
-a following sibling as part of its payload. For unknown alternatives use
-`bytes` in Python or `Value::Opaque` in C++. The profile is unit-tested
-in both languages for all Annex A datatypes. Its narrow-tag padding and
-nested framing are not yet qualified against an independent RPR encoder
-or capture. Keep default mode for unqualified data and select this profile
-only where the framing convention is known. No RTI behavior is provided.
+Known alternatives must consume their entire declared payload; malformed
+lengths cannot consume bytes from a following sibling. Unknown payloads
+use `bytes` in Python and `Value::Opaque` in C++. This is an HLA 2010
+structured codec with an RPR-specific framing profile, not a general
+HLA 1.3 OMT encoder or the IEEE 1516.2-2025 extendable variant encoding.
 
 ## Full catalog C ABI
 
@@ -270,14 +271,20 @@ assert native.decode(key, wire) == (1.0, 2.0, 3.0)
 
 ## Independent RPR framing qualification
 
-Qualification needs bytes from a separate RPR 3.0 encoder or a capture
-with known inputs, not self-round-trip fixtures. The minimum comparison
-covers a known 8- or 16-bit selector and a length-delimited extended value
-followed by a sibling. [SISO's Data Files](https://www.sisostandards.org/page/DataFiles)
-lists the informative 2025 Annex B; the site and community download were
-not accessible without authorization during qualification. The older
-2015 archive and the ordinary-variant example in GRIM §6.9.7 cannot qualify
-this profile.
+Source qualification uses the official **2025** Annex B archive separately
+from the normative Annex A generator. The audit pins both the archive and the
+OMT member hashes, compares the prefix order and padding for all 13
+definitions, and builds independent narrow and nested-sibling examples from
+the OMT. Example values are synthetic; no raw SISO files are included.
+
+```sh
+PYTHONPATH=src python3 tools/check_annex_b_rpr3.py /path/to/2025-annex-b.zip \
+  --library /path/to/librpr3_cabi.dylib
+```
+
+The supplied Annex B is an informative layout, not an independently captured
+runtime trace. Codec testing against a separate implementation remains a
+different check, with an explicit input interface below.
 
 Supply a JSON bundle with `schema: "rpr-wire-witness-v1"` and a
 `vectors` array. Each item has `id`, `key`, `source` (encoder name and
@@ -294,7 +301,7 @@ the input format (not independent evidence):
     "key": "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct",
     "source": "handwritten test, not vendor verification",
     "expected": [0, [2309737967, 66]],
-    "wire_hex": "000000000000000589abcdef42"
+    "wire_hex": "000000000500000089abcdef42"
   }]
 }
 ```
