@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import io
 from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
 
-from check_annex import SHA256
-from generate_catalog import CODECS, KINDS, NEUTRAL_RECORDS
+from annex_source import Annex, opened
+from fixed_record_profile import fixed_records
+from generate_catalog import KINDS, NEUTRAL_RECORDS, datatype_kinds, xml_codec_status
 
 RECORD_KINDS = {"fixed_record", "variant_record"}
 
@@ -24,42 +23,52 @@ def cell(element: ET.Element, key: str) -> str:
     return value.strip()
 
 
-def audit(source: Path) -> dict[str, str]:
-    if hashlib.sha256(source.read_bytes()).hexdigest() != SHA256:
-        raise ValueError("expected the pinned Annex A archive")
+def audit(source: Annex | Path) -> dict[str, str]:
+    zf = opened(source)
+    types = datatype_kinds(zf)
+    static = fixed_records(ET.fromstring(zf.read(name)) for name in zf.namelist())
     modules: list[tuple[str, Counter[str]]] = []
     datatype_rows: list[tuple[str, str, str, int, str]] = []
-    with ZipFile(source) as zf:
-        for path in sorted(zf.namelist()):
-            stem = Path(path).stem
-            module = ET.fromstring(zf.read(path))
-            counts: Counter[str] = Counter()
-            for entry in module.findall("./{*}dataTypes/*/*"):
-                kind = KINDS[entry.tag.split("}")[-1]]
-                name = cell(entry, "name")
-                counts[kind] += 1
-                # Count coverage for all definitions. Only selected neutral
-                # records receive detailed member mappings elsewhere.
-                member_count = len(entry.findall("{*}field")) + len(
-                    entry.findall("{*}alternative")
-                )
-                counts["record_members"] += member_count
-                if name in CODECS:
-                    disposition = "cpp_python_cabi"
-                elif kind in RECORD_KINDS and name in NEUTRAL_RECORDS:
-                    disposition = "member_names"
-                else:
-                    disposition = "declaration_only"
-                datatype_rows.append((stem, kind, name, member_count, disposition))
-            for key, query in (
-                ("object_paths", "./{*}objects//{*}objectClass"),
-                ("attribute_declarations", "./{*}objects//{*}attribute"),
-                ("interaction_paths", "./{*}interactions//{*}interactionClass"),
-                ("parameter_declarations", "./{*}interactions//{*}parameter"),
-                ("enum_members", "./{*}dataTypes//{*}enumerator"),
-            ):
-                counts[key] = len(module.findall(query))
-            modules.append((stem, counts))
+    for path in sorted(zf.namelist()):
+        stem = Path(path).stem
+        module = ET.fromstring(zf.read(path))
+        counts: Counter[str] = Counter()
+        for entry in module.findall("./{*}dataTypes/*/*"):
+            kind = KINDS[entry.tag.split("}")[-1]]
+            name = cell(entry, "name")
+            counts[kind] += 1
+            member_count = len(entry.findall("{*}field")) + len(
+                entry.findall("{*}alternative")
+            )
+            counts["record_members"] += member_count
+            codec = xml_codec_status(kind, name, entry, types, static)
+            if codec == "scalar":
+                disposition = "cpp_python_scalar"
+            elif codec == "scalar_array":
+                disposition = "cpp_python_scalar_array"
+            elif codec == "static_record_array":
+                disposition = "cpp_python_static_record_array"
+            elif codec == "static_record":
+                disposition = "cpp_python_static_record"
+            elif codec == "standalone":
+                disposition = "cpp_python_cabi"
+            elif kind in RECORD_KINDS and name in NEUTRAL_RECORDS:
+                disposition = "member_names"
+            else:
+                disposition = "declaration_only"
+            datatype_rows.append((stem, kind, name, member_count, disposition))
+        for key, query in (
+            ("object_paths", "./{*}objects//{*}objectClass"),
+            ("attribute_declarations", "./{*}objects//{*}attribute"),
+            ("interaction_paths", "./{*}interactions//{*}interactionClass"),
+            ("parameter_declarations", "./{*}interactions//{*}parameter"),
+            (
+                "enum_members",
+                "./{*}dataTypes/{*}enumeratedDataTypes/{*}enumeratedData/{*}enumerator",
+            ),
+        ):
+            counts[key] = len(module.findall(query))
+        modules.append((stem, counts))
 
     csv_out = io.StringIO(newline="")
     writer = csv.writer(csv_out, lineterminator="\n")
@@ -92,7 +101,7 @@ def audit(source: Path) -> dict[str, str]:
         "# RPR FOM 3.0 Annex A coverage audit",
         "",
         "Generated from the pinned SISO-STD-001.1-2025 Annex A archive.",
-        f"SHA-256: {SHA256}. Reprinted with permission from SISO Inc.",
+        f"XML module SHA-256: {zf.manifest()['modules_sha256']}. Reprinted with permission from SISO Inc.",
         "",
         "This is a declaration inventory, not proof of behavioral conformance.",
         "The CSV has one row per datatype definition. Counts for paths below",

@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 from collections.abc import Iterator
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
 
-from check_annex import RECORDS, SHA256
+from annex_source import Annex, opened
+from check_annex import RECORDS
+from fixed_record_profile import fixed_records
+from generate_arrays import PROFILE as ARRAY_PROFILE
+from generate_composites import PROFILE as COMPOSITE_PROFILE
+from generate_records import PROFILE
+from scalar_array_profile import SCALAR_KINDS, bounds
 
 KINDS = {
     "basicData": "basic",
@@ -30,6 +34,9 @@ NEUTRAL_RECORDS = {
 }
 NEUTRAL_ENUMS = {"CountryEnum16", "DeadReckoningAlgorithmEnum8"}
 CODECS = {
+    *PROFILE,
+    *COMPOSITE_PROFILE,
+    *ARRAY_PROFILE,
     "EntityIdentifierStruct",
     "EntityTypeStruct",
     "LocationStruct",
@@ -37,6 +44,38 @@ CODECS = {
 }
 NEUTRAL_ATTRIBUTES = {"EntityType", "EntityIdentifier", "Spatial"}
 Row = tuple[str, str, str, str]  # key, defining module, data type or literal, codec
+
+
+def codec_status(
+    kind: str,
+    name: str,
+    *,
+    element_kind: str = "",
+    element_name: str = "",
+    encoding: str = "",
+    cardinality: str = "",
+    static_records: frozenset[str] = frozenset(),
+) -> str:
+    if kind in SCALAR_KINDS:
+        return "scalar"
+    if name in CODECS:
+        return "standalone"
+    if kind == "fixed_record" and name in static_records:
+        return "static_record"
+    if (
+        kind == "array"
+        and encoding == "HLAvariableArray"
+        and element_name in static_records
+    ):
+        bounds("simple", encoding, cardinality)  # Validate the declared count range.
+        return "static_record_array"
+    if (
+        kind == "array"
+        and bounds(element_kind, encoding, cardinality, element_name=element_name)
+        is not None
+    ):
+        return "scalar_array"
+    return ""
 
 
 def _value(element: ET.Element, name: str) -> str:
@@ -66,11 +105,41 @@ def _class_rows(
         yield from _class_rows(child, name, tag, kind, module)
 
 
-def rows(annex: Path) -> tuple[list[Row], int]:
-    if hashlib.sha256(annex.read_bytes()).hexdigest() != SHA256:
-        raise ValueError(
-            "input is not the pinned Annex A archive; qualify a new edition first"
-        )
+def datatype_kinds(archive: Annex) -> dict[str, str]:
+    return {
+        _value(node, "name"): KINDS[node.tag.rsplit("}", 1)[-1]]
+        for filename in archive.namelist()
+        for node in ET.fromstring(archive.read(filename)).findall("./{*}dataTypes/*/*")
+    }
+
+
+def xml_codec_status(
+    kind: str,
+    name: str,
+    node: ET.Element,
+    types: dict[str, str],
+    static: frozenset[str],
+) -> str:
+    return codec_status(
+        kind,
+        name,
+        element_kind=types.get(
+            node.findtext("{*}dataType", "").strip(),
+            "external_type" if node.findtext("{*}dataType", "").strip() else "",
+        ),
+        element_name=node.findtext("{*}dataType", "").strip(),
+        encoding=node.findtext("{*}encoding", "").strip(),
+        cardinality=node.findtext("{*}cardinality", "").strip(),
+        static_records=static,
+    )
+
+
+def rows(annex: Annex | Path) -> tuple[list[Row], int]:
+    archive = opened(annex)
+    types = datatype_kinds(archive)
+    static = fixed_records(
+        ET.fromstring(archive.read(name)) for name in archive.namelist()
+    )
     by_key: dict[str, Row] = {}
 
     def add(row: Row) -> None:
@@ -84,49 +153,48 @@ def rows(annex: Path) -> tuple[list[Row], int]:
             module = ",".join(sorted(set(existing[1].split(",")) | {module}))
         by_key[key] = key, module, datatype, codec
 
-    with ZipFile(annex) as archive:
-        for filename in sorted(archive.namelist()):
-            module = Path(filename).stem
-            add((f"module:{module}", module, "", ""))
-            root = ET.fromstring(archive.read(filename))
-            datatypes = root.find("{*}dataTypes")
-            if datatypes is not None:
-                for group in datatypes:
-                    for node in group:
-                        kind = KINDS[node.tag.split("}")[-1]]
-                        name = _value(node, "name")
-                        codec = "standalone" if name in CODECS else ""
-                        add((f"{kind}:{name}", module, "", codec))
-                        if kind == "fixed_record" and name in NEUTRAL_RECORDS:
-                            for field in node.findall("{*}field"):
-                                member = _value(field, "name")
-                                add(
-                                    (
-                                        f"field:{name}.{member}",
-                                        module,
-                                        _value(field, "dataType"),
-                                        "",
-                                    )
+    for filename in sorted(archive.namelist()):
+        module = Path(filename).stem
+        add((f"module:{module}", module, "", ""))
+        root = ET.fromstring(archive.read(filename))
+        datatypes = root.find("{*}dataTypes")
+        if datatypes is not None:
+            for group in datatypes:
+                for node in group:
+                    kind = KINDS[node.tag.split("}")[-1]]
+                    name = _value(node, "name")
+                    codec = xml_codec_status(kind, name, node, types, static)
+                    add((f"{kind}:{name}", module, "", codec))
+                    if kind == "fixed_record" and name in NEUTRAL_RECORDS:
+                        for field in node.findall("{*}field"):
+                            member = _value(field, "name")
+                            add(
+                                (
+                                    f"field:{name}.{member}",
+                                    module,
+                                    _value(field, "dataType"),
+                                    "",
                                 )
-                        if kind == "enum" and name in NEUTRAL_ENUMS:
-                            for entry in node.findall("{*}enumerator"):
-                                symbol = _value(entry, "name")
-                                add(
-                                    (
-                                        f"enumerator:{name}.{symbol}",
-                                        module,
-                                        _value(entry, "value"),
-                                        "",
-                                    )
+                            )
+                    if kind == "enum" and name in NEUTRAL_ENUMS:
+                        for entry in node.findall("{*}enumerator"):
+                            symbol = _value(entry, "name")
+                            add(
+                                (
+                                    f"enumerator:{name}.{symbol}",
+                                    module,
+                                    _value(entry, "value"),
+                                    "",
                                 )
-            for container, tag, kind in (
-                ("objects", "objectClass", "object_class"),
-                ("interactions", "interactionClass", "interaction_class"),
-            ):
-                for node in root.findall(f"{{*}}{container}/{{*}}{tag}"):
-                    for row in _class_rows(node, "", tag, kind, module):
-                        add(row)
-        count = len(archive.namelist())
+                            )
+        for container, tag, kind in (
+            ("objects", "objectClass", "object_class"),
+            ("interactions", "interactionClass", "interaction_class"),
+        ):
+            for node in root.findall(f"{{*}}{container}/{{*}}{tag}"):
+                for row in _class_rows(node, "", tag, kind, module):
+                    add(row)
+    count = len(archive.namelist())
     return sorted(by_key.values(), key=lambda row: row[0]), count
 
 
@@ -182,6 +250,21 @@ def key_artifacts(entries: list[Row]) -> tuple[str, str]:
     return "\n".join(hpp), "\n".join(py)
 
 
+def artifacts(entries: list[Row]) -> dict[str, str]:
+    tsv = "".join("\t".join(col or "-" for col in row) + "\n" for row in entries)
+    inc = "".join(
+        "    {" + ", ".join(json.dumps(col, ensure_ascii=False) for col in row) + "},\n"
+        for row in entries
+    )
+    keys_hpp, keys_py = key_artifacts(entries)
+    return {
+        "include/rpr3/keys.hpp": keys_hpp,
+        "src/rpr3/keys.py": keys_py,
+        "include/rpr3/catalog_data.inc": inc,
+        "src/rpr3/catalog.tsv": tsv,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -191,19 +274,9 @@ def main() -> None:
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     entries, n_modules = rows(args.archive)
-    tsv = "".join("\t".join(col or "-" for col in row) + "\n" for row in entries)
-    inc = "".join(
-        "    {" + ", ".join(json.dumps(col, ensure_ascii=False) for col in row) + "},\n"
-        for row in entries
-    )
-    keys_hpp, keys_py = key_artifacts(entries)
-    artifacts = {
-        root / "include/rpr3/keys.hpp": keys_hpp,
-        root / "src/rpr3_semantics/keys.py": keys_py,
-        root / "include/rpr3/catalog_data.inc": inc,
-        root / "src/rpr3_semantics/catalog.tsv": tsv,
-    }
-    for path, body in artifacts.items():
+    outputs = artifacts(entries)
+    for name, body in outputs.items():
+        path = root / name
         if args.check:
             if path.read_bytes() != body.encode("utf-8"):
                 raise ValueError(f"generated data differs: {path}")

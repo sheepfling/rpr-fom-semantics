@@ -1,8 +1,12 @@
 """Small RPR FOM 3.0 semantic values and standalone fixed-record codecs."""
 
+from collections.abc import Buffer
 from dataclasses import dataclass
-from math import isfinite
 from struct import Struct
+from typing import ClassVar
+
+from ._enum_values import enum_or_int
+from .enums import CountryEnum16
 
 __all__ = [
     "DecodeError",
@@ -27,11 +31,24 @@ def _uint(value: int, size: int, field: str) -> None:
         raise ValueError(f"{field} must be an unsigned {size}-bit integer")
 
 
-def _require_size(value: bytes, record: Struct) -> None:
-    if len(value) != record.size:
+def _wire_view(data: Buffer) -> memoryview:
+    """Normalize a contiguous buffer to a one-dimensional byte view without copying."""
+    view = data if isinstance(data, memoryview) else memoryview(data)
+    if not view.c_contiguous:
+        raise DecodeError("non_contiguous_buffer")
+    if view.ndim == 1 and view.format == "B":
+        return view
+    return view.cast("B")
+
+
+def _require_size(value: Buffer, record: Struct) -> memoryview:
+    view = _wire_view(value)
+    if len(view) != record.size:
         raise DecodeError("wrong_size")
+    return view
 
 
+_FEDERATE_ID = Struct(">HH")
 _ID = Struct(">HHH")
 _TYPE = Struct(">BBHBBBB")
 _LOCATION = Struct(">ddd")
@@ -39,6 +56,8 @@ _LOCATION = Struct(">ddd")
 
 @dataclass(frozen=True, slots=True)
 class FederateIdentifier:
+    wire_size: ClassVar[int] = _FEDERATE_ID.size
+
     site_id: int
     application_id: int
 
@@ -49,6 +68,8 @@ class FederateIdentifier:
 
 @dataclass(frozen=True, slots=True)
 class EntityIdentifier:
+    wire_size: ClassVar[int] = _ID.size
+
     federate: FederateIdentifier
     entity_number: int
 
@@ -61,17 +82,19 @@ class EntityIdentifier:
         )
 
     @classmethod
-    def decode(cls, data: bytes) -> "EntityIdentifier":
-        _require_size(data, _ID)
-        site, app, number = _ID.unpack(data)
+    def decode(cls, data: Buffer) -> "EntityIdentifier":
+        wire = _require_size(data, _ID)
+        site, app, number = _ID.unpack(wire)
         return cls(FederateIdentifier(site, app), number)
 
 
 @dataclass(frozen=True, slots=True)
 class EntityType:
+    wire_size: ClassVar[int] = _TYPE.size
+
     kind: int
     domain: int
-    country_code: int
+    country_code: CountryEnum16 | int
     category: int
     subcategory: int
     specific: int
@@ -80,7 +103,10 @@ class EntityType:
     def __post_init__(self) -> None:
         for field in ("kind", "domain", "category", "subcategory", "specific", "extra"):
             _uint(getattr(self, field), 8, field)
-        _uint(self.country_code, 16, "country_code")
+        country = self.country_code
+        raw_country = int(country) if isinstance(country, CountryEnum16) else country
+        _uint(raw_country, 16, "country_code")
+        object.__setattr__(self, "country_code", enum_or_int(CountryEnum16, raw_country))
 
     def encode(self) -> bytes:
         return _TYPE.pack(
@@ -94,39 +120,44 @@ class EntityType:
         )
 
     @classmethod
-    def decode(cls, data: bytes) -> "EntityType":
-        _require_size(data, _TYPE)
-        return cls(*_TYPE.unpack(data))
+    def decode(cls, data: Buffer) -> "EntityType":
+        wire = _require_size(data, _TYPE)
+        return cls(*_TYPE.unpack(wire))
 
 
 @dataclass(frozen=True, slots=True)
 class Location:
     """Cartesian meters; the enclosing attribute/use declares the reference system."""
 
+    wire_size: ClassVar[int] = _LOCATION.size
+
     x_m: float
     y_m: float
     z_m: float
-
-    def __post_init__(self) -> None:
-        if not all(isfinite(value) for value in (self.x_m, self.y_m, self.z_m)):
-            raise DecodeError("nonfinite_location")
 
     def encode(self) -> bytes:
         return _LOCATION.pack(self.x_m, self.y_m, self.z_m)
 
     @classmethod
-    def decode(cls, data: bytes) -> "Location":
-        _require_size(data, _LOCATION)
-        return cls(*_LOCATION.unpack(data))
+    def decode(cls, data: Buffer) -> "Location":
+        wire = _require_size(data, _LOCATION)
+        return cls(*_LOCATION.unpack(wire))
 
 
-_ANGLE = Struct(">f")
+_BINARY32 = Struct(">f")
 _ORIENTATION = Struct(">fff")
+
+
+def _as_binary32(value: float) -> float:
+    """Use the same narrowing as the pure-Python wire codec."""
+    return _BINARY32.unpack(_BINARY32.pack(value))[0]
 
 
 @dataclass(frozen=True, slots=True)
 class Orientation:
     """RPR Z/Y/X Euler angles in radians; rounds once to the binary32 field type."""
+
+    wire_size: ClassVar[int] = _ORIENTATION.size
 
     psi_rad: float
     theta_rad: float
@@ -135,18 +166,12 @@ class Orientation:
     def __post_init__(self) -> None:
         for name in ("psi_rad", "theta_rad", "phi_rad"):
             value = getattr(self, name)
-            try:
-                (rounded,) = _ANGLE.unpack(_ANGLE.pack(value))
-            except OverflowError as exc:
-                raise DecodeError("nonfinite_orientation") from exc
-            if not isfinite(rounded):
-                raise DecodeError("nonfinite_orientation")
-            object.__setattr__(self, name, rounded)
+            object.__setattr__(self, name, _as_binary32(value))
 
     def encode(self) -> bytes:
         return _ORIENTATION.pack(self.psi_rad, self.theta_rad, self.phi_rad)
 
     @classmethod
-    def decode(cls, data: bytes) -> "Orientation":
-        _require_size(data, _ORIENTATION)
-        return cls(*_ORIENTATION.unpack(data))
+    def decode(cls, data: Buffer) -> "Orientation":
+        wire = _require_size(data, _ORIENTATION)
+        return cls(*_ORIENTATION.unpack(wire))

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Buffer
 from ctypes import (
     CDLL,
     POINTER,
@@ -25,6 +26,7 @@ from . import (
     FederateIdentifier,
     Location,
     Orientation,
+    _wire_view,
 )
 
 
@@ -74,7 +76,7 @@ class COrientation(Structure):
 
 
 _Record = TypeVar("_Record", bound=Structure)
-_CASES: tuple[tuple[str, type[Structure], int], ...] = (
+_NATIVE_LAYOUTS: tuple[tuple[str, type[Structure], int], ...] = (
     ("entity_identifier", CEntityIdentifier, 6),
     ("entity_type", CEntityType, 8),
     ("location", CLocation, 24),
@@ -83,8 +85,6 @@ _CASES: tuple[tuple[str, type[Structure], int], ...] = (
 _STATUS = {
     1: "null_argument",
     2: "wrong_size",
-    3: "nonfinite_location",
-    4: "nonfinite_orientation",
 }
 
 
@@ -92,16 +92,25 @@ class CAbi:
     """Call the native codecs without exposing C++ or retaining pointers."""
 
     def __init__(self, library: Path) -> None:
+        self._encoders = {}
+        self._decoders = {}
         self._dll = CDLL(str(library.resolve(strict=True)))
-        for name, record, size in _CASES:
+        for name, record, size in _NATIVE_LAYOUTS:
             if sizeof(record) != size:
                 raise RuntimeError(f"unsupported native layout for {name}")
-            encode = getattr(self._dll, f"rpr3_encode_{name}")
-            encode.argtypes = [POINTER(record), POINTER(c_uint8), c_size_t]
-            encode.restype = c_int32
-            decode = getattr(self._dll, f"rpr3_decode_{name}")
-            decode.argtypes = [POINTER(c_uint8), c_size_t, POINTER(record)]
-            decode.restype = c_int32
+            self._bind(name, record, f"rpr3_encode_{name}", f"rpr3_decode_{name}")
+
+    def _bind(
+        self, name: str, record: type[Structure], encode_symbol: str, decode_symbol: str
+    ) -> None:
+        encode = getattr(self._dll, encode_symbol)
+        encode.argtypes = [POINTER(record), POINTER(c_uint8), c_size_t]
+        encode.restype = c_int32
+        decode = getattr(self._dll, decode_symbol)
+        decode.argtypes = [POINTER(c_uint8), c_size_t, POINTER(record)]
+        decode.restype = c_int32
+        self._encoders[name] = encode
+        self._decoders[name] = decode
 
     @staticmethod
     def _check(status: int) -> None:
@@ -110,18 +119,19 @@ class CAbi:
 
     def _encode(self, name: str, value: Structure, size: int) -> bytes:
         out = (c_uint8 * size)()
-        function = getattr(self._dll, f"rpr3_encode_{name}")
+        function = self._encoders[name]
         self._check(function(byref(value), out, size))
         return bytes(out)
 
     def _decode(
-        self, name: str, data: bytes, record: type[_Record], size: int
+        self, name: str, data: Buffer, record: type[_Record], size: int
     ) -> _Record:
-        if len(data) != size:
+        wire = _wire_view(data)
+        if len(wire) != size:
             raise DecodeError("wrong_size")
-        raw = (c_uint8 * size).from_buffer_copy(data)
+        raw = (c_uint8 * size).from_buffer_copy(wire)
         out = record()
-        function = getattr(self._dll, f"rpr3_decode_{name}")
+        function = self._decoders[name]
         self._check(function(raw, size, byref(out)))
         return out
 
@@ -133,7 +143,9 @@ class CAbi:
                 value.federate.site_id, value.federate.application_id
             )
             return self._encode(
-                "entity_identifier", CEntityIdentifier(nested, value.entity_number), 6
+                "entity_identifier",
+                CEntityIdentifier(nested, value.entity_number),
+                EntityIdentifier.wire_size,
             )
         if isinstance(value, EntityType):
             raw = CEntityType(
@@ -145,28 +157,32 @@ class CAbi:
                 value.specific,
                 value.extra,
             )
-            return self._encode("entity_type", raw, 8)
+            return self._encode("entity_type", raw, EntityType.wire_size)
         if isinstance(value, Location):
             return self._encode(
-                "location", CLocation(value.x_m, value.y_m, value.z_m), 24
+                "location",
+                CLocation(value.x_m, value.y_m, value.z_m),
+                Location.wire_size,
             )
         if isinstance(value, Orientation):
             return self._encode(
                 "orientation",
                 COrientation(value.psi_rad, value.theta_rad, value.phi_rad),
-                12,
+                Orientation.wire_size,
             )
         raise TypeError(f"unsupported record: {type(value).__name__}")
 
-    def decode_entity_identifier(self, data: bytes) -> EntityIdentifier:
-        raw = self._decode("entity_identifier", data, CEntityIdentifier, 6)
+    def decode_entity_identifier(self, data: Buffer) -> EntityIdentifier:
+        raw = self._decode(
+            "entity_identifier", data, CEntityIdentifier, EntityIdentifier.wire_size
+        )
         return EntityIdentifier(
             FederateIdentifier(raw.federate.site_id, raw.federate.application_id),
             raw.entity_number,
         )
 
-    def decode_entity_type(self, data: bytes) -> EntityType:
-        raw = self._decode("entity_type", data, CEntityType, 8)
+    def decode_entity_type(self, data: Buffer) -> EntityType:
+        raw = self._decode("entity_type", data, CEntityType, EntityType.wire_size)
         return EntityType(
             raw.kind,
             raw.domain,
@@ -177,10 +193,10 @@ class CAbi:
             raw.extra,
         )
 
-    def decode_location(self, data: bytes) -> Location:
-        raw = self._decode("location", data, CLocation, 24)
+    def decode_location(self, data: Buffer) -> Location:
+        raw = self._decode("location", data, CLocation, Location.wire_size)
         return Location(raw.x_m, raw.y_m, raw.z_m)
 
-    def decode_orientation(self, data: bytes) -> Orientation:
-        raw = self._decode("orientation", data, COrientation, 12)
+    def decode_orientation(self, data: Buffer) -> Orientation:
+        raw = self._decode("orientation", data, COrientation, Orientation.wire_size)
         return Orientation(raw.psi_rad, raw.theta_rad, raw.phi_rad)

@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "modules_sha256": "e1ea71187dad2748702a2cf8f17048fe3bebae7572f2065d1bd0292a34f4e6ab",
+  "modules": {
+    "RPR-Aggregate_v3.0.xml": "0ed4ebb73cf93f06022bb983050b57510c41a78add0b321239a1258f58ecc6c7",
+    "RPR-Base_v3.0.xml": "92ad430dd3157c99a5a6bea5cfcd6ade74bf00f67837256ecb0b17b49b6fadbd",
+    "RPR-Communication_v3.0.xml": "6a7944a60d36ce8f5ed818586bff4ebdea2d3ed3f40ecd7c13ce40a938d6e711",
+    "RPR-DER_v3.0.xml": "18a9bbceb24c986cfc14a2364c9e855f9eec68cc7c3eb4ad9ec6278db217aaf7",
+    "RPR-Enumerations_v3.0.xml": "ddb513a10a27c1311496ad4b1567425f8af2f7ca248bf2b40e23552d2859b029",
+    "RPR-Foundation_v3.0.xml": "bc721b94197224bc339c16f18ec5b96a7c87225a9a15b4f20e8f4e58ebbb93b5",
+    "RPR-IO_v3.0.xml": "b282aec4e6cb6fc7e37c0149e4a9fe3e9822c95844ffb7dbaa26d6c6903226fd",
+    "RPR-Logistics_v3.0.xml": "100cd0ad29228ad6615f8194dfca8be02db1ced07b9fcfd2437dbd447e1408bb",
+    "RPR-Minefield_v3.0.xml": "4993c6d97ba052c49f076d0927305a1fc037970edc8944579c799b7f301b04d2",
+    "RPR-Physical_v3.0.xml": "2360d30b661b1bfe545ec8bf0719f1de80163966ee70ce143eca3b20c132736c",
+    "RPR-SE_v3.0.xml": "1519883abfe101824d187fba5e34b041e5178ae10947b4aace7e6fc041521ef5",
+    "RPR-SIMAN_v3.0.xml": "90b2beeaf9c95c746d21c242cd1895d621f78680ca4faff374597bd505a33dd5",
+    "RPR-Switches_v3.0.xml": "404fea4e2f01593644424a370a669880bd0a91fba73454512082130493fcf3e4",
+    "RPR-UA_v3.0.xml": "6c431272a6c1c7aa62c0343c8573b1233f1f2ce6aed454250a153e5d1be2acea",
+    "RPR-Warfare_v3.0.xml": "b68343b265a13031d41b6d4c40641a4c5b98acbea264c40b294c06dfd74998de"
+  }
+}

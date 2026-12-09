@@ -1,0 +1,72 @@
+"""Scalar arrays indexed by exact Annex A registry key."""
+
+from collections.abc import Buffer, Mapping, Sequence
+from dataclasses import dataclass
+from functools import cache
+from importlib.resources import files
+from struct import Struct
+from types import MappingProxyType
+
+from . import DecodeError, _wire_view, scalars
+
+
+@dataclass(frozen=True, slots=True)
+class Array:
+    element: scalars.Scalar
+    minimum_count: int
+    maximum_count: int
+    counted: bool
+
+    @property
+    def wire_alignment(self) -> int:
+        return 4 if self.counted else self.element.wire_alignment
+
+    def encoded_size(self, count: int) -> int:
+        if not self.minimum_count <= count <= self.maximum_count:
+            raise ValueError("count_out_of_range")
+        return (4 if self.counted else 0) + count * self.element.wire_size
+
+    def encode(self, values: Sequence[int | float]) -> bytes:
+        count = len(values)
+        self.encoded_size(count)
+        prefix = count.to_bytes(4, "big") if self.counted else b""
+        return prefix + b"".join(self.element.encode(value) for value in values)
+
+    def decode(self, wire: Buffer) -> tuple[int | float, ...]:
+        wire = _wire_view(wire)
+        prefix = 4 if self.counted else 0
+        if len(wire) < prefix:
+            raise DecodeError("wrong_size")
+        count = (
+            int.from_bytes(wire[:prefix], "big") if self.counted else self.minimum_count
+        )
+        if not self.minimum_count <= count <= self.maximum_count:
+            raise DecodeError("count_out_of_range")
+        if len(wire) != self.encoded_size(count):
+            raise DecodeError("wrong_size")
+        width = self.element.wire_size
+        return tuple(
+            self.element.decode(wire[pos : pos + width])
+            for pos in range(prefix, len(wire), width)
+        )
+
+
+@cache
+def codecs() -> Mapping[str, Array]:
+    """Fixed and count-prefixed arrays with Annex A scalar elements."""
+    table = (
+        files("rpr3")
+        .joinpath("scalar_arrays.tsv")
+        .read_text(encoding="utf-8")
+    )
+    elements = scalars.codecs()
+    layouts: dict[str, Array] = {}
+    for line in table.splitlines():
+        key, element, low, high, counted, code = line.split("\t")
+        scalar = (
+            elements[element]
+            if element in elements
+            else scalars.Scalar(Struct(">" + code))
+        )
+        layouts[key] = Array(scalar, int(low), int(high), counted == "1")
+    return MappingProxyType(layouts)

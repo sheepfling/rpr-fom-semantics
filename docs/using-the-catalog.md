@@ -1,0 +1,136 @@
+# Find, inspect, and encode an RPR FOM 3.0 datatype
+
+| I want to… | Start here |
+| --- | --- |
+| Find every declared datatype and where it came from | [Datatype inventory](datatypes.csv), then `rpr3.registry` or `<rpr3/registry.hpp>` |
+| Find a record's field order, an enum's named values, or a class's members | Look up the exact registry key, then call `children`; use `find_class_member` for inherited class members |
+| Use a named scalar or record in code | See the README's [named record profiles](../README.md#generated-constant-width-records) and [scalar codecs](../README.md#regenerate-everything) |
+| Encode by name, including types without a dedicated struct | Python `rpr3.dynamic` or C++ `<rpr3/dynamic.hpp>` |
+| Call the native codecs across languages | [Catalog C ABI](../README.md#full-catalog-c-abi) |
+| See how a declaration appears in the original XML modules | [Ordered XML projection](../README.md#ordered-xml-projection) |
+
+The registry describes the schema; the XML projection preserves where and how
+it was declared; the codec reads and writes the wire bytes. None is an RTI.
+All 710 Annex A datatypes have registry-keyed codecs under the default RPR
+profile. The inventory's `declaration_only` label means no dedicated named
+codec in that inventory, not that the registry-keyed codec is unavailable.
+
+## Discover the names and values
+
+```python
+from rpr3 import dynamic, projection, registry
+
+record_key = "fixed_record:LocationStruct"
+assert [field.name for field in registry.children(record_key)] == ["X", "Y", "Z"]
+
+enum_key = "enum:PlatformSurfaceOtherVesselsSubcategoriesEnum8"
+values = {item.name: int(item.literal) for item in registry.children(enum_key)}
+assert values["Catamaran"] == 7
+assert dynamic.encode(enum_key, values["Catamaran"]) == b"\x07"
+
+field_key = "field:AngularVelocityVectorStruct.XAngularVelocity"
+field = registry.lookup(field_key)
+assert field is not None and field.name == "XAngularVelocity"
+(node,) = projection.occurrences(field_key)
+datatype = node.child("dataType")
+assert datatype is not None and datatype.text == "AngularVelocityRadianPerSecondFloat32"
+```
+
+In C++, `rpr3::registry::children(enum_key)` exposes the same enumerator
+names and literal strings. For named values, use `from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8`
+and `PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran` in Python, or
+`rpr3::enums::PlatformSurfaceOtherVesselsSubcategoriesEnum8::v_Catamaran` from
+`<rpr3/enums.hpp>` in C++. Use `std::to_underlying` from `<utility>` to pass a
+C++ enum to a scalar codec. Members use a `v_` prefix to avoid keywords;
+punctuation is normalized and the original labels remain in the registry.
+Named records accept these enum members directly in fields declared with an
+Annex A enum datatype. C++ fields use the scoped enum type, including unnamed
+values representable by its underlying integer. Python decoders return an
+`IntEnum` member for known values and an `int` otherwise. Python record
+constructors also accept plain integers. The C ABI and registry-keyed wire
+codecs keep their numeric representations. For example:
+
+```python
+from rpr3 import EntityType
+from rpr3.enums import CountryEnum16
+
+record = EntityType(1, 2, CountryEnum16.v_Andorra_AND, 3, 4, 5, 6)
+assert EntityType.decode(record.encode()).country_code is CountryEnum16.v_Andorra_AND
+```
+
+```cpp
+const rpr3::EntityType record{.country_code = rpr3::enums::CountryEnum16::v_Andorra_AND};
+```
+
+A numeric codec accepts an
+enum integer that fits its representation; it does not enforce membership
+in the enumerator list. To enforce a closed vocabulary, validate before
+encoding. For variants, inspect the discriminant and arm entries for the
+selector-to-payload mapping.
+
+The XML spells the field `XAngularVelocity`; the named C++ record spells
+it `x_angular_velocity`. The record describes body-frame angular rate and
+its field type specifies rad/s, although the XML field prose calls each axis
+component acceleration. Use the type and record context; do not treat the
+field wording as a unit change. Published projection nodes flag withheld
+prose instead of supplying it. To inspect it from a locally held copy of
+Annex A, use the README's local-only `--include-source-values` workflow.
+
+## Generate local source documentation
+
+With your pinned Annex A ZIP, generate a local copy outside the checkout:
+
+```sh
+python tools/regenerate.py /path/to/annex-a.zip \
+  --include-record-semantics --include-enum-semantics \
+  --output-root /path/to/local/rpr-notes
+```
+
+The staged typed record files add C/C++ documentation comments and Python
+class docstrings. The companion `rpr3.record_semantics` module and
+`<rpr3/record_semantics.hpp>` cover all 160 records by registry key, including
+variant records without dedicated classes. The enum option adds type descriptions
+beside the C++ enum declarations and as Python class docstrings. Annex A
+supplies an enum description and named numeric values, but no separate prose
+for individual enum literals. Neither option imports HLA transport metadata.
+The angular-rate field override
+applies only to the known source wording and matching datatype. The default
+checked-in output and wire codecs are unchanged. The output contains Annex A
+prose; keep it local unless you have permission to redistribute it.
+
+## Round-trip a record
+
+The registry-keyed value for a fixed record is a sequence in declared
+field order. For an array, it is a sequence of elements. For a variant,
+it is a discriminant plus its payload, or only a discriminant for a
+payload-free alternative.
+
+```python
+from rpr3 import dynamic
+
+key = "fixed_record:LocationStruct"
+value = (1.0, -2.0, 3.0)
+wire = dynamic.encode(key, value)
+assert len(wire) == 24
+assert dynamic.decode(key, memoryview(wire)) == value
+```
+
+```cpp
+#include <cassert>
+#include <rpr3/dynamic.hpp>
+
+int main() {
+    using namespace rpr3::dynamic;
+    constexpr auto key = "fixed_record:LocationStruct";
+    const Value value{Value::Sequence{Value{1.0}, Value{-2.0}, Value{3.0}}};
+    const auto wire = encode(key, value);
+    assert(wire && wire->size() == 24);
+    const auto decoded = decode(key, *wire);
+    assert(decoded && *decoded == value);
+}
+```
+
+Use the encoded size rather than native `sizeof` to reason about wire
+buffers. The default follows each datatype's declared HLA or RPR encoding.
+Choose the strict HLA profile only to reject data types that use an RPR
+extension. This choice is an API argument, not a field in the bytes.

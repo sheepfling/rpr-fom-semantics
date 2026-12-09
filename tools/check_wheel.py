@@ -1,0 +1,99 @@
+"""Verify an RPR Python wheel without importing from the source checkout."""
+
+from argparse import ArgumentParser
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
+from venv import EnvBuilder
+from zipfile import ZipFile
+
+# Explicit contract: don't derive this list from the wheel or package globs.
+RESOURCES = frozenset(
+    {
+        "py.typed",
+        "catalog.tsv",
+        "registry.tsv",
+        "scalars.tsv",
+        "scalar_arrays.tsv",
+        "dynamic_layouts.jsonl",
+        "projection_attributes.tsv",
+        "projection_bindings.tsv",
+        "projection_modules.tsv",
+        "projection_nodes.tsv",
+        "projection_strings.tsv",
+    },
+)
+
+SMOKE = """\
+import sys
+from pathlib import Path
+
+import rpr3
+from rpr3 import catalog, dynamic, projection, registry, scalar_arrays, scalars
+from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8
+
+assert sys.prefix != sys.base_prefix
+assert Path(rpr3.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+assert catalog.lookup("fixed_record:LocationStruct") is not None
+assert len(registry.children("fixed_record:LocationStruct")) == 3
+assert len(scalars.codecs()) == 481
+assert PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran == 7
+assert len(scalar_arrays.codecs()) == 23
+assert len(projection.modules()) == 15
+assert projection.get(49982) is not None
+(field,) = projection.occurrences("field:LocationStruct.X")
+assert field.child("dataType").text == "MeterFloat64"
+annex_types = {
+    entry.key for entry in registry.entries()
+    if entry.kind in {"basic", "simple", "enum", "array", "fixed_record", "variant_record"}
+}
+assert len(annex_types) == 710
+assert annex_types <= set(dynamic.supported_keys())
+assert len(annex_types.intersection(dynamic.supported_keys(dynamic.Profile.STRICT_HLA))) == 674
+
+key = "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct"
+wire = bytes.fromhex("000000000500000089abcdef42")
+assert dynamic.encode(key, dynamic.decode(key, wire)) == wire
+print("Installed rpr3 resources and default RPR codec verified.")
+"""
+
+
+def check_wheel(wheel: Path) -> None:
+    wheel = wheel.resolve(strict=True)
+    with ZipFile(wheel) as archive:
+        missing = {f"rpr3/{name}" for name in RESOURCES}.difference(archive.namelist())
+    if missing:
+        raise SystemExit(f"Wheel is missing resources: {', '.join(sorted(missing))}")
+
+    with TemporaryDirectory(prefix="rpr3-wheel-check-") as directory:
+        scratch = Path(directory)
+        builder = EnvBuilder(with_pip=True)
+        env_dir = scratch / "venv"
+        builder.create(env_dir)
+        python = builder.ensure_directories(env_dir).env_exe
+        run(
+            [
+                python,
+                "-I",
+                "-m",
+                "pip",
+                "--isolated",
+                "install",
+                "--no-index",
+                "--no-deps",
+                str(wheel),
+            ],
+            cwd=scratch,
+            check=True,
+        )
+        run([python, "-I", "-c", SMOKE], cwd=scratch, check=True)
+
+
+def main() -> None:
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("wheel", type=Path)
+    check_wheel(parser.parse_args().wheel)
+
+
+if __name__ == "__main__":
+    main()
