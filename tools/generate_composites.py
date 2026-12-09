@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from xml.etree import ElementTree as ET
 
-from annex_source import opened
-from generate_record_semantics import cpp_comments, python_docstring
+from .annex_source import Annex
+from .generate_record_semantics import cpp_comments, python_docstring
 
 PROFILE = frozenset(
     {
@@ -50,7 +50,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
             record.width,
             record.alignment,
         )
-    source = opened(archive)
+    source = archive
     se = ET.fromstring(source.family("SE"))
     base = ET.fromstring(source.family("Base"))
     scalar = next(

@@ -5,9 +5,9 @@ from __future__ import annotations
 import re
 from struct import Struct
 
-from generate_registry import Entry
-from generate_scalars import CPP
-from scalar_array_profile import HLA_ARRAY_SCALARS, bounds
+from .generate_registry import Entry
+from .generate_scalars import CPP
+from .scalar_array_profile import HLA_ARRAY_SCALARS, bounds
 
 
 def artifacts(registry: list[Entry], scalar_table: str) -> dict[str, str]:

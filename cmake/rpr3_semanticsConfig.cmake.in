@@ -1,0 +1,5 @@
+@PACKAGE_INIT@
+
+set(rpr3_semantics_VERSION "@RPR3_SEMANTICS_CORE_VERSION@")
+set(rpr3_semantics_VERSION_FULL "@RPR3_SEMANTICS_FULL_VERSION@")
+include("${CMAKE_CURRENT_LIST_DIR}/rpr3_semanticsTargets.cmake")

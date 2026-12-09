@@ -1,11 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=80", "setuptools-scm>=9.2,<10"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rpr3-semantics"
-version = "0.1.0a1"
-description = "Narrow typed RPR FOM 3.0 semantic record helpers"
+name = "siso-rpr3"
+dynamic = ["version"]
+readme = "README.md"
+description = "Independent RPR FOM 3.0 semantic records and wire codecs"
 requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]
@@ -13,3 +14,12 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 rpr3 = ["py.typed", "catalog.tsv", "registry.tsv", "scalars.tsv", "dynamic_layouts.jsonl", "scalar_arrays.tsv", "projection_*.tsv"]
+
+[tool.setuptools_scm]
+tag_regex = '^v(?P<version>(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:(?:a|b|rc)(?:0|[1-9][0-9]*))?)$'
+version_scheme = "no-guess-dev"
+local_scheme = "no-local-version"
+fallback_version = "0.0.0.dev0"
+
+[tool.setuptools_scm.scm.git]
+describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*.[0-9]*.[0-9]*"]

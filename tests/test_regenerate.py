@@ -11,12 +11,11 @@ from unittest import TestCase, skipUnless
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "tools" / "regenerate.py"
 
 
 def run(source: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(CLI), str(source), *args],
+        [sys.executable, "-m", "tools.regenerate", str(source), *args],
         cwd=ROOT,
         check=False,
         text=True,
@@ -29,6 +28,36 @@ class RegenerateTests(TestCase):
         result = run(ROOT / "unused.zip", "--include-record-semantics")
         self.assertEqual(result.returncode, 2)
         self.assertIn("outside this checkout", result.stderr)
+
+    def test_staging_never_targets_a_second_checkout(self) -> None:
+        with TemporaryDirectory() as tmp:
+            other = Path(tmp)
+            (other / ".git").mkdir()
+            for flag in ("--candidate", "--include-record-semantics"):
+                with self.subTest(flag=flag):
+                    out = other / "nested" / "staging"
+                    result = run(ROOT / "unused.zip", flag, "--output-root", str(out))
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("outside any source checkout", result.stderr)
+                    self.assertFalse(out.exists())
+
+    def test_staging_preflights_nested_checkouts_and_symlinks(self) -> None:
+        from tools.annex_source import check_staging_destinations
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage = root / "stage"
+            nested = stage / "docs"
+            (nested / ".git").mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, "outside any source checkout"):
+                check_staging_destinations(["docs/annex-source.json"], stage, ROOT)
+            if sys.platform != "win32":
+                (nested / "annex-source.json").symlink_to(stage / "valid.json")
+                with self.assertRaisesRegex(ValueError, "outside any source checkout"):
+                    check_staging_destinations(["docs/annex-source.json"], stage, ROOT)
+                (stage / "src").symlink_to(root, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, "escapes output root"):
+                    check_staging_destinations(["src/record_semantics.py"], stage, ROOT)
 
     @skipUnless(
         os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
@@ -88,6 +117,25 @@ class RegenerateTests(TestCase):
                 self.assertEqual(
                     (py / name).read_bytes(), (ROOT / "src/rpr3" / name).read_bytes()
                 )
+
+    @skipUnless(
+        os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
+    )
+    def test_module_uses_explicit_checkout_from_another_directory(self) -> None:
+        source = Path(os.environ["RPR3_ANNEX_A"]).resolve()
+        with TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [sys.executable, "-m", "tools.regenerate", str(source),
+                 "--checkout", str(ROOT), "--check"],
+                cwd=tmp,
+                env={**os.environ, "PYTHONPATH": str(ROOT)},
+                check=False,
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Verified 54", result.stdout)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_unsafe_zip_is_rejected_before_staging(self) -> None:
         with TemporaryDirectory() as tmp:

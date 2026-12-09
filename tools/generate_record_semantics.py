@@ -7,7 +7,7 @@ import textwrap
 from dataclasses import dataclass
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex
+from .annex_source import Annex
 
 # Only correct the known bad prose, not the source declaration or wire type.
 ANGULAR_KEY = "fixed_record:AngularVelocityVectorStruct"

@@ -9,9 +9,9 @@ from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex, opened
-from fixed_record_profile import fixed_records
-from generate_catalog import KINDS, NEUTRAL_RECORDS, datatype_kinds, xml_codec_status
+from .annex_source import Annex, load_locked
+from .fixed_record_profile import fixed_records
+from .generate_catalog import KINDS, NEUTRAL_RECORDS, datatype_kinds, xml_codec_status
 
 RECORD_KINDS = {"fixed_record", "variant_record"}
 
@@ -23,8 +23,8 @@ def cell(element: ET.Element, key: str) -> str:
     return value.strip()
 
 
-def audit(source: Annex | Path) -> dict[str, str]:
-    zf = opened(source)
+def audit(source: Annex) -> dict[str, str]:
+    zf = source
     types = datatype_kinds(zf)
     static = fixed_records(ET.fromstring(zf.read(name)) for name in zf.namelist())
     modules: list[tuple[str, Counter[str]]] = []
@@ -136,9 +136,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--checkout", type=Path, default=Path("."))
     args = parser.parse_args()
-    for filename, body in audit(args.archive).items():
-        target = Path(__file__).resolve().parents[1] / "docs" / filename
+    for filename, body in audit(load_locked(args.archive, args.checkout)).items():
+        target = args.checkout.resolve() / "docs" / filename
         raw = body.encode("utf-8")
         if args.check:
             if target.read_bytes() != raw:

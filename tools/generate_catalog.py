@@ -9,13 +9,13 @@ from collections.abc import Iterator
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex, opened
-from check_annex import RECORDS
-from fixed_record_profile import fixed_records
-from generate_arrays import PROFILE as ARRAY_PROFILE
-from generate_composites import PROFILE as COMPOSITE_PROFILE
-from generate_records import PROFILE
-from scalar_array_profile import SCALAR_KINDS, bounds
+from .annex_source import Annex, load_locked
+from .check_annex import RECORDS
+from .fixed_record_profile import fixed_records
+from .generate_arrays import PROFILE as ARRAY_PROFILE
+from .generate_composites import PROFILE as COMPOSITE_PROFILE
+from .generate_records import PROFILE
+from .scalar_array_profile import SCALAR_KINDS, bounds
 
 KINDS = {
     "basicData": "basic",
@@ -134,8 +134,8 @@ def xml_codec_status(
     )
 
 
-def rows(annex: Annex | Path) -> tuple[list[Row], int]:
-    archive = opened(annex)
+def rows(annex: Annex) -> tuple[list[Row], int]:
+    archive = annex
     types = datatype_kinds(archive)
     static = fixed_records(
         ET.fromstring(archive.read(name)) for name in archive.namelist()
@@ -271,9 +271,10 @@ def main() -> None:
     parser.add_argument(
         "--check", action="store_true", help="verify checked-in catalog matches"
     )
+    parser.add_argument("--checkout", type=Path, default=Path("."))
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    entries, n_modules = rows(args.archive)
+    root = args.checkout.resolve()
+    entries, n_modules = rows(load_locked(args.archive, args.checkout))
     outputs = artifacts(entries)
     for name, body in outputs.items():
         path = root / name

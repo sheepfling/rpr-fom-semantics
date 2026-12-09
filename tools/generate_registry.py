@@ -9,9 +9,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex, opened
-from fixed_record_profile import fixed_records
-from generate_catalog import KINDS, codec_status
+from .annex_source import Annex, load_locked
+from .fixed_record_profile import fixed_records
+from .generate_catalog import KINDS, codec_status
 
 # References seen in the pinned Annex A, whose declarations belong to HLA.
 EXTERNAL = frozenset(
@@ -70,8 +70,8 @@ class Entry:
         )
 
 
-def load(annex: Annex | Path) -> list[Entry]:
-    source = opened(annex)
+def load(annex: Annex) -> list[Entry]:
+    source = annex
     roots = {
         Path(filename).stem: ET.fromstring(source.read(filename))
         for filename in source.namelist()
@@ -254,9 +254,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--checkout", type=Path, default=Path("."))
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    entries = load(args.archive)
+    root = args.checkout.resolve()
+    entries = load(load_locked(args.archive, args.checkout))
     for name, content in artifacts(entries).items():
         path = root / name
         data = content.encode("utf-8")

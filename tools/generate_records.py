@@ -9,12 +9,12 @@ from pathlib import Path
 from struct import calcsize
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex, opened
-from generate_arrays import PROFILE as ARRAY_PROFILE
-from generate_arrays import generate as generate_arrays
-from generate_composites import PROFILE as COMPOSITE_PROFILE
-from generate_composites import generate as generate_composites
-from generate_record_semantics import Note, cpp_comments, python_docstring
+from .annex_source import Annex, load_locked
+from .generate_arrays import PROFILE as ARRAY_PROFILE
+from .generate_arrays import generate as generate_arrays
+from .generate_composites import PROFILE as COMPOSITE_PROFILE
+from .generate_composites import generate as generate_composites
+from .generate_record_semantics import Note, cpp_comments, python_docstring
 
 # Explicit profile: never generate behavior or automatically promote new entries.
 PROFILE = frozenset(
@@ -84,8 +84,8 @@ class Record:
     width: int
 
 
-def read_profile(archive: Annex | Path) -> list[Record]:
-    root = ET.fromstring(opened(archive).family("Base"))
+def read_profile(archive: Annex) -> list[Record]:
+    root = ET.fromstring(archive.family("Base"))
     definitions: dict[str, ET.Element] = {}
     for node in root.findall("./{*}dataTypes/*/*"):
         name = child(node, "name")
@@ -348,7 +348,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
     }
 
 
-def outputs_for(source: Annex | Path, *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
+def outputs_for(source: Annex, *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
     profile = read_profile(source)
     return (
         artifacts(profile, notes=notes)
@@ -361,9 +361,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--checkout", type=Path, default=Path("."))
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    outputs = outputs_for(args.archive)
+    root = args.checkout.resolve()
+    outputs = outputs_for(load_locked(args.archive, args.checkout))
     for name, output in outputs.items():
         dest = root / name
         if args.check:
