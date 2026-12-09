@@ -10,6 +10,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from annex_source import Annex, opened
+from fixed_record_profile import fixed_records
 from generate_catalog import KINDS, NEUTRAL_RECORDS, datatype_kinds, xml_codec_status
 
 RECORD_KINDS = {"fixed_record", "variant_record"}
@@ -25,6 +26,7 @@ def cell(element: ET.Element, key: str) -> str:
 def audit(source: Annex | Path) -> dict[str, str]:
     zf = opened(source)
     types = datatype_kinds(zf)
+    static = fixed_records(ET.fromstring(zf.read(name)) for name in zf.namelist())
     modules: list[tuple[str, Counter[str]]] = []
     datatype_rows: list[tuple[str, str, str, int, str]] = []
     for path in sorted(zf.namelist()):
@@ -39,11 +41,13 @@ def audit(source: Annex | Path) -> dict[str, str]:
                 entry.findall("{*}alternative")
             )
             counts["record_members"] += member_count
-            codec = xml_codec_status(kind, name, entry, types)
+            codec = xml_codec_status(kind, name, entry, types, static)
             if codec == "scalar":
                 disposition = "cpp_python_scalar"
             elif codec == "scalar_array":
                 disposition = "cpp_python_scalar_array"
+            elif codec == "static_record":
+                disposition = "cpp_python_static_record"
             elif codec == "standalone":
                 disposition = "cpp_python_cabi"
             elif kind in RECORD_KINDS and name in NEUTRAL_RECORDS:

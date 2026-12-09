@@ -168,6 +168,19 @@ resolve RTI handles or generate behavior, and only the entries marked
 python3 tools/generate_registry.py /path/to/annex-a.zip --check
 ```
 
+## Generated constant-width records
+
+For fixed records whose fields resolve to scalars, fixed scalar arrays,
+or other constant-width records, the XML generator adds typed values
+in `<rpr3/static_records.hpp>` and `rpr3_semantics.static_records`. The
+Python `CODECS` mapping accepts exact registry keys. Generated record
+fields use `f_` followed by the normalized XML name to avoid identifier
+collisions. That does not change wire order. Both languages expose the
+wire size and alignment. An enclosing record aligns each component before
+writing it; the codec does not emit trailing C/C++ struct padding.
+This follows the [IEEE HLA OMT wire model](https://standards.ieee.org/ieee/1516.2/3746/).
+These codecs do not add C ABI entry points or RTI behavior.
+
 ## Regenerate everything
 
 The XML generator also emits standalone scalar wire codecs for all Annex A

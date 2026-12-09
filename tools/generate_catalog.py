@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 
 from annex_source import Annex, opened
 from check_annex import RECORDS
+from fixed_record_profile import fixed_records
 from generate_arrays import PROFILE as ARRAY_PROFILE
 from generate_composites import PROFILE as COMPOSITE_PROFILE
 from generate_records import PROFILE
@@ -52,11 +53,14 @@ def codec_status(
     element_kind: str = "",
     encoding: str = "",
     cardinality: str = "",
+    static_records: frozenset[str] = frozenset(),
 ) -> str:
     if kind in SCALAR_KINDS:
         return "scalar"
     if name in CODECS:
         return "standalone"
+    if kind == "fixed_record" and name in static_records:
+        return "static_record"
     if kind == "array" and bounds(element_kind, encoding, cardinality) is not None:
         return "scalar_array"
     return ""
@@ -98,7 +102,11 @@ def datatype_kinds(archive: Annex) -> dict[str, str]:
 
 
 def xml_codec_status(
-    kind: str, name: str, node: ET.Element, types: dict[str, str]
+    kind: str,
+    name: str,
+    node: ET.Element,
+    types: dict[str, str],
+    static: frozenset[str],
 ) -> str:
     return codec_status(
         kind,
@@ -106,12 +114,16 @@ def xml_codec_status(
         element_kind=types.get(node.findtext("{*}dataType", "").strip(), ""),
         encoding=node.findtext("{*}encoding", "").strip(),
         cardinality=node.findtext("{*}cardinality", "").strip(),
+        static_records=static,
     )
 
 
 def rows(annex: Annex | Path) -> tuple[list[Row], int]:
     archive = opened(annex)
     types = datatype_kinds(archive)
+    static = fixed_records(
+        ET.fromstring(archive.read(name)) for name in archive.namelist()
+    )
     by_key: dict[str, Row] = {}
 
     def add(row: Row) -> None:
@@ -135,7 +147,7 @@ def rows(annex: Annex | Path) -> tuple[list[Row], int]:
                 for node in group:
                     kind = KINDS[node.tag.split("}")[-1]]
                     name = _value(node, "name")
-                    codec = xml_codec_status(kind, name, node, types)
+                    codec = xml_codec_status(kind, name, node, types, static)
                     add((f"{kind}:{name}", module, "", codec))
                     if kind == "fixed_record" and name in NEUTRAL_RECORDS:
                         for field in node.findall("{*}field"):

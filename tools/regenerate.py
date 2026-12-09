@@ -20,6 +20,7 @@ import generate_records
 import generate_registry
 import generate_scalar_arrays
 import generate_scalars
+import generate_static_records
 from annex_source import ROOT, Annex, load, pinned_manifest
 
 
@@ -35,6 +36,9 @@ def render(source: Annex) -> dict[str, str]:
         | generate_registry.artifacts(registry)
         | scalars
         | generate_scalar_arrays.artifacts(
+            registry, scalars["src/rpr3_semantics/scalars.tsv"]
+        )
+        | generate_static_records.artifacts(
             registry, scalars["src/rpr3_semantics/scalars.tsv"]
         )
         | generate_projection.artifacts(generate_projection.project(source))

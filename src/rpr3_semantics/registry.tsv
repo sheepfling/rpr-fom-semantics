@@ -13004,146 +13004,146 @@ field:WireStruct.Contrast	Contrast	RPR-SE_v3.0	fixed_record:WireStruct	simple:Co
 field:WireStruct.IsBuried	IsBuried	RPR-SE_v3.0	fixed_record:WireStruct	enum:RPRboolean						4
 field:WireStruct.SegmentParameters	SegmentParameters	RPR-SE_v3.0	fixed_record:WireStruct	fixed_record:LinearSegmentStruct						1
 fixed_record:AccelerationVectorStruct	AccelerationVectorStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
-fixed_record:AggregateMarkingStruct	AggregateMarkingStruct	RPR-Aggregate_v3.0					HLAfixedRecord			0
-fixed_record:AngleDeceptionAngleDataStruct	AngleDeceptionAngleDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:AngleDeceptionStruct	AngleDeceptionStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:AggregateMarkingStruct	AggregateMarkingStruct	RPR-Aggregate_v3.0					HLAfixedRecord		static_record	0
+fixed_record:AngleDeceptionAngleDataStruct	AngleDeceptionAngleDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:AngleDeceptionStruct	AngleDeceptionStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:AngularVelocityVectorStruct	AngularVelocityVectorStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
-fixed_record:AntennaLocationIFFDataStruct	AntennaLocationIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:AntennaLocationIFFDataStruct	AntennaLocationIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:AreaAimpointStruct	AreaAimpointStruct	RPR-Warfare_v3.0					HLAfixedRecord			0
-fixed_record:ArticulatedPartParameterTypeStruct	ArticulatedPartParameterTypeStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:ArticulatedPartVPStruct	ArticulatedPartVPStruct	RPR-Base_v3.0					HLAfixedRecord			0
+fixed_record:ArticulatedPartParameterTypeStruct	ArticulatedPartParameterTypeStruct	RPR-SIMAN_v3.0					HLAfixedRecord		static_record	0
+fixed_record:ArticulatedPartVPStruct	ArticulatedPartVPStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
 fixed_record:AssociationStruct	AssociationStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:AttachedPartVPStruct	AttachedPartVPStruct	RPR-Base_v3.0					HLAfixedRecord			0
+fixed_record:AttachedPartVPStruct	AttachedPartVPStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
 fixed_record:AttributeValuePairStruct	AttributeValuePairStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
 fixed_record:AudioDataTypeStruct	AudioDataTypeStruct	RPR-Communication_v3.0					HLAfixedRecord			0
-fixed_record:BasicHAVEQUICKModulationStruct	BasicHAVEQUICKModulationStruct	RPR-Communication_v3.0					HLAfixedRecord			0
-fixed_record:BeamAntennaStruct	BeamAntennaStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:BeamSpotShapeStruct	BeamSpotShapeStruct	RPR-Warfare_v3.0					HLAfixedRecord			0
-fixed_record:BlankingSectorStruct	BlankingSectorStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:BreachStruct	BreachStruct	RPR-SE_v3.0					HLAfixedRecord			0
-fixed_record:BreachableSegmentStruct	BreachableSegmentStruct	RPR-SE_v3.0					HLAfixedRecord			0
-fixed_record:CCTTSINCGARSModulationStruct	CCTTSINCGARSModulationStruct	RPR-Communication_v3.0					HLAfixedRecord			0
-fixed_record:COMBICStateRecStruct	COMBICStateRecStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:BasicHAVEQUICKModulationStruct	BasicHAVEQUICKModulationStruct	RPR-Communication_v3.0					HLAfixedRecord		static_record	0
+fixed_record:BeamAntennaStruct	BeamAntennaStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
+fixed_record:BeamSpotShapeStruct	BeamSpotShapeStruct	RPR-Warfare_v3.0					HLAfixedRecord		static_record	0
+fixed_record:BlankingSectorStruct	BlankingSectorStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:BreachStruct	BreachStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
+fixed_record:BreachableSegmentStruct	BreachableSegmentStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
+fixed_record:CCTTSINCGARSModulationStruct	CCTTSINCGARSModulationStruct	RPR-Communication_v3.0					HLAfixedRecord		static_record	0
+fixed_record:COMBICStateRecStruct	COMBICStateRecStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:ClockTimeStruct	ClockTimeStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:CommunicationsNodeIDStruct	CommunicationsNodeIDStruct	RPR-IO_v3.0					HLAfixedRecord			0
 fixed_record:Cone1GeomRecStruct	Cone1GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
 fixed_record:Cone2GeomRecStruct	Cone2GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
-fixed_record:ConstituentPartRelationshipStruct	ConstituentPartRelationshipStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:DEDamageDescriptionComponentVisualDamageStatusDataStruct	DEDamageDescriptionComponentVisualDamageStatusDataStruct	RPR-Physical_v3.0					HLAfixedRecord			0
-fixed_record:DEFireFlagsDataStruct	DEFireFlagsDataStruct	RPR-Warfare_v3.0					HLAfixedRecord			0
+fixed_record:ConstituentPartRelationshipStruct	ConstituentPartRelationshipStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
+fixed_record:DEDamageDescriptionComponentVisualDamageStatusDataStruct	DEDamageDescriptionComponentVisualDamageStatusDataStruct	RPR-Physical_v3.0					HLAfixedRecord		static_record	0
+fixed_record:DEFireFlagsDataStruct	DEFireFlagsDataStruct	RPR-Warfare_v3.0					HLAfixedRecord		static_record	0
 fixed_record:DeltaBarometricAltitudeStruct	DeltaBarometricAltitudeStruct	RPR-DER_v3.0					HLAfixedRecord			0
 fixed_record:DeltaMode5SAltitudeStruct	DeltaMode5SAltitudeStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:DimensionRateStruct	DimensionRateStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:DimensionRateStruct	DimensionRateStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:DimensionStruct	DimensionStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:DirectedEnergyDamageDescriptionStruct	DirectedEnergyDamageDescriptionStruct	RPR-Physical_v3.0					HLAfixedRecord			0
 fixed_record:Ellipsoid1GeomRecStruct	Ellipsoid1GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
 fixed_record:Ellipsoid2GeomRecStruct	Ellipsoid2GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
-fixed_record:EngineFuelReloadStruct	EngineFuelReloadStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:EngineFuelStruct	EngineFuelStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
+fixed_record:EngineFuelReloadStruct	EngineFuelReloadStruct	RPR-SIMAN_v3.0					HLAfixedRecord		static_record	0
+fixed_record:EngineFuelStruct	EngineFuelStruct	RPR-SIMAN_v3.0					HLAfixedRecord		static_record	0
 fixed_record:EntityAssociationVPStruct	EntityAssociationVPStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:EntityCoordinateVectorStruct	EntityCoordinateVectorStruct	RPR-Physical_v3.0					HLAfixedRecord			0
+fixed_record:EntityCoordinateVectorStruct	EntityCoordinateVectorStruct	RPR-Physical_v3.0					HLAfixedRecord		static_record	0
 fixed_record:EntityIdentifierStruct	EntityIdentifierStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:EntityTypeStruct	EntityTypeStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
-fixed_record:EntityTypeVPStruct	EntityTypeVPStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:EnvironmentObjectTypeStruct	EnvironmentObjectTypeStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:EntityTypeVPStruct	EntityTypeVPStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
+fixed_record:EnvironmentObjectTypeStruct	EnvironmentObjectTypeStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:EnvironmentRecStruct	EnvironmentRecStruct	RPR-SE_v3.0					HLAfixedRecord			0
 fixed_record:EventIdentifierStruct	EventIdentifierStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:ExhaustSmokeStruct	ExhaustSmokeStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:ExhaustSmokeStruct	ExhaustSmokeStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:ExpendableReloadStruct	ExpendableReloadStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
 fixed_record:ExpendableStruct	ExpendableStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:FalseTargetsStruct	FalseTargetsStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:FederateIdentifierStruct	FederateIdentifierStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:FixedDatumStruct	FixedDatumStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:FlareStateRecStruct	FlareStateRecStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:FalseTargetsStruct	FalseTargetsStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:FederateIdentifierStruct	FederateIdentifierStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
+fixed_record:FixedDatumStruct	FixedDatumStruct	RPR-SIMAN_v3.0					HLAfixedRecord		static_record	0
+fixed_record:FlareStateRecStruct	FlareStateRecStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:FundamentalParameterDataStruct	FundamentalParameterDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:GaussPlumeGeomRecStruct	GaussPlumeGeomRecStruct	RPR-SE_v3.0					HLAfixedRecord			0
-fixed_record:GaussPuffGeomRecStruct	GaussPuffGeomRecStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:GaussPlumeGeomRecStruct	GaussPlumeGeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
+fixed_record:GaussPuffGeomRecStruct	GaussPuffGeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:GridAxisStruct	GridAxisStruct	RPR-SE_v3.0					HLAfixedRecord			0
 fixed_record:GridDataStruct	GridDataStruct	RPR-SE_v3.0					HLAfixedRecord			0
 fixed_record:GridValueType0Struct	GridValueType0Struct	RPR-SE_v3.0					HLAfixedRecord			0
 fixed_record:GridValueType1Struct	GridValueType1Struct	RPR-SE_v3.0					HLAfixedRecord			0
 fixed_record:GridValueType2Struct	GridValueType2Struct	RPR-SE_v3.0					HLAfixedRecord			0
-fixed_record:GroundInitiatedCommBIFFDataStruct	GroundInitiatedCommBIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:HighFidelityHAVEQUICKStruct	HighFidelityHAVEQUICKStruct	RPR-Communication_v3.0					HLAfixedRecord			0
+fixed_record:GroundInitiatedCommBIFFDataStruct	GroundInitiatedCommBIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:HighFidelityHAVEQUICKStruct	HighFidelityHAVEQUICKStruct	RPR-Communication_v3.0					HLAfixedRecord		static_record	0
 fixed_record:IOCommunicationsNodeStruct	IOCommunicationsNodeStruct	RPR-IO_v3.0					HLAfixedRecord			0
-fixed_record:IOEffectStruct	IOEffectStruct	RPR-IO_v3.0					HLAfixedRecord			0
-fixed_record:InteractiveBasicMode5IFFDataStruct	InteractiveBasicMode5IFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:IOEffectStruct	IOEffectStruct	RPR-IO_v3.0					HLAfixedRecord		static_record	0
+fixed_record:InteractiveBasicMode5IFFDataStruct	InteractiveBasicMode5IFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:InteractiveBasicModeSIFFDataStruct	InteractiveBasicModeSIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:InteractiveMode4ReplyIFFDataStruct	InteractiveMode4ReplyIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:InteractiveMode5ReplyIFFDataStruct	InteractiveMode5ReplyIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:InterrogatedModesStruct	InterrogatedModesStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:InterrogatorSideLobeSuppressionStruct	InterrogatorSideLobeSuppressionStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:InteractiveMode4ReplyIFFDataStruct	InteractiveMode4ReplyIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:InteractiveMode5ReplyIFFDataStruct	InteractiveMode5ReplyIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:InterrogatedModesStruct	InterrogatedModesStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:InterrogatorSideLobeSuppressionStruct	InterrogatorSideLobeSuppressionStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:IrregularGridAxisStruct	IrregularGridAxisStruct	RPR-SE_v3.0					HLAfixedRecord			0
 fixed_record:IsPartOfStruct	IsPartOfStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:JammingTechniqueStruct	JammingTechniqueStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:JammingTechniqueStruct	JammingTechniqueStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:LaunchedMunitionStruct	LaunchedMunitionStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
 fixed_record:Line1GeomRecStruct	Line1GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
 fixed_record:Line2GeomRecStruct	Line2GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
-fixed_record:LinearSegmentStruct	LinearSegmentStruct	RPR-Base_v3.0					HLAfixedRecord			0
+fixed_record:LinearSegmentStruct	LinearSegmentStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
 fixed_record:LocalEulerAnglesStruct	LocalEulerAnglesStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:LocationStruct	LocationStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
-fixed_record:MarkingStruct	MarkingStruct	RPR-Physical_v3.0					HLAfixedRecord			0
-fixed_record:MineFusingStruct	MineFusingStruct	RPR-Minefield_v3.0					HLAfixedRecord			0
-fixed_record:MinefieldDataPaintSchemeStruct	MinefieldDataPaintSchemeStruct	RPR-Minefield_v3.0					HLAfixedRecord			0
-fixed_record:MinefieldLaneMarkerStruct	MinefieldLaneMarkerStruct	RPR-Minefield_v3.0					HLAfixedRecord			0
-fixed_record:Mode5MessageFormatsStruct	Mode5MessageFormatsStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:MarkingStruct	MarkingStruct	RPR-Physical_v3.0					HLAfixedRecord		static_record	0
+fixed_record:MineFusingStruct	MineFusingStruct	RPR-Minefield_v3.0					HLAfixedRecord		static_record	0
+fixed_record:MinefieldDataPaintSchemeStruct	MinefieldDataPaintSchemeStruct	RPR-Minefield_v3.0					HLAfixedRecord		static_record	0
+fixed_record:MinefieldLaneMarkerStruct	MinefieldLaneMarkerStruct	RPR-Minefield_v3.0					HLAfixedRecord		static_record	0
+fixed_record:Mode5MessageFormatsStruct	Mode5MessageFormatsStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:Mode5STransponderLocationErrorIFFDataStruct	Mode5STransponderLocationErrorIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
 fixed_record:Mode5STransponderLocationIFFDataStruct	Mode5STransponderLocationIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:ModeCAltitudeStruct	ModeCAltitudeStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:ModeSDAPSourceStruct	ModeSDAPSourceStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:ModeCAltitudeStruct	ModeCAltitudeStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:ModeSDAPSourceStruct	ModeSDAPSourceStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:ModeSInterrogatorIdentifierStruct	ModeSInterrogatorIdentifierStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:ModeSLevelsPresentStruct	ModeSLevelsPresentStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:ModeSLevelsPresentStruct	ModeSLevelsPresentStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:MunitionReloadStruct	MunitionReloadStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
 fixed_record:MunitionStruct	MunitionStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:NETIDStruct	NETIDStruct	RPR-Communication_v3.0					HLAfixedRecord			0
-fixed_record:NamedLocationIdentificationStruct	NamedLocationIdentificationStruct	RPR-Base_v3.0					HLAfixedRecord			0
+fixed_record:NETIDStruct	NETIDStruct	RPR-Communication_v3.0					HLAfixedRecord		static_record	0
+fixed_record:NamedLocationIdentificationStruct	NamedLocationIdentificationStruct	RPR-Base_v3.0					HLAfixedRecord		static_record	0
 fixed_record:NamedLocationStruct	NamedLocationStruct	RPR-Base_v3.0					HLAfixedRecord			0
 fixed_record:OrientationStruct	OrientationStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:OwnershipStatusStruct	OwnershipStatusStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:PerimeterPointStruct	PerimeterPointStruct	RPR-Minefield_v3.0					HLAfixedRecord			0
-fixed_record:PlumeDimensionRateStruct	PlumeDimensionRateStruct	RPR-SE_v3.0					HLAfixedRecord			0
-fixed_record:PlumeDimensionStruct	PlumeDimensionStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:PerimeterPointStruct	PerimeterPointStruct	RPR-Minefield_v3.0					HLAfixedRecord		static_record	0
+fixed_record:PlumeDimensionRateStruct	PlumeDimensionRateStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
+fixed_record:PlumeDimensionStruct	PlumeDimensionStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:Point2GeomRecStruct	Point2GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
 fixed_record:PrecisionAimpointStruct	PrecisionAimpointStruct	RPR-Warfare_v3.0					HLAfixedRecord			0
-fixed_record:PropulsionSystemDataStruct	PropulsionSystemDataStruct	RPR-Physical_v3.0					HLAfixedRecord			0
+fixed_record:PropulsionSystemDataStruct	PropulsionSystemDataStruct	RPR-Physical_v3.0					HLAfixedRecord		static_record	0
 fixed_record:RPRUserDefinedTag	RPRUserDefinedTag	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:RadioTypeStruct	RadioTypeStruct	RPR-Communication_v3.0					HLAfixedRecord			0
+fixed_record:RadioTypeStruct	RadioTypeStruct	RPR-Communication_v3.0					HLAfixedRecord		static_record	0
 fixed_record:RecordSetStruct	RecordSetStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
 fixed_record:RecordStruct	RecordStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
 fixed_record:RectVol1GeomRecStruct	RectVol1GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
-fixed_record:RectVol2GeomRecStruct	RectVol2GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:RectVol2GeomRecStruct	RectVol2GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:RectVol3GeomRecStruct	RectVol3GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
-fixed_record:RegularGridAxisStruct	RegularGridAxisStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:RegularGridAxisStruct	RegularGridAxisStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:RelativePositionStruct	RelativePositionStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:RelativeRangeBearingStruct	RelativeRangeBearingStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:ScaledWorldOrientationQuaternionStruct	ScaledWorldOrientationQuaternionStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
 fixed_record:SensorStruct	SensorStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
 fixed_record:SeparationVPStruct	SeparationVPStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:ShaftDataStruct	ShaftDataStruct	RPR-UA_v3.0					HLAfixedRecord			0
-fixed_record:SilentAggregateStruct	SilentAggregateStruct	RPR-Aggregate_v3.0					HLAfixedRecord			0
+fixed_record:ShaftDataStruct	ShaftDataStruct	RPR-UA_v3.0					HLAfixedRecord		static_record	0
+fixed_record:SilentAggregateStruct	SilentAggregateStruct	RPR-Aggregate_v3.0					HLAfixedRecord		static_record	0
 fixed_record:SilentEntityStruct	SilentEntityStruct	RPR-Aggregate_v3.0					HLAfixedRecord			0
 fixed_record:SpatialFPStruct	SpatialFPStruct	RPR-Base_v3.0					HLAfixedRecord			0
 fixed_record:SpatialFVStruct	SpatialFVStruct	RPR-Base_v3.0					HLAfixedRecord			0
 fixed_record:SpatialRPStruct	SpatialRPStruct	RPR-Base_v3.0					HLAfixedRecord			0
 fixed_record:SpatialRVStruct	SpatialRVStruct	RPR-Base_v3.0					HLAfixedRecord			0
 fixed_record:SpatialStaticStruct	SpatialStaticStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:SpeedBumpStruct	SpeedBumpStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:SpeedBumpStruct	SpeedBumpStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:Sphere1GeomRecStruct	Sphere1GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
 fixed_record:Sphere2GeomRecStruct	Sphere2GeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		standalone	0
-fixed_record:SquitterAirbornePositionReportIFFDataStruct	SquitterAirbornePositionReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:SquitterAirborneVelocityReportIFFDataStruct	SquitterAirborneVelocityReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
+fixed_record:SquitterAirbornePositionReportIFFDataStruct	SquitterAirbornePositionReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:SquitterAirborneVelocityReportIFFDataStruct	SquitterAirborneVelocityReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
 fixed_record:SquitterEventDrivenReportIFFDataStruct	SquitterEventDrivenReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:SquitterIdentificationReportIFFDataStruct	SquitterIdentificationReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:SquitterSurfacePositionReportIFFDataStruct	SquitterSurfacePositionReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord			0
-fixed_record:StorageFuelReloadStruct	StorageFuelReloadStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:StorageFuelStruct	StorageFuelStruct	RPR-SIMAN_v3.0					HLAfixedRecord			0
-fixed_record:SupplyStruct	SupplyStruct	RPR-Logistics_v3.0					HLAfixedRecord			0
+fixed_record:SquitterIdentificationReportIFFDataStruct	SquitterIdentificationReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:SquitterSurfacePositionReportIFFDataStruct	SquitterSurfacePositionReportIFFDataStruct	RPR-DER_v3.0					HLAfixedRecord		static_record	0
+fixed_record:StorageFuelReloadStruct	StorageFuelReloadStruct	RPR-SIMAN_v3.0					HLAfixedRecord		static_record	0
+fixed_record:StorageFuelStruct	StorageFuelStruct	RPR-SIMAN_v3.0					HLAfixedRecord		static_record	0
+fixed_record:SupplyStruct	SupplyStruct	RPR-Logistics_v3.0					HLAfixedRecord		static_record	0
 fixed_record:TargetEnergyDepositionStruct	TargetEnergyDepositionStruct	RPR-Warfare_v3.0					HLAfixedRecord			0
-fixed_record:UniformGeomRecStruct	UniformGeomRecStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:UniformGeomRecStruct	UniformGeomRecStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 fixed_record:VariableDatumStruct	VariableDatumStruct	RPR-Base_v3.0					HLAfixedRecord			0
-fixed_record:VectoringNozzleSystemDataStruct	VectoringNozzleSystemDataStruct	RPR-Physical_v3.0					HLAfixedRecord			0
+fixed_record:VectoringNozzleSystemDataStruct	VectoringNozzleSystemDataStruct	RPR-Physical_v3.0					HLAfixedRecord		static_record	0
 fixed_record:VelocityVectorStruct	VelocityVectorStruct	RPR-Base_v3.0					HLAfixedRecord		standalone	0
-fixed_record:WireStruct	WireStruct	RPR-SE_v3.0					HLAfixedRecord			0
+fixed_record:WireStruct	WireStruct	RPR-SE_v3.0					HLAfixedRecord		static_record	0
 interaction_class:HLAinteractionRoot	HLAinteractionRoot	RPR-Communication_v3.0,RPR-DER_v3.0,RPR-IO_v3.0,RPR-Logistics_v3.0,RPR-Minefield_v3.0,RPR-Physical_v3.0,RPR-SE_v3.0,RPR-SIMAN_v3.0,RPR-UA_v3.0,RPR-Warfare_v3.0								0
 interaction_class:HLAinteractionRoot.Acknowledge	Acknowledge	RPR-SIMAN_v3.0	interaction_class:HLAinteractionRoot							0
 interaction_class:HLAinteractionRoot.Acknowledge.AcknowledgeR	AcknowledgeR	RPR-SIMAN_v3.0	interaction_class:HLAinteractionRoot.Acknowledge							0

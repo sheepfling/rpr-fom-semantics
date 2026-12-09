@@ -10,6 +10,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from annex_source import Annex, opened
+from fixed_record_profile import fixed_records
 from generate_catalog import KINDS, codec_status
 
 # References seen in the pinned Annex A, whose declarations belong to HLA.
@@ -75,6 +76,7 @@ def load(annex: Annex | Path) -> list[Entry]:
         Path(filename).stem: ET.fromstring(source.read(filename))
         for filename in source.namelist()
     }
+    static = fixed_records(roots.values())
     types: dict[str, str] = {name: f"external_type:{name}" for name in EXTERNAL}
     for root in roots.values():
         for entry in root.findall("./{*}dataTypes/*/*"):
@@ -154,6 +156,7 @@ def load(annex: Annex | Path) -> list[Entry]:
                         element_kind=as_type(reference).partition(":")[0],
                         encoding=cell(entry, "encoding"),
                         cardinality=cell(entry, "cardinality"),
+                        static_records=static,
                     ),
                 )
             )

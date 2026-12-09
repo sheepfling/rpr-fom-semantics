@@ -26,6 +26,9 @@ install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
   NAMESPACE rpr3:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics)
 
 if(BUILD_TESTING)
+  add_executable(rpr3_static_records tests/static_records.cpp)
+  target_link_libraries(rpr3_static_records PRIVATE rpr3::semantics)
+  add_test(NAME rpr3_static_records COMMAND rpr3_static_records)
   add_executable(rpr3_scalar_arrays tests/scalar_arrays.cpp)
   target_link_libraries(rpr3_scalar_arrays PRIVATE rpr3::semantics)
   add_test(NAME rpr3_scalar_arrays COMMAND rpr3_scalar_arrays)
