@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from xml.etree import ElementTree as ET
 
-from annex_source import opened
+from .annex_source import Annex
 
 PROFILE = {
     "ClockTimeStructArray": ("ClockTime", "clock_time", False),
@@ -13,7 +13,7 @@ PROFILE = {
 
 
 def generate(archive, child):
-    base = ET.fromstring(opened(archive).family("Base"))
+    base = ET.fromstring(archive.family("Base"))
     declarations = {
         child(e, "name"): e for e in base.findall("./{*}dataTypes/{*}arrayDataTypes/*")
     }

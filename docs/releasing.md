@@ -24,7 +24,7 @@ a manual edit at release time.
 ```sh
 python -m build
 python -m twine check --strict dist/*
-python tools/check_wheel.py dist/<wheel-name>.whl
+python -m tools.check_wheel "dist/REPLACE_WITH_THE_BUILT_WHEEL.whl"
 cmake -S . -B build/wiring -DBUILD_TESTING=OFF
 cmake --build build/wiring
 cmake --install build/wiring --prefix /path/to/install
@@ -36,10 +36,12 @@ revision. A vcpkg overlay can install the CMake exports; no public port
 is assumed. The Python wheel does not bundle the native C ABI.
 
 For a version rehearsal, install `build` and `setuptools-scm` into a development
-environment and run `python tools/check_release_versions.py` from a committed
-checkout. It uses tags only inside an isolated clone, tests Git and Git-free
-sources, and installs the wheel rebuilt from the source distribution. It
-does not tag, push, or publish the real repository.
+environment and run `python -m tools.check_release_versions` from a committed
+checkout (or select it with `--checkout`). The fixture uses intentionally
+unrelated version numbers in a disposable clone to test Git and Git-free
+builds, including the installed C target and Python wheel. It does not tag,
+push, or publish the real repository. Use `--no-isolation` for an offline
+rehearsal with all project build dependencies already installed.
 
 The Annex ZIPs and local prose are not distribution inputs. Installed packages
 use the checked-in generated code. The pinned local Annex A archive is needed

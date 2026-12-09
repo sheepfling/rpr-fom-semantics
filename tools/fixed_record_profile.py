@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 from xml.etree import ElementTree as ET
 
-from scalar_array_profile import bounds
+from .scalar_array_profile import bounds
 
 _TAGS = {"basicData": "basic", "simpleData": "simple", "enumeratedData": "enum"}
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from email.parser import BytesParser
@@ -11,7 +12,17 @@ from tarfile import open as open_tar
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
+# These versions are test inputs and expected outputs for a disposable clone.
+# Deliberately use a different number from the actual release. Never read the
+# expected result from setuptools-scm or CMake: that would test a tool against itself.
+FIXTURE_VERSION = "9.8.7"
+FIXTURE_ALPHA = f"{FIXTURE_VERSION}a1"
+FIXTURE_DISTRIBUTION = "siso-rpr3"
+VERSION_WITHOUT_GIT_OR_METADATA = "0.0.0.dev0"
+
+
+def tag(version: str) -> str:
+    return f"v{version}"
 
 
 def output(cwd: Path, *command: str) -> str:
@@ -21,7 +32,8 @@ def output(cwd: Path, *command: str) -> str:
 def check(source: Path, build_dir: Path, version: str) -> None:
     python_version = output(source, sys.executable, "-m", "setuptools_scm")
     output(
-        source, "cmake", "-S", str(source), "-B", str(build_dir), "-DBUILD_TESTING=OFF"
+        source, "cmake", "-S", str(source), "-B", str(build_dir), "-DBUILD_TESTING=OFF",
+        "-DCMAKE_BUILD_TYPE=Release"
     )
     header = (build_dir / "generated/rpr3/version.hpp").read_text(encoding="utf-8")
     match = re.search(r'package_version = "([^"]+)"', header)
@@ -49,7 +61,7 @@ def check_consumer(root: Path, build: Path, version: str, *, prerelease: bool) -
     source.mkdir(exist_ok=True)
     (source / "CMakeLists.txt").write_text(
         """cmake_minimum_required(VERSION 3.25)
-project(consumer LANGUAGES CXX)
+project(consumer LANGUAGES C CXX)
 find_package(rpr3_semantics ${REQUEST} CONFIG REQUIRED)
 if(NOT rpr3_semantics_VERSION_FULL STREQUAL EXPECTED)
   message(FATAL_ERROR "Expected ${EXPECTED}, found ${rpr3_semantics_VERSION_FULL}")
@@ -57,9 +69,23 @@ endif()
 if(NOT TARGET rpr3::semantics OR NOT TARGET rpr3::cabi)
   message(FATAL_ERROR "Missing package targets")
 endif()
+add_executable(consumer main.c)
+target_link_libraries(consumer PRIVATE rpr3::cabi)
 """,
         encoding="utf-8",
     )
+    (source / "main.c").write_text(
+        """#include <rpr3/cabi.h>
+int main(void) {
+    const rpr3_location value = {1.0, -2.0, 3.0};
+    uint8_t wire[RPR3_LOCATION_BYTES];
+    return rpr3_encode_location(&value, wire, sizeof(wire)) != 0 || wire[0] != 0x3f;
+}
+""",
+        encoding="utf-8",
+    )
+    exact_request = f"-DREQUEST={FIXTURE_VERSION};EXACT"
+    build_dir = root / ("consumer-alpha" if prerelease else "consumer-final")
     args = [
         "cmake",
         "-S",
@@ -68,9 +94,9 @@ endif()
         f"-DEXPECTED={version}",
     ]
     if prerelease:
-        output(root, *args, "-B", str(root / "consumer-alpha"))
+        output(root, *args, "-B", str(build_dir))
         denied = run(
-            [*args, "-B", str(root / "reject-alpha"), "-DREQUEST=0.1.0;EXACT"],
+            [*args, "-B", str(root / "reject-alpha"), exact_request],
             cwd=root,
             capture_output=True,
             text=True,
@@ -81,11 +107,17 @@ endif()
                 f"Expected versioned discovery to reject the alpha: {denied.stderr}"
             )
     else:
-        output(root, *args, "-B", str(root / "consumer-final"), "-DREQUEST=0.1.0;EXACT")
-    print(f"Installed package discovery: {version}", flush=True)
+        output(root, *args, "-B", str(build_dir), exact_request)
+    output(root, "cmake", "--build", str(build_dir), "--config", "Release")
+    print(f"Installed package discovery and C link: {version}", flush=True)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkout", type=Path, default=Path("."), help="Git checkout to rehearse")
+    parser.add_argument("--no-isolation", action="store_true", help="use installed build dependencies")
+    args = parser.parse_args()
+    checkout = args.checkout.resolve()
     with TemporaryDirectory(prefix="rpr-version-check-") as scratch:
         root = Path(scratch)
         fixture = root / "fixture"
@@ -96,7 +128,7 @@ def main() -> None:
             "--quiet",
             "--no-local",
             "--no-tags",
-            str(ROOT),
+            str(checkout),
             str(fixture),
         )
         output(
@@ -105,7 +137,7 @@ def main() -> None:
             "checkout",
             "--quiet",
             "--detach",
-            output(ROOT, "git", "rev-parse", "HEAD"),
+            output(checkout, "git", "rev-parse", "HEAD"),
         )
         count = output(fixture, "git", "rev-list", "--count", "HEAD")
         check(fixture, root / "untagged", f"0.0.0.dev{count}")
@@ -115,21 +147,22 @@ def main() -> None:
         output(fixture, "git", "archive", "--output", str(archive), "HEAD")
         with open_tar(archive) as tf:
             tf.extractall(untagged, filter="data")
-        check(untagged, root / "untagged-archive", "0.0.0.dev0")
-        output(fixture, "git", "tag", "v0.1.0a1")
-        check(fixture, root / "tagged", "0.1.0a1")
-        check_consumer(root, root / "tagged", "0.1.0a1", prerelease=True)
+        check(untagged, root / "untagged-archive", VERSION_WITHOUT_GIT_OR_METADATA)
+        output(fixture, "git", "tag", tag(FIXTURE_ALPHA))
+        check(fixture, root / "tagged", FIXTURE_ALPHA)
+        check_consumer(root, root / "tagged", FIXTURE_ALPHA, prerelease=True)
 
         archive = root / "tagged.tar"
-        output(fixture, "git", "archive", "--output", str(archive), "v0.1.0a1")
+        output(fixture, "git", "archive", "--output", str(archive), tag(FIXTURE_ALPHA))
         extracted = root / "tagged-source"
         extracted.mkdir()
         with open_tar(archive) as tf:
             tf.extractall(extracted, filter="data")
-        check(extracted, root / "git-archive", "0.1.0a1")
+        check(extracted, root / "git-archive", FIXTURE_ALPHA)
 
         dist = root / "dist"
-        output(fixture, sys.executable, "-m", "build", "--outdir", str(dist))
+        build_args = ["--no-isolation"] if args.no_isolation else []
+        output(fixture, sys.executable, "-m", "build", *build_args, "--outdir", str(dist))
         sdist = next(dist.glob("*.tar.gz"))
         sdist_dir = root / "source-dist"
         sdist_dir.mkdir()
@@ -144,16 +177,16 @@ def main() -> None:
                     "private Annex input or local prose in source distribution"
                 )
             tf.extractall(sdist_dir, filter="data")
-        check(next(sdist_dir.iterdir()), root / "sdist", "0.1.0a1")
+        check(next(sdist_dir.iterdir()), root / "sdist", FIXTURE_ALPHA)
         wheel = next(dist.glob("*.whl"))
         with ZipFile(wheel) as zf:
             meta = next(
                 name for name in zf.namelist() if name.endswith(".dist-info/METADATA")
             )
             metadata = BytesParser().parsebytes(zf.read(meta))
-            assert metadata["Name"] == "siso-rpr3"
-            assert metadata["Version"] == "0.1.0a1"
-        print(output(fixture, sys.executable, "tools/check_wheel.py", str(wheel)))
+            assert metadata["Name"] == FIXTURE_DISTRIBUTION
+            assert metadata["Version"] == FIXTURE_ALPHA
+        print(output(fixture, sys.executable, "-m", "tools.check_wheel", str(wheel)))
 
         output(
             fixture,
@@ -167,10 +200,10 @@ def main() -> None:
             "-m",
             "Development fixture",
         )
-        check(fixture, root / "past-tag", "0.1.0a1.post1.dev1")
-        output(fixture, "git", "tag", "v0.1.0")
-        check(fixture, root / "final-tag", "0.1.0")
-        check_consumer(root, root / "final-tag", "0.1.0", prerelease=False)
+        check(fixture, root / "past-tag", f"{FIXTURE_ALPHA}.post1.dev1")
+        output(fixture, "git", "tag", tag(FIXTURE_VERSION))
+        check(fixture, root / "final-tag", FIXTURE_VERSION)
+        check_consumer(root, root / "final-tag", FIXTURE_VERSION, prerelease=False)
 
 
 if __name__ == "__main__":

@@ -12,20 +12,22 @@ from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
-import audit_coverage
-import check_annex
-import generate_catalog
-import generate_catalog_cabi
-import generate_dynamic
-import generate_enums
-import generate_projection
-import generate_record_semantics
-import generate_records
-import generate_registry
-import generate_scalar_arrays
-import generate_scalars
-import generate_static_records
-from annex_source import ROOT, Annex, load, pinned_manifest
+from . import (
+    audit_coverage,
+    check_annex,
+    generate_catalog,
+    generate_catalog_cabi,
+    generate_dynamic,
+    generate_enums,
+    generate_projection,
+    generate_record_semantics,
+    generate_records,
+    generate_registry,
+    generate_scalar_arrays,
+    generate_scalars,
+    generate_static_records,
+)
+from .annex_source import Annex, load, pinned_manifest
 
 
 def render(source: Annex, *, include_record_semantics: bool = False, include_enum_semantics: bool = False) -> dict[str, str]:
@@ -118,17 +120,20 @@ def main() -> int:
         "--include-enum-semantics", action="store_true",
         help="add Annex A enumeration prose to locally staged code",
     )
-    parser.add_argument("--output-root", type=Path, default=ROOT)
+    parser.add_argument("--checkout", type=Path, default=Path("."), help="source checkout containing the content lock")
+    parser.add_argument("--output-root", type=Path, help="destination; defaults to checkout")
     args = parser.parse_args()
-    if args.include_record_semantics and args.output_root.resolve().is_relative_to(ROOT):
+    checkout = args.checkout.resolve()
+    output_root = (args.output_root or checkout).resolve()
+    if args.include_record_semantics and output_root.is_relative_to(checkout):
         parser.error("--include-record-semantics requires --output-root outside this checkout")
-    if args.include_enum_semantics and args.output_root.resolve().is_relative_to(ROOT):
+    if args.include_enum_semantics and output_root.is_relative_to(checkout):
         parser.error("--include-enum-semantics requires --output-root outside this checkout")
-    if args.candidate and args.output_root.resolve().is_relative_to(ROOT):
+    if args.candidate and output_root.is_relative_to(checkout):
         parser.error("--candidate requires --output-root outside this checkout")
     try:
         source = load(args.source)
-        old = pinned_manifest()
+        old = pinned_manifest(checkout)
         current = source.manifest()
         if not args.candidate and old != current:
             raise ValueError(
@@ -153,7 +158,7 @@ def main() -> int:
             include_record_semantics=args.include_record_semantics,
             include_enum_semantics=args.include_enum_semantics,
         )
-        write(outputs, args.output_root, check=args.check)
+        write(outputs, output_root, check=args.check)
     except (ValueError, OSError, KeyError, BadZipFile, ParseError) as exc:
         print(f"regeneration failed: {exc}", file=sys.stderr)
         return 1

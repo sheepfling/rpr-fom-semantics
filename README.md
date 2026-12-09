@@ -179,9 +179,9 @@ The coverage CSV distinguishes actual codecs from declarations. The
 generator fails rather than guessing an unsupported selected layout.
 
 ```sh
-python3 tools/generate_records.py /path/to/annex-a.zip --check
-python3 tools/generate_catalog.py /path/to/annex-a.zip --check
-python3 tools/audit_coverage.py /path/to/annex-a.zip --check
+python3 -m tools.generate_records /path/to/annex-a.zip --check
+python3 -m tools.generate_catalog /path/to/annex-a.zip --check
+python3 -m tools.audit_coverage /path/to/annex-a.zip --check
 ```
 
 ## Provenance
@@ -226,7 +226,7 @@ resolve RTI handles or generate behavior. The codec label identifies a
 named API, not whether a datatype has a registry-keyed codec.
 
 ```sh
-python3 tools/generate_registry.py /path/to/annex-a.zip --check
+python3 -m tools.generate_registry /path/to/annex-a.zip --check
 ```
 
 ## Generated constant-width records
@@ -344,7 +344,7 @@ which is not imported into normative 1516-2010 semantics. Example values
 are synthetic; no raw SISO files are included.
 
 ```sh
-PYTHONPATH=src python3 tools/check_annex_b_rpr3.py /path/to/2025-annex-b.zip \
+python3 -m tools.check_annex_b_rpr3 /path/to/2025-annex-b.zip \
   --library /path/to/librpr3_cabi.dylib
 ```
 
@@ -352,7 +352,7 @@ The supplied Annex B is an informative layout, not an independently captured
 runtime trace. Codec testing against a separate implementation remains a
 different check, with an explicit input interface below.
 
-Supply a JSON bundle with `schema: "rpr-wire-witness-v1"` and a
+With the Python package installed, supply a JSON bundle with `schema: "rpr-wire-witness-v1"` and a
 `vectors` array. Each item has `id`, `key`, `source` (encoder name and
 version or capture provenance), `expected` (ordered semantic inputs),
 and `wire_hex`. Represent opaque semantic bytes as
@@ -373,7 +373,7 @@ the input format (not independent evidence):
 ```
 
 ```sh
-PYTHONPATH=src python3 tools/check_rpr_witnesses.py /path/to/vendor-witness.json \
+python3 -m tools.check_rpr_witnesses /path/to/vendor-witness.json \
   --library /path/to/librpr3_cabi.dylib
 ```
 
@@ -391,7 +391,7 @@ Build a wheel, then run the wheel check on the resulting file:
 
 ```sh
 python -m pip wheel --no-deps --wheel-dir dist .
-python tools/check_wheel.py "dist/REPLACE_WITH_THE_BUILT_WHEEL.whl"
+python -m tools.check_wheel "dist/REPLACE_WITH_THE_BUILT_WHEEL.whl"
 ```
 
 Replace the last argument with the actual wheel path printed by the build.
@@ -420,12 +420,17 @@ C++ uses caller-owned, nonoverlapping buffers and provides `encoded_size`
 and `decoded_count` before a write. Standalone decoding rejects truncated
 or trailing bytes. Arrays of nested types use their separate record-array profile.
 
-Use Python 3.12+ and a copy of the Annex A ZIP or a directory of its
-extracted XML modules. No network or external package is required:
+Run the maintainer commands as Python modules from the repository checkout.
+Regeneration needs Python 3.12+ and the Annex A ZIP or a directory of its
+extracted XML modules. No network or installed package is required for it.
+The checkout supplies the content lock and the default output directory.
+Use `--checkout /path/to/repo` to select that input explicitly if running
+from another directory with the repository on your module search path.
+Use `--output-root` to choose where generated files go.
 
 ```sh
-python3 tools/regenerate.py /path/to/annex-a.zip
-python3 tools/regenerate.py /path/to/extracted-xml --check
+python3 -m tools.regenerate /path/to/annex-a.zip
+python3 -m tools.regenerate /path/to/extracted-xml --check
 ```
 
 The content lock in `docs/annex-source.json` hashes each XML file by
@@ -435,7 +440,7 @@ lists missing or stale outputs. A changed source is not silently
 accepted. Stage a candidate outside this checkout:
 
 ```sh
-python3 tools/regenerate.py /path/to/new-annex-a.zip --candidate \
+python3 -m tools.regenerate /path/to/new-annex-a.zip --candidate \
   --output-root /tmp/rpr-annex-candidate
 ```
 
@@ -469,8 +474,8 @@ To generate a private copy that retains all non-whitespace element
 text from your own input, place it **outside the checkout**:
 
 ```sh
-python3 tools/generate_projection.py /path/to/annex-a.zip --check
-python3 tools/generate_projection.py /path/to/annex-a.zip \
+python3 -m tools.generate_projection /path/to/annex-a.zip --check
+python3 -m tools.generate_projection /path/to/annex-a.zip \
   --include-source-values --output-root /path/to/local/projection
 ```
 
@@ -521,7 +526,7 @@ spelling where included, not an assumed ordinal.
 Verify canonical generation against the supplied original archive:
 
 ~~~sh
-python3 tools/generate_catalog.py /path/to/annex-a.zip --check
+python3 -m tools.generate_catalog /path/to/annex-a.zip --check
 ~~~
 
 Both packaged languages consume the same generated rows. The suite
@@ -600,7 +605,7 @@ representation, and interoperability evidence.
    to fill in missing normative behavior.
 
 Reproduce the audit with
-`python3 tools/audit_coverage.py /path/to/annex-a.zip --check`.
+`python3 -m tools.audit_coverage /path/to/annex-a.zip --check`.
 
 
 ## Named keys in application code

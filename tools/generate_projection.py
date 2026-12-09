@@ -9,9 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex, opened
-from generate_catalog import KINDS
-from generate_registry import load as registry_entries
+from .annex_source import Annex, load_locked
+from .generate_catalog import KINDS
+from .generate_registry import load as registry_entries
 
 # Preserve the location and presence of these elements, but don't redistribute
 # prose, contact details, or embedded media in the generated package.
@@ -69,8 +69,8 @@ def declaration_key(element: ET.Element, parent_key: str) -> str:
     return ""
 
 
-def project(source: Annex | Path, *, include_source_values: bool = False) -> Projection:
-    archive = opened(source)
+def project(source: Annex, *, include_source_values: bool = False) -> Projection:
+    archive = source
     strings = [""]
     pool = {"": 0}
     withheld: Counter[str] = Counter()
@@ -201,20 +201,22 @@ def main() -> None:
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument(
-        "--output-root", type=Path, default=Path(__file__).resolve().parents[1]
+        "--output-root", type=Path
     )
     parser.add_argument(
         "--include-source-values",
         action="store_true",
         help="retain prose, contact fields, and media in an explicit local output directory",
     )
+    parser.add_argument("--checkout", type=Path, default=Path("."))
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    if args.include_source_values and args.output_root.resolve().is_relative_to(root):
+    root = args.checkout.resolve()
+    output_root = (args.output_root or root).resolve()
+    if args.include_source_values and output_root.is_relative_to(root):
         parser.error(
             "--include-source-values requires --output-root outside this checkout"
         )
-    result = project(args.archive, include_source_values=args.include_source_values)
+    result = project(load_locked(args.archive, args.checkout), include_source_values=args.include_source_values)
     outputs = artifacts(result)
     if args.include_source_values:
         for reader in (
@@ -226,7 +228,7 @@ def main() -> None:
             '"""Private Annex A projection."""\n'
         )
     for name, value in outputs.items():
-        path = args.output_root / name
+        path = output_root / name
         data = value.encode("utf-8")
         if args.check:
             if path.read_bytes() != data:

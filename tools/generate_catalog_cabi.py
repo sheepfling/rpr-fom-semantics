@@ -3,7 +3,7 @@
 import json
 import re
 
-from generate_registry import Entry
+from .generate_registry import Entry
 
 
 def artifacts(registry: list[Entry]) -> dict[str, str]:

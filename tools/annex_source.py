@@ -12,8 +12,7 @@ from types import MappingProxyType
 from typing import TypedDict
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
-LOCK = ROOT / "docs" / "annex-source.json"
+LOCK_PATH = Path("docs/annex-source.json")
 MAX_MODULE_BYTES = 16 * 1024 * 1024
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
 NAME = re.compile(r"[A-Za-z0-9_.-]+\.xml\Z")
@@ -102,17 +101,15 @@ def load(source: Path) -> Annex:
     return Annex(MappingProxyType(data))
 
 
-def opened(source: Annex | Path) -> Annex:
-    if isinstance(source, Annex):
-        return source
+def load_locked(source: Path, checkout: Path) -> Annex:
     annex = load(source)
-    if annex.manifest() != pinned_manifest():
+    if annex.manifest() != pinned_manifest(checkout):
         raise ValueError(
-            "input XML differs from the content lock; use regenerate.py --candidate "
+            "input XML differs from the content lock; use python -m tools.regenerate --candidate "
             "--output-root /path/to/staging to inspect an update"
         )
     return annex
 
 
-def pinned_manifest() -> Manifest:
-    return json.loads(LOCK.read_text(encoding="utf-8"))
+def pinned_manifest(checkout: Path) -> Manifest:
+    return json.loads((checkout / LOCK_PATH).read_text(encoding="utf-8"))
