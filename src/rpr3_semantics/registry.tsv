@@ -1,4 +1,4 @@
-array:ASCIIcharArray8	ASCIIcharArray8	RPR-DER_v3.0		external_type:HLAASCIIchar			HLAfixedArray	8		0
+array:ASCIIcharArray8	ASCIIcharArray8	RPR-DER_v3.0		external_type:HLAASCIIchar			HLAfixedArray	8	scalar_array	0
 array:AngleDeceptionStructArray	AngleDeceptionStructArray	RPR-DER_v3.0		fixed_record:AngleDeceptionStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:AntennaLocationIFFDataStructArray	AntennaLocationIFFDataStructArray	RPR-DER_v3.0		fixed_record:AntennaLocationIFFDataStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:AreaAimpointStructArray	AreaAimpointStructArray	RPR-Warfare_v3.0		fixed_record:AreaAimpointStruct			HLAvariableArray	Dynamic		0
@@ -47,8 +47,8 @@ array:PerimeterPointStructArray	PerimeterPointStructArray	RPR-Minefield_v3.0		fi
 array:PrecisionAimpointStructArray	PrecisionAimpointStructArray	RPR-Warfare_v3.0		fixed_record:PrecisionAimpointStruct			HLAvariableArray	Dynamic		0
 array:PropulsionSystemDataStructArray	PropulsionSystemDataStructArray	RPR-Physical_v3.0		fixed_record:PropulsionSystemDataStruct			HLAvariableArray	Dynamic	static_record_array	0
 array:RPRbooleanArray8	RPRbooleanArray8	RPR-SE_v3.0		enum:RPRboolean			HLAfixedArray	8	scalar_array	0
-array:RPRnoData	RPRnoData	RPR-Foundation_v3.0		external_type:HLAbyte			HLAfixedArray	0		0
-array:RTIobjectId	RTIobjectId	RPR-Foundation_v3.0		external_type:HLAunicodeChar			HLAvariableArray	Dynamic		0
+array:RPRnoData	RPRnoData	RPR-Foundation_v3.0		external_type:HLAbyte			HLAfixedArray	0	scalar_array	0
+array:RTIobjectId	RTIobjectId	RPR-Foundation_v3.0		external_type:HLAunicodeChar			HLAvariableArray	Dynamic	scalar_array	0
 array:RTIobjectIdArray	RTIobjectIdArray	RPR-Foundation_v3.0		array:RTIobjectId			HLAvariableArray	Dynamic		0
 array:RecordSetStructArray1Plus	RecordSetStructArray1Plus	RPR-SIMAN_v3.0		fixed_record:RecordSetStruct			HLAvariableArray	[1..2147483647]		0
 array:RecordStructArray	RecordStructArray	RPR-SIMAN_v3.0		fixed_record:RecordStruct			HLAvariableArray	Dynamic		0

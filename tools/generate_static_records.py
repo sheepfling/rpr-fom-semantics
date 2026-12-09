@@ -12,7 +12,7 @@ from generate_catalog import CODECS
 from generate_records import snake
 from generate_registry import Entry
 from generate_scalars import CPP
-from scalar_array_profile import bounds
+from scalar_array_profile import HLA_ARRAY_SCALARS, bounds
 
 
 @dataclass(frozen=True)
@@ -59,6 +59,11 @@ def artifacts(entries: list[Entry], scalars: str) -> dict[str, str]:
         key, code = row.split("\t")
         width = Struct(">" + code).size
         layouts[key] = Layout(descriptions[key].name, width, width, scalar=code)
+        leaves[key] = ((0, code),)
+    for name, code in HLA_ARRAY_SCALARS.items():
+        key = f"external_type:{name}"
+        size = Struct(">" + code).size
+        layouts[key] = Layout(name, size, size, scalar=code)
         leaves[key] = ((0, code),)
     for entry in entries:
         if entry.codec == "scalar_array" and entry.encoding == "HLAfixedArray":

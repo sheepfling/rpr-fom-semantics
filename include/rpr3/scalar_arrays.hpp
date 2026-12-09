@@ -4,6 +4,10 @@
 #include <rpr3/scalars.hpp>
 
 namespace rpr3::scalar_arrays {
+using HLAASCIIchar = scalars::Scalar<std::uint8_t, struct tag_HLAASCIIchar>;
+using HLAbyte = scalars::Scalar<std::uint8_t, struct tag_HLAbyte>;
+using HLAunicodeChar = scalars::Scalar<std::uint16_t, struct tag_HLAunicodeChar>;
+using ASCIIcharArray8 = Array<HLAASCIIchar, 8, 8, false>;
 using DatumIdentifierArray = Array<scalars::VariableRecordTypesEnum32, 0, 2147483647, true>;
 using DepthMeterFloat32Array = Array<scalars::DepthMeterFloat32, 0, 2147483647, true>;
 using Float32Array1Plus = Array<scalars::Float32, 1, 2147483647, true>;
@@ -19,6 +23,8 @@ using OctetArray7 = Array<scalars::Octet, 7, 7, false>;
 using OpaqueDatum32 = Array<scalars::Octet, 4, 4, false>;
 using OpaqueDatum64 = Array<scalars::Octet, 8, 8, false>;
 using RPRbooleanArray8 = Array<scalars::RPRboolean, 8, 8, false>;
+using RPRnoData = Array<HLAbyte, 0, 0, false>;
+using RTIobjectId = Array<HLAunicodeChar, 0, 2147483647, true>;
 using SignalDataArray = Array<scalars::Octet, 0, 2147483647, true>;
 using TemperatureDegreeCelsiusFloat32Array = Array<scalars::TemperatureDegreeCelsiusFloat32, 0, 2147483647, true>;
 using UnsignedInteger16Array1Plus = Array<scalars::UnsignedInteger16, 1, 2147483647, true>;

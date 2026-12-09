@@ -4,6 +4,7 @@ from collections.abc import Buffer, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
+from struct import Struct
 from types import MappingProxyType
 
 from . import DecodeError, _wire_view, scalars
@@ -59,11 +60,13 @@ def codecs() -> Mapping[str, Array]:
         .read_text(encoding="utf-8")
     )
     elements = scalars.codecs()
-    return MappingProxyType(
-        {
-            key: Array(elements[element], int(low), int(high), counted == "1")
-            for key, element, low, high, counted in (
-                line.split("\t") for line in table.splitlines()
-            )
-        }
-    )
+    layouts: dict[str, Array] = {}
+    for line in table.splitlines():
+        key, element, low, high, counted, code = line.split("\t")
+        scalar = (
+            elements[element]
+            if element in elements
+            else scalars.Scalar(Struct(">" + code))
+        )
+        layouts[key] = Array(scalar, int(low), int(high), counted == "1")
+    return MappingProxyType(layouts)

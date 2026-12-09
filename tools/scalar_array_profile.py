@@ -7,11 +7,17 @@ import re
 SCALAR_KINDS = frozenset({"basic", "simple", "enum"})
 MAX_COUNT = 0x7FFFFFFF
 
+# IEEE 1516.2-2010 Table 28: character/code-unit and byte representations.
+# These are decoded as numbers, not as locale text or normalized Unicode.
+HLA_ARRAY_SCALARS = {"HLAASCIIchar": "B", "HLAbyte": "B", "HLAunicodeChar": "H"}
+
 
 def bounds(
-    element_kind: str, encoding: str, cardinality: str
+    element_kind: str, encoding: str, cardinality: str, *, element_name: str = ""
 ) -> tuple[int, int, bool] | None:
-    if element_kind not in SCALAR_KINDS:
+    if element_kind not in SCALAR_KINDS and not (
+        element_kind == "external_type" and element_name in HLA_ARRAY_SCALARS
+    ):
         return None
     if encoding == "HLAfixedArray" and re.fullmatch(r"[0-9]+", cardinality):
         count = int(cardinality)

@@ -23,10 +23,14 @@ def fixed_records(roots: Iterable[ET.Element]) -> frozenset[str]:
     for name, node in nodes.items():
         if tags[name] != "arrayData":
             continue
+        element = _cell(node, "dataType")
         layout = bounds(
-            _TAGS.get(tags.get(_cell(node, "dataType"), ""), ""),
+            _TAGS.get(
+                tags.get(element, ""), "external_type" if element not in tags else ""
+            ),
             _cell(node, "encoding"),
             _cell(node, "cardinality"),
+            element_name=element,
         )
         if layout is not None and not layout[2]:
             static.add(name)

@@ -69,7 +69,11 @@ def codec_status(
     ):
         bounds("simple", encoding, cardinality)  # Validate the declared count range.
         return "static_record_array"
-    if kind == "array" and bounds(element_kind, encoding, cardinality) is not None:
+    if (
+        kind == "array"
+        and bounds(element_kind, encoding, cardinality, element_name=element_name)
+        is not None
+    ):
         return "scalar_array"
     return ""
 
@@ -119,7 +123,10 @@ def xml_codec_status(
     return codec_status(
         kind,
         name,
-        element_kind=types.get(node.findtext("{*}dataType", "").strip(), ""),
+        element_kind=types.get(
+            node.findtext("{*}dataType", "").strip(),
+            "external_type" if node.findtext("{*}dataType", "").strip() else "",
+        ),
         element_name=node.findtext("{*}dataType", "").strip(),
         encoding=node.findtext("{*}encoding", "").strip(),
         cardinality=node.findtext("{*}cardinality", "").strip(),

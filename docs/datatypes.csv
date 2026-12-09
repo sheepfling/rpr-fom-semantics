@@ -112,7 +112,7 @@ RPR-Communication_v3.0,simple,WordOfDayUnsignedInteger32,0,cpp_python_scalar
 RPR-Communication_v3.0,variant_record,AntennaPatternVariantStruct,2,declaration_only
 RPR-Communication_v3.0,variant_record,RFModulationSystemParametersVariantStruct,3,declaration_only
 RPR-Communication_v3.0,variant_record,RFModulationTypeVariantStruct,9,declaration_only
-RPR-DER_v3.0,array,ASCIIcharArray8,0,declaration_only
+RPR-DER_v3.0,array,ASCIIcharArray8,0,cpp_python_scalar_array
 RPR-DER_v3.0,array,AngleDeceptionStructArray,0,cpp_python_static_record_array
 RPR-DER_v3.0,array,AntennaLocationIFFDataStructArray,0,cpp_python_static_record_array
 RPR-DER_v3.0,array,BlankingSectorStructArray,0,cpp_python_static_record_array
@@ -574,8 +574,8 @@ RPR-Enumerations_v3.0,enum,VariableRecordTypesEnum32,0,cpp_python_scalar
 RPR-Enumerations_v3.0,enum,VariantsForAirCategory200BirdEnum8,0,cpp_python_scalar
 RPR-Enumerations_v3.0,enum,VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8,0,cpp_python_scalar
 RPR-Enumerations_v3.0,enum,VariantsForSubsurfaceCategory201MammalEnum8,0,cpp_python_scalar
-RPR-Foundation_v3.0,array,RPRnoData,0,declaration_only
-RPR-Foundation_v3.0,array,RTIobjectId,0,declaration_only
+RPR-Foundation_v3.0,array,RPRnoData,0,cpp_python_scalar_array
+RPR-Foundation_v3.0,array,RTIobjectId,0,cpp_python_scalar_array
 RPR-Foundation_v3.0,array,RTIobjectIdArray,0,declaration_only
 RPR-Foundation_v3.0,basic,RPRunsignedInteger16BE,0,cpp_python_scalar
 RPR-Foundation_v3.0,basic,RPRunsignedInteger32BE,0,cpp_python_scalar

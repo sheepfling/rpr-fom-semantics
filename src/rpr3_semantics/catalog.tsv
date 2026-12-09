@@ -1,4 +1,4 @@
-array:ASCIIcharArray8	RPR-DER_v3.0	-	-
+array:ASCIIcharArray8	RPR-DER_v3.0	-	scalar_array
 array:AngleDeceptionStructArray	RPR-DER_v3.0	-	static_record_array
 array:AntennaLocationIFFDataStructArray	RPR-DER_v3.0	-	static_record_array
 array:AreaAimpointStructArray	RPR-Warfare_v3.0	-	-
@@ -47,8 +47,8 @@ array:PerimeterPointStructArray	RPR-Minefield_v3.0	-	static_record_array
 array:PrecisionAimpointStructArray	RPR-Warfare_v3.0	-	-
 array:PropulsionSystemDataStructArray	RPR-Physical_v3.0	-	static_record_array
 array:RPRbooleanArray8	RPR-SE_v3.0	-	scalar_array
-array:RPRnoData	RPR-Foundation_v3.0	-	-
-array:RTIobjectId	RPR-Foundation_v3.0	-	-
+array:RPRnoData	RPR-Foundation_v3.0	-	scalar_array
+array:RTIobjectId	RPR-Foundation_v3.0	-	scalar_array
 array:RTIobjectIdArray	RPR-Foundation_v3.0	-	-
 array:RecordSetStructArray1Plus	RPR-SIMAN_v3.0	-	-
 array:RecordStructArray	RPR-SIMAN_v3.0	-	-

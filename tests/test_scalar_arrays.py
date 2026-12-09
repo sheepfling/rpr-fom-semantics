@@ -9,11 +9,19 @@ class ScalarArrayTests(TestCase):
             item.key
             for item in registry.entries()
             if item.kind == "array"
-            and item.datatype.partition(":")[0] in {"basic", "simple", "enum"}
+            and (
+                item.datatype.partition(":")[0] in {"basic", "simple", "enum"}
+                or item.datatype
+                in {
+                    "external_type:HLAASCIIchar",
+                    "external_type:HLAbyte",
+                    "external_type:HLAunicodeChar",
+                }
+            )
         }
         codecs = scalar_arrays.codecs()
         self.assertEqual(set(codecs), expected)
-        self.assertEqual(len(codecs), 20)
+        self.assertEqual(len(codecs), 23)
         self.assertEqual(
             expected,
             {
@@ -59,3 +67,16 @@ class ScalarArrayTests(TestCase):
         octets = codecs["array:OctetArray"]
         self.assertEqual(octets.decode(bytes(4)), ())
         self.assertEqual(octets.encode(()), bytes(4))
+
+    def test_external_wire_representations(self) -> None:
+        codecs = scalar_arrays.codecs()
+        self.assertEqual(
+            codecs["array:ASCIIcharArray8"].decode(b"abcdefgh"), tuple(b"abcdefgh")
+        )
+        self.assertEqual(codecs["array:RPRnoData"].decode(b""), ())
+        self.assertEqual(codecs["array:RPRnoData"].encode(()), b"")
+        # A Unicode code unit is not a Unicode scalar value; preserve surrogate pairs.
+        wire = bytes.fromhex("00000002d83dde42")
+        utf16 = codecs["array:RTIobjectId"]
+        self.assertEqual(utf16.decode(wire), (0xD83D, 0xDE42))
+        self.assertEqual(utf16.encode((0xD83D, 0xDE42)), wire)
