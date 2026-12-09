@@ -26,6 +26,9 @@ install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
   NAMESPACE rpr3:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics)
 
 if(BUILD_TESTING)
+  add_executable(rpr3_projection tests/projection.cpp)
+  target_link_libraries(rpr3_projection PRIVATE rpr3::semantics)
+  add_test(NAME rpr3_projection COMMAND rpr3_projection)
   add_executable(rpr3_registry tests/registry.cpp)
   target_link_libraries(rpr3_registry PRIVATE rpr3::semantics)
   add_test(NAME rpr3_registry COMMAND rpr3_registry "${CMAKE_CURRENT_SOURCE_DIR}/src/rpr3_semantics/registry.tsv")

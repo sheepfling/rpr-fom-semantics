@@ -160,6 +160,38 @@ resolve RTI handles or generate behavior, and only the entries marked
 python3 tools/generate_registry.py /path/to/annex-a.zip --check
 ```
 
+## Ordered XML projection
+
+The structural projection preserves **all 49,982 element occurrences and
+2,091 XML attributes** of the 15 pinned modules, in source order within
+each parent. Each local registry declaration links back to its XML
+occurrences, including repeated class declarations in different modules.
+Use `rpr3::projection::occurrences(key)` in C++ or
+`rpr3_semantics.projection.occurrences(key)` in Python. For example,
+the node for `attribute:HLAobjectRoot.BaseEntity.EntityIdentifier` has
+children for `dataType`, `transportation`, `order`, and other
+declared properties. `lookup_module` also exposes non-registry
+sections such as module identification, switches, notes, and time/tag
+representations.
+
+The checked-in projection omits prose, point-of-contact values, and
+embedded image payloads; those nodes explicitly report `withheld`
+instead of masquerading as empty. The original archive is not bundled.
+To generate a private copy that retains all non-whitespace element
+text from your own input, place it **outside the checkout**:
+
+```sh
+python3 tools/generate_projection.py /path/to/annex-a.zip --check
+python3 tools/generate_projection.py /path/to/annex-a.zip \
+  --include-source-values --output-root /path/to/local/projection
+```
+
+Add that directory's `include` to your C++ include path or its `src`
+to Python's import path. The local output includes both reader APIs.
+This represents the XML data tree, not its original serialization:
+comments, namespace-prefix spellings, and formatting whitespace are
+not preserved. Neither mode does RTI work or adds wire codecs.
+
 ## Declaration catalog and symbolic names
 
 The generated registry has **1,238 exact keys** from the pinned Annex A.
