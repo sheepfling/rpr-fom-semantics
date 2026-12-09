@@ -68,7 +68,7 @@ int32_t rpr3_encode_entity_type(
         return status;
     }
     const auto value = rpr3::encode(rpr3::EntityType{
-        .kind = record->kind, .domain = record->domain, .country_code = record->country_code,
+        .kind = record->kind, .domain = record->domain, .country_code = static_cast<rpr3::enums::CountryEnum16>(record->country_code),
         .category = record->category, .subcategory = record->subcategory,
         .specific = record->specific, .extra = record->extra,
     });
@@ -85,7 +85,7 @@ int32_t rpr3_decode_entity_type(const uint8_t* in, const size_t size, rpr3_entit
         return RPR3_WRONG_SIZE;
     }
     *out = {
-        .kind = value->kind, .domain = value->domain, .country_code = value->country_code,
+        .kind = value->kind, .domain = value->domain, .country_code = static_cast<std::uint16_t>(value->country_code),
         .category = value->category, .subcategory = value->subcategory,
         .specific = value->specific, .extra = value->extra,
     };

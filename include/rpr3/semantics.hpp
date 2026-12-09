@@ -1,5 +1,7 @@
 #pragma once
 
+#include <rpr3/enums.hpp>
+
 #include <rpr3/wire_sizes.h>
 
 #include <array>
@@ -35,7 +37,7 @@ struct EntityType {
 
     std::uint8_t kind;
     std::uint8_t domain;
-    std::uint16_t country_code;
+    enums::CountryEnum16 country_code;
     std::uint8_t category;
     std::uint8_t subcategory;
     std::uint8_t specific;
@@ -123,7 +125,7 @@ decode_entity_identifier(const std::span<const std::byte> in) noexcept {
         static_cast<std::byte>(value.specific),
         static_cast<std::byte>(value.extra),
     };
-    detail::put(out, 2, value.country_code);
+    detail::put(out, 2, static_cast<std::uint16_t>(value.country_code));
     return out;
 }
 
@@ -135,7 +137,7 @@ decode_entity_type(const std::span<const std::byte> in) noexcept {
     return EntityType{
         .kind = std::to_integer<std::uint8_t>(in[0]),
         .domain = std::to_integer<std::uint8_t>(in[1]),
-        .country_code = detail::get<std::uint16_t>(in, 2),
+        .country_code = static_cast<enums::CountryEnum16>(detail::get<std::uint16_t>(in, 2)),
         .category = std::to_integer<std::uint8_t>(in[4]),
         .subcategory = std::to_integer<std::uint8_t>(in[5]),
         .specific = std::to_integer<std::uint8_t>(in[6]),

@@ -8,6 +8,8 @@ from types import MappingProxyType
 from typing import ClassVar
 
 from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view
+from . import enums as _enums
+from ._enum_values import enum_or_int
 from .composite_records import (
     Cone1GeomRec, Cone2GeomRec, Ellipsoid1GeomRec, Ellipsoid2GeomRec,
     Line1GeomRec, Line2GeomRec, Point2GeomRec, RectVol1GeomRec, RectVol3GeomRec,
@@ -37,7 +39,7 @@ _WIRE_i = Struct(">i")
 class AggregateMarkingStruct:
     wire_size: ClassVar[int] = 32
     wire_alignment: ClassVar[int] = 1
-    f_marking_encoding_type: int
+    f_marking_encoding_type: _enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
 
     def encode(self) -> bytes:
@@ -52,7 +54,7 @@ class AggregateMarkingStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_marking_encoding_type=_WIRE_B.unpack_from(wire, 0)[0],
+            f_marking_encoding_type=enum_or_int(_enums.EntityMarkingCharacterSetEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_marking_data=_WIRE_31B.unpack_from(wire, 1),
         )
 
@@ -115,8 +117,8 @@ class AngleDeceptionStruct:
 class ArticulatedPartParameterTypeStruct:
     wire_size: ClassVar[int] = 5
     wire_alignment: ClassVar[int] = 4
-    f_parameter_type_class: int
-    f_parameter_type_metric: int
+    f_parameter_type_class: _enums.ArticulatedPartsTypeClassEnum32 | int
+    f_parameter_type_metric: _enums.ArticulatedPartsTypeMetricEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -130,8 +132,8 @@ class ArticulatedPartParameterTypeStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_parameter_type_class=_WIRE_I.unpack_from(wire, 0)[0],
-            f_parameter_type_metric=_WIRE_B.unpack_from(wire, 4)[0],
+            f_parameter_type_class=enum_or_int(_enums.ArticulatedPartsTypeClassEnum32, _WIRE_I.unpack_from(wire, 0)[0]),
+            f_parameter_type_metric=enum_or_int(_enums.ArticulatedPartsTypeMetricEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
         )
 
 
@@ -141,8 +143,8 @@ class ArticulatedPartVPStruct:
     wire_alignment: ClassVar[int] = 4
     f_change_indicator: int
     f_part_attached_to: int
-    f_parameter_type_class: int
-    f_parameter_type_metric: int
+    f_parameter_type_class: _enums.ArticulatedPartsTypeClassEnum32 | int
+    f_parameter_type_metric: _enums.ArticulatedPartsTypeMetricEnum8 | int
     f_value: float
 
     def encode(self) -> bytes:
@@ -162,8 +164,8 @@ class ArticulatedPartVPStruct:
         return cls(
             f_change_indicator=_WIRE_B.unpack_from(wire, 0)[0],
             f_part_attached_to=_WIRE_H.unpack_from(wire, 2)[0],
-            f_parameter_type_class=_WIRE_I.unpack_from(wire, 4)[0],
-            f_parameter_type_metric=_WIRE_B.unpack_from(wire, 8)[0],
+            f_parameter_type_class=enum_or_int(_enums.ArticulatedPartsTypeClassEnum32, _WIRE_I.unpack_from(wire, 4)[0]),
+            f_parameter_type_metric=enum_or_int(_enums.ArticulatedPartsTypeMetricEnum8, _WIRE_B.unpack_from(wire, 8)[0]),
             f_value=_WIRE_f.unpack_from(wire, 12)[0],
         )
 
@@ -235,8 +237,8 @@ class CCTTSINCGARSModulationStruct:
     f_fh_net_id: int
     f_hop_set_id: int
     f_lockout_set_id: int
-    f_start_of_message: int
-    f_clear_channel: int
+    f_start_of_message: _enums.CCTTSINCGARSStartOfMessageEnum8 | int
+    f_clear_channel: _enums.CCTTSINCGARSClearChannelEnum8 | int
     f_fh_synchronization_time_offset: int
     f_transmission_security_key: int
 
@@ -260,8 +262,8 @@ class CCTTSINCGARSModulationStruct:
             f_fh_net_id=_WIRE_H.unpack_from(wire, 0)[0],
             f_hop_set_id=_WIRE_H.unpack_from(wire, 2)[0],
             f_lockout_set_id=_WIRE_H.unpack_from(wire, 4)[0],
-            f_start_of_message=_WIRE_B.unpack_from(wire, 6)[0],
-            f_clear_channel=_WIRE_B.unpack_from(wire, 7)[0],
+            f_start_of_message=enum_or_int(_enums.CCTTSINCGARSStartOfMessageEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_clear_channel=enum_or_int(_enums.CCTTSINCGARSClearChannelEnum8, _WIRE_B.unpack_from(wire, 7)[0]),
             f_fh_synchronization_time_offset=_WIRE_i.unpack_from(wire, 8)[0],
             f_transmission_security_key=_WIRE_H.unpack_from(wire, 12)[0],
         )
@@ -271,8 +273,8 @@ class CCTTSINCGARSModulationStruct:
 class ConstituentPartRelationshipStruct:
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
-    f_nature: int
-    f_position: int
+    f_nature: _enums.IsPartOfNatureEnum16 | int
+    f_position: _enums.IsPartOfPositionEnum16 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -286,8 +288,8 @@ class ConstituentPartRelationshipStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_nature=_WIRE_H.unpack_from(wire, 0)[0],
-            f_position=_WIRE_H.unpack_from(wire, 2)[0],
+            f_nature=enum_or_int(_enums.IsPartOfNatureEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
+            f_position=enum_or_int(_enums.IsPartOfPositionEnum16, _WIRE_H.unpack_from(wire, 2)[0]),
         )
 
 
@@ -295,9 +297,9 @@ class ConstituentPartRelationshipStruct:
 class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
     wire_size: ClassVar[int] = 3
     wire_alignment: ClassVar[int] = 1
-    f_is_fire_present: int
-    f_smoke: int
-    f_surface_damage: int
+    f_is_fire_present: _enums.RPRboolean | int
+    f_smoke: _enums.ComponentVisualDamageStatusSmokeEnum8 | int
+    f_surface_damage: _enums.ComponentVisualDamageStatusSurfaceDamageEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -312,9 +314,9 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_is_fire_present=_WIRE_B.unpack_from(wire, 0)[0],
-            f_smoke=_WIRE_B.unpack_from(wire, 1)[0],
-            f_surface_damage=_WIRE_B.unpack_from(wire, 2)[0],
+            f_is_fire_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_smoke=enum_or_int(_enums.ComponentVisualDamageStatusSmokeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_surface_damage=enum_or_int(_enums.ComponentVisualDamageStatusSurfaceDamageEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
         )
 
 
@@ -322,7 +324,7 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
 class DEFireFlagsDataStruct:
     wire_size: ClassVar[int] = 1
     wire_alignment: ClassVar[int] = 1
-    f_weapon_on: int
+    f_weapon_on: _enums.RPRboolean | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -335,7 +337,7 @@ class DEFireFlagsDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_weapon_on=_WIRE_B.unpack_from(wire, 0)[0],
+            f_weapon_on=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
         )
 
 
@@ -374,9 +376,9 @@ class EngineFuelReloadStruct:
     f_maximum_quantity: int
     f_standard_quantity_reload_time: int
     f_maximum_quantity_reload_time: int
-    f_fuel_measurement_units: int
-    f_fuel_type: int
-    f_fuel_location: int
+    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: _enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -399,9 +401,9 @@ class EngineFuelReloadStruct:
             f_maximum_quantity=_WIRE_I.unpack_from(wire, 4)[0],
             f_standard_quantity_reload_time=_WIRE_i.unpack_from(wire, 8)[0],
             f_maximum_quantity_reload_time=_WIRE_i.unpack_from(wire, 12)[0],
-            f_fuel_measurement_units=_WIRE_B.unpack_from(wire, 16)[0],
-            f_fuel_type=_WIRE_B.unpack_from(wire, 17)[0],
-            f_fuel_location=_WIRE_B.unpack_from(wire, 18)[0],
+            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
+            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
+            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
         )
 
 
@@ -410,9 +412,9 @@ class EngineFuelStruct:
     wire_size: ClassVar[int] = 7
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
-    f_fuel_measurement_units: int
-    f_fuel_type: int
-    f_fuel_location: int
+    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: _enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -429,9 +431,9 @@ class EngineFuelStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_fuel_quantity=_WIRE_I.unpack_from(wire, 0)[0],
-            f_fuel_measurement_units=_WIRE_B.unpack_from(wire, 4)[0],
-            f_fuel_type=_WIRE_B.unpack_from(wire, 5)[0],
-            f_fuel_location=_WIRE_B.unpack_from(wire, 6)[0],
+            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
         )
 
 
@@ -466,7 +468,7 @@ class EntityCoordinateVectorStruct:
 class EntityTypeVPStruct:
     wire_size: ClassVar[int] = 10
     wire_alignment: ClassVar[int] = 2
-    f_change_indicator: int
+    f_change_indicator: _enums.EntityVPRecordChangeIndicatorEnum8 | int
     f_entity_type: EntityType
 
     def encode(self) -> bytes:
@@ -481,7 +483,7 @@ class EntityTypeVPStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_change_indicator=_WIRE_B.unpack_from(wire, 0)[0],
+            f_change_indicator=enum_or_int(_enums.EntityVPRecordChangeIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_entity_type=EntityType.decode(wire[2:10]),
         )
 
@@ -490,8 +492,8 @@ class EntityTypeVPStruct:
 class EnvironmentObjectTypeStruct:
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 1
-    f_domain: int
-    f_kind: int
+    f_domain: _enums.PlatformDomainEnum8 | int
+    f_kind: _enums.ObjectKindEnum8 | int
     f_category: int
     f_subcategory: int
 
@@ -509,8 +511,8 @@ class EnvironmentObjectTypeStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_domain=_WIRE_B.unpack_from(wire, 0)[0],
-            f_kind=_WIRE_B.unpack_from(wire, 1)[0],
+            f_domain=enum_or_int(_enums.PlatformDomainEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_kind=enum_or_int(_enums.ObjectKindEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_category=_WIRE_B.unpack_from(wire, 2)[0],
             f_subcategory=_WIRE_B.unpack_from(wire, 3)[0],
         )
@@ -583,7 +585,7 @@ class FederateIdentifierStruct:
 class FixedDatumStruct:
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 4
-    f_fixed_datum_identifier: int
+    f_fixed_datum_identifier: _enums.VariableRecordTypesEnum32 | int
     f_fixed_datum_value: tuple[int, ...]
 
     def encode(self) -> bytes:
@@ -598,7 +600,7 @@ class FixedDatumStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_fixed_datum_identifier=_WIRE_I.unpack_from(wire, 0)[0],
+            f_fixed_datum_identifier=enum_or_int(_enums.VariableRecordTypesEnum32, _WIRE_I.unpack_from(wire, 0)[0]),
             f_fixed_datum_value=_WIRE_4B.unpack_from(wire, 4),
         )
 
@@ -640,7 +642,7 @@ class FlareStateRecStruct:
 class GroundInitiatedCommBIFFDataStruct:
     wire_size: ClassVar[int] = 19
     wire_alignment: ClassVar[int] = 4
-    f_ti_link_type: int
+    f_ti_link_type: _enums.TILinkTypeEnum16 | int
     f_message_designator: int
     f_register_message_number: int
     f_process_status: int
@@ -665,7 +667,7 @@ class GroundInitiatedCommBIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_ti_link_type=_WIRE_H.unpack_from(wire, 0)[0],
+            f_ti_link_type=enum_or_int(_enums.TILinkTypeEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
             f_message_designator=_WIRE_H.unpack_from(wire, 2)[0],
             f_register_message_number=_WIRE_B.unpack_from(wire, 4)[0],
             f_process_status=_WIRE_B.unpack_from(wire, 5)[0],
@@ -679,12 +681,12 @@ class GroundInitiatedCommBIFFDataStruct:
 class IOEffectStruct:
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 2
-    f_status: int
-    f_link_type: int
-    f_effect: int
+    f_status: _enums.IOEffectsRecordIOStatusEnum8 | int
+    f_link_type: _enums.IOEffectsRecordIOLinkTypeEnum8 | int
+    f_effect: _enums.IOEffectsRecordIOEffectEnum8 | int
     f_effect_duty_cycle: int
     f_effect_duration: int
-    f_process: int
+    f_process: _enums.IOEffectsRecordIOProcessEnum16 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -702,12 +704,12 @@ class IOEffectStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_status=_WIRE_B.unpack_from(wire, 0)[0],
-            f_link_type=_WIRE_B.unpack_from(wire, 1)[0],
-            f_effect=_WIRE_B.unpack_from(wire, 2)[0],
+            f_status=enum_or_int(_enums.IOEffectsRecordIOStatusEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_link_type=enum_or_int(_enums.IOEffectsRecordIOLinkTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_effect=enum_or_int(_enums.IOEffectsRecordIOEffectEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
             f_effect_duty_cycle=_WIRE_B.unpack_from(wire, 3)[0],
             f_effect_duration=_WIRE_H.unpack_from(wire, 4)[0],
-            f_process=_WIRE_H.unpack_from(wire, 6)[0],
+            f_process=enum_or_int(_enums.IOEffectsRecordIOProcessEnum16, _WIRE_H.unpack_from(wire, 6)[0]),
         )
 
 
@@ -715,7 +717,7 @@ class IOEffectStruct:
 class InteractiveMode4ReplyIFFDataStruct:
     wire_size: ClassVar[int] = 1
     wire_alignment: ClassVar[int] = 1
-    f_reply: int
+    f_reply: _enums.IFFAlternateMode4ChallengeReplyEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -728,7 +730,7 @@ class InteractiveMode4ReplyIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_reply=_WIRE_B.unpack_from(wire, 0)[0],
+            f_reply=enum_or_int(_enums.IFFAlternateMode4ChallengeReplyEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
         )
 
 
@@ -736,7 +738,7 @@ class InteractiveMode4ReplyIFFDataStruct:
 class InteractiveMode5ReplyIFFDataStruct:
     wire_size: ClassVar[int] = 1
     wire_alignment: ClassVar[int] = 1
-    f_reply: int
+    f_reply: _enums.Mode5ReplyEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -749,7 +751,7 @@ class InteractiveMode5ReplyIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_reply=_WIRE_B.unpack_from(wire, 0)[0],
+            f_reply=enum_or_int(_enums.Mode5ReplyEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
         )
 
 
@@ -757,16 +759,16 @@ class InteractiveMode5ReplyIFFDataStruct:
 class InterrogatedModesStruct:
     wire_size: ClassVar[int] = 10
     wire_alignment: ClassVar[int] = 1
-    f_mode1_included: int
-    f_mode2_included: int
-    f_mode3_a_included: int
-    f_mode4_included: int
-    f_mode5_included: int
-    f_mode_s_included: int
-    f_mode_c_included: int
-    f_tcas_included: int
-    f_special_ip_included: int
-    f_squitter_included: int
+    f_mode1_included: _enums.RPRboolean | int
+    f_mode2_included: _enums.RPRboolean | int
+    f_mode3_a_included: _enums.RPRboolean | int
+    f_mode4_included: _enums.RPRboolean | int
+    f_mode5_included: _enums.RPRboolean | int
+    f_mode_s_included: _enums.RPRboolean | int
+    f_mode_c_included: _enums.RPRboolean | int
+    f_tcas_included: _enums.RPRboolean | int
+    f_special_ip_included: _enums.RPRboolean | int
+    f_squitter_included: _enums.RPRboolean | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -788,16 +790,16 @@ class InterrogatedModesStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_mode1_included=_WIRE_B.unpack_from(wire, 0)[0],
-            f_mode2_included=_WIRE_B.unpack_from(wire, 1)[0],
-            f_mode3_a_included=_WIRE_B.unpack_from(wire, 2)[0],
-            f_mode4_included=_WIRE_B.unpack_from(wire, 3)[0],
-            f_mode5_included=_WIRE_B.unpack_from(wire, 4)[0],
-            f_mode_s_included=_WIRE_B.unpack_from(wire, 5)[0],
-            f_mode_c_included=_WIRE_B.unpack_from(wire, 6)[0],
-            f_tcas_included=_WIRE_B.unpack_from(wire, 7)[0],
-            f_special_ip_included=_WIRE_B.unpack_from(wire, 8)[0],
-            f_squitter_included=_WIRE_B.unpack_from(wire, 9)[0],
+            f_mode1_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_mode2_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_mode3_a_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_mode4_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_mode5_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_mode_s_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_mode_c_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_tcas_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
+            f_special_ip_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 8)[0]),
+            f_squitter_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 9)[0]),
         )
 
 
@@ -805,7 +807,7 @@ class InterrogatedModesStruct:
 class InterrogatorSideLobeSuppressionStruct:
     wire_size: ClassVar[int] = 3
     wire_alignment: ClassVar[int] = 1
-    f_antenna_type: int
+    f_antenna_type: _enums.ISLSAntennaTypeEnum8 | int
     f_pulse_rise_time: int
     f_pulse_fall_time: int
 
@@ -822,7 +824,7 @@ class InterrogatorSideLobeSuppressionStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_antenna_type=_WIRE_B.unpack_from(wire, 0)[0],
+            f_antenna_type=enum_or_int(_enums.ISLSAntennaTypeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_pulse_rise_time=_WIRE_B.unpack_from(wire, 1)[0],
             f_pulse_fall_time=_WIRE_B.unpack_from(wire, 2)[0],
         )
@@ -862,7 +864,7 @@ class JammingTechniqueStruct:
 class MarkingStruct:
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 1
-    f_marking_encoding_type: int
+    f_marking_encoding_type: _enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
 
     def encode(self) -> bytes:
@@ -877,7 +879,7 @@ class MarkingStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_marking_encoding_type=_WIRE_B.unpack_from(wire, 0)[0],
+            f_marking_encoding_type=enum_or_int(_enums.EntityMarkingCharacterSetEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_marking_data=_WIRE_11B.unpack_from(wire, 1),
         )
 
@@ -886,9 +888,9 @@ class MarkingStruct:
 class MineFusingStruct:
     wire_size: ClassVar[int] = 3
     wire_alignment: ClassVar[int] = 1
-    f_primary: int
-    f_secondary: int
-    f_has_anti_handling_device: int
+    f_primary: _enums.MinefieldFusingFuseTypeEnum8 | int
+    f_secondary: _enums.MinefieldFusingFuseTypeEnum8 | int
+    f_has_anti_handling_device: _enums.RPRboolean | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -903,9 +905,9 @@ class MineFusingStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_primary=_WIRE_B.unpack_from(wire, 0)[0],
-            f_secondary=_WIRE_B.unpack_from(wire, 1)[0],
-            f_has_anti_handling_device=_WIRE_B.unpack_from(wire, 2)[0],
+            f_primary=enum_or_int(_enums.MinefieldFusingFuseTypeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_secondary=enum_or_int(_enums.MinefieldFusingFuseTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_has_anti_handling_device=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
         )
 
 
@@ -913,8 +915,8 @@ class MineFusingStruct:
 class MinefieldDataPaintSchemeStruct:
     wire_size: ClassVar[int] = 2
     wire_alignment: ClassVar[int] = 1
-    f_algae: int
-    f_paint_scheme: int
+    f_algae: _enums.MinefieldPaintSchemeAlgaeEnum8 | int
+    f_paint_scheme: _enums.MinefieldPaintSchemePaintSchemeEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -928,8 +930,8 @@ class MinefieldDataPaintSchemeStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_algae=_WIRE_B.unpack_from(wire, 0)[0],
-            f_paint_scheme=_WIRE_B.unpack_from(wire, 1)[0],
+            f_algae=enum_or_int(_enums.MinefieldPaintSchemeAlgaeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_paint_scheme=enum_or_int(_enums.MinefieldPaintSchemePaintSchemeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
         )
 
 
@@ -937,38 +939,38 @@ class MinefieldDataPaintSchemeStruct:
 class Mode5MessageFormatsStruct:
     wire_size: ClassVar[int] = 32
     wire_alignment: ClassVar[int] = 1
-    f_message_format0_included: int
-    f_message_format1_included: int
-    f_message_format2_included: int
-    f_message_format3_included: int
-    f_message_format4_included: int
-    f_message_format5_included: int
-    f_message_format6_included: int
-    f_message_format7_included: int
-    f_message_format8_included: int
-    f_message_format9_included: int
-    f_message_format10_included: int
-    f_message_format11_included: int
-    f_message_format12_included: int
-    f_message_format13_included: int
-    f_message_format14_included: int
-    f_message_format15_included: int
-    f_message_format16_included: int
-    f_message_format17_included: int
-    f_message_format18_included: int
-    f_message_format19_included: int
-    f_message_format20_included: int
-    f_message_format21_included: int
-    f_message_format22_included: int
-    f_message_format23_included: int
-    f_message_format24_included: int
-    f_message_format25_included: int
-    f_message_format26_included: int
-    f_message_format27_included: int
-    f_message_format28_included: int
-    f_message_format29_included: int
-    f_message_format30_included: int
-    f_message_format31_included: int
+    f_message_format0_included: _enums.RPRboolean | int
+    f_message_format1_included: _enums.RPRboolean | int
+    f_message_format2_included: _enums.RPRboolean | int
+    f_message_format3_included: _enums.RPRboolean | int
+    f_message_format4_included: _enums.RPRboolean | int
+    f_message_format5_included: _enums.RPRboolean | int
+    f_message_format6_included: _enums.RPRboolean | int
+    f_message_format7_included: _enums.RPRboolean | int
+    f_message_format8_included: _enums.RPRboolean | int
+    f_message_format9_included: _enums.RPRboolean | int
+    f_message_format10_included: _enums.RPRboolean | int
+    f_message_format11_included: _enums.RPRboolean | int
+    f_message_format12_included: _enums.RPRboolean | int
+    f_message_format13_included: _enums.RPRboolean | int
+    f_message_format14_included: _enums.RPRboolean | int
+    f_message_format15_included: _enums.RPRboolean | int
+    f_message_format16_included: _enums.RPRboolean | int
+    f_message_format17_included: _enums.RPRboolean | int
+    f_message_format18_included: _enums.RPRboolean | int
+    f_message_format19_included: _enums.RPRboolean | int
+    f_message_format20_included: _enums.RPRboolean | int
+    f_message_format21_included: _enums.RPRboolean | int
+    f_message_format22_included: _enums.RPRboolean | int
+    f_message_format23_included: _enums.RPRboolean | int
+    f_message_format24_included: _enums.RPRboolean | int
+    f_message_format25_included: _enums.RPRboolean | int
+    f_message_format26_included: _enums.RPRboolean | int
+    f_message_format27_included: _enums.RPRboolean | int
+    f_message_format28_included: _enums.RPRboolean | int
+    f_message_format29_included: _enums.RPRboolean | int
+    f_message_format30_included: _enums.RPRboolean | int
+    f_message_format31_included: _enums.RPRboolean | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1012,38 +1014,38 @@ class Mode5MessageFormatsStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_message_format0_included=_WIRE_B.unpack_from(wire, 0)[0],
-            f_message_format1_included=_WIRE_B.unpack_from(wire, 1)[0],
-            f_message_format2_included=_WIRE_B.unpack_from(wire, 2)[0],
-            f_message_format3_included=_WIRE_B.unpack_from(wire, 3)[0],
-            f_message_format4_included=_WIRE_B.unpack_from(wire, 4)[0],
-            f_message_format5_included=_WIRE_B.unpack_from(wire, 5)[0],
-            f_message_format6_included=_WIRE_B.unpack_from(wire, 6)[0],
-            f_message_format7_included=_WIRE_B.unpack_from(wire, 7)[0],
-            f_message_format8_included=_WIRE_B.unpack_from(wire, 8)[0],
-            f_message_format9_included=_WIRE_B.unpack_from(wire, 9)[0],
-            f_message_format10_included=_WIRE_B.unpack_from(wire, 10)[0],
-            f_message_format11_included=_WIRE_B.unpack_from(wire, 11)[0],
-            f_message_format12_included=_WIRE_B.unpack_from(wire, 12)[0],
-            f_message_format13_included=_WIRE_B.unpack_from(wire, 13)[0],
-            f_message_format14_included=_WIRE_B.unpack_from(wire, 14)[0],
-            f_message_format15_included=_WIRE_B.unpack_from(wire, 15)[0],
-            f_message_format16_included=_WIRE_B.unpack_from(wire, 16)[0],
-            f_message_format17_included=_WIRE_B.unpack_from(wire, 17)[0],
-            f_message_format18_included=_WIRE_B.unpack_from(wire, 18)[0],
-            f_message_format19_included=_WIRE_B.unpack_from(wire, 19)[0],
-            f_message_format20_included=_WIRE_B.unpack_from(wire, 20)[0],
-            f_message_format21_included=_WIRE_B.unpack_from(wire, 21)[0],
-            f_message_format22_included=_WIRE_B.unpack_from(wire, 22)[0],
-            f_message_format23_included=_WIRE_B.unpack_from(wire, 23)[0],
-            f_message_format24_included=_WIRE_B.unpack_from(wire, 24)[0],
-            f_message_format25_included=_WIRE_B.unpack_from(wire, 25)[0],
-            f_message_format26_included=_WIRE_B.unpack_from(wire, 26)[0],
-            f_message_format27_included=_WIRE_B.unpack_from(wire, 27)[0],
-            f_message_format28_included=_WIRE_B.unpack_from(wire, 28)[0],
-            f_message_format29_included=_WIRE_B.unpack_from(wire, 29)[0],
-            f_message_format30_included=_WIRE_B.unpack_from(wire, 30)[0],
-            f_message_format31_included=_WIRE_B.unpack_from(wire, 31)[0],
+            f_message_format0_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_message_format1_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_message_format2_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_message_format3_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_message_format4_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_message_format5_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_message_format6_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_message_format7_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
+            f_message_format8_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 8)[0]),
+            f_message_format9_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 9)[0]),
+            f_message_format10_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 10)[0]),
+            f_message_format11_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 11)[0]),
+            f_message_format12_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 12)[0]),
+            f_message_format13_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 13)[0]),
+            f_message_format14_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 14)[0]),
+            f_message_format15_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 15)[0]),
+            f_message_format16_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 16)[0]),
+            f_message_format17_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 17)[0]),
+            f_message_format18_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 18)[0]),
+            f_message_format19_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 19)[0]),
+            f_message_format20_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 20)[0]),
+            f_message_format21_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 21)[0]),
+            f_message_format22_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 22)[0]),
+            f_message_format23_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 23)[0]),
+            f_message_format24_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 24)[0]),
+            f_message_format25_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 25)[0]),
+            f_message_format26_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 26)[0]),
+            f_message_format27_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 27)[0]),
+            f_message_format28_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 28)[0]),
+            f_message_format29_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 29)[0]),
+            f_message_format30_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 30)[0]),
+            f_message_format31_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 31)[0]),
         )
 
 
@@ -1051,7 +1053,7 @@ class Mode5MessageFormatsStruct:
 class ModeCAltitudeStruct:
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
-    f_positive_negative_indicator: int
+    f_positive_negative_indicator: _enums.ModeCAltitudeIndicatorEnum8 | int
     f_mode_c_altitude: int
 
     def encode(self) -> bytes:
@@ -1066,7 +1068,7 @@ class ModeCAltitudeStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_positive_negative_indicator=_WIRE_B.unpack_from(wire, 0)[0],
+            f_positive_negative_indicator=enum_or_int(_enums.ModeCAltitudeIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_mode_c_altitude=_WIRE_H.unpack_from(wire, 2)[0],
         )
 
@@ -1075,14 +1077,14 @@ class ModeCAltitudeStruct:
 class ModeSDAPSourceStruct:
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 1
-    f_indicated_air_speed_data_is_present: int
-    f_mach_number_data_is_present: int
-    f_ground_speed_data_is_present: int
-    f_magnetic_heading_data_is_present: int
-    f_track_angle_rate_data_is_present: int
-    f_true_track_angle_data_is_present: int
-    f_true_airspeed_data_is_present: int
-    f_vertical_rate_data_is_present: int
+    f_indicated_air_speed_data_is_present: _enums.RPRboolean | int
+    f_mach_number_data_is_present: _enums.RPRboolean | int
+    f_ground_speed_data_is_present: _enums.RPRboolean | int
+    f_magnetic_heading_data_is_present: _enums.RPRboolean | int
+    f_track_angle_rate_data_is_present: _enums.RPRboolean | int
+    f_true_track_angle_data_is_present: _enums.RPRboolean | int
+    f_true_airspeed_data_is_present: _enums.RPRboolean | int
+    f_vertical_rate_data_is_present: _enums.RPRboolean | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1102,14 +1104,14 @@ class ModeSDAPSourceStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_indicated_air_speed_data_is_present=_WIRE_B.unpack_from(wire, 0)[0],
-            f_mach_number_data_is_present=_WIRE_B.unpack_from(wire, 1)[0],
-            f_ground_speed_data_is_present=_WIRE_B.unpack_from(wire, 2)[0],
-            f_magnetic_heading_data_is_present=_WIRE_B.unpack_from(wire, 3)[0],
-            f_track_angle_rate_data_is_present=_WIRE_B.unpack_from(wire, 4)[0],
-            f_true_track_angle_data_is_present=_WIRE_B.unpack_from(wire, 5)[0],
-            f_true_airspeed_data_is_present=_WIRE_B.unpack_from(wire, 6)[0],
-            f_vertical_rate_data_is_present=_WIRE_B.unpack_from(wire, 7)[0],
+            f_indicated_air_speed_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_mach_number_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_ground_speed_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_magnetic_heading_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_track_angle_rate_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_true_track_angle_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_true_airspeed_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_vertical_rate_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
         )
 
 
@@ -1117,11 +1119,11 @@ class ModeSDAPSourceStruct:
 class ModeSLevelsPresentStruct:
     wire_size: ClassVar[int] = 5
     wire_alignment: ClassVar[int] = 1
-    f_level1_is_present: int
-    f_level2_elementary_surveillance_is_present: int
-    f_level2_enhanced_surveillance_is_present: int
-    f_level3_is_present: int
-    f_level4_is_present: int
+    f_level1_is_present: _enums.RPRboolean | int
+    f_level2_elementary_surveillance_is_present: _enums.RPRboolean | int
+    f_level2_enhanced_surveillance_is_present: _enums.RPRboolean | int
+    f_level3_is_present: _enums.RPRboolean | int
+    f_level4_is_present: _enums.RPRboolean | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1138,11 +1140,11 @@ class ModeSLevelsPresentStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_level1_is_present=_WIRE_B.unpack_from(wire, 0)[0],
-            f_level2_elementary_surveillance_is_present=_WIRE_B.unpack_from(wire, 1)[0],
-            f_level2_enhanced_surveillance_is_present=_WIRE_B.unpack_from(wire, 2)[0],
-            f_level3_is_present=_WIRE_B.unpack_from(wire, 3)[0],
-            f_level4_is_present=_WIRE_B.unpack_from(wire, 4)[0],
+            f_level1_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_level2_elementary_surveillance_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_level2_enhanced_surveillance_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_level3_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_level4_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
         )
 
 
@@ -1151,8 +1153,8 @@ class NETIDStruct:
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
     f_net_number: int
-    f_frequency_table: int
-    f_mode: int
+    f_frequency_table: _enums.NETIDRecordFrequencyTableEnum8 | int
+    f_mode: _enums.NETIDRecordModeEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1168,8 +1170,8 @@ class NETIDStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_net_number=_WIRE_H.unpack_from(wire, 0)[0],
-            f_frequency_table=_WIRE_B.unpack_from(wire, 2)[0],
-            f_mode=_WIRE_B.unpack_from(wire, 3)[0],
+            f_frequency_table=enum_or_int(_enums.NETIDRecordFrequencyTableEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_mode=enum_or_int(_enums.NETIDRecordModeEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
         )
 
 
@@ -1177,7 +1179,7 @@ class NETIDStruct:
 class NamedLocationIdentificationStruct:
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
-    f_station_name: int
+    f_station_name: _enums.IsPartOfStationNameEnum16 | int
     f_station_number: int
 
     def encode(self) -> bytes:
@@ -1192,7 +1194,7 @@ class NamedLocationIdentificationStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_station_name=_WIRE_H.unpack_from(wire, 0)[0],
+            f_station_name=enum_or_int(_enums.IsPartOfStationNameEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
             f_station_number=_WIRE_H.unpack_from(wire, 2)[0],
         )
 
@@ -1303,11 +1305,11 @@ class PropulsionSystemDataStruct:
 class RadioTypeStruct:
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 2
-    f_entity_kind: int
-    f_domain: int
-    f_country_code: int
-    f_category: int
-    f_subcategory: int
+    f_entity_kind: _enums.EntityKindEnum8 | int
+    f_domain: _enums.PlatformDomainEnum8 | int
+    f_country_code: _enums.CountryEnum16 | int
+    f_category: _enums.RadioCategoryEnum8 | int
+    f_subcategory: _enums.RadioSubcategoryEnum8 | int
     f_specific: int
     f_extra: int
 
@@ -1328,11 +1330,11 @@ class RadioTypeStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_entity_kind=_WIRE_B.unpack_from(wire, 0)[0],
-            f_domain=_WIRE_B.unpack_from(wire, 1)[0],
-            f_country_code=_WIRE_H.unpack_from(wire, 2)[0],
-            f_category=_WIRE_B.unpack_from(wire, 4)[0],
-            f_subcategory=_WIRE_B.unpack_from(wire, 5)[0],
+            f_entity_kind=enum_or_int(_enums.EntityKindEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_domain=enum_or_int(_enums.PlatformDomainEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_country_code=enum_or_int(_enums.CountryEnum16, _WIRE_H.unpack_from(wire, 2)[0]),
+            f_category=enum_or_int(_enums.RadioCategoryEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_subcategory=enum_or_int(_enums.RadioSubcategoryEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
             f_specific=_WIRE_B.unpack_from(wire, 6)[0],
             f_extra=_WIRE_B.unpack_from(wire, 7)[0],
         )
@@ -1417,14 +1419,14 @@ class SilentAggregateStruct:
 class SquitterAirbornePositionReportIFFDataStruct:
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: int
-    f_format_type: int
+    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
+    f_format_type: _enums.FormatTypeEnum8 | int
     f_icao_spare: int
-    f_surveillance_status: int
-    f_turn_rate_source: int
-    f_altitude_source: int
-    f_time_type_source: int
-    f_lat_long_source: int
+    f_surveillance_status: _enums.SurveillanceStatusEnum8 | int
+    f_turn_rate_source: _enums.TurnRateSourceEnum8 | int
+    f_altitude_source: _enums.IFFDataRecordAvailableEnum8 | int
+    f_time_type_source: _enums.TimeTypeSourceEnum8 | int
+    f_lat_long_source: _enums.IFFDataRecordAvailableEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1444,14 +1446,14 @@ class SquitterAirbornePositionReportIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=_WIRE_B.unpack_from(wire, 0)[0],
-            f_format_type=_WIRE_B.unpack_from(wire, 1)[0],
+            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_icao_spare=_WIRE_B.unpack_from(wire, 2)[0],
-            f_surveillance_status=_WIRE_B.unpack_from(wire, 3)[0],
-            f_turn_rate_source=_WIRE_B.unpack_from(wire, 4)[0],
-            f_altitude_source=_WIRE_B.unpack_from(wire, 5)[0],
-            f_time_type_source=_WIRE_B.unpack_from(wire, 6)[0],
-            f_lat_long_source=_WIRE_B.unpack_from(wire, 7)[0],
+            f_surveillance_status=enum_or_int(_enums.SurveillanceStatusEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_turn_rate_source=enum_or_int(_enums.TurnRateSourceEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_altitude_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_time_type_source=enum_or_int(_enums.TimeTypeSourceEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_lat_long_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 7)[0]),
         )
 
 
@@ -1459,13 +1461,13 @@ class SquitterAirbornePositionReportIFFDataStruct:
 class SquitterAirborneVelocityReportIFFDataStruct:
     wire_size: ClassVar[int] = 7
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: int
-    f_format_type: int
+    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
+    f_format_type: _enums.FormatTypeEnum8 | int
     f_subtype: int
-    f_is_synced: int
-    f_ground_track_source: int
-    f_trn_rate_source: int
-    f_vrt_rate_source: int
+    f_is_synced: _enums.RPRboolean | int
+    f_ground_track_source: _enums.IFFDataRecordAvailableEnum8 | int
+    f_trn_rate_source: _enums.IFFDataRecordAvailableEnum8 | int
+    f_vrt_rate_source: _enums.IFFDataRecordAvailableEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1484,13 +1486,13 @@ class SquitterAirborneVelocityReportIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=_WIRE_B.unpack_from(wire, 0)[0],
-            f_format_type=_WIRE_B.unpack_from(wire, 1)[0],
+            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_subtype=_WIRE_B.unpack_from(wire, 2)[0],
-            f_is_synced=_WIRE_B.unpack_from(wire, 3)[0],
-            f_ground_track_source=_WIRE_B.unpack_from(wire, 4)[0],
-            f_trn_rate_source=_WIRE_B.unpack_from(wire, 5)[0],
-            f_vrt_rate_source=_WIRE_B.unpack_from(wire, 6)[0],
+            f_is_synced=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_ground_track_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_trn_rate_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_vrt_rate_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
         )
 
 
@@ -1498,10 +1500,10 @@ class SquitterAirborneVelocityReportIFFDataStruct:
 class SquitterIdentificationReportIFFDataStruct:
     wire_size: ClassVar[int] = 5
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: int
-    f_format_type: int
-    f_aircraft_type_wake: int
-    f_aircraft_id_source: int
+    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
+    f_format_type: _enums.FormatTypeEnum8 | int
+    f_aircraft_type_wake: _enums.AircraftTypeWakeEnum8 | int
+    f_aircraft_id_source: _enums.AircraftIDSourceEnum8 | int
     f_icao_spare: int
 
     def encode(self) -> bytes:
@@ -1519,10 +1521,10 @@ class SquitterIdentificationReportIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=_WIRE_B.unpack_from(wire, 0)[0],
-            f_format_type=_WIRE_B.unpack_from(wire, 1)[0],
-            f_aircraft_type_wake=_WIRE_B.unpack_from(wire, 2)[0],
-            f_aircraft_id_source=_WIRE_B.unpack_from(wire, 3)[0],
+            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_aircraft_type_wake=enum_or_int(_enums.AircraftTypeWakeEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_aircraft_id_source=enum_or_int(_enums.AircraftIDSourceEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
             f_icao_spare=_WIRE_B.unpack_from(wire, 4)[0],
         )
 
@@ -1531,11 +1533,11 @@ class SquitterIdentificationReportIFFDataStruct:
 class SquitterSurfacePositionReportIFFDataStruct:
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: int
-    f_format_type: int
+    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
+    f_format_type: _enums.FormatTypeEnum8 | int
     f_movement: int
-    f_heading_source: int
-    f_vrt_rate_source: int
+    f_heading_source: _enums.IFFDataRecordAvailableEnum8 | int
+    f_vrt_rate_source: _enums.IFFDataRecordAvailableEnum8 | int
     f_icao_spare: tuple[int, ...]
 
     def encode(self) -> bytes:
@@ -1554,11 +1556,11 @@ class SquitterSurfacePositionReportIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=_WIRE_B.unpack_from(wire, 0)[0],
-            f_format_type=_WIRE_B.unpack_from(wire, 1)[0],
+            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_movement=_WIRE_B.unpack_from(wire, 2)[0],
-            f_heading_source=_WIRE_B.unpack_from(wire, 3)[0],
-            f_vrt_rate_source=_WIRE_B.unpack_from(wire, 4)[0],
+            f_heading_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_vrt_rate_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
             f_icao_spare=_WIRE_3B.unpack_from(wire, 5),
         )
 
@@ -1571,9 +1573,9 @@ class StorageFuelReloadStruct:
     f_maximum_quantity: int
     f_standard_quantity_reload_time: int
     f_maximum_quantity_reload_time: int
-    f_fuel_measurement_units: int
-    f_fuel_type: int
-    f_fuel_location: int
+    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: _enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1596,9 +1598,9 @@ class StorageFuelReloadStruct:
             f_maximum_quantity=_WIRE_I.unpack_from(wire, 4)[0],
             f_standard_quantity_reload_time=_WIRE_i.unpack_from(wire, 8)[0],
             f_maximum_quantity_reload_time=_WIRE_i.unpack_from(wire, 12)[0],
-            f_fuel_measurement_units=_WIRE_B.unpack_from(wire, 16)[0],
-            f_fuel_type=_WIRE_B.unpack_from(wire, 17)[0],
-            f_fuel_location=_WIRE_B.unpack_from(wire, 18)[0],
+            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
+            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
+            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
         )
 
 
@@ -1607,9 +1609,9 @@ class StorageFuelStruct:
     wire_size: ClassVar[int] = 7
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
-    f_fuel_measurement_units: int
-    f_fuel_type: int
-    f_fuel_location: int
+    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: _enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -1626,9 +1628,9 @@ class StorageFuelStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_fuel_quantity=_WIRE_I.unpack_from(wire, 0)[0],
-            f_fuel_measurement_units=_WIRE_B.unpack_from(wire, 4)[0],
-            f_fuel_type=_WIRE_B.unpack_from(wire, 5)[0],
-            f_fuel_location=_WIRE_B.unpack_from(wire, 6)[0],
+            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
         )
 
 
@@ -1705,9 +1707,9 @@ class VectoringNozzleSystemDataStruct:
 class AntennaLocationIFFDataStruct:
     wire_size: ClassVar[int] = 16
     wire_alignment: ClassVar[int] = 4
-    f_system_name: int
+    f_system_name: _enums.IFFSystemNameEnum16 | int
     f_antenna_reference_number: int
-    f_antenna_status: int
+    f_antenna_status: _enums.AntennaStatusEnum8 | int
     f_relative_antenna_location: RelativePosition
 
     def encode(self) -> bytes:
@@ -1724,9 +1726,9 @@ class AntennaLocationIFFDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_system_name=_WIRE_H.unpack_from(wire, 0)[0],
+            f_system_name=enum_or_int(_enums.IFFSystemNameEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
             f_antenna_reference_number=_WIRE_B.unpack_from(wire, 2)[0],
-            f_antenna_status=_WIRE_B.unpack_from(wire, 3)[0],
+            f_antenna_status=enum_or_int(_enums.AntennaStatusEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
             f_relative_antenna_location=RelativePosition.decode(wire[4:16]),
         )
 
@@ -1735,9 +1737,9 @@ class AntennaLocationIFFDataStruct:
 class AttachedPartVPStruct:
     wire_size: ClassVar[int] = 16
     wire_alignment: ClassVar[int] = 4
-    f_detached_indicator: int
+    f_detached_indicator: _enums.AttachedPartDetachedIndicatorEnum8 | int
     f_part_attached_to: int
-    f_parameter_type: int
+    f_parameter_type: _enums.AttachedPartsEnum32 | int
     f_attached_part_type: EntityType
 
     def encode(self) -> bytes:
@@ -1754,9 +1756,9 @@ class AttachedPartVPStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_detached_indicator=_WIRE_B.unpack_from(wire, 0)[0],
+            f_detached_indicator=enum_or_int(_enums.AttachedPartDetachedIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_part_attached_to=_WIRE_H.unpack_from(wire, 2)[0],
-            f_parameter_type=_WIRE_I.unpack_from(wire, 4)[0],
+            f_parameter_type=enum_or_int(_enums.AttachedPartsEnum32, _WIRE_I.unpack_from(wire, 4)[0]),
             f_attached_part_type=EntityType.decode(wire[8:16]),
         )
 
@@ -1795,7 +1797,7 @@ class BeamAntennaStruct:
     f_beam_orientation: Orientation
     f_beam_azimuth_beamwidth: float
     f_beam_elevation_beamwidth: float
-    f_reference_system: int
+    f_reference_system: _enums.TransmitterAntennaPatternReferenceSystemEnum8 | int
     f_ez: float
     f_ex: float
     f_beam_phase_angle: float
@@ -1820,7 +1822,7 @@ class BeamAntennaStruct:
             f_beam_orientation=Orientation.decode(wire[0:12]),
             f_beam_azimuth_beamwidth=_WIRE_f.unpack_from(wire, 12)[0],
             f_beam_elevation_beamwidth=_WIRE_f.unpack_from(wire, 16)[0],
-            f_reference_system=_WIRE_B.unpack_from(wire, 20)[0],
+            f_reference_system=enum_or_int(_enums.TransmitterAntennaPatternReferenceSystemEnum8, _WIRE_B.unpack_from(wire, 20)[0]),
             f_ez=_WIRE_f.unpack_from(wire, 24)[0],
             f_ex=_WIRE_f.unpack_from(wire, 28)[0],
             f_beam_phase_angle=_WIRE_f.unpack_from(wire, 32)[0],
@@ -1958,7 +1960,7 @@ class HighFidelityHAVEQUICKStruct:
     wire_size: ClassVar[int] = 36
     wire_alignment: ClassVar[int] = 4
     f_netid: NETIDStruct
-    f_tod_transmit_indicator: int
+    f_tod_transmit_indicator: _enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8 | int
     f_tod_delta: int
     f_wod1: int
     f_wod2: int
@@ -1987,7 +1989,7 @@ class HighFidelityHAVEQUICKStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_netid=NETIDStruct.decode(wire[0:4]),
-            f_tod_transmit_indicator=_WIRE_B.unpack_from(wire, 4)[0],
+            f_tod_transmit_indicator=enum_or_int(_enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
             f_tod_delta=_WIRE_i.unpack_from(wire, 8)[0],
             f_wod1=_WIRE_I.unpack_from(wire, 12)[0],
             f_wod2=_WIRE_I.unpack_from(wire, 16)[0],
@@ -2025,20 +2027,20 @@ class LinearSegmentStruct:
     wire_alignment: ClassVar[int] = 8
     f_segment_number: int
     f_percent_complete: int
-    f_is_location_modified: int
-    f_is_orientation_modified: int
+    f_is_location_modified: _enums.RPRboolean | int
+    f_is_orientation_modified: _enums.RPRboolean | int
     f_location: Location
     f_orientation: Orientation
     f_length: float
     f_width: float
     f_height: float
     f_depth: float
-    f_damage: int
-    f_state: int
-    f_is_flaming: int
-    f_predistributed: int
-    f_is_smoking: int
-    f_ied_present: int
+    f_damage: _enums.AppearanceObjectGeneralDamageEnum8 | int
+    f_state: _enums.AppearanceEntityOrObjectStateEnum8 | int
+    f_is_flaming: _enums.RPRboolean | int
+    f_predistributed: _enums.AppearanceObjectGeneralPredistributedEnum8 | int
+    f_is_smoking: _enums.RPRboolean | int
+    f_ied_present: _enums.AppearanceObjectGeneralIEDPresentEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -2068,20 +2070,20 @@ class LinearSegmentStruct:
         return cls(
             f_segment_number=_WIRE_B.unpack_from(wire, 0)[0],
             f_percent_complete=_WIRE_B.unpack_from(wire, 1)[0],
-            f_is_location_modified=_WIRE_B.unpack_from(wire, 2)[0],
-            f_is_orientation_modified=_WIRE_B.unpack_from(wire, 3)[0],
+            f_is_location_modified=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_is_orientation_modified=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
             f_location=Location.decode(wire[8:32]),
             f_orientation=Orientation.decode(wire[32:44]),
             f_length=_WIRE_f.unpack_from(wire, 44)[0],
             f_width=_WIRE_f.unpack_from(wire, 48)[0],
             f_height=_WIRE_f.unpack_from(wire, 52)[0],
             f_depth=_WIRE_f.unpack_from(wire, 56)[0],
-            f_damage=_WIRE_B.unpack_from(wire, 60)[0],
-            f_state=_WIRE_B.unpack_from(wire, 61)[0],
-            f_is_flaming=_WIRE_B.unpack_from(wire, 62)[0],
-            f_predistributed=_WIRE_B.unpack_from(wire, 63)[0],
-            f_is_smoking=_WIRE_B.unpack_from(wire, 64)[0],
-            f_ied_present=_WIRE_B.unpack_from(wire, 65)[0],
+            f_damage=enum_or_int(_enums.AppearanceObjectGeneralDamageEnum8, _WIRE_B.unpack_from(wire, 60)[0]),
+            f_state=enum_or_int(_enums.AppearanceEntityOrObjectStateEnum8, _WIRE_B.unpack_from(wire, 61)[0]),
+            f_is_flaming=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 62)[0]),
+            f_predistributed=enum_or_int(_enums.AppearanceObjectGeneralPredistributedEnum8, _WIRE_B.unpack_from(wire, 63)[0]),
+            f_is_smoking=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 64)[0]),
+            f_ied_present=enum_or_int(_enums.AppearanceObjectGeneralIEDPresentEnum8, _WIRE_B.unpack_from(wire, 65)[0]),
         )
 
 
@@ -2090,7 +2092,7 @@ class MinefieldLaneMarkerStruct:
     wire_size: ClassVar[int] = 67
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
-    f_visible_side: int
+    f_visible_side: _enums.AppearanceLinearObjectLaneMarkerVisibleEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -2105,7 +2107,7 @@ class MinefieldLaneMarkerStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
-            f_visible_side=_WIRE_B.unpack_from(wire, 66)[0],
+            f_visible_side=enum_or_int(_enums.AppearanceLinearObjectLaneMarkerVisibleEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
         )
 
 
@@ -2150,9 +2152,9 @@ class SpeedBumpStruct:
     wire_size: ClassVar[int] = 69
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
-    f_color: int
+    f_color: _enums.ColorEnum8 | int
     f_contrast: int
-    f_material: int
+    f_material: _enums.MaterialEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -2169,9 +2171,9 @@ class SpeedBumpStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
-            f_color=_WIRE_B.unpack_from(wire, 66)[0],
+            f_color=enum_or_int(_enums.ColorEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
             f_contrast=_WIRE_B.unpack_from(wire, 67)[0],
-            f_material=_WIRE_B.unpack_from(wire, 68)[0],
+            f_material=enum_or_int(_enums.MaterialEnum8, _WIRE_B.unpack_from(wire, 68)[0]),
         )
 
 
@@ -2180,9 +2182,9 @@ class WireStruct:
     wire_size: ClassVar[int] = 69
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
-    f_color: int
+    f_color: _enums.ColorEnum8 | int
     f_contrast: int
-    f_is_buried: int
+    f_is_buried: _enums.RPRboolean | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -2199,9 +2201,9 @@ class WireStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
-            f_color=_WIRE_B.unpack_from(wire, 66)[0],
+            f_color=enum_or_int(_enums.ColorEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
             f_contrast=_WIRE_B.unpack_from(wire, 67)[0],
-            f_is_buried=_WIRE_B.unpack_from(wire, 68)[0],
+            f_is_buried=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 68)[0]),
         )
 
 
@@ -2232,8 +2234,8 @@ class BreachableSegmentStruct:
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_breach_length: int
-    f_breach_state: int
-    f_segment_breached: tuple[int, ...]
+    f_breach_state: _enums.AppearanceLinearObjectTankDitchBreachEnum8 | int
+    f_segment_breached: tuple[_enums.RPRboolean | int, ...]
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -2251,8 +2253,8 @@ class BreachableSegmentStruct:
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
             f_breach_length=_WIRE_B.unpack_from(wire, 66)[0],
-            f_breach_state=_WIRE_B.unpack_from(wire, 67)[0],
-            f_segment_breached=_WIRE_8B.unpack_from(wire, 68),
+            f_breach_state=enum_or_int(_enums.AppearanceLinearObjectTankDitchBreachEnum8, _WIRE_B.unpack_from(wire, 67)[0]),
+            f_segment_breached=tuple(enum_or_int(_enums.RPRboolean, item) for item in _WIRE_8B.unpack_from(wire, 68)),
         )
 
 
@@ -2262,8 +2264,8 @@ class ExhaustSmokeStruct:
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_opacity_percent: int
-    f_smoke_is_attached: int
-    f_chemical_type: int
+    f_smoke_is_attached: _enums.RPRboolean | int
+    f_chemical_type: _enums.AppearanceObjectSpecificChemicalTypeEnum8 | int
 
     def encode(self) -> bytes:
         wire = bytearray(self.wire_size)
@@ -2281,8 +2283,8 @@ class ExhaustSmokeStruct:
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
             f_opacity_percent=_WIRE_B.unpack_from(wire, 66)[0],
-            f_smoke_is_attached=_WIRE_B.unpack_from(wire, 67)[0],
-            f_chemical_type=_WIRE_B.unpack_from(wire, 68)[0],
+            f_smoke_is_attached=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 67)[0]),
+            f_chemical_type=enum_or_int(_enums.AppearanceObjectSpecificChemicalTypeEnum8, _WIRE_B.unpack_from(wire, 68)[0]),
         )
 
 

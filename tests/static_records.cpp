@@ -29,8 +29,8 @@ int main() {
 #include "static_record_vectors.inc"
 #undef RECORD_VECTOR
     constexpr ArticulatedPartParameterTypeStruct record{
-        .f_parameter_type_class = 0x89abcdef,
-        .f_parameter_type_metric = 0x42,
+        .f_parameter_type_class = static_cast<rpr3::enums::ArticulatedPartsTypeClassEnum32>(0x89abcdef),
+        .f_parameter_type_metric = static_cast<rpr3::enums::ArticulatedPartsTypeMetricEnum8>(0x42),
     };
     constexpr std::array expected{
         std::byte{0x89}, std::byte{0xab}, std::byte{0xcd}, std::byte{0xef}, std::byte{0x42},

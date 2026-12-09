@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
             valid = bool(row >> kind_code >> domain >> country >> cat >> sub >> specific >> extra)
                 && decoded.has_value()
                 && decoded->kind == kind_code && decoded->domain == domain
-                && decoded->country_code == country && decoded->category == cat
+                && static_cast<std::uint16_t>(decoded->country_code) == country && decoded->category == cat
                 && decoded->subcategory == sub && decoded->specific == specific
                 && decoded->extra == extra && matches(rpr3::encode(*decoded));
         } else if (kind == "location") {

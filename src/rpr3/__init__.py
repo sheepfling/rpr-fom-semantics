@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from struct import Struct
 from typing import ClassVar
 
+from ._enum_values import enum_or_int
+from .enums import CountryEnum16
+
 __all__ = [
     "DecodeError",
     "EntityIdentifier",
@@ -91,7 +94,7 @@ class EntityType:
 
     kind: int
     domain: int
-    country_code: int
+    country_code: CountryEnum16 | int
     category: int
     subcategory: int
     specific: int
@@ -100,7 +103,10 @@ class EntityType:
     def __post_init__(self) -> None:
         for field in ("kind", "domain", "category", "subcategory", "specific", "extra"):
             _uint(getattr(self, field), 8, field)
-        _uint(self.country_code, 16, "country_code")
+        country = self.country_code
+        raw_country = int(country) if isinstance(country, CountryEnum16) else country
+        _uint(raw_country, 16, "country_code")
+        object.__setattr__(self, "country_code", enum_or_int(CountryEnum16, raw_country))
 
     def encode(self) -> bytes:
         return _TYPE.pack(

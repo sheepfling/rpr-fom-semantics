@@ -43,7 +43,26 @@ and `PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran` in Python, or
 `<rpr3/enums.hpp>` in C++. Use `std::to_underlying` from `<utility>` to pass a
 C++ enum to a scalar codec. Members use a `v_` prefix to avoid keywords;
 punctuation is normalized and the original labels remain in the registry.
-These named types are separate from the numeric wire codecs. A codec accepts an
+Named records accept these enum members directly in fields declared with an
+Annex A enum datatype. C++ fields use the scoped enum type, including unnamed
+values representable by its underlying integer. Python decoders return an
+`IntEnum` member for known values and an `int` otherwise. Python record
+constructors also accept plain integers. The C ABI and registry-keyed wire
+codecs keep their numeric representations. For example:
+
+```python
+from rpr3 import EntityType
+from rpr3.enums import CountryEnum16
+
+record = EntityType(1, 2, CountryEnum16.v_Andorra_AND, 3, 4, 5, 6)
+assert EntityType.decode(record.encode()).country_code is CountryEnum16.v_Andorra_AND
+```
+
+```cpp
+const rpr3::EntityType record{.country_code = rpr3::enums::CountryEnum16::v_Andorra_AND};
+```
+
+A numeric codec accepts an
 enum integer that fits its representation; it does not enforce membership
 in the enumerator list. To enforce a closed vocabulary, validate before
 encoding. For variants, inspect the discriminant and arm entries for the
