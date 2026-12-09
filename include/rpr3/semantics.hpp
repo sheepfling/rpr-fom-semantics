@@ -5,6 +5,7 @@
 #include <array>
 #include <bit>
 #include <cmath>
+#include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
@@ -18,7 +19,7 @@ struct FederateIdentifier {
 
     std::uint16_t site_id;
     std::uint16_t application_id;
-    friend bool operator==(const FederateIdentifier&, const FederateIdentifier&) = default;
+    friend auto operator<=>(const FederateIdentifier&, const FederateIdentifier&) = default;
 };
 
 struct EntityIdentifier {
@@ -26,7 +27,7 @@ struct EntityIdentifier {
 
     FederateIdentifier federate;
     std::uint16_t entity_number;
-    friend bool operator==(const EntityIdentifier&, const EntityIdentifier&) = default;
+    friend auto operator<=>(const EntityIdentifier&, const EntityIdentifier&) = default;
 };
 
 struct EntityType {
@@ -39,7 +40,7 @@ struct EntityType {
     std::uint8_t subcategory;
     std::uint8_t specific;
     std::uint8_t extra;
-    friend bool operator==(const EntityType&, const EntityType&) = default;
+    friend auto operator<=>(const EntityType&, const EntityType&) = default;
 };
 
 // In meters. Reference system comes from the enclosing FOM field/use.

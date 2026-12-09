@@ -15,6 +15,7 @@ struct Cone1GeomRec {
     Orientation orientation;
     float height;
     float peak_angle;
+    friend bool operator==(const Cone1GeomRec&, const Cone1GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 44> encode(const Cone1GeomRec& value) noexcept {
@@ -47,6 +48,7 @@ struct Cone2GeomRec {
     float height_rate;
     float peak_angle;
     float peak_angle_rate;
+    friend bool operator==(const Cone2GeomRec&, const Cone2GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 76> encode(const Cone2GeomRec& value) noexcept {
@@ -82,6 +84,7 @@ struct Ellipsoid1GeomRec {
     Location centroid_location;
     Dimension sigma_value;
     Orientation orientation;
+    friend bool operator==(const Ellipsoid1GeomRec&, const Ellipsoid1GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 48> encode(const Ellipsoid1GeomRec& value) noexcept {
@@ -110,6 +113,7 @@ struct Ellipsoid2GeomRec {
     Orientation orientation;
     VelocityVector velocity;
     AngularVelocityVector angular_velocity;
+    friend bool operator==(const Ellipsoid2GeomRec&, const Ellipsoid2GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 84> encode(const Ellipsoid2GeomRec& value) noexcept {
@@ -140,6 +144,7 @@ struct Line1GeomRec {
     static constexpr std::size_t wire_alignment = 8;
     Location start_point_location;
     Location end_point_location;
+    friend bool operator==(const Line1GeomRec&, const Line1GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 48> encode(const Line1GeomRec& value) noexcept {
@@ -164,6 +169,7 @@ struct Line2GeomRec {
     Location end_point_location;
     VelocityVector start_point_velocity;
     VelocityVector end_point_velocity;
+    friend bool operator==(const Line2GeomRec&, const Line2GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 72> encode(const Line2GeomRec& value) noexcept {
@@ -190,6 +196,7 @@ struct Point2GeomRec {
     static constexpr std::size_t wire_alignment = 8;
     Location location;
     VelocityVector velocity;
+    friend bool operator==(const Point2GeomRec&, const Point2GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 36> encode(const Point2GeomRec& value) noexcept {
@@ -213,6 +220,7 @@ struct RectVol1GeomRec {
     Location corner_location;
     Dimension dimensions;
     Orientation orientation;
+    friend bool operator==(const RectVol1GeomRec&, const RectVol1GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 48> encode(const RectVol1GeomRec& value) noexcept {
@@ -238,6 +246,7 @@ struct RectVol3GeomRec {
     Location center_location;
     Dimension dimensions;
     Orientation orientation;
+    friend bool operator==(const RectVol3GeomRec&, const RectVol3GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 48> encode(const RectVol3GeomRec& value) noexcept {
@@ -262,6 +271,7 @@ struct Sphere1GeomRec {
     static constexpr std::size_t wire_alignment = 8;
     Location centroid_location;
     float radius;
+    friend bool operator==(const Sphere1GeomRec&, const Sphere1GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 28> encode(const Sphere1GeomRec& value) noexcept {
@@ -287,6 +297,7 @@ struct Sphere2GeomRec {
     float radius_rate;
     VelocityVector velocity;
     AngularVelocityVector angular_velocity;
+    friend bool operator==(const Sphere2GeomRec&, const Sphere2GeomRec&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, 56> encode(const Sphere2GeomRec& value) noexcept {

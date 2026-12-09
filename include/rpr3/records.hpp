@@ -11,6 +11,7 @@ struct AccelerationVector {
     float x_acceleration;
     float y_acceleration;
     float z_acceleration;
+    friend bool operator==(const AccelerationVector&, const AccelerationVector&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, AccelerationVector::wire_size> encode(const AccelerationVector& value) noexcept {
@@ -38,6 +39,7 @@ struct AngularVelocityVector {
     float x_angular_velocity;
     float y_angular_velocity;
     float z_angular_velocity;
+    friend bool operator==(const AngularVelocityVector&, const AngularVelocityVector&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, AngularVelocityVector::wire_size> encode(const AngularVelocityVector& value) noexcept {
@@ -64,6 +66,7 @@ struct ClockTime {
     static constexpr std::size_t wire_alignment = 4;
     std::int32_t hours;
     std::uint32_t time_past_the_hour;
+    friend auto operator<=>(const ClockTime&, const ClockTime&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, ClockTime::wire_size> encode(const ClockTime& value) noexcept {
@@ -89,6 +92,7 @@ struct Dimension {
     float x_axis_length;
     float y_axis_length;
     float z_axis_length;
+    friend bool operator==(const Dimension&, const Dimension&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, Dimension::wire_size> encode(const Dimension& value) noexcept {
@@ -116,6 +120,7 @@ struct LocalEulerAngles {
     float local_yaw;
     float local_pitch;
     float local_roll;
+    friend bool operator==(const LocalEulerAngles&, const LocalEulerAngles&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, LocalEulerAngles::wire_size> encode(const LocalEulerAngles& value) noexcept {
@@ -143,6 +148,7 @@ struct RelativePosition {
     float body_x_distance;
     float body_y_distance;
     float body_z_distance;
+    friend bool operator==(const RelativePosition&, const RelativePosition&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, RelativePosition::wire_size> encode(const RelativePosition& value) noexcept {
@@ -169,6 +175,7 @@ struct RelativeRangeBearing {
     static constexpr std::size_t wire_alignment = 4;
     float range;
     float bearing;
+    friend bool operator==(const RelativeRangeBearing&, const RelativeRangeBearing&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, RelativeRangeBearing::wire_size> encode(const RelativeRangeBearing& value) noexcept {
@@ -195,6 +202,7 @@ struct ScaledWorldOrientationQuaternion {
     float x;
     float y;
     float z;
+    friend bool operator==(const ScaledWorldOrientationQuaternion&, const ScaledWorldOrientationQuaternion&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, ScaledWorldOrientationQuaternion::wire_size> encode(const ScaledWorldOrientationQuaternion& value) noexcept {
@@ -224,6 +232,7 @@ struct VelocityVector {
     float x_velocity;
     float y_velocity;
     float z_velocity;
+    friend bool operator==(const VelocityVector&, const VelocityVector&) = default;
 };
 
 [[nodiscard]] constexpr std::array<std::byte, VelocityVector::wire_size> encode(const VelocityVector& value) noexcept {

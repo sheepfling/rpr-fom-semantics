@@ -73,6 +73,13 @@ not native `sizeof` values and exclude enclosing HLA alignment padding.
 Catalog-only types have no size API yet; variable-sized records will need
 a value-dependent encoded size rather than a constant.
 
+C++ integer-only records use defaulted `<=>`: declaration-order
+lexicographic comparison and generated equality operators. This is field
+ordering, not a cross-clock time comparison. Records with floats
+(including nested floats) only expose fieldwise equality. NaNs compare
+unequal, and signed zeros compare equal; this is not wire-byte identity.
+Sorting floating records requires a caller-chosen key and NaN policy.
+
 Location and orientation wire codecs do not impose a finite-only policy.
 Call `rpr3::is_finite(record)` in C++ or `record.is_finite()` in Python
 when an application needs meaningful finite geometry. Python orientation

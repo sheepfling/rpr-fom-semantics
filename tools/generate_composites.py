@@ -192,6 +192,7 @@ def generate(archive, flat_records, child, snake):
             f"    static constexpr std::size_t wire_size = {end};",
             f"    static constexpr std::size_t wire_alignment = {alignment};",
             *cpp_fields,
+            f"    friend bool operator==(const {type_name}&, const {type_name}&) = default;",
             "};",
             "",
             f"[[nodiscard]] constexpr std::array<std::byte, {end}> encode(const {type_name}& value) noexcept {{",

@@ -214,6 +214,12 @@ def artifacts(records: list[Record]) -> dict[str, str]:
             f"    {'std::' if f.native.endswith('_t') else ''}{f.native} {f.name};"
             for f in r.fields
         ]
+        comparison = (
+            "bool operator=="
+            if any(f.code in {"f", "d"} for f in r.fields)
+            else "auto operator<=>"
+        )
+        cpp.append(f"    friend {comparison}(const {name}&, const {name}&) = default;")
         cpp += [
             "};",
             "",
