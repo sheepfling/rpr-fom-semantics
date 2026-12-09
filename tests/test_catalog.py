@@ -2,6 +2,7 @@ from collections import Counter
 from unittest import TestCase
 
 from rpr3_semantics.catalog import lookup, symbols
+from rpr3_semantics.keys import Attribute, InteractionClass, ObjectClass
 
 
 class CatalogTests(TestCase):
@@ -48,3 +49,19 @@ class CatalogTests(TestCase):
         self.assertEqual(enum.detail, "0")
         self.assertIsNone(lookup("LocationStruct"))
         self.assertIsNone(lookup("fixed_record:locationstruct"))
+
+    def test_named_keys_cover_the_runtime_registry(self) -> None:
+        for group, prefix in (
+            (ObjectClass, "object_class:"),
+            (InteractionClass, "interaction_class:"),
+            (Attribute, "attribute:"),
+        ):
+            expected = {
+                entry.key for entry in symbols() if entry.key.startswith(prefix)
+            }
+            self.assertEqual(expected, {entry.registry_key for entry in group})
+        self.assertEqual(ObjectClass.BaseEntity.value, "HLAobjectRoot.BaseEntity")
+        self.assertEqual(
+            Attribute.BaseEntity_EntityIdentifier.value,
+            "HLAobjectRoot.BaseEntity.EntityIdentifier",
+        )

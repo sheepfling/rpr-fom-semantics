@@ -198,3 +198,31 @@ representation, and interoperability evidence.
 
 Reproduce the audit with
 `python3 tools/audit_coverage.py /path/to/annex-a.zip --check`.
+
+
+## Named keys in application code
+
+The generated C++ header rpr3/keys.hpp and Python module
+rpr3_semantics.keys expose the exact qualified object and interaction
+class names. Python's values are string enums; C++ values are constexpr
+string views. They hold names, not handles. The same interface exposes
+named keys for the currently detailed attribute profile.
+
+~~~cpp
+#include <rpr3/keys.hpp>
+constexpr auto entity_class = rpr3::keys::object_class::BaseEntity_PhysicalEntity;
+~~~
+
+~~~python
+from rpr3_semantics.catalog import lookup
+from rpr3_semantics.keys import Attribute, ObjectClass
+
+entity_class = ObjectClass.BaseEntity_PhysicalEntity
+assert entity_class.value == "HLAobjectRoot.BaseEntity.PhysicalEntity"
+assert lookup(Attribute.BaseEntity_EntityIdentifier.registry_key) is not None
+~~~
+
+Each generated identifier preserves the path below the HLA root and
+uses underscores between hierarchy levels. The underlying value
+preserves the exact qualified FOM spelling. Generation fails on a
+collision rather than inventing an alias.

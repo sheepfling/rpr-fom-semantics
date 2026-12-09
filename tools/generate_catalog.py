@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -129,6 +130,58 @@ def rows(annex: Path) -> tuple[list[Row], int]:
     return sorted(by_key.values(), key=lambda row: row[0]), count
 
 
+def key_artifacts(entries: list[Row]) -> tuple[str, str]:
+    """Make identifier-safe named constants; fail rather than alias a collision."""
+    selectors = (
+        ("object_class", "ObjectClass"),
+        ("interaction_class", "InteractionClass"),
+        ("attribute", "Attribute"),
+    )
+    hpp = [
+        "#pragma once",
+        "",
+        "#include <string_view>",
+        "",
+        "// Generated from the pinned RPR FOM Annex A. Names only.",
+        "namespace rpr3::keys {",
+    ]
+    py = [
+        '"""Generated qualified FOM names for use in code."""',
+        "",
+        "from enum import StrEnum",
+        "",
+    ]
+    for kind, name in selectors:
+        prefix = kind + ":"
+        names: set[str] = set()
+        hpp.extend(("", f"namespace {kind} {{"))
+        py.extend(("", f"class {name}(StrEnum):"))
+        for key, *_ in entries:
+            if not key.startswith(prefix):
+                continue
+            qualified = key.removeprefix(prefix)
+            root, _, tail = qualified.partition(".")
+            token = re.sub(r"[^A-Za-z0-9]+", "_", tail or root)
+            if not token or not token[0].isalpha() or token in names:
+                raise ValueError(f"unsafe or colliding generated key: {key}")
+            names.add(token)
+            literal = json.dumps(qualified)
+            hpp.append(f"inline constexpr std::string_view {token} = {literal};")
+            py.append(f"    {token} = {literal}")
+        hpp.append(f"}} // namespace {kind}")
+        py.extend(
+            (
+                "",
+                "    @property",
+                "    def registry_key(self) -> str:",
+                f'        return "{prefix}" + self.value',
+                "",
+            )
+        )
+    hpp.extend(("", "} // namespace rpr3::keys", ""))
+    return "\n".join(hpp), "\n".join(py)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -143,7 +196,10 @@ def main() -> None:
         "    {" + ", ".join(json.dumps(col, ensure_ascii=False) for col in row) + "},\n"
         for row in entries
     )
+    keys_hpp, keys_py = key_artifacts(entries)
     artifacts = {
+        root / "include/rpr3/keys.hpp": keys_hpp,
+        root / "src/rpr3_semantics/keys.py": keys_py,
         root / "include/rpr3/catalog_data.inc": inc,
         root / "src/rpr3_semantics/catalog.tsv": tsv,
     }

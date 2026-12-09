@@ -1,9 +1,12 @@
 #include <rpr3/catalog.hpp>
+#include <rpr3/keys.hpp>
 #include <fstream>
 #include <string>
 
 static_assert(rpr3::catalog::lookup("fixed_record:LocationStruct")->codec == "standalone");
 static_assert(!rpr3::catalog::lookup("fixed_record:locationstruct"));
+static_assert(rpr3::keys::object_class::BaseEntity == "HLAobjectRoot.BaseEntity");
+static_assert(rpr3::keys::attribute::BaseEntity_EntityIdentifier == "HLAobjectRoot.BaseEntity.EntityIdentifier");
 
 int main(int argc, char** argv) {
     if (argc != 2) {
