@@ -9,3 +9,5 @@ docs/annex-source.json text eol=lf
 docs/coverage.md text eol=lf
 docs/*.csv text eol=lf
 tests/*.inc text eol=lf
+tests/*.tsv text eol=lf
+src/rpr3_semantics/*.jsonl text eol=lf

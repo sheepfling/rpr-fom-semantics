@@ -57,7 +57,7 @@ class RegenerateTests(TestCase):
             for source_copy in (xml, repack):
                 result = run(source_copy, "--check")
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("Verified 46", result.stdout)
+                self.assertIn("Verified 50", result.stdout)
 
             out = root / "out"
             result = run(xml, "--output-root", str(out))

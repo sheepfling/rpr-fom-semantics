@@ -186,6 +186,36 @@ the first element and pad between elements, without padding the last.
 The C++ API reads and writes caller-owned buffers.
 These codecs do not add C ABI entry points or RTI behavior.
 
+## Registry-keyed recursive wire codecs
+
+For variable-width fields, nested arrays and standard HLA variant records,
+use `rpr3::dynamic` in `<rpr3/dynamic.hpp>` or `rpr3_semantics.dynamic`
+in Python. Values are scalar or sequences: record fields are in XML
+declaration order, arrays are element sequences, and a variant is
+`(discriminant, payload)` or `(discriminant,)` if no alternative applies.
+Use the symbolic registry to resolve member names and their order.
+This is a separate API from the generated named structs and C ABI.
+
+```python
+from rpr3_semantics import dynamic
+key = "variant_record:StationNameLocationVariantStruct"
+wire = dynamic.encode(key, (15, (1.0, -2.0)))
+assert dynamic.decode(key, memoryview(wire)) == (15, (1.0, -2.0))
+```
+
+The recursive profile uses the [IEEE 1516.2-2010 OMT](https://standards.ieee.org/ieee/1516.2/3746/)
+§4.13.9 layouts and the signed integer time representation specified in the
+[RPR 3.0 GRIM](https://cdn.ymaws.com/www.sisostandards.org/resource/resmgr/standards_products/siso-std-001-2025_grim_rpr_f.pdf)
+§6.8. Decoders check count bounds, exact byte length, and a configurable
+value-tree budget. Encoders write zero padding; decoders ignore padding
+bytes. Byte-for-byte tests use canonical zero padding.
+
+The generated `docs/dynamic-unresolved.csv` lists definitions excluded from
+this profile. All remaining gaps depend directly or transitively on the
+custom `RPRextendedVariantRecord` (GRIM §6.9.5.1). The length field is not
+modeled by treating those declarations as `HLAvariantRecord` or the later
+IEEE `HLAextendableVariantRecord`. No RTI behavior is provided.
+
 ## Regenerate everything
 
 The XML generator also emits standalone scalar wire codecs for all Annex A
