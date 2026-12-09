@@ -9,7 +9,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from .annex_source import Annex, load_locked, require_staging_root
+from .annex_source import (
+    Annex,
+    check_staging_destinations,
+    load_locked,
+    require_staging_root,
+)
 from .generate_catalog import KINDS
 from .generate_registry import load as registry_entries
 
@@ -229,6 +234,11 @@ def main() -> None:
         outputs["src/rpr3/__init__.py"] = (
             '"""Private Annex A projection."""\n'
         )
+    if args.include_source_values:
+        try:
+            check_staging_destinations(outputs, output_root, root)
+        except ValueError as exc:
+            parser.error(str(exc))
     for name, value in outputs.items():
         path = output_root / name
         data = value.encode("utf-8")

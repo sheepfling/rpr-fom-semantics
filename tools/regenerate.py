@@ -27,7 +27,13 @@ from . import (
     generate_scalars,
     generate_static_records,
 )
-from .annex_source import Annex, load, pinned_manifest, require_staging_root
+from .annex_source import (
+    Annex,
+    check_staging_destinations,
+    load,
+    pinned_manifest,
+    require_staging_root,
+)
 
 
 def render(source: Annex, *, include_record_semantics: bool = False, include_enum_semantics: bool = False) -> dict[str, str]:
@@ -125,7 +131,8 @@ def main() -> int:
     args = parser.parse_args()
     checkout = args.checkout.resolve()
     output_root = (args.output_root or checkout).resolve()
-    if args.include_record_semantics or args.include_enum_semantics or args.candidate:
+    staging = args.include_record_semantics or args.include_enum_semantics or args.candidate
+    if staging:
         try:
             require_staging_root(output_root, checkout)
         except ValueError as exc:
@@ -157,6 +164,8 @@ def main() -> int:
             include_record_semantics=args.include_record_semantics,
             include_enum_semantics=args.include_enum_semantics,
         )
+        if staging:
+            check_staging_destinations(outputs, output_root, checkout)
         write(outputs, output_root, check=args.check)
     except (ValueError, OSError, KeyError, BadZipFile, ParseError) as exc:
         print(f"regeneration failed: {exc}", file=sys.stderr)

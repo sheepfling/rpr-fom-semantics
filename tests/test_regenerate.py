@@ -41,6 +41,21 @@ class RegenerateTests(TestCase):
                     self.assertIn("outside any source checkout", result.stderr)
                     self.assertFalse(out.exists())
 
+    def test_staging_preflights_nested_checkouts_and_symlinks(self) -> None:
+        from tools.annex_source import check_staging_destinations
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stage = root / "stage"
+            nested = stage / "docs"
+            (nested / ".git").mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, "outside any source checkout"):
+                check_staging_destinations(["docs/annex-source.json"], stage, ROOT)
+            if sys.platform != "win32":
+                (stage / "src").symlink_to(root, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, "escapes output root"):
+                    check_staging_destinations(["src/record_semantics.py"], stage, ROOT)
+
     @skipUnless(
         os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
     )

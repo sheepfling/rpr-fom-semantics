@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
@@ -129,3 +129,15 @@ def require_staging_root(output: Path, checkout: Path) -> None:
             and (parent / "tools" / "regenerate.py").is_file()
         ):
             raise ValueError("--output-root must be outside any source checkout")
+
+
+def check_staging_destinations(
+    keys: Iterable[str], output: Path, checkout: Path
+) -> None:
+    """Preflight every generated file, including existing nested checkouts."""
+    root = output.resolve()
+    for key in keys:
+        target = (root / key).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError(f"generated path escapes output root: {key}")
+        require_staging_root(target.parent, checkout)
