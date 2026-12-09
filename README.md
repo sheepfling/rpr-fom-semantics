@@ -39,6 +39,21 @@ finds the declaring member even when it is inherited. The
 [datatype inventory](docs/datatypes.csv) and [catalog guide](docs/using-the-catalog.md)
 show how to look up keys, fields, and enum values.
 
+For example, if your application already knows it has an aircraft's
+`EntityIdentifier` attribute, use the member's `datatype` as the codec key:
+
+```python
+from rpr3 import dynamic, registry
+
+aircraft = "object_class:HLAobjectRoot.BaseEntity.PhysicalEntity.Platform.Aircraft"
+member = registry.find_class_member(aircraft, "EntityIdentifier")
+assert member is not None
+wire = bytes.fromhex("000100020003")
+value = dynamic.decode(member.datatype, wire)
+assert value == ((1, 2), 3)  # ((site, application), entity)
+assert dynamic.encode(member.datatype, value) == wire
+```
+
 ### 3. Decode bytes, work with the value, then encode it
 
 Use a named record when it suits your code. Use `dynamic` when the type is
