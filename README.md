@@ -144,6 +144,9 @@ copying the finished record to `bytes`. Capacity and buffer shape are checked
 before writing. A bad field value may leave the target region partially written;
 bytes outside the target region are untouched. This option covers the named
 fixed-width records, not the variable-length arrays or the registry-driven codec.
+An inherited `encode_into()` writes the schema's declared fields; overriding
+`encode()` does not override it. Nested adapter values still use their
+width-checked `encode()` output.
 
 ## Typed codec details
 

@@ -94,7 +94,7 @@ class EncodeIntoTests(TestCase):
         custom = CustomLocation(1.0, 2.0, 3.0)
         direct = bytearray(custom.wire_size)
         self.assertEqual(custom.encode_into(direct), custom.wire_size)
-        self.assertEqual(direct, custom.encode())
+        self.assertEqual(direct, Location(1.0, 2.0, 3.0).encode())
 
         value = RectVol1GeomRec(
             custom, Dimension(4.0, 5.0, 6.0),
@@ -110,10 +110,13 @@ class EncodeIntoTests(TestCase):
                 return b""
 
         value = ShortLocation(1.0, 2.0, 3.0)
-        target = bytearray(b"!" * (value.wire_size + 2))
+        record = RectVol1GeomRec(
+            value, Dimension(4.0, 5.0, 6.0), Orientation(0.0, 0.5, 1.0),
+        )
+        target = bytearray(b"!" * (record.wire_size + 2))
         with self.assertRaises(ValueError):
-            value.encode_into(target, 1)
-        self.assertEqual(target, b"!" * (value.wire_size + 2))
+            record.encode_into(target, 1)
+        self.assertEqual(target, b"!" * (record.wire_size + 2))
 
     def test_nested_adapter_remains_supported(self) -> None:
         class LocationAdapter:
@@ -125,5 +128,15 @@ class EncodeIntoTests(TestCase):
             Orientation(0.0, 0.5, 1.0),
         )
         target = bytearray(value.wire_size)
+        self.assertEqual(value.encode_into(target), value.wire_size)
+        self.assertEqual(target, value.encode())
+
+
+    def test_fast_path_checks_capacity_and_preserves_caller_view(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = memoryview(bytearray(b"!" * value.wire_size))
+        with self.assertRaises(ValueError):
+            value.encode_into(target, 1)
+        self.assertEqual(target, b"!" * value.wire_size)
         self.assertEqual(value.encode_into(target), value.wire_size)
         self.assertEqual(target, value.encode())
