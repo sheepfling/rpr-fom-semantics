@@ -97,10 +97,7 @@ int32_t rpr3_encode_location(const rpr3_location* record, uint8_t* out, const si
         return status;
     }
     const auto value = rpr3::encode(rpr3::Location{.x_m = record->x_m, .y_m = record->y_m, .z_m = record->z_m});
-    if (!value) {
-        return RPR3_NONFINITE_LOCATION;
-    }
-    std::memcpy(out, value->data(), value->size());
+    std::memcpy(out, value.data(), value.size());
     return RPR3_OK;
 }
 
@@ -110,7 +107,7 @@ int32_t rpr3_decode_location(const uint8_t* in, const size_t size, rpr3_location
     }
     const auto value = rpr3::decode_location(bytes(in, size));
     if (!value) {
-        return RPR3_NONFINITE_LOCATION;
+        return RPR3_WRONG_SIZE;
     }
     *out = {.x_m = value->x_m, .y_m = value->y_m, .z_m = value->z_m};
     return RPR3_OK;
@@ -123,10 +120,7 @@ int32_t rpr3_encode_orientation(const rpr3_orientation* record, uint8_t* out, co
     const auto value = rpr3::encode(rpr3::Orientation{
         .psi_rad = record->psi_rad, .theta_rad = record->theta_rad, .phi_rad = record->phi_rad,
     });
-    if (!value) {
-        return RPR3_NONFINITE_ORIENTATION;
-    }
-    std::memcpy(out, value->data(), value->size());
+    std::memcpy(out, value.data(), value.size());
     return RPR3_OK;
 }
 
@@ -136,7 +130,7 @@ int32_t rpr3_decode_orientation(const uint8_t* in, const size_t size, rpr3_orien
     }
     const auto value = rpr3::decode_orientation(bytes(in, size));
     if (!value) {
-        return RPR3_NONFINITE_ORIENTATION;
+        return RPR3_WRONG_SIZE;
     }
     *out = {.psi_rad = value->psi_rad, .theta_rad = value->theta_rad, .phi_rad = value->phi_rad};
     return RPR3_OK;

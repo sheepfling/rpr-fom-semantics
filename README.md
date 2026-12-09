@@ -60,8 +60,18 @@ python3 tools/check_annex.py /path/to/annex-a.zip
 C++ consumers use find_package(rpr3_semantics CONFIG REQUIRED) and
 link rpr3::semantics. Python has no runtime dependencies. Both suites
 consume the same independently specified hex vectors, including the
-unsigned high-bit cases and a signed-zero coordinate. Exact-size
-and nonfinite-input checks use stable error codes.
+unsigned high-bit cases and a signed-zero coordinate. C++ encoders
+return fixed-size byte arrays directly and are `noexcept`. Decoding a
+variable-size buffer still reports a wrong length; the C ABI also checks
+for null arguments.
+
+Location and orientation wire codecs do not impose a finite-only policy.
+Call `rpr3::is_finite(record)` in C++ or `record.is_finite()` in Python
+when an application needs meaningful finite geometry. Python orientation
+construction still narrows inputs to binary32, which can raise
+`OverflowError` for out-of-range finite values. The tested NaN examples
+are quiet NaNs; use the original bytes for exact opaque forwarding,
+especially for signaling NaNs that Python float conversion may quiet.
 
 ## Provenance
 

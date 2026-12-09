@@ -58,5 +58,15 @@ class CAbiTests(TestCase):
         abi = CAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
         with self.assertRaisesRegex(DecodeError, "wrong_size"):
             abi.decode_location(bytes(23))
-        with self.assertRaisesRegex(DecodeError, "nonfinite_location"):
-            abi.decode_location(bytes.fromhex("7ff8000000000000" + "00" * 16))
+
+    def test_special_floats_through_abi(self) -> None:
+        abi = CAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        for decode, hex_data in [
+            (abi.decode_location, "7ff80000000012347ff00000000000008000000000000000"),
+            (abi.decode_orientation, "7fc01234ff80000080000000"),
+        ]:
+            with self.subTest(decoder=decode.__name__):
+                wire = bytes.fromhex(hex_data)
+                record = decode(wire)
+                self.assertFalse(record.is_finite())
+                self.assertEqual(abi.encode(record), wire)

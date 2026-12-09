@@ -48,25 +48,31 @@ class GoldenRecords(TestCase):
                         self.fail(f"unknown kind: {kind}")
         self.assertEqual(len(vectors), 8)
 
-    def test_invalid_record_lengths_and_nonfinite(self) -> None:
-        for cls, size in [(EntityIdentifier, 6), (EntityType, 8), (Location, 24)]:
+    def test_invalid_record_lengths(self) -> None:
+        for cls, size in [(EntityIdentifier, 6), (EntityType, 8), (Location, 24), (Orientation, 12)]:
             for length in [0, size - 1, size + 1]:
                 with (
                     self.subTest(cls=cls, length=length),
                     self.assertRaisesRegex(DecodeError, "wrong_size"),
                 ):
                     cls.decode(bytes(length))
-        with self.assertRaisesRegex(DecodeError, "nonfinite_location"):
-            Location.decode(bytes.fromhex("7ff8000000000000" + "00" * 16))
-        with self.assertRaisesRegex(DecodeError, "nonfinite_location"):
-            Location(0, 0, float("inf"))
+
+    def test_special_float_wire_values(self) -> None:
+        for cls, hex_data in [
+            (Location, "7ff80000000012347ff00000000000008000000000000000"),
+            (Orientation, "7fc01234ff80000080000000"),
+        ]:
+            with self.subTest(cls=cls):
+                wire = bytes.fromhex(hex_data)
+                record = cls.decode(wire)
+                self.assertFalse(record.is_finite())
+                self.assertEqual(record.encode(), wire)
+                self.assertTrue(cls(0, 1, 2).is_finite())
 
     def test_orientation_precision(self) -> None:
         self.assertNotEqual(Orientation(0.1, 0, 0).psi_rad, 0.1)
-        with self.assertRaisesRegex(DecodeError, "nonfinite_orientation"):
+        with self.assertRaises(OverflowError):
             Orientation(1e99, 0, 0)
-        with self.assertRaisesRegex(DecodeError, "nonfinite_orientation"):
-            Orientation.decode(bytes.fromhex("7f800000" + "00" * 8))
 
     def test_ranges(self) -> None:
         for bad in [-1, 65536, True]:

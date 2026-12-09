@@ -54,14 +54,14 @@ int main(int argc, char** argv) {
             double x{}, y{}, z{};
             const auto decoded = rpr3::decode_location(in);
             valid = bool(row >> x >> y >> z) && decoded == rpr3::Location{x, y, z}
-                && matches(rpr3::encode(*decoded).value());
+                && matches(rpr3::encode(*decoded));
         }
         else if (kind == "orientation") {
             float psi{}, theta{}, phi{};
             const auto decoded = rpr3::decode_orientation(in);
             valid = bool(row >> psi >> theta >> phi)
                 && decoded == rpr3::Orientation{psi, theta, phi}
-                && matches(rpr3::encode(*decoded).value());
+                && matches(rpr3::encode(*decoded));
         }
         if (!valid) {
             std::cerr << "vector failed: " << line << '\n';
@@ -72,13 +72,27 @@ int main(int argc, char** argv) {
     const std::array<std::byte, 5> short_id{};
     const std::array<std::byte, 9> long_type{};
     const std::array<std::byte, 24> nan_position{std::byte{0x7f}, std::byte{0xf8}};
+    const rpr3::Location special{
+        std::bit_cast<double>(UINT64_C(0x7ff8000000001234)),
+        std::numeric_limits<double>::infinity(),
+        -std::numeric_limits<double>::infinity(),
+    };
+    constexpr auto angle_payload = UINT32_C(0x7fc01234);
+    const auto angle_wire = rpr3::encode(rpr3::Orientation{
+        std::bit_cast<float>(angle_payload), -0.0f, -std::numeric_limits<float>::infinity(),
+    });
+    const auto angles = rpr3::decode_orientation(angle_wire);
+    const auto position_wire = rpr3::encode(special);
+    const auto position = rpr3::decode_location(position_wire);
     if (count != 8
         || rpr3::decode_entity_identifier(short_id) != std::unexpected{rpr3::DecodeError::wrong_size}
         || rpr3::decode_entity_type(long_type) != std::unexpected{rpr3::DecodeError::wrong_size}
-        || rpr3::decode_location(nan_position) != std::unexpected{rpr3::DecodeError::nonfinite_location}
-        || rpr3::encode(rpr3::Location{0, 0, std::numeric_limits<double>::infinity()})
-            != std::unexpected{rpr3::DecodeError::nonfinite_location}) {
+        || !rpr3::decode_location(nan_position)
+        || rpr3::decode_location(short_id) != std::unexpected{rpr3::DecodeError::wrong_size}
+        || rpr3::decode_orientation(long_type) != std::unexpected{rpr3::DecodeError::wrong_size}
+        || !position || rpr3::is_finite(*position) || rpr3::encode(*position) != position_wire
+        || !angles || rpr3::is_finite(*angles) || rpr3::encode(*angles) != angle_wire) {
         return 5;
     }
-    std::cout << "8 shared records; short, oversized and nonfinite cases rejected\n";
+    std::cout << "8 shared records; short/oversized buffers rejected; special floats round-trip\n";
 }

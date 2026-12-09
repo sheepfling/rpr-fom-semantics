@@ -56,6 +56,7 @@ enum {
     RPR3_OK = 0,
     RPR3_NULL_ARGUMENT = 1,
     RPR3_WRONG_SIZE = 2,
+    /* Reserved legacy status codes; wire codecs do not emit them. */
     RPR3_NONFINITE_LOCATION = 3,
     RPR3_NONFINITE_ORIENTATION = 4,
     RPR3_ENTITY_IDENTIFIER_BYTES = 6,

@@ -23,11 +23,11 @@ int main(void) {
         || type.country_code != 300) {
         return 2;
     }
+    rpr3_location special = {INFINITY, -INFINITY, NAN};
     const rpr3_location pos = {1.0, -2.0, -0.0};
     rpr3_location invalid = {INFINITY, 0, 0};
     if (rpr3_encode_location(NULL, buf, sizeof buf) != RPR3_NULL_ARGUMENT
         || rpr3_encode_location(&pos, buf, sizeof buf) != RPR3_OK
-        || rpr3_encode_location(&invalid, buf, sizeof buf) != RPR3_NONFINITE_LOCATION
         || rpr3_decode_location(buf, sizeof buf, &invalid) != RPR3_OK
         || invalid.x_m != 1.0 || invalid.y_m != -2.0 || !signbit(invalid.z_m)) {
         return 3;
@@ -38,10 +38,17 @@ int main(void) {
     const rpr3_orientation bad_angles = {INFINITY, 0, 0};
     if (rpr3_encode_orientation(&angles, buf, sizeof expected_angles) != RPR3_OK
         || memcmp(buf, expected_angles, sizeof expected_angles)
-        || rpr3_encode_orientation(&bad_angles, buf, sizeof expected_angles) != RPR3_NONFINITE_ORIENTATION
         || rpr3_decode_orientation(buf, sizeof expected_angles, &received) != RPR3_OK
         || received.psi_rad != 0.25f || received.theta_rad != -0.5f || !signbit(received.phi_rad)) {
         return 4;
+    }
+    if (rpr3_encode_location(&special, buf, sizeof buf) != RPR3_OK
+        || rpr3_decode_location(buf, sizeof buf, &invalid) != RPR3_OK
+        || invalid.x_m != INFINITY || invalid.y_m != -INFINITY || !isnan(invalid.z_m)
+        || rpr3_encode_orientation(&bad_angles, buf, sizeof expected_angles) != RPR3_OK
+        || rpr3_decode_orientation(buf, sizeof expected_angles, &received) != RPR3_OK
+        || received.psi_rad != INFINITY) {
+        return 5;
     }
     return 0;
 }

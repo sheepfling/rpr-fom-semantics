@@ -107,9 +107,9 @@ class Location:
     y_m: float
     z_m: float
 
-    def __post_init__(self) -> None:
-        if not all(isfinite(value) for value in (self.x_m, self.y_m, self.z_m)):
-            raise DecodeError("nonfinite_location")
+    def is_finite(self) -> bool:
+        """Optional application check, separate from the wire codec."""
+        return all(isfinite(value) for value in (self.x_m, self.y_m, self.z_m))
 
     def encode(self) -> bytes:
         return _LOCATION.pack(self.x_m, self.y_m, self.z_m)
@@ -135,13 +135,14 @@ class Orientation:
     def __post_init__(self) -> None:
         for name in ("psi_rad", "theta_rad", "phi_rad"):
             value = getattr(self, name)
-            try:
-                (rounded,) = _ANGLE.unpack(_ANGLE.pack(value))
-            except OverflowError as exc:
-                raise DecodeError("nonfinite_orientation") from exc
-            if not isfinite(rounded):
-                raise DecodeError("nonfinite_orientation")
+            (rounded,) = _ANGLE.unpack(_ANGLE.pack(value))
             object.__setattr__(self, name, rounded)
+
+    def is_finite(self) -> bool:
+        """Optional application check, separate from the wire codec."""
+        return all(
+            isfinite(value) for value in (self.psi_rad, self.theta_rad, self.phi_rad)
+        )
 
     def encode(self) -> bytes:
         return _ORIENTATION.pack(self.psi_rad, self.theta_rad, self.phi_rad)
