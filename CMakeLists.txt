@@ -26,6 +26,9 @@ install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
   NAMESPACE rpr3:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics)
 
 if(BUILD_TESTING)
+  add_executable(rpr3_named_enums tests/enums.cpp)
+  target_link_libraries(rpr3_named_enums PRIVATE rpr3::semantics)
+  add_test(NAME rpr3_named_enums COMMAND rpr3_named_enums)
   add_executable(rpr3_catalog_cabicheck tests/catalog_cabi.c)
   target_compile_features(rpr3_catalog_cabicheck PRIVATE c_std_11)
   target_link_libraries(rpr3_catalog_cabicheck PRIVATE rpr3::cabi)

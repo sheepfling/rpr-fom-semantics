@@ -30,12 +30,14 @@ from pathlib import Path
 
 import rpr3
 from rpr3 import catalog, dynamic, projection, registry, scalar_arrays, scalars
+from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8
 
 assert sys.prefix != sys.base_prefix
 assert Path(rpr3.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
 assert catalog.lookup("fixed_record:LocationStruct") is not None
 assert len(registry.children("fixed_record:LocationStruct")) == 3
 assert len(scalars.codecs()) == 481
+assert PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran == 7
 assert len(scalar_arrays.codecs()) == 23
 assert len(projection.modules()) == 15
 assert projection.get(49982) is not None

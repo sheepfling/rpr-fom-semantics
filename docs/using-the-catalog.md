@@ -37,8 +37,13 @@ assert datatype is not None and datatype.text == "AngularVelocityRadianPerSecond
 ```
 
 In C++, `rpr3::registry::children(enum_key)` exposes the same enumerator
-names and literal strings. The matching type in `<rpr3/scalars.hpp>` is a
-numeric wire type, not a generated C++ `enum class`. A codec accepts an
+names and literal strings. For named values, use `from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8`
+and `PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran` in Python, or
+`rpr3::enums::PlatformSurfaceOtherVesselsSubcategoriesEnum8::v_Catamaran` from
+`<rpr3/enums.hpp>` in C++. Use `std::to_underlying` from `<utility>` to pass a
+C++ enum to a scalar codec. Members use a `v_` prefix to avoid keywords;
+punctuation is normalized and the original labels remain in the registry.
+These named types are separate from the numeric wire codecs. A codec accepts an
 enum integer that fits its representation; it does not enforce membership
 in the enumerator list. To enforce a closed vocabulary, validate before
 encoding. For variants, inspect the discriminant and arm entries for the
@@ -58,13 +63,18 @@ With your pinned Annex A ZIP, generate a local copy outside the checkout:
 
 ```sh
 python tools/regenerate.py /path/to/annex-a.zip \
-  --include-record-semantics --output-root /path/to/local/rpr-notes
+  --include-record-semantics --include-enum-semantics \
+  --output-root /path/to/local/rpr-notes
 ```
 
 The staged typed record files add C/C++ documentation comments and Python
 class docstrings. The companion `rpr3.record_semantics` module and
 `<rpr3/record_semantics.hpp>` cover all 160 records by registry key, including
-variant records without dedicated classes. The angular-rate field override
+variant records without dedicated classes. The enum option adds type descriptions
+beside the C++ enum declarations and as Python class docstrings. Annex A
+supplies an enum description and named numeric values, but no separate prose
+for individual enum literals. Neither option imports HLA transport metadata.
+The angular-rate field override
 applies only to the known source wording and matching datatype. The default
 checked-in output and wire codecs are unchanged. The output contains Annex A
 prose; keep it local unless you have permission to redistribute it.

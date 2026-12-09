@@ -40,10 +40,14 @@ class RegenerateTests(TestCase):
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
             result = run(
-                source, "--include-record-semantics", "--output-root", str(out)
+                source,
+                "--include-record-semantics",
+                "--include-enum-semantics",
+                "--output-root",
+                str(out),
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("Regenerated 54", result.stdout)
+            self.assertIn("Regenerated 56", result.stdout)
             py = out / "src/rpr3"
             tree = ast.parse((py / "record_semantics.py").read_text(encoding="utf-8"))
             catalog = tree.body[1]
@@ -62,6 +66,12 @@ class RegenerateTests(TestCase):
                 self.assertIn(f"body {axis} axis", notes[key])
             for name in ("records.py", "composite_records.py", "static_records.py"):
                 compile((py / name).read_bytes(), name, "exec")
+            enum_tree = ast.parse((py / "enums.py").read_text(encoding="utf-8"))
+            enum_defs = [
+                node for node in enum_tree.body if isinstance(node, ast.ClassDef)
+            ]
+            self.assertEqual(len(enum_defs), 402)
+            self.assertTrue(all(ast.get_docstring(node) for node in enum_defs))
             parsed = ast.parse((py / "records.py").read_text(encoding="utf-8"))
             record = next(
                 node
@@ -112,7 +122,7 @@ class RegenerateTests(TestCase):
             for source_copy in (xml, repack):
                 result = run(source_copy, "--check")
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("Verified 52", result.stdout)
+                self.assertIn("Verified 54", result.stdout)
 
             out = root / "out"
             result = run(xml, "--output-root", str(out))
