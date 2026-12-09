@@ -56,7 +56,10 @@ def audit(source: Path) -> dict[str, str]:
                 ("attribute_declarations", "./{*}objects//{*}attribute"),
                 ("interaction_paths", "./{*}interactions//{*}interactionClass"),
                 ("parameter_declarations", "./{*}interactions//{*}parameter"),
-                ("enum_members", "./{*}dataTypes//{*}enumerator"),
+                (
+                    "enum_members",
+                    "./{*}dataTypes/{*}enumeratedDataTypes/{*}enumeratedData/{*}enumerator",
+                ),
             ):
                 counts[key] = len(module.findall(query))
             modules.append((stem, counts))

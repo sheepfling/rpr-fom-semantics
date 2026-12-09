@@ -130,6 +130,36 @@ identity and typed optional attributes, with explicit reference frames and
 per-attribute validity. It should preserve omission rather than filling
 a zero, and keep any future gateway or RTI adapter separate.
 
+## Full declaration registry
+
+The pinned Annex A metadata is available in C++ as
+`<rpr3/registry.hpp>` and in Python as `rpr3_semantics.registry`.
+It adds exact keys for every declared field, variant discriminant and
+arm, enumerator, attribute, and parameter. Datatype, inheritance, and
+variant-selector references point back into the same index. References
+outside Annex A are marked `external_type`, not presented as imported
+HLA definitions. See `docs/registry-counts.csv` for exact counts.
+
+```python
+from rpr3_semantics.registry import children, find_class_member, lookup
+
+location = lookup("fixed_record:LocationStruct")
+fields = children(location.key) if location else ()
+aircraft = "object_class:HLAobjectRoot.BaseEntity.PhysicalEntity.Platform.Aircraft"
+identity = find_class_member(aircraft, "EntityIdentifier")
+```
+
+The C++ functions `lookup`, `children`, and `find_class_member` have
+the same exact-key behavior. Direct children preserve source order
+for fields and other members; nested classes sort by key. An inherited
+lookup returns the original declaring entry. The registry does not
+resolve RTI handles or generate behavior, and only the entries marked
+`standalone` have a verified wire codec.
+
+```sh
+python3 tools/generate_registry.py /path/to/annex-a.zip --check
+```
+
 ## Declaration catalog and symbolic names
 
 The generated registry has **1,238 exact keys** from the pinned Annex A.

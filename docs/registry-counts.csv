@@ -1,0 +1,17 @@
+kind,entries
+array,69
+attribute,586
+basic,4
+discriminant,19
+enum,402
+enumerator,11335
+external_type,10
+field,580
+fixed_record,141
+interaction_class,100
+module,15
+object_class,95
+parameter,334
+simple,75
+variant_arm,82
+variant_record,19

@@ -11,21 +11,21 @@ not unique federation-wide paths or inherited members.
 | Module | Datatypes | Fixed | Variant | Record members | Enum members | Object paths | Attributes | Interaction paths | Parameters |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | RPR-Aggregate_v3.0 | 6 | 3 | 0 | 7 | 0 | 3 | 10 | 0 | 0 |
-| RPR-Base_v3.0 | 90 | 33 | 5 | 161 | 27 | 3 | 8 | 0 | 0 |
-| RPR-Communication_v3.0 | 17 | 6 | 3 | 49 | 14 | 4 | 25 | 6 | 20 |
-| RPR-DER_v3.0 | 64 | 28 | 5 | 156 | 15 | 38 | 162 | 5 | 17 |
+| RPR-Base_v3.0 | 90 | 33 | 5 | 161 | 0 | 3 | 8 | 0 | 0 |
+| RPR-Communication_v3.0 | 17 | 6 | 3 | 49 | 0 | 4 | 25 | 6 | 20 |
+| RPR-DER_v3.0 | 64 | 28 | 5 | 156 | 7 | 38 | 162 | 5 | 17 |
 | RPR-Enumerations_v3.0 | 398 | 0 | 0 | 0 | 11326 | 0 | 0 | 0 | 0 |
 | RPR-Foundation_v3.0 | 8 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | RPR-IO_v3.0 | 6 | 3 | 0 | 10 | 0 | 0 | 0 | 4 | 12 |
 | RPR-Logistics_v3.0 | 2 | 1 | 0 | 2 | 0 | 0 | 0 | 7 | 18 |
 | RPR-Minefield_v3.0 | 16 | 4 | 0 | 9 | 0 | 9 | 33 | 9 | 46 |
-| RPR-Physical_v3.0 | 14 | 6 | 1 | 21 | 1 | 20 | 248 | 3 | 15 |
-| RPR-SE_v3.0 | 50 | 34 | 3 | 153 | 24 | 27 | 66 | 23 | 49 |
-| RPR-SIMAN_v3.0 | 24 | 17 | 2 | 74 | 8 | 0 | 0 | 45 | 115 |
+| RPR-Physical_v3.0 | 14 | 6 | 1 | 21 | 0 | 20 | 248 | 3 | 15 |
+| RPR-SE_v3.0 | 50 | 34 | 3 | 153 | 0 | 27 | 66 | 23 | 49 |
+| RPR-SIMAN_v3.0 | 24 | 17 | 2 | 74 | 0 | 0 | 0 | 45 | 115 |
 | RPR-Switches_v3.0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | RPR-UA_v3.0 | 3 | 1 | 0 | 3 | 0 | 7 | 20 | 2 | 4 |
 | RPR-Warfare_v3.0 | 12 | 5 | 0 | 17 | 0 | 2 | 14 | 8 | 38 |
-| **Total** | 710 | 141 | 19 | 662 | 11417 | 113 | 586 | 112 | 334 |
+| **Total** | 710 | 141 | 19 | 662 | 11335 | 113 | 586 | 112 | 334 |
 
 ## Datatype dispositions
 
