@@ -23,7 +23,7 @@ class CoverageTests(TestCase):
         self.assertEqual(len({row["module"] for row in rows}), 14)
         self.assertEqual(sum(int(row["record_member_count"]) for row in rows), 662)
         self.assertEqual(
-            Counter(row["disposition"] for row in rows)["cpp_python_cabi"], 13
+            Counter(row["disposition"] for row in rows)["cpp_python_cabi"], 26
         )
         for key, row in zip(keys, rows, strict=True):
             value = lookup(key)

@@ -45,6 +45,7 @@ struct EntityType {
 // In meters. Reference system comes from the enclosing FOM field/use.
 struct Location {
     static constexpr std::size_t wire_size = RPR3_LOCATION_BYTES;
+    static constexpr std::size_t wire_alignment = 8;
 
     double x_m;
     double y_m;
@@ -55,6 +56,7 @@ struct Location {
 // RPR Z/Y/X Euler angles in radians. No coordinate conversion or normalization.
 struct Orientation {
     static constexpr std::size_t wire_size = RPR3_ORIENTATION_BYTES;
+    static constexpr std::size_t wire_alignment = 4;
 
     float psi_rad;
     float theta_rad;

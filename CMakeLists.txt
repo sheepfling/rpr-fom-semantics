@@ -11,7 +11,7 @@ target_include_directories(rpr3_semantics INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-add_library(rpr3_cabi SHARED cpp/cabi.cpp cpp/cabi_records.cpp)
+add_library(rpr3_cabi SHARED cpp/cabi.cpp cpp/cabi_records.cpp cpp/cabi_composite_records.cpp cpp/cabi_array_records.cpp)
 add_library(rpr3::cabi ALIAS rpr3_cabi)
 set_target_properties(rpr3_cabi PROPERTIES EXPORT_NAME cabi CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 target_compile_definitions(rpr3_cabi PRIVATE RPR3_CABI_BUILD)
@@ -26,6 +26,9 @@ install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
   NAMESPACE rpr3:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics)
 
 if(BUILD_TESTING)
+  add_executable(rpr3_composite_array tests/composite_array.cpp)
+  target_link_libraries(rpr3_composite_array PRIVATE rpr3::semantics)
+  add_test(NAME rpr3_composite_array COMMAND rpr3_composite_array)
   add_executable(rpr3_generated_records tests/generated_records.c)
   target_compile_features(rpr3_generated_records PRIVATE c_std_11)
   target_link_libraries(rpr3_generated_records PRIVATE rpr3::cabi)

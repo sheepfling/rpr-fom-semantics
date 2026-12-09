@@ -12,6 +12,10 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from check_annex import SHA256
+from generate_arrays import PROFILE as ARRAY_PROFILE
+from generate_arrays import generate as generate_arrays
+from generate_composites import PROFILE as COMPOSITE_PROFILE
+from generate_composites import generate as generate_composites
 
 # Explicit profile: never generate behavior or automatically promote new entries.
 PROFILE = frozenset(
@@ -325,14 +329,21 @@ def main() -> None:
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     profile = read_profile(args.archive)
-    for name, output in artifacts(profile).items():
+    outputs = (
+        artifacts(profile)
+        | generate_composites(args.archive, profile, child, snake)
+        | generate_arrays(args.archive, child)
+    )
+    for name, output in outputs.items():
         dest = root / name
         if args.check:
             if dest.read_bytes() != output.encode("utf-8"):
                 raise ValueError(f"generated record code differs: {name}")
         else:
             dest.write_bytes(output.encode("utf-8"))
-    print(f"{len(profile)} generated fixed-record codecs: C++, Python, and C ABI")
+    print(
+        f"{len(profile) + len(COMPOSITE_PROFILE)} generated record and {len(ARRAY_PROFILE)} array codecs: C++, Python, and C ABI"
+    )
 
 
 if __name__ == "__main__":

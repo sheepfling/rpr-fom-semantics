@@ -86,11 +86,21 @@ especially for signaling NaNs that Python float conversion may quiet.
 `tools/generate_records.py` reads the pinned Annex A archive and emits
 C++ record structs and codecs (`<rpr3/records.hpp>`), C ABI declarations
 (`<rpr3/cabi_records.h>`) and implementation, and typed Python records
-and `RecordsCAbi` (`rpr3_semantics.records`). It currently supports the
-explicit general-purpose profile of nine fixed records built from
-supported scalars. The coverage CSV distinguishes standalone codecs
-from declarations. Nested/variable records are not emitted by this
-generator; it fails rather than inventing unsupported layouts.
+and `RecordsCAbi` (`rpr3_semantics.records`). It also emits eleven
+nested geometric records and two count-prefixed arrays. The nested
+types are in `<rpr3/composite_records.hpp>`,
+`<rpr3/cabi_composite_records.h>`, and `rpr3_semantics.composite_records`.
+The array APIs are in `<rpr3/array_records.hpp>`,
+`<rpr3/cabi_array_records.h>`, and `rpr3_semantics.array_records`.
+
+The native array APIs use caller-owned buffers: encoding accepts extra
+capacity and leaves the unused tail intact; decoding requires one
+complete array with no trailing data and checks output capacity before
+writing. Counts are checked against bytes present before iterating.
+The array builder is limited to fixed-width leaves aligned to at most
+four octets. Other variable layouts and variants are not implemented.
+The coverage CSV distinguishes actual codecs from declarations. The
+generator fails rather than guessing an unsupported selected layout.
 
 ```sh
 python3 tools/generate_records.py /path/to/annex-a.zip --check
