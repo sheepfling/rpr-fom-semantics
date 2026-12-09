@@ -1,0 +1,175 @@
+"""Check version parity in an isolated Git fixture; never tag the real repo."""
+
+from __future__ import annotations
+
+import re
+import sys
+from email.parser import BytesParser
+from pathlib import Path
+from subprocess import PIPE, run
+from tarfile import open as open_tar
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def output(cwd: Path, *command: str) -> str:
+    return run(command, cwd=cwd, stdout=PIPE, text=True, check=True).stdout.strip()
+
+
+def check(source: Path, build_dir: Path, version: str) -> None:
+    python_version = output(source, sys.executable, "-m", "setuptools_scm")
+    output(
+        source, "cmake", "-S", str(source), "-B", str(build_dir), "-DBUILD_TESTING=OFF"
+    )
+    header = (build_dir / "generated/rpr3/version.hpp").read_text(encoding="utf-8")
+    match = re.search(r'package_version = "([^"]+)"', header)
+    if match is None or match[1] != version or python_version != version:
+        raise AssertionError((version, python_version, header))
+    print(f"{build_dir.name}: {version}", flush=True)
+
+
+def check_consumer(root: Path, build: Path, version: str, *, prerelease: bool) -> None:
+    prefix = root / f"installed-{version}"
+    output(
+        root, "cmake", "--build", str(build), "--config", "Release", "--parallel", "2"
+    )
+    output(
+        root,
+        "cmake",
+        "--install",
+        str(build),
+        "--config",
+        "Release",
+        "--prefix",
+        str(prefix),
+    )
+    source = root / "consumer"
+    source.mkdir(exist_ok=True)
+    (source / "CMakeLists.txt").write_text(
+        """cmake_minimum_required(VERSION 3.25)
+project(consumer LANGUAGES CXX)
+find_package(rpr3_semantics ${REQUEST} CONFIG REQUIRED)
+if(NOT rpr3_semantics_VERSION_FULL STREQUAL EXPECTED)
+  message(FATAL_ERROR "Expected ${EXPECTED}, found ${rpr3_semantics_VERSION_FULL}")
+endif()
+if(NOT TARGET rpr3::semantics OR NOT TARGET rpr3::cabi)
+  message(FATAL_ERROR "Missing package targets")
+endif()
+""",
+        encoding="utf-8",
+    )
+    args = [
+        "cmake",
+        "-S",
+        str(source),
+        f"-DCMAKE_PREFIX_PATH={prefix}",
+        f"-DEXPECTED={version}",
+    ]
+    if prerelease:
+        output(root, *args, "-B", str(root / "consumer-alpha"))
+        denied = run(
+            [*args, "-B", str(root / "reject-alpha"), "-DREQUEST=0.1.0;EXACT"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if denied.returncode == 0 or version not in denied.stderr:
+            raise AssertionError(
+                f"Expected versioned discovery to reject the alpha: {denied.stderr}"
+            )
+    else:
+        output(root, *args, "-B", str(root / "consumer-final"), "-DREQUEST=0.1.0;EXACT")
+    print(f"Installed package discovery: {version}", flush=True)
+
+
+def main() -> None:
+    with TemporaryDirectory(prefix="rpr-version-check-") as scratch:
+        root = Path(scratch)
+        fixture = root / "fixture"
+        output(
+            root,
+            "git",
+            "clone",
+            "--quiet",
+            "--no-local",
+            "--no-tags",
+            str(ROOT),
+            str(fixture),
+        )
+        output(
+            fixture,
+            "git",
+            "checkout",
+            "--quiet",
+            "--detach",
+            output(ROOT, "git", "rev-parse", "HEAD"),
+        )
+        count = output(fixture, "git", "rev-list", "--count", "HEAD")
+        check(fixture, root / "untagged", f"0.0.0.dev{count}")
+        untagged = root / "untagged-source"
+        untagged.mkdir()
+        archive = root / "untagged.tar"
+        output(fixture, "git", "archive", "--output", str(archive), "HEAD")
+        with open_tar(archive) as tf:
+            tf.extractall(untagged, filter="data")
+        check(untagged, root / "untagged-archive", "0.0.0.dev0")
+        output(fixture, "git", "tag", "v0.1.0a1")
+        check(fixture, root / "tagged", "0.1.0a1")
+        check_consumer(root, root / "tagged", "0.1.0a1", prerelease=True)
+
+        archive = root / "tagged.tar"
+        output(fixture, "git", "archive", "--output", str(archive), "v0.1.0a1")
+        extracted = root / "tagged-source"
+        extracted.mkdir()
+        with open_tar(archive) as tf:
+            tf.extractall(extracted, filter="data")
+        check(extracted, root / "git-archive", "0.1.0a1")
+
+        dist = root / "dist"
+        output(fixture, sys.executable, "-m", "build", "--outdir", str(dist))
+        sdist = next(dist.glob("*.tar.gz"))
+        sdist_dir = root / "source-dist"
+        sdist_dir.mkdir()
+        with open_tar(sdist) as tf:
+            if any(
+                name.endswith(
+                    (".zip", ".xml", "/record_semantics.py", "/record_semantics.hpp")
+                )
+                for name in tf.getnames()
+            ):
+                raise AssertionError(
+                    "private Annex input or local prose in source distribution"
+                )
+            tf.extractall(sdist_dir, filter="data")
+        check(next(sdist_dir.iterdir()), root / "sdist", "0.1.0a1")
+        wheel = next(dist.glob("*.whl"))
+        with ZipFile(wheel) as zf:
+            meta = next(
+                name for name in zf.namelist() if name.endswith(".dist-info/METADATA")
+            )
+            assert BytesParser().parsebytes(zf.read(meta))["Version"] == "0.1.0a1"
+        print(output(fixture, sys.executable, "tools/check_wheel.py", str(wheel)))
+
+        output(
+            fixture,
+            "git",
+            "-c",
+            "user.name=Version Test",
+            "-c",
+            "user.email=version-test@example.invalid",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "Development fixture",
+        )
+        check(fixture, root / "past-tag", "0.1.0a1.post1.dev1")
+        output(fixture, "git", "tag", "v0.1.0")
+        check(fixture, root / "final-tag", "0.1.0")
+        check_consumer(root, root / "final-tag", "0.1.0", prerelease=False)
+
+
+if __name__ == "__main__":
+    main()

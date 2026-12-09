@@ -326,6 +326,9 @@ cases separately from mismatches. The tool does not verify source
 provenance or certify interoperation. Independent vendor-byte comparison
 is not yet verified.
 
+For source archives, CMake package version discovery, and release rehearsals, see
+[Build Python and C++ from the same version](docs/releasing.md).
+
 ## Verify the Python wheel
 
 Build a wheel, then run the wheel check on the resulting file:
