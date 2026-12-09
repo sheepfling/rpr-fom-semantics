@@ -66,11 +66,16 @@ def check_wheel(wheel: Path) -> None:
     wheel = wheel.resolve(strict=True)
     with ZipFile(wheel) as archive:
         members = set(archive.namelist())
-        missing = {f"rpr3/{name}" for name in RESOURCES}.difference(members)
+        expected = {f"rpr3/{name}" for name in RESOURCES}
+        missing = expected - members
+        unexpected = {
+            name for name in members - expected
+            if name.startswith("rpr3/") and name.endswith((".tsv", ".tsv.gz", ".jsonl"))
+        }
+        if unexpected:
+            raise SystemExit(f"Wheel contains unexpected tables: {', '.join(sorted(unexpected))}")
         for name in sorted(RESOURCES):
             if name.endswith(".gz") and f"rpr3/{name}" in members:
-                if f"rpr3/{name.removesuffix('.gz')}" in members:
-                    raise SystemExit(f"Wheel includes an uncompressed duplicate: {name}")
                 if not decompress(archive.read(f"rpr3/{name}")):
                     raise SystemExit(f"Wheel contains an empty table: {name}")
     if missing:

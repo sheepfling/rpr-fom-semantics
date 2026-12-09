@@ -19,6 +19,12 @@ class BuildPy(build_py):
         super().run()
         if self.editable_mode:
             return
+        data_dir = Path(self.build_lib) / "rpr3" / "_data"
+        # An incremental build can retain pre-move tables at the package root.
+        # Remove only the old locations of tables present in this build.
+        for pattern in ("*.tsv", "*.jsonl"):
+            for path in data_dir.glob(pattern):
+                (data_dir.parent / path.name).unlink(missing_ok=True)
         for path in self._table_outputs():
             path.with_suffix(path.suffix + ".gz").write_bytes(
                 compress(path.read_bytes(), mtime=0),
