@@ -1,17 +1,24 @@
 """Optional integration tests against an installed REF-010 package."""
 
-from unittest import TestCase
+from unittest import SkipTest, TestCase
 from unittest.mock import patch
 
 from rpr3 import registry
-from siso_ref010 import EntityType as Ref010EntityType
-from siso_ref010 import SisoRef010API
 
-from examples.ref010_entity_type import (
-    CESSNA_172_WIRE,
-    RPR3_REFERENCE_EDITION,
-    inspect_entity_type,
-)
+try:
+    from siso_ref010 import EntityType as Ref010EntityType
+    from siso_ref010 import SisoRef010API
+
+    from examples.ref010_entity_type import (
+        CESSNA_172_WIRE,
+        RPR3_REFERENCE_EDITION,
+        inspect_entity_type,
+    )
+except ModuleNotFoundError as exc:
+    if exc.name != "siso_ref010":
+        raise
+    raise SkipTest("Install siso-ref010 to run the optional interop tests") from exc
+
 
 # Annex A associates EntityKindEnum8 with REF-010 table UID 7.
 ENTITY_KIND_UID = 7
