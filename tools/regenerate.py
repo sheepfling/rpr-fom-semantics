@@ -18,6 +18,7 @@ import generate_catalog
 import generate_projection
 import generate_records
 import generate_registry
+import generate_scalar_arrays
 import generate_scalars
 from annex_source import ROOT, Annex, load, pinned_manifest
 
@@ -26,12 +27,16 @@ def render(source: Annex) -> dict[str, str]:
     check_annex.check(source)
     entries, _ = generate_catalog.rows(source)
     registry = generate_registry.load(source)
+    scalars = generate_scalars.artifacts(source, registry)
     return (
         generate_catalog.artifacts(entries)
         | generate_records.outputs_for(source)
         | {f"docs/{name}": text for name, text in audit_coverage.audit(source).items()}
         | generate_registry.artifacts(registry)
-        | generate_scalars.artifacts(source, registry)
+        | scalars
+        | generate_scalar_arrays.artifacts(
+            registry, scalars["src/rpr3_semantics/scalars.tsv"]
+        )
         | generate_projection.artifacts(generate_projection.project(source))
         | {
             "docs/annex-source.json": json.dumps(source.manifest(), indent=2) + "\n",

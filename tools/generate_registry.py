@@ -148,7 +148,13 @@ def load(annex: Annex | Path) -> list[Entry]:
                     datatype=as_type(reference),
                     encoding=cell(entry, "encoding"),
                     cardinality=cell(entry, "cardinality"),
-                    codec=codec_status(key.partition(":")[0], name),
+                    codec=codec_status(
+                        key.partition(":")[0],
+                        name,
+                        element_kind=as_type(reference).partition(":")[0],
+                        encoding=cell(entry, "encoding"),
+                        cardinality=cell(entry, "cardinality"),
+                    ),
                 )
             )
             if key.startswith("variant_record:"):

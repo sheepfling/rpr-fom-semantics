@@ -33,7 +33,9 @@ class CoverageTests(TestCase):
             assert value is not None
             self.assertEqual(
                 value.codec,
-                {"cpp_python_cabi": "standalone", "cpp_python_scalar": "scalar"}.get(
-                    row["disposition"]
-                ),
+                {
+                    "cpp_python_cabi": "standalone",
+                    "cpp_python_scalar": "scalar",
+                    "cpp_python_scalar_array": "scalar_array",
+                }.get(row["disposition"]),
             )

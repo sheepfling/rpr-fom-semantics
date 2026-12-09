@@ -31,7 +31,8 @@ not unique federation-wide paths or inherited members.
 
 - `cpp_python_cabi`: 26
 - `cpp_python_scalar`: 481
-- `declaration_only`: 202
+- `cpp_python_scalar_array`: 20
+- `declaration_only`: 182
 - `member_names`: 1
 
 Member counts are arity only for fixed and variant records. They

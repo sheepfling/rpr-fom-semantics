@@ -169,7 +169,16 @@ literal. In C++, include `<rpr3/scalars.hpp>` and use, for example,
 `scalars.codecs()["simple:Float32"].encode(1.0)` uses the same wire layout.
 These APIs preserve values that fit the wire representation without validating
 enum membership or adding a finite-only policy. This is separate from the C ABI
-record/array profile; it does not add composite codecs or RTI behavior.
+record/array profile; no RTI behavior is provided.
+
+For arrays whose elements are Annex A scalar types, C++ provides
+`<rpr3/scalar_arrays.hpp>` and Python provides `scalar_arrays.codecs()`.
+The generated declarations enforce fixed counts or declared count ranges.
+Counted arrays use a four-byte big-endian count; fixed arrays omit it.
+C++ uses caller-owned, nonoverlapping buffers and provides `encoded_size`
+and `decoded_count` before a write. Standalone decoding rejects truncated
+or trailing bytes. Arrays of nested types and arrays using external HLA
+element definitions are outside this profile.
 
 Use Python 3.12+ and a copy of the Annex A ZIP or a directory of its
 extracted XML modules. No network or external package is required:

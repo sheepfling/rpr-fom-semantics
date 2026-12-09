@@ -14,6 +14,7 @@ from check_annex import RECORDS
 from generate_arrays import PROFILE as ARRAY_PROFILE
 from generate_composites import PROFILE as COMPOSITE_PROFILE
 from generate_records import PROFILE
+from scalar_array_profile import SCALAR_KINDS, bounds
 
 KINDS = {
     "basicData": "basic",
@@ -23,7 +24,6 @@ KINDS = {
     "fixedRecordData": "fixed_record",
     "variantRecordData": "variant_record",
 }
-SCALAR_KINDS = frozenset({"basic", "simple", "enum"})
 NEUTRAL_RECORDS = {
     *RECORDS,
     "OrientationStruct",
@@ -45,10 +45,21 @@ NEUTRAL_ATTRIBUTES = {"EntityType", "EntityIdentifier", "Spatial"}
 Row = tuple[str, str, str, str]  # key, defining module, data type or literal, codec
 
 
-def codec_status(kind: str, name: str) -> str:
+def codec_status(
+    kind: str,
+    name: str,
+    *,
+    element_kind: str = "",
+    encoding: str = "",
+    cardinality: str = "",
+) -> str:
     if kind in SCALAR_KINDS:
         return "scalar"
-    return "standalone" if name in CODECS else ""
+    if name in CODECS:
+        return "standalone"
+    if kind == "array" and bounds(element_kind, encoding, cardinality) is not None:
+        return "scalar_array"
+    return ""
 
 
 def _value(element: ET.Element, name: str) -> str:
@@ -78,8 +89,29 @@ def _class_rows(
         yield from _class_rows(child, name, tag, kind, module)
 
 
+def datatype_kinds(archive: Annex) -> dict[str, str]:
+    return {
+        _value(node, "name"): KINDS[node.tag.rsplit("}", 1)[-1]]
+        for filename in archive.namelist()
+        for node in ET.fromstring(archive.read(filename)).findall("./{*}dataTypes/*/*")
+    }
+
+
+def xml_codec_status(
+    kind: str, name: str, node: ET.Element, types: dict[str, str]
+) -> str:
+    return codec_status(
+        kind,
+        name,
+        element_kind=types.get(node.findtext("{*}dataType", "").strip(), ""),
+        encoding=node.findtext("{*}encoding", "").strip(),
+        cardinality=node.findtext("{*}cardinality", "").strip(),
+    )
+
+
 def rows(annex: Annex | Path) -> tuple[list[Row], int]:
     archive = opened(annex)
+    types = datatype_kinds(archive)
     by_key: dict[str, Row] = {}
 
     def add(row: Row) -> None:
@@ -103,7 +135,7 @@ def rows(annex: Annex | Path) -> tuple[list[Row], int]:
                 for node in group:
                     kind = KINDS[node.tag.split("}")[-1]]
                     name = _value(node, "name")
-                    codec = codec_status(kind, name)
+                    codec = xml_codec_status(kind, name, node, types)
                     add((f"{kind}:{name}", module, "", codec))
                     if kind == "fixed_record" and name in NEUTRAL_RECORDS:
                         for field in node.findall("{*}field"):
