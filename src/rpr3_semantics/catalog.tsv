@@ -791,11 +791,11 @@ field:OrientationStruct.Theta	RPR-Base_v3.0	AngleRadianFloat32	-
 field:VelocityVectorStruct.XVelocity	RPR-Base_v3.0	VelocityMeterPerSecondFloat32	-
 field:VelocityVectorStruct.YVelocity	RPR-Base_v3.0	VelocityMeterPerSecondFloat32	-
 field:VelocityVectorStruct.ZVelocity	RPR-Base_v3.0	VelocityMeterPerSecondFloat32	-
-fixed_record:AccelerationVectorStruct	RPR-Base_v3.0	-	-
+fixed_record:AccelerationVectorStruct	RPR-Base_v3.0	-	standalone
 fixed_record:AggregateMarkingStruct	RPR-Aggregate_v3.0	-	-
 fixed_record:AngleDeceptionAngleDataStruct	RPR-DER_v3.0	-	-
 fixed_record:AngleDeceptionStruct	RPR-DER_v3.0	-	-
-fixed_record:AngularVelocityVectorStruct	RPR-Base_v3.0	-	-
+fixed_record:AngularVelocityVectorStruct	RPR-Base_v3.0	-	standalone
 fixed_record:AntennaLocationIFFDataStruct	RPR-DER_v3.0	-	-
 fixed_record:AreaAimpointStruct	RPR-Warfare_v3.0	-	-
 fixed_record:ArticulatedPartParameterTypeStruct	RPR-SIMAN_v3.0	-	-
@@ -812,7 +812,7 @@ fixed_record:BreachStruct	RPR-SE_v3.0	-	-
 fixed_record:BreachableSegmentStruct	RPR-SE_v3.0	-	-
 fixed_record:CCTTSINCGARSModulationStruct	RPR-Communication_v3.0	-	-
 fixed_record:COMBICStateRecStruct	RPR-SE_v3.0	-	-
-fixed_record:ClockTimeStruct	RPR-Base_v3.0	-	-
+fixed_record:ClockTimeStruct	RPR-Base_v3.0	-	standalone
 fixed_record:CommunicationsNodeIDStruct	RPR-IO_v3.0	-	-
 fixed_record:Cone1GeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:Cone2GeomRecStruct	RPR-SE_v3.0	-	-
@@ -822,7 +822,7 @@ fixed_record:DEFireFlagsDataStruct	RPR-Warfare_v3.0	-	-
 fixed_record:DeltaBarometricAltitudeStruct	RPR-DER_v3.0	-	-
 fixed_record:DeltaMode5SAltitudeStruct	RPR-DER_v3.0	-	-
 fixed_record:DimensionRateStruct	RPR-SE_v3.0	-	-
-fixed_record:DimensionStruct	RPR-Base_v3.0	-	-
+fixed_record:DimensionStruct	RPR-Base_v3.0	-	standalone
 fixed_record:DirectedEnergyDamageDescriptionStruct	RPR-Physical_v3.0	-	-
 fixed_record:Ellipsoid1GeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:Ellipsoid2GeomRecStruct	RPR-SE_v3.0	-	-
@@ -868,7 +868,7 @@ fixed_record:LaunchedMunitionStruct	RPR-SIMAN_v3.0	-	-
 fixed_record:Line1GeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:Line2GeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:LinearSegmentStruct	RPR-Base_v3.0	-	-
-fixed_record:LocalEulerAnglesStruct	RPR-Base_v3.0	-	-
+fixed_record:LocalEulerAnglesStruct	RPR-Base_v3.0	-	standalone
 fixed_record:LocationStruct	RPR-Base_v3.0	-	standalone
 fixed_record:MarkingStruct	RPR-Physical_v3.0	-	-
 fixed_record:MineFusingStruct	RPR-Minefield_v3.0	-	-
@@ -902,9 +902,9 @@ fixed_record:RectVol1GeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:RectVol2GeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:RectVol3GeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:RegularGridAxisStruct	RPR-SE_v3.0	-	-
-fixed_record:RelativePositionStruct	RPR-Base_v3.0	-	-
-fixed_record:RelativeRangeBearingStruct	RPR-Base_v3.0	-	-
-fixed_record:ScaledWorldOrientationQuaternionStruct	RPR-Base_v3.0	-	-
+fixed_record:RelativePositionStruct	RPR-Base_v3.0	-	standalone
+fixed_record:RelativeRangeBearingStruct	RPR-Base_v3.0	-	standalone
+fixed_record:ScaledWorldOrientationQuaternionStruct	RPR-Base_v3.0	-	standalone
 fixed_record:SensorStruct	RPR-SIMAN_v3.0	-	-
 fixed_record:SeparationVPStruct	RPR-Base_v3.0	-	-
 fixed_record:ShaftDataStruct	RPR-UA_v3.0	-	-
@@ -930,7 +930,7 @@ fixed_record:TargetEnergyDepositionStruct	RPR-Warfare_v3.0	-	-
 fixed_record:UniformGeomRecStruct	RPR-SE_v3.0	-	-
 fixed_record:VariableDatumStruct	RPR-Base_v3.0	-	-
 fixed_record:VectoringNozzleSystemDataStruct	RPR-Physical_v3.0	-	-
-fixed_record:VelocityVectorStruct	RPR-Base_v3.0	-	-
+fixed_record:VelocityVectorStruct	RPR-Base_v3.0	-	standalone
 fixed_record:WireStruct	RPR-SE_v3.0	-	-
 interaction_class:HLAinteractionRoot	RPR-Communication_v3.0,RPR-DER_v3.0,RPR-IO_v3.0,RPR-Logistics_v3.0,RPR-Minefield_v3.0,RPR-Physical_v3.0,RPR-SE_v3.0,RPR-SIMAN_v3.0,RPR-UA_v3.0,RPR-Warfare_v3.0	-	-
 interaction_class:HLAinteractionRoot.Acknowledge	RPR-SIMAN_v3.0	-	-

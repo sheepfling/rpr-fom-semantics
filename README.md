@@ -81,6 +81,23 @@ construction still narrows inputs to binary32, which can raise
 are quiet NaNs; use the original bytes for exact opaque forwarding,
 especially for signaling NaNs that Python float conversion may quiet.
 
+## Generated record profile
+
+`tools/generate_records.py` reads the pinned Annex A archive and emits
+C++ record structs and codecs (`<rpr3/records.hpp>`), C ABI declarations
+(`<rpr3/cabi_records.h>`) and implementation, and typed Python records
+and `RecordsCAbi` (`rpr3_semantics.records`). It currently supports the
+explicit general-purpose profile of nine fixed records built from
+supported scalars. The coverage CSV distinguishes standalone codecs
+from declarations. Nested/variable records are not emitted by this
+generator; it fails rather than inventing unsupported layouts.
+
+```sh
+python3 tools/generate_records.py /path/to/annex-a.zip --check
+python3 tools/generate_catalog.py /path/to/annex-a.zip --check
+python3 tools/audit_coverage.py /path/to/annex-a.zip --check
+```
+
 ## Provenance
 
 Verified the field order and primitive representations in the supplied

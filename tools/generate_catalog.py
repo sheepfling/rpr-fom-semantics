@@ -12,6 +12,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from check_annex import RECORDS, SHA256
+from generate_records import PROFILE
 
 KINDS = {
     "basicData": "basic",
@@ -30,6 +31,7 @@ NEUTRAL_RECORDS = {
 }
 NEUTRAL_ENUMS = {"CountryEnum16", "DeadReckoningAlgorithmEnum8"}
 CODECS = {
+    *PROFILE,
     "EntityIdentifierStruct",
     "EntityTypeStruct",
     "LocationStruct",

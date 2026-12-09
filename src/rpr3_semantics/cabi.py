@@ -92,16 +92,25 @@ class CAbi:
     """Call the native codecs without exposing C++ or retaining pointers."""
 
     def __init__(self, library: Path) -> None:
+        self._encoders = {}
+        self._decoders = {}
         self._dll = CDLL(str(library.resolve(strict=True)))
         for name, record, size in _NATIVE_LAYOUTS:
             if sizeof(record) != size:
                 raise RuntimeError(f"unsupported native layout for {name}")
-            encode = getattr(self._dll, f"rpr3_encode_{name}")
-            encode.argtypes = [POINTER(record), POINTER(c_uint8), c_size_t]
-            encode.restype = c_int32
-            decode = getattr(self._dll, f"rpr3_decode_{name}")
-            decode.argtypes = [POINTER(c_uint8), c_size_t, POINTER(record)]
-            decode.restype = c_int32
+            self._bind(name, record, f"rpr3_encode_{name}", f"rpr3_decode_{name}")
+
+    def _bind(
+        self, name: str, record: type[Structure], encode_symbol: str, decode_symbol: str
+    ) -> None:
+        encode = getattr(self._dll, encode_symbol)
+        encode.argtypes = [POINTER(record), POINTER(c_uint8), c_size_t]
+        encode.restype = c_int32
+        decode = getattr(self._dll, decode_symbol)
+        decode.argtypes = [POINTER(c_uint8), c_size_t, POINTER(record)]
+        decode.restype = c_int32
+        self._encoders[name] = encode
+        self._decoders[name] = decode
 
     @staticmethod
     def _check(status: int) -> None:
@@ -110,7 +119,7 @@ class CAbi:
 
     def _encode(self, name: str, value: Structure, size: int) -> bytes:
         out = (c_uint8 * size)()
-        function = getattr(self._dll, f"rpr3_encode_{name}")
+        function = self._encoders[name]
         self._check(function(byref(value), out, size))
         return bytes(out)
 
@@ -121,7 +130,7 @@ class CAbi:
             raise DecodeError("wrong_size")
         raw = (c_uint8 * size).from_buffer_copy(data)
         out = record()
-        function = getattr(self._dll, f"rpr3_decode_{name}")
+        function = self._decoders[name]
         self._check(function(raw, size, byref(out)))
         return out
 

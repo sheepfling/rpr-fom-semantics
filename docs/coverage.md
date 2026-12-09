@@ -29,9 +29,9 @@ not unique federation-wide paths or inherited members.
 
 ## Datatype dispositions
 
-- `cpp_python_cabi`: 4
-- `declaration_only`: 702
-- `member_names`: 4
+- `cpp_python_cabi`: 13
+- `declaration_only`: 696
+- `member_names`: 1
 
 Member counts are arity only for fixed and variant records. They
 are not wire offsets or a decoding specification. Detailed lookup
