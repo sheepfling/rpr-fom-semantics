@@ -5,10 +5,12 @@ Use RPR FOM Semantics to decode the bytes and
 to look up the resulting numeric classification. The lookup is optional
 and never changes the decoded record or the bytes it produces.
 
-From this checkout, install the library and the optional example dependency:
+From this checkout, install the library and the optional example dependency.
+The example requires at least `siso-ref010` 0.1.0a0; newer releases are not
+excluded. The only published version tested so far is 0.1.0a0.
 
 ```sh
-python -m pip install . "siso-ref010==0.1.0a0"
+python -m pip install . "siso-ref010>=0.1.0a0"
 python -m examples.ref010_entity_type
 python -m unittest discover -s examples -p "test_ref010_*.py"
 ```

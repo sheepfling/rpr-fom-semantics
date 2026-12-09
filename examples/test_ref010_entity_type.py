@@ -1,4 +1,4 @@
-"""Optional integration tests against the pinned REF-010 package."""
+"""Optional integration tests against an installed REF-010 package."""
 
 from unittest import TestCase
 
