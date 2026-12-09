@@ -1,5 +1,6 @@
 """Combined regeneration CLI and explicit update staging."""
 
+import ast
 import os
 import re
 import subprocess
@@ -24,6 +25,60 @@ def run(source: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 class RegenerateTests(TestCase):
+    def test_record_semantics_requires_separate_output_root(self) -> None:
+        result = run(ROOT / "unused.zip", "--include-record-semantics")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("outside this checkout", result.stderr)
+
+    @skipUnless(
+        os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
+    )
+    def test_local_record_semantics_keeps_projection_and_wire_data_identical(
+        self,
+    ) -> None:
+        source = Path(os.environ["RPR3_ANNEX_A"])
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            result = run(
+                source, "--include-record-semantics", "--output-root", str(out)
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Regenerated 54", result.stdout)
+            py = out / "src/rpr3"
+            tree = ast.parse((py / "record_semantics.py").read_text(encoding="utf-8"))
+            catalog = tree.body[1]
+            assert isinstance(catalog, ast.AnnAssign) and catalog.value is not None
+            notes = ast.literal_eval(catalog.value)
+            self.assertEqual(len(notes), 822)
+            self.assertEqual(
+                sum(
+                    key.startswith(("fixed_record:", "variant_record:"))
+                    for key in notes
+                ),
+                160,
+            )
+            for axis in "XYZ":
+                key = f"field:AngularVelocityVectorStruct.{axis}AngularVelocity"
+                self.assertIn(f"body {axis} axis", notes[key])
+            for name in ("records.py", "composite_records.py", "static_records.py"):
+                compile((py / name).read_bytes(), name, "exec")
+            parsed = ast.parse((py / "records.py").read_text(encoding="utf-8"))
+            record = next(
+                node
+                for node in parsed.body
+                if isinstance(node, ast.ClassDef)
+                and node.name == "AngularVelocityVector"
+            )
+            self.assertIn("[editorial override]", ast.get_docstring(record) or "")
+            for name in (
+                "dynamic_layouts.jsonl",
+                "projection_strings.tsv",
+                "registry.tsv",
+            ):
+                self.assertEqual(
+                    (py / name).read_bytes(), (ROOT / "src/rpr3" / name).read_bytes()
+                )
+
     def test_unsafe_zip_is_rejected_before_staging(self) -> None:
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

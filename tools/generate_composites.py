@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from xml.etree import ElementTree as ET
 
 from annex_source import opened
+from generate_record_semantics import cpp_comments, python_docstring
 
 PROFILE = frozenset(
     {
@@ -39,7 +40,7 @@ EXISTING = {
 }
 
 
-def generate(archive, flat_records, child, snake):
+def generate(archive, flat_records, child, snake, *, notes=None):
     """The archive has already been pinned by the parent generator."""
     known = dict(EXISTING)
     for record in flat_records:
@@ -126,6 +127,7 @@ def generate(archive, flat_records, child, snake):
     py_methods: list[str] = []
     for symbol in sorted(PROFILE):
         type_name = symbol.removesuffix("Struct")
+        xml_notes = (notes or {}).get(f"fixed_record:{symbol}", ())
         key = snake(type_name)
         c = f"rpr3_{key}"
         cpp_fields, c_fields, py_fields, ctypes_fields = [], [], [], []
@@ -190,6 +192,7 @@ def generate(archive, flat_records, child, snake):
             raise ValueError(f"{symbol}: empty record")
         macro = f"RPR3_{key.upper()}_BYTES"
         cpp += [
+            *(cpp_comments(xml_notes) if xml_notes else ()),
             f"struct {type_name} {{",
             f"    static constexpr std::size_t wire_size = {end};",
             f"    static constexpr std::size_t wire_alignment = {alignment};",
@@ -213,6 +216,7 @@ def generate(archive, flat_records, child, snake):
         ]
         chead += [
             f"enum {{ {macro} = {end} }};",
+            *(cpp_comments(xml_notes) if xml_notes else ()),
             f"typedef struct {c} {{",
             *c_fields,
             f"}} {c};",
@@ -253,6 +257,7 @@ def generate(archive, flat_records, child, snake):
         py += [
             "@dataclass(frozen=True, slots=True)",
             f"class {type_name}:",
+            *(python_docstring(xml_notes) if xml_notes else ()),
             f"    wire_size: ClassVar[int] = {end}",
             f"    wire_alignment: ClassVar[int] = {alignment}",
             *py_fields,

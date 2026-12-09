@@ -14,6 +14,7 @@ from generate_arrays import PROFILE as ARRAY_PROFILE
 from generate_arrays import generate as generate_arrays
 from generate_composites import PROFILE as COMPOSITE_PROFILE
 from generate_composites import generate as generate_composites
+from generate_record_semantics import Note, cpp_comments, python_docstring
 
 # Explicit profile: never generate behavior or automatically promote new entries.
 PROFILE = frozenset(
@@ -122,7 +123,7 @@ def read_profile(archive: Annex | Path) -> list[Record]:
     return out
 
 
-def artifacts(records: list[Record]) -> dict[str, str]:
+def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
     h = [
         f"// {MARK}",
         "#ifndef RPR3_CABI_RECORDS_H",
@@ -196,9 +197,12 @@ def artifacts(records: list[Record]) -> dict[str, str]:
         key = snake(name)
         c = f"rpr3_{key}"
         macro = f"RPR3_{key.upper()}_BYTES"
-        notes = RECORD_NOTES.get(name, ())
+        xml_notes = (notes or {}).get(f"fixed_record:{name}Struct", ())
+        summaries = RECORD_NOTES.get(name, ())
+        c_comments = cpp_comments(xml_notes) if xml_notes else [f"/* {line} */" for line in summaries]
+        cpp_notes = cpp_comments(xml_notes) if xml_notes else [f"// {line}" for line in summaries]
         h.append(f"enum {{ {macro} = {width} }};")
-        h.extend(f"/* {line} */" for line in notes)
+        h.extend(c_comments)
         h.append(f"typedef struct {c} {{")
         h += [f"    {f.native} {f.name};" for f in r.fields]
         h += [
@@ -207,7 +211,7 @@ def artifacts(records: list[Record]) -> dict[str, str]:
             f"RPR3_API int32_t {c}_decode(const uint8_t* in, size_t size, {c}* out);",
             "",
         ]
-        cpp.extend(f"// {line}" for line in notes)
+        cpp.extend(cpp_notes)
         cpp += [
             f"struct {name} {{",
             f"    static constexpr std::size_t wire_size = {width};",
@@ -278,11 +282,13 @@ def artifacts(records: list[Record]) -> dict[str, str]:
             "@dataclass(frozen=True, slots=True)",
             f"class {name}:",
         ]
-        if notes:
+        if xml_notes:
+            py += python_docstring(xml_notes) + [""]
+        elif summaries:
             py += [
-                f'    """{notes[0]}',
+                f'    """{summaries[0]}',
                 "",
-                *[f"    {line}" for line in notes[1:]],
+                *[f"    {line}" for line in summaries[1:]],
                 '    """',
                 "",
             ]
@@ -342,11 +348,11 @@ def artifacts(records: list[Record]) -> dict[str, str]:
     }
 
 
-def outputs_for(source: Annex | Path) -> dict[str, str]:
+def outputs_for(source: Annex | Path, *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
     profile = read_profile(source)
     return (
-        artifacts(profile)
-        | generate_composites(source, profile, child, snake)
+        artifacts(profile, notes=notes)
+        | generate_composites(source, profile, child, snake, notes=notes)
         | generate_arrays(source, child)
     )
 

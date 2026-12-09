@@ -18,6 +18,7 @@ import generate_catalog
 import generate_catalog_cabi
 import generate_dynamic
 import generate_projection
+import generate_record_semantics
 import generate_records
 import generate_registry
 import generate_scalar_arrays
@@ -26,14 +27,15 @@ import generate_static_records
 from annex_source import ROOT, Annex, load, pinned_manifest
 
 
-def render(source: Annex) -> dict[str, str]:
+def render(source: Annex, *, include_record_semantics: bool = False) -> dict[str, str]:
     check_annex.check(source)
     entries, _ = generate_catalog.rows(source)
     registry = generate_registry.load(source)
     scalars = generate_scalars.artifacts(source, registry)
+    notes = generate_record_semantics.read(source) if include_record_semantics else {}
     return (
         generate_catalog.artifacts(entries)
-        | generate_records.outputs_for(source)
+        | generate_records.outputs_for(source, notes=notes)
         | {f"docs/{name}": text for name, text in audit_coverage.audit(source).items()}
         | generate_registry.artifacts(registry)
         | scalars
@@ -41,13 +43,14 @@ def render(source: Annex) -> dict[str, str]:
             registry, scalars["src/rpr3/scalars.tsv"]
         )
         | generate_static_records.artifacts(
-            registry, scalars["src/rpr3/scalars.tsv"]
+            registry, scalars["src/rpr3/scalars.tsv"], notes=notes
         )
         | generate_catalog_cabi.artifacts(registry)
         | generate_dynamic.artifacts(
             registry, scalars["src/rpr3/scalars.tsv"]
         )
         | generate_projection.artifacts(generate_projection.project(source))
+        | (generate_record_semantics.artifacts(notes) if include_record_semantics else {})
         | {
             "docs/annex-source.json": json.dumps(source.manifest(), indent=2) + "\n",
         }
@@ -102,8 +105,14 @@ def main() -> int:
         action="store_true",
         help="stage changed XML without altering the lock",
     )
+    parser.add_argument(
+        "--include-record-semantics", action="store_true",
+        help="add Annex A record prose to locally staged code",
+    )
     parser.add_argument("--output-root", type=Path, default=ROOT)
     args = parser.parse_args()
+    if args.include_record_semantics and args.output_root.resolve().is_relative_to(ROOT):
+        parser.error("--include-record-semantics requires --output-root outside this checkout")
     if args.candidate and args.output_root.resolve().is_relative_to(ROOT):
         parser.error("--candidate requires --output-root outside this checkout")
     try:
@@ -128,7 +137,7 @@ def main() -> int:
                     )
                     print(f"{status}: {name}")
             print(f"Candidate content SHA-256: {current['modules_sha256']}")
-        outputs = render(source)
+        outputs = render(source, include_record_semantics=args.include_record_semantics)
         write(outputs, args.output_root, check=args.check)
     except (ValueError, OSError, KeyError, BadZipFile, ParseError) as exc:
         print(f"regeneration failed: {exc}", file=sys.stderr)

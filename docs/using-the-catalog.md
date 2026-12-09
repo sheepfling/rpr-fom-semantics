@@ -52,6 +52,23 @@ field wording as a unit change. Published projection nodes flag withheld
 prose instead of supplying it. To inspect it from a locally held copy of
 Annex A, use the README's local-only `--include-source-values` workflow.
 
+## Generate local source documentation
+
+With your pinned Annex A ZIP, generate a local copy outside the checkout:
+
+```sh
+python tools/regenerate.py /path/to/annex-a.zip \
+  --include-record-semantics --output-root /path/to/local/rpr-notes
+```
+
+The staged typed record files add C/C++ documentation comments and Python
+class docstrings. The companion `rpr3.record_semantics` module and
+`<rpr3/record_semantics.hpp>` cover all 160 records by registry key, including
+variant records without dedicated classes. The angular-rate field override
+applies only to the known source wording and matching datatype. The default
+checked-in output and wire codecs are unchanged. The output contains Annex A
+prose; keep it local unless you have permission to redistribute it.
+
 ## Round-trip a record
 
 The registry-keyed value for a fixed record is a sequence in declared

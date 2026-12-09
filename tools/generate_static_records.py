@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from struct import Struct
 
 from generate_catalog import CODECS
+from generate_record_semantics import Note, cpp_comments, python_docstring
 from generate_records import snake
 from generate_registry import Entry
 from generate_scalars import CPP
@@ -45,7 +46,7 @@ def field_name(source: str) -> str:
     return "f_" + snake(source.replace("_", ""))
 
 
-def artifacts(entries: list[Entry], scalars: str) -> dict[str, str]:
+def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
     descriptions = {entry.key: entry for entry in entries}
     layouts: dict[str, Layout] = {}
     leaves: dict[str, tuple[tuple[int, str], ...]] = {}
@@ -162,7 +163,7 @@ def artifacts(entries: list[Entry], scalars: str) -> dict[str, str]:
                 Struct(">" + code).pack_into(wire, offset, i % 113 + 1)
             vectors.append(f'RECORD_VECTOR({name}, "{wire.hex()}")\n')
             index[key] = name
-            render(name, size, align, decls, headers, py, formats)
+            render(name, size, align, decls, headers, py, formats, (notes or {}).get(key, ()))
         if pending == len(remaining):
             raise ValueError(
                 f"missing or cyclic static record layouts: {', '.join(remaining)}"
@@ -195,10 +196,12 @@ def render(
     cpp: list[str],
     py: list[str],
     formats: set[str],
+    notes: tuple[Note, ...],
 ) -> None:
     cpp.extend(
         [
             "",
+            *(cpp_comments(notes) if notes else ()),
             f"struct {name} {{",
             f"    static constexpr std::size_t wire_size = {size};",
             f"    static constexpr std::size_t wire_alignment = {align};",
@@ -213,6 +216,7 @@ def render(
         [
             "@dataclass(frozen=True, slots=True)",
             f"class {name}:",
+            *(python_docstring(notes) if notes else ()),
             f"    wire_size: ClassVar[int] = {size}",
             f"    wire_alignment: ClassVar[int] = {align}",
             *(f"    {field}: {value.py}" for field, value, _ in fields),
