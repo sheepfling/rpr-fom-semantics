@@ -55,7 +55,7 @@ class Array:
 def codecs() -> Mapping[str, Array]:
     """Fixed and count-prefixed arrays with Annex A scalar elements."""
     table = (
-        files("rpr3")
+        files("rpr3").joinpath("_data")
         .joinpath("scalar_arrays.tsv")
         .read_text(encoding="utf-8")
     )

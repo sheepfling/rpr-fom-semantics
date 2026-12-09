@@ -49,18 +49,18 @@ def render(source: Annex, *, include_record_semantics: bool = False, include_enu
         | generate_registry.artifacts(registry)
         | scalars
         | generate_enums.artifacts(
-            registry, scalars["src/rpr3/scalars.tsv"],
+            registry, scalars["src/rpr3/_data/scalars.tsv"],
             notes=generate_enums.source_notes(source) if include_enum_semantics else None,
         )
         | generate_scalar_arrays.artifacts(
-            registry, scalars["src/rpr3/scalars.tsv"]
+            registry, scalars["src/rpr3/_data/scalars.tsv"]
         )
         | generate_static_records.artifacts(
-            registry, scalars["src/rpr3/scalars.tsv"], notes=notes
+            registry, scalars["src/rpr3/_data/scalars.tsv"], notes=notes
         )
         | generate_catalog_cabi.artifacts(registry)
         | generate_dynamic.artifacts(
-            registry, scalars["src/rpr3/scalars.tsv"]
+            registry, scalars["src/rpr3/_data/scalars.tsv"]
         )
         | generate_projection.artifacts(generate_projection.project(source))
         | (generate_record_semantics.artifacts(notes) if include_record_semantics else {})

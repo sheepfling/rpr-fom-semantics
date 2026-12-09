@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from operator import index
 from pathlib import Path
 from struct import Struct, error as StructError
-from typing import ClassVar
+from typing import ClassVar, Final
 
 from . import DecodeError, _as_binary32, _wire_view, _write_into
 from .cabi import CAbi
@@ -19,7 +19,7 @@ def _integer(value: int, lower: int, upper: int) -> int:
     return result
 
 
-_ACCELERATION_VECTOR = Struct(">fff")
+_ACCELERATION_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,7 +59,7 @@ class _CAccelerationVector(Structure):
     ]
 
 
-_ANGULAR_VELOCITY_VECTOR = Struct(">fff")
+_ANGULAR_VELOCITY_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,7 +104,7 @@ class _CAngularVelocityVector(Structure):
     ]
 
 
-_CLOCK_TIME = Struct(">iI")
+_CLOCK_TIME: Final = Struct(">iI")
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,7 +142,7 @@ class _CClockTime(Structure):
     ]
 
 
-_DIMENSION = Struct(">fff")
+_DIMENSION: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,7 +182,7 @@ class _CDimension(Structure):
     ]
 
 
-_LOCAL_EULER_ANGLES = Struct(">fff")
+_LOCAL_EULER_ANGLES: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,7 +222,7 @@ class _CLocalEulerAngles(Structure):
     ]
 
 
-_RELATIVE_POSITION = Struct(">fff")
+_RELATIVE_POSITION: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,7 +262,7 @@ class _CRelativePosition(Structure):
     ]
 
 
-_RELATIVE_RANGE_BEARING = Struct(">ff")
+_RELATIVE_RANGE_BEARING: Final = Struct(">ff")
 
 
 @dataclass(frozen=True, slots=True)
@@ -300,7 +300,7 @@ class _CRelativeRangeBearing(Structure):
     ]
 
 
-_SCALED_WORLD_ORIENTATION_QUATERNION = Struct(">Hxxfff")
+_SCALED_WORLD_ORIENTATION_QUATERNION: Final = Struct(">Hxxfff")
 
 
 @dataclass(frozen=True, slots=True)
@@ -342,7 +342,7 @@ class _CScaledWorldOrientationQuaternion(Structure):
     ]
 
 
-_VELOCITY_VECTOR = Struct(">fff")
+_VELOCITY_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)

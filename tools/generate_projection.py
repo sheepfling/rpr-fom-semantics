@@ -163,7 +163,7 @@ def artifacts(p: Projection) -> dict[str, str]:
         "modules": p.modules,
         "bindings": p.bindings,
     }
-    path = "src/rpr3"
+    path = "src/rpr3/_data"
     out = {
         f"{path}/projection_{key}.tsv": "".join(
             "\t".join(
@@ -229,6 +229,7 @@ def main() -> None:
         for reader in (
             "include/rpr3/projection.hpp",
             "src/rpr3/projection.py",
+            "src/rpr3/_resources.py",
         ):
             outputs[reader] = (root / reader).read_text(encoding="utf-8")
         outputs["src/rpr3/__init__.py"] = (

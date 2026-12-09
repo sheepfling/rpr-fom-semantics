@@ -106,7 +106,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "from dataclasses import dataclass",
         "from pathlib import Path",
         "from struct import Struct",
-        "from typing import ClassVar",
+        "from typing import ClassVar, Final",
         "",
         "from . import DecodeError, Location, Orientation, _wire_view, _write_into",
         "from .cabi import CLocation, COrientation",
@@ -115,7 +115,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "    _CAngularVelocityVector, _CDimension, _CVelocityVector,",
         ")",
         "",
-        '_FLOAT = Struct(">f")',
+        '_FLOAT: Final = Struct(">f")',
         "",
     ]
     py_abi = [

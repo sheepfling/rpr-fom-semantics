@@ -115,7 +115,8 @@ class RegenerateTests(TestCase):
                 "registry.tsv",
             ):
                 self.assertEqual(
-                    (py / name).read_bytes(), (ROOT / "src/rpr3" / name).read_bytes()
+                    (py / "_data" / name).read_bytes(),
+                    (ROOT / "src/rpr3/_data" / name).read_bytes(),
                 )
 
     @skipUnless(
