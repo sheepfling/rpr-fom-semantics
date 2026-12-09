@@ -1,0 +1,46 @@
+"""Optional integration tests against the pinned REF-010 package."""
+
+from unittest import TestCase
+
+from rpr3 import registry
+from siso_ref010 import SisoRef010API
+
+from examples.ref010_entity_type import (
+    CESSNA_172_WIRE,
+    RPR3_REFERENCE_EDITION,
+    inspect_entity_type,
+)
+
+# Annex A associates EntityKindEnum8 with REF-010 table UID 7.
+ENTITY_KIND_UID = 7
+RPR_PLATFORM_KEY = "enumerator:EntityKindEnum8.Platform"
+
+
+class Ref010ExampleTest(TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.catalog = SisoRef010API.bundled(RPR3_REFERENCE_EDITION)
+
+    def test_known_civilian_type_keeps_original_wire_bytes(self) -> None:
+        result = inspect_entity_type(CESSNA_172_WIRE, self.catalog)
+        self.assertEqual(result.code, "1.2.225.40.1.0.0")
+        self.assertEqual(result.status, "unspecified")
+        self.assertEqual(result.label, "Cessna 172")
+        self.assertEqual(result.value.encode(), CESSNA_172_WIRE)
+
+    def test_unknown_type_stays_numeric_and_round_trips(self) -> None:
+        wire = bytes.fromhex("ff ff ff ff ff ff ff ff")
+        result = inspect_entity_type(wire, self.catalog)
+        self.assertEqual(result.code, "255.255.65535.255.255.255.255")
+        self.assertEqual(result.status, "unknown")
+        self.assertIsNone(result.label)
+        self.assertEqual(result.value.encode(), wire)
+
+    def test_entity_kind_platform_matches_ref010_by_uid(self) -> None:
+        platform = registry.lookup(RPR_PLATFORM_KEY)
+        assert platform is not None
+        match = self.catalog.resolve_enumeration_value(
+            ENTITY_KIND_UID, int(platform.literal)
+        )
+        self.assertEqual(match.status.value, "exact")
+        self.assertEqual([row.description for row in match.matches], ["Platform"])
