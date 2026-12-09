@@ -2,7 +2,8 @@
 
 from dataclasses import dataclass
 from functools import cache
-from importlib.resources import files
+
+from ._resources import open_table
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,38 +28,34 @@ class Entry:
 @cache
 def _index() -> dict[str, Entry]:
     out: dict[str, Entry] = {}
-    for line in (
-        files("rpr3")
-        .joinpath("registry.tsv")
-        .read_text(encoding="utf-8")
-        .splitlines()
-    ):
-        (
-            key,
-            name,
-            mods,
-            owner,
-            datatype,
-            selectors,
-            literal,
-            encoding,
-            cardinality,
-            codec,
-            ordinal,
-        ) = line.split("\t")
-        out[key] = Entry(
-            key,
-            name,
-            tuple(mods.split(",")) if mods else (),
-            owner,
-            datatype,
-            tuple(selectors.split(",")) if selectors else (),
-            literal,
-            encoding,
-            cardinality,
-            codec,
-            int(ordinal),
-        )
+    with open_table("registry.tsv") as stream:
+        for line in stream:
+            (
+                key,
+                name,
+                mods,
+                owner,
+                datatype,
+                selectors,
+                literal,
+                encoding,
+                cardinality,
+                codec,
+                ordinal,
+            ) = line.rstrip("\n").split("\t")
+            out[key] = Entry(
+                key,
+                name,
+                tuple(mods.split(",")) if mods else (),
+                owner,
+                datatype,
+                tuple(selectors.split(",")) if selectors else (),
+                literal,
+                encoding,
+                cardinality,
+                codec,
+                int(ordinal),
+            )
     return out
 
 

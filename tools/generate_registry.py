@@ -226,7 +226,7 @@ def load(annex: Annex) -> list[Entry]:
 def artifacts(entries: list[Entry]) -> dict[str, str]:
     counts = Counter(entry.key.split(":", 1)[0] for entry in entries)
     return {
-        "src/rpr3/registry.tsv": "".join(
+        "src/rpr3/_data/registry.tsv": "".join(
             "\t".join(entry.columns()) + "\n" for entry in entries
         ),
         "include/rpr3/registry_data.inc": "".join(

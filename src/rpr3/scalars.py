@@ -36,7 +36,7 @@ class Scalar:
 @cache
 def codecs() -> Mapping[str, Scalar]:
     """All Annex A scalar codecs. Composite types are not included."""
-    values = files("rpr3").joinpath("scalars.tsv").read_text(encoding="utf-8")
+    values = files("rpr3").joinpath("_data").joinpath("scalars.tsv").read_text(encoding="utf-8")
     return MappingProxyType(
         {
             key: Scalar(Struct(">" + code))

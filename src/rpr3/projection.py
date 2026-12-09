@@ -7,7 +7,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import IntEnum
 from functools import cache
-from importlib.resources import files
+
+from ._resources import open_table
 
 
 class TextState(IntEnum):
@@ -65,8 +66,7 @@ class _Projection:
 
 
 def _rows(name: str) -> Iterator[list[str]]:
-    resource = files("rpr3").joinpath(f"projection_{name}.tsv")
-    with resource.open(encoding="utf-8") as stream:
+    with open_table(f"projection_{name}.tsv") as stream:
         for line in stream:
             yield line.rstrip("\n").split("\t")
 

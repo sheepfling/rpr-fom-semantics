@@ -1,26 +1,28 @@
 """Verify an RPR Python wheel without importing from the source checkout."""
 
 from argparse import ArgumentParser
+from gzip import decompress
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
+from typing import Final
 from venv import EnvBuilder
 from zipfile import ZipFile
 
 # Explicit contract: don't derive this list from the wheel or package globs.
-RESOURCES = frozenset(
+RESOURCES: Final = frozenset(
     {
         "py.typed",
-        "catalog.tsv",
-        "registry.tsv",
-        "scalars.tsv",
-        "scalar_arrays.tsv",
-        "dynamic_layouts.jsonl",
-        "projection_attributes.tsv",
-        "projection_bindings.tsv",
-        "projection_modules.tsv",
-        "projection_nodes.tsv",
-        "projection_strings.tsv",
+        "_data/catalog.tsv",
+        "_data/registry.tsv.gz",
+        "_data/scalars.tsv",
+        "_data/scalar_arrays.tsv",
+        "_data/dynamic_layouts.jsonl",
+        "_data/projection_attributes.tsv",
+        "_data/projection_bindings.tsv",
+        "_data/projection_modules.tsv",
+        "_data/projection_nodes.tsv.gz",
+        "_data/projection_strings.tsv.gz",
     },
 )
 
@@ -63,7 +65,14 @@ print("Installed rpr3 resources and default RPR codec verified.")
 def check_wheel(wheel: Path) -> None:
     wheel = wheel.resolve(strict=True)
     with ZipFile(wheel) as archive:
-        missing = {f"rpr3/{name}" for name in RESOURCES}.difference(archive.namelist())
+        members = set(archive.namelist())
+        missing = {f"rpr3/{name}" for name in RESOURCES}.difference(members)
+        for name in sorted(RESOURCES):
+            if name.endswith(".gz") and f"rpr3/{name}" in members:
+                if f"rpr3/{name.removesuffix('.gz')}" in members:
+                    raise SystemExit(f"Wheel includes an uncompressed duplicate: {name}")
+                if not decompress(archive.read(f"rpr3/{name}")):
+                    raise SystemExit(f"Wheel contains an empty table: {name}")
     if missing:
         raise SystemExit(f"Wheel is missing resources: {', '.join(sorted(missing))}")
 

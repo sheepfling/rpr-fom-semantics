@@ -60,12 +60,12 @@ def generate(archive, child):
         "from collections.abc import Buffer",
         "from dataclasses import dataclass",
         "from struct import Struct",
-        "from typing import ClassVar",
+        "from typing import ClassVar, Final",
         "",
         "from . import DecodeError, Orientation, _wire_view",
         "from .records import ClockTime",
         "",
-        '_COUNT = Struct(">i")',
+        '_COUNT: Final = Struct(">i")',
         "",
     ]
     for symbol, (leaf, key, old) in sorted(PROFILE.items()):

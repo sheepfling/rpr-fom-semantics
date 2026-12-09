@@ -4,12 +4,12 @@ include/rpr3/*.h text eol=lf
 include/rpr3/*.inc text eol=lf
 cpp/*.cpp text eol=lf
 src/rpr3/*.py text eol=lf
-src/rpr3/*.tsv text eol=lf
+src/rpr3/_data/*.tsv text eol=lf
 docs/annex-source.json text eol=lf
 docs/coverage.md text eol=lf
 docs/*.csv text eol=lf
 tests/*.inc text eol=lf
 tests/*.tsv text eol=lf
-src/rpr3/*.jsonl text eol=lf
+src/rpr3/_data/*.jsonl text eol=lf
 
 .git_archival.txt export-subst

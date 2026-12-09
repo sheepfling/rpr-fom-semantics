@@ -19,12 +19,19 @@ from ctypes import (
 from pathlib import Path
 from struct import Struct
 from struct import error as StructError
+from typing import Final
 
 from . import DecodeError, _wire_view, dynamic
 
-_UNSIGNED, _SIGNED, _FLOAT32, _FLOAT64, _SEQUENCE, _OPAQUE = range(6)
-_NEED = 11
-_STATUS = {
+# Value tags in the catalog C ABI.
+_UNSIGNED: Final = 0
+_SIGNED: Final = 1
+_FLOAT32: Final = 2
+_FLOAT64: Final = 3
+_SEQUENCE: Final = 4
+_OPAQUE: Final = 5
+_NEED: Final = 11
+_STATUS: Final = {
     1: "null_argument",
     2: "wrong_size",
     10: "count_out_of_range",
@@ -123,7 +130,8 @@ def _flatten(
         _flatten(child, item, nodes, opaque)
 
 
-_F32, _F64 = Struct(">f"), Struct(">d")
+_F32: Final = Struct(">f")
+_F64: Final = Struct(">d")
 
 
 def _unflatten(nodes: Iterable[_Node], opaque: bytes) -> dynamic.Value:

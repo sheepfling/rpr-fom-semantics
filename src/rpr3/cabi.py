@@ -17,7 +17,7 @@ from ctypes import (
     sizeof,
 )
 from pathlib import Path
-from typing import TypeVar
+from typing import Final, TypeVar
 
 from . import (
     DecodeError,
@@ -76,13 +76,13 @@ class COrientation(Structure):
 
 
 _Record = TypeVar("_Record", bound=Structure)
-_NATIVE_LAYOUTS: tuple[tuple[str, type[Structure], int], ...] = (
+_NATIVE_LAYOUTS: Final[tuple[tuple[str, type[Structure], int], ...]] = (
     ("entity_identifier", CEntityIdentifier, 6),
     ("entity_type", CEntityType, 8),
     ("location", CLocation, 24),
     ("orientation", COrientation, 12),
 )
-_STATUS = {
+_STATUS: Final = {
     1: "null_argument",
     2: "wrong_size",
 }

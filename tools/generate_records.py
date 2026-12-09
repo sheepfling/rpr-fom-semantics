@@ -161,7 +161,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "from ctypes import Structure, c_float, c_int32, c_uint16, c_uint32",
         "from dataclasses import dataclass",
         "from struct import Struct",
-        "from typing import ClassVar",
+        "from typing import ClassVar, Final",
         "",
         "from . import DecodeError, _as_binary32, _wire_view",
         "from .cabi import CAbi",
@@ -276,7 +276,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         ]
         layout = f"_{key.upper()}"
         py += [
-            f'{layout} = Struct("{r.fmt}")',
+            f'{layout}: Final = Struct("{r.fmt}")',
             "",
             "",
             "@dataclass(frozen=True, slots=True)",
