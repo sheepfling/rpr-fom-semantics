@@ -10,7 +10,7 @@ a compiler ABI or expose C++ memory layouts as a protocol.
 | EntityIdentifier | Nested federate identifier (site and application) plus entity number | Preserve all three unsigned 16-bit values, including symbolic values. An exercise/federation scope belongs outside the record; do not use the triple as a globally unique key. |
 | EntityType | The seven numeric classification fields | Preserve the country and classification codes exactly, including unrecognized values. Resolving them into names needs a separate, versioned vocabulary. |
 | Orientation | Z/Y/X Euler-angle fields Psi, Theta, Phi in radians, encoded as binary32 | No axis wrapping, quaternion conversion, or reference-frame inference. Python rounds once to binary32. |
-| Location | Three Cartesian coordinates in meters | Preserve the axes and numeric values. The containing field/use determines the reference system. Encoding does not silently convert world and relative frames. Nonfinite coordinates are rejected by this helper. |
+| Location | Three Cartesian coordinates in meters | Preserve the axes and numeric values. The containing field/use determines the reference system. Encoding does not silently convert world and relative frames. No finite-only policy is imposed by the wire codec. |
 
 These codecs accept exactly one standalone record at offset zero. They
 do not parse an RTI callback, publish an object, implement Spatial or dead
@@ -222,9 +222,9 @@ profiles. Opt out with `Profile.STRICT_HLA` (Python) or
 `docs/dynamic-profile-required.csv`, including types that nest an extension.
 
 C calls always take an explicit selector: pass `RPR3_PROFILE_DEFAULT`
-(an alias for `RPR3_PROFILE_RPR_3_0`, value 2), or
-`RPR3_PROFILE_STRICT_HLA` (value 0) to opt out. Value 1, the withdrawn
-draft profile, remains invalid. Incoming bytes never select a profile.
+(an alias for `RPR3_PROFILE_RPR_3_0`, value 1), or
+`RPR3_PROFILE_STRICT_HLA` (value 0) to opt out. Only 0 and 1 are accepted.
+The selector is an API argument, not part of the wire format.
 
 | Wire decision | Evidence |
 | --- | --- |
@@ -320,8 +320,22 @@ PYTHONPATH=src python3 tools/check_rpr_witnesses.py /path/to/vendor-witness.json
 
 The check compares both semantics and exact bytes, and reports missing
 cases separately from mismatches. The tool does not verify source
-provenance or certify interoperation. The aligned RPR profile remains
-explicit and provisional until external evidence is available.
+provenance or certify interoperation. Independent vendor-byte comparison
+is not yet verified.
+
+## Verify the Python wheel
+
+Build a wheel, then run the wheel check on the resulting file:
+
+```sh
+python -m pip wheel --no-deps --wheel-dir dist .
+python tools/check_wheel.py dist/rpr3_semantics-0.1.0a1-py3-none-any.whl
+```
+
+The check verifies the generated resources in the archive and installs the
+wheel into a clean temporary environment outside the checkout. It imports
+`rpr3` in isolated mode and exercises the installed catalogs and codecs.
+The native C ABI is built and installed separately by CMake.
 
 ## Regenerate everything
 

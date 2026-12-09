@@ -85,8 +85,6 @@ _NATIVE_LAYOUTS: tuple[tuple[str, type[Structure], int], ...] = (
 _STATUS = {
     1: "null_argument",
     2: "wrong_size",
-    3: "nonfinite_location",
-    4: "nonfinite_orientation",
 }
 
 

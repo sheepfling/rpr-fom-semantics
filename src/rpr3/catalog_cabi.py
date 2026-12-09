@@ -59,7 +59,7 @@ def _profile(profile: dynamic.Profile) -> int:
     if profile is dynamic.Profile.STRICT_HLA:
         return 0
     if profile is dynamic.Profile.RPR_3_0:
-        return 2
+        return 1
     raise TypeError("expected dynamic.Profile")
 
 

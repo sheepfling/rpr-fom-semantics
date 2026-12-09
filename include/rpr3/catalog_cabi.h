@@ -14,8 +14,7 @@ typedef struct rpr3_catalog_type {
 
 enum {
     RPR3_PROFILE_STRICT_HLA = 0,
-    /* Value 1 was the retired provisional framing. Do not reuse it. */
-    RPR3_PROFILE_RPR_3_0 = 2,
+    RPR3_PROFILE_RPR_3_0 = 1,
     /* C callers pass this explicitly for the Python/C++ default. */
     RPR3_PROFILE_DEFAULT = RPR3_PROFILE_RPR_3_0,
 };

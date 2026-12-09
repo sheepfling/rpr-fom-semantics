@@ -58,9 +58,6 @@ enum {
     RPR3_OK = 0,
     RPR3_NULL_ARGUMENT = 1,
     RPR3_WRONG_SIZE = 2,
-    /* Reserved legacy status codes; wire codecs do not emit them. */
-    RPR3_NONFINITE_LOCATION = 3,
-    RPR3_NONFINITE_ORIENTATION = 4,
 };
 
 /* Sizes are exact wire sizes. Caller owns storage. Failure preserves output. */

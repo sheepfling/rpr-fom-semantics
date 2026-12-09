@@ -38,7 +38,7 @@ int main(void) {
     const rpr3_catalog_type extension =
         rpr3_type_variant_record_AttachedOrArticulatedPartParameterTypeVariantStruct;
     const unsigned char framed[] = {0x28,0,0,0,2,0,0,0,0xf1,0x22};
-    if (rpr3_catalog_decode(extension, 1, framed, sizeof framed,
+    if (rpr3_catalog_decode(extension, 2, framed, sizeof framed,
         out, 5, NULL, 0, &nodes_needed, &bytes_needed) != RPR3_CATALOG_INVALID_VALUE) return 13;
     unsigned char opaque[3] = {0x77,0x77,0x77};
     if (rpr3_catalog_decode(extension, RPR3_PROFILE_STRICT_HLA, framed, sizeof framed,
@@ -52,6 +52,16 @@ int main(void) {
     if (rpr3_catalog_encode(extension, RPR3_PROFILE_DEFAULT, out, 3, opaque, 2,
         wire, sizeof wire, &wire_needed) || wire_needed != sizeof framed
         || memcmp(wire, framed, sizeof framed)) return 11;
+    if (RPR3_PROFILE_DEFAULT != 1) return 14;
+    if (rpr3_catalog_decode(extension, 1, framed, sizeof framed,
+        out, 5, opaque, 3, &nodes_needed, &bytes_needed)
+        || nodes_needed != 3 || bytes_needed != 2 || out[2].kind != RPR3_NODE_OPAQUE
+        || opaque[0] != 0xf1 || opaque[1] != 0x22) return 15;
+    if (rpr3_catalog_encode(extension, 1, out, 3, opaque, 2,
+        wire, sizeof wire, &wire_needed) || wire_needed != sizeof framed
+        || memcmp(wire, framed, sizeof framed)) return 16;
+    if (rpr3_catalog_encode(extension, 2, out, 3, opaque, 2,
+        wire, sizeof wire, &wire_needed) != RPR3_CATALOG_INVALID_VALUE) return 17;
     out[2].offset = 1;
     if (rpr3_catalog_encode(extension, RPR3_PROFILE_RPR_3_0, out, 3, opaque, 3,
         wire, sizeof wire, &wire_needed) != RPR3_CATALOG_INVALID_VALUE) return 12;
