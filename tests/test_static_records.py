@@ -23,7 +23,11 @@ class StaticRecordTests(TestCase):
             with self.subTest(key=key):
                 wire = bytes.fromhex(hex_data)
                 self.assertEqual(codec.wire_size, len(wire))
-                self.assertEqual(codec.decode(memoryview(wire)).encode(), wire)
+                value = codec.decode(memoryview(wire))
+                self.assertEqual(value.encode(), wire)
+                target = bytearray(b"!" * (len(wire) + 2))
+                self.assertEqual(value.encode_into(target, offset=1), len(wire))
+                self.assertEqual(target, b"!" + wire + b"!")
                 self.assertRaisesRegex(
                     DecodeError, "wrong_size", codec.decode, wire + b"\0"
                 )

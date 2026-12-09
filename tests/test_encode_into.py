@@ -1,0 +1,59 @@
+from array import array
+from typing import cast
+from unittest import TestCase
+from unittest.mock import patch
+
+from rpr3 import Location, Orientation
+from rpr3.composite_records import RectVol1GeomRec
+from rpr3.records import Dimension
+
+
+class EncodeIntoTests(TestCase):
+    def test_reused_typed_view_measures_offset_in_bytes(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = memoryview(array("I", [0] * 8))
+        self.assertEqual(value.encode_into(target, 3), 24)
+        self.assertEqual(target.cast("B")[3:27], value.encode())
+        self.assertEqual(target.cast("B")[:3], bytes(3))
+        self.assertEqual(target.cast("B")[27:], bytes(5))
+
+    def test_invalid_targets_are_rejected_before_writing(self) -> None:
+        value = Location(1.0, 2.0, 3.0)
+        target = bytearray(b"!" * 24)
+        for dest, offset, error in (
+            (bytes(24), 0, TypeError),
+            (memoryview(target)[::2], 0, ValueError),
+            (target, -1, ValueError),
+            (target, 1, ValueError),
+        ):
+            with self.subTest(dest=type(dest), offset=offset), self.assertRaises(error):
+                value.encode_into(dest, offset)
+        self.assertEqual(target, b"!" * 24)
+
+    def test_nested_path_does_not_materialize_child_bytes(self) -> None:
+        value = RectVol1GeomRec(
+            Location(1.0, 2.0, 3.0), Dimension(4.0, 5.0, 6.0),
+            Orientation(0.0, 0.5, 1.0),
+        )
+        expected = value.encode()
+        target = bytearray(value.wire_size)
+        with (
+            patch.object(Location, "encode", side_effect=AssertionError),
+            patch.object(Dimension, "encode", side_effect=AssertionError),
+            patch.object(Orientation, "encode", side_effect=AssertionError),
+        ):
+            self.assertEqual(value.encode_into(target), len(expected))
+        self.assertEqual(target, expected)
+
+    def test_swapped_fields_rejected_even_when_combined_width_matches(self) -> None:
+        value = RectVol1GeomRec(
+            cast(Location, Orientation(0.0, 0.5, 1.0)),
+            Dimension(4.0, 5.0, 6.0),
+            cast(Orientation, Location(1.0, 2.0, 3.0)),
+        )
+        with self.assertRaises(ValueError):
+            value.encode()
+        target = bytearray(b"!" * value.wire_size)
+        with self.assertRaisesRegex(TypeError, "expected Location for corner_location"):
+            value.encode_into(target)
+        self.assertEqual(target, b"!" * value.wire_size)

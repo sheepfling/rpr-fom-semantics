@@ -38,6 +38,9 @@ class GeneratedRecords(TestCase):
                 self.assertEqual(typ.wire_size, len(wire))
                 self.assertEqual(typ.wire_alignment, 4)
                 self.assertEqual(value.encode(), wire)
+                target = bytearray(b"!" * (len(wire) + 2))
+                self.assertEqual(value.encode_into(target, offset=1), len(wire))
+                self.assertEqual(target, b"!" + wire + b"!")
                 self.assertEqual(typ.decode(wire), value)
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):
                     typ.decode(wire[:-1])

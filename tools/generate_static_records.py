@@ -110,7 +110,7 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "from types import MappingProxyType",
         "from typing import ClassVar",
         "",
-        "from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view",
+        "from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _output_view, _wire_view",
         "from . import enums as _enums",
         "from ._enum_values import enum_or_int",
         "from .composite_records import (",
@@ -239,7 +239,12 @@ def render(
     )
     cd: list[str] = []
     pd: list[str] = []
+    direct: list[str] = []
+    end = 0
     for field, layout, offset in fields:
+        if offset > end:
+            direct.append(f"        wire[base + {end}:base + {offset}] = {bytes(offset - end)!r}")
+        end = offset + layout.size
         if not layout.scalar:
             prefix = "rpr3::" if layout.legacy else ""
             suffix = snake(layout.name) if layout.legacy else layout.name
@@ -253,6 +258,11 @@ def render(
             py.append(
                 f"        memoryview(wire)[{offset}:{end}] = self.{field}.encode()"
             )
+            direct.extend([
+                f"        if not isinstance(self.{field}, {layout.name}):",
+                f'            raise TypeError("expected {layout.name} for {field}")',
+                f"        {layout.name}._pack_into(self.{field}, wire, base + {offset})",
+            ])
             pd.append(
                 f"            {field}={layout.name}.decode(wire[{offset}:{end}]),"
             )
@@ -290,6 +300,7 @@ def render(
         formats.add(layout_str)
         fmt_name = "_WIRE_" + layout_str[1:]
         py.append(f"        {fmt_name}.pack_into(wire, {offset}, {args})")
+        direct.append(f"        {fmt_name}.pack_into(wire, base + {offset}, {args})")
         decoded = f"{fmt_name}.unpack_from(wire, {offset})"
         if layout.enum:
             constructor = f"_enums.{layout.enum}"
@@ -314,6 +325,15 @@ def render(
     ]
     py += [
         "        return bytes(wire)",
+        "",
+        '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
+        '        """Write into a reusable buffer and return the number of bytes written."""',
+        '        wire, offset = _output_view(buffer, offset, self.wire_size)',
+        '        self._pack_into(wire, offset)',
+        '        return self.wire_size',
+        '',
+        '    def _pack_into(self, wire: memoryview, base: int) -> None:',
+        *direct,
         "",
         "    @classmethod",
         f"    def decode(cls, data: Buffer) -> '{name}':",

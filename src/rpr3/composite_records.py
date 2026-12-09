@@ -8,7 +8,7 @@ from pathlib import Path
 from struct import Struct
 from typing import ClassVar
 
-from . import DecodeError, Location, Orientation, _wire_view
+from . import DecodeError, Location, Orientation, _output_view, _wire_view
 from .cabi import CLocation, COrientation
 from .records import (
     AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,
@@ -33,6 +33,22 @@ class Cone1GeomRec:
         _FLOAT.pack_into(out, 36, self.height)
         _FLOAT.pack_into(out, 40, self.peak_angle)
         return bytes(out)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.vertex_location, Location):
+            raise TypeError("expected Location for vertex_location")
+        Location._pack_into(self.vertex_location, wire, offset + 0)
+        if not isinstance(self.orientation, Orientation):
+            raise TypeError("expected Orientation for orientation")
+        Orientation._pack_into(self.orientation, wire, offset + 24)
+        _FLOAT.pack_into(wire, offset + 36, self.height)
+        _FLOAT.pack_into(wire, offset + 40, self.peak_angle)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'Cone1GeomRec':
@@ -81,6 +97,30 @@ class Cone2GeomRec:
         _FLOAT.pack_into(out, 72, self.peak_angle_rate)
         return bytes(out)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.vertex_location, Location):
+            raise TypeError("expected Location for vertex_location")
+        Location._pack_into(self.vertex_location, wire, offset + 0)
+        if not isinstance(self.orientation, Orientation):
+            raise TypeError("expected Orientation for orientation")
+        Orientation._pack_into(self.orientation, wire, offset + 24)
+        if not isinstance(self.velocity, VelocityVector):
+            raise TypeError("expected VelocityVector for velocity")
+        VelocityVector._pack_into(self.velocity, wire, offset + 36)
+        if not isinstance(self.angular_velocity, AngularVelocityVector):
+            raise TypeError("expected AngularVelocityVector for angular_velocity")
+        AngularVelocityVector._pack_into(self.angular_velocity, wire, offset + 48)
+        _FLOAT.pack_into(wire, offset + 60, self.height)
+        _FLOAT.pack_into(wire, offset + 64, self.height_rate)
+        _FLOAT.pack_into(wire, offset + 68, self.peak_angle)
+        _FLOAT.pack_into(wire, offset + 72, self.peak_angle_rate)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'Cone2GeomRec':
         wire = _wire_view(data)
@@ -126,6 +166,23 @@ class Ellipsoid1GeomRec:
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.centroid_location, Location):
+            raise TypeError("expected Location for centroid_location")
+        Location._pack_into(self.centroid_location, wire, offset + 0)
+        if not isinstance(self.sigma_value, Dimension):
+            raise TypeError("expected Dimension for sigma_value")
+        Dimension._pack_into(self.sigma_value, wire, offset + 24)
+        if not isinstance(self.orientation, Orientation):
+            raise TypeError("expected Orientation for orientation")
+        Orientation._pack_into(self.orientation, wire, offset + 36)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'Ellipsoid1GeomRec':
         wire = _wire_view(data)
@@ -167,6 +224,32 @@ class Ellipsoid2GeomRec:
         memoryview(out)[72:84] = self.angular_velocity.encode()
         return bytes(out)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.centroid_location, Location):
+            raise TypeError("expected Location for centroid_location")
+        Location._pack_into(self.centroid_location, wire, offset + 0)
+        if not isinstance(self.sigma_value, Dimension):
+            raise TypeError("expected Dimension for sigma_value")
+        Dimension._pack_into(self.sigma_value, wire, offset + 24)
+        if not isinstance(self.sigma_rate, VelocityVector):
+            raise TypeError("expected VelocityVector for sigma_rate")
+        VelocityVector._pack_into(self.sigma_rate, wire, offset + 36)
+        if not isinstance(self.orientation, Orientation):
+            raise TypeError("expected Orientation for orientation")
+        Orientation._pack_into(self.orientation, wire, offset + 48)
+        if not isinstance(self.velocity, VelocityVector):
+            raise TypeError("expected VelocityVector for velocity")
+        VelocityVector._pack_into(self.velocity, wire, offset + 60)
+        if not isinstance(self.angular_velocity, AngularVelocityVector):
+            raise TypeError("expected AngularVelocityVector for angular_velocity")
+        AngularVelocityVector._pack_into(self.angular_velocity, wire, offset + 72)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'Ellipsoid2GeomRec':
         wire = _wire_view(data)
@@ -206,6 +289,20 @@ class Line1GeomRec:
         memoryview(out)[24:48] = self.end_point_location.encode()
         return bytes(out)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.start_point_location, Location):
+            raise TypeError("expected Location for start_point_location")
+        Location._pack_into(self.start_point_location, wire, offset + 0)
+        if not isinstance(self.end_point_location, Location):
+            raise TypeError("expected Location for end_point_location")
+        Location._pack_into(self.end_point_location, wire, offset + 24)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'Line1GeomRec':
         wire = _wire_view(data)
@@ -240,6 +337,26 @@ class Line2GeomRec:
         memoryview(out)[48:60] = self.start_point_velocity.encode()
         memoryview(out)[60:72] = self.end_point_velocity.encode()
         return bytes(out)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.start_point_location, Location):
+            raise TypeError("expected Location for start_point_location")
+        Location._pack_into(self.start_point_location, wire, offset + 0)
+        if not isinstance(self.end_point_location, Location):
+            raise TypeError("expected Location for end_point_location")
+        Location._pack_into(self.end_point_location, wire, offset + 24)
+        if not isinstance(self.start_point_velocity, VelocityVector):
+            raise TypeError("expected VelocityVector for start_point_velocity")
+        VelocityVector._pack_into(self.start_point_velocity, wire, offset + 48)
+        if not isinstance(self.end_point_velocity, VelocityVector):
+            raise TypeError("expected VelocityVector for end_point_velocity")
+        VelocityVector._pack_into(self.end_point_velocity, wire, offset + 60)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'Line2GeomRec':
@@ -276,6 +393,20 @@ class Point2GeomRec:
         memoryview(out)[24:36] = self.velocity.encode()
         return bytes(out)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.location, Location):
+            raise TypeError("expected Location for location")
+        Location._pack_into(self.location, wire, offset + 0)
+        if not isinstance(self.velocity, VelocityVector):
+            raise TypeError("expected VelocityVector for velocity")
+        VelocityVector._pack_into(self.velocity, wire, offset + 24)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'Point2GeomRec':
         wire = _wire_view(data)
@@ -308,6 +439,23 @@ class RectVol1GeomRec:
         memoryview(out)[24:36] = self.dimensions.encode()
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.corner_location, Location):
+            raise TypeError("expected Location for corner_location")
+        Location._pack_into(self.corner_location, wire, offset + 0)
+        if not isinstance(self.dimensions, Dimension):
+            raise TypeError("expected Dimension for dimensions")
+        Dimension._pack_into(self.dimensions, wire, offset + 24)
+        if not isinstance(self.orientation, Orientation):
+            raise TypeError("expected Orientation for orientation")
+        Orientation._pack_into(self.orientation, wire, offset + 36)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'RectVol1GeomRec':
@@ -344,6 +492,23 @@ class RectVol3GeomRec:
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.center_location, Location):
+            raise TypeError("expected Location for center_location")
+        Location._pack_into(self.center_location, wire, offset + 0)
+        if not isinstance(self.dimensions, Dimension):
+            raise TypeError("expected Dimension for dimensions")
+        Dimension._pack_into(self.dimensions, wire, offset + 24)
+        if not isinstance(self.orientation, Orientation):
+            raise TypeError("expected Orientation for orientation")
+        Orientation._pack_into(self.orientation, wire, offset + 36)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'RectVol3GeomRec':
         wire = _wire_view(data)
@@ -376,6 +541,18 @@ class Sphere1GeomRec:
         memoryview(out)[0:24] = self.centroid_location.encode()
         _FLOAT.pack_into(out, 24, self.radius)
         return bytes(out)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.centroid_location, Location):
+            raise TypeError("expected Location for centroid_location")
+        Location._pack_into(self.centroid_location, wire, offset + 0)
+        _FLOAT.pack_into(wire, offset + 24, self.radius)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'Sphere1GeomRec':
@@ -413,6 +590,25 @@ class Sphere2GeomRec:
         memoryview(out)[32:44] = self.velocity.encode()
         memoryview(out)[44:56] = self.angular_velocity.encode()
         return bytes(out)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        if not isinstance(self.centroid_location, Location):
+            raise TypeError("expected Location for centroid_location")
+        Location._pack_into(self.centroid_location, wire, offset + 0)
+        _FLOAT.pack_into(wire, offset + 24, self.radius)
+        _FLOAT.pack_into(wire, offset + 28, self.radius_rate)
+        if not isinstance(self.velocity, VelocityVector):
+            raise TypeError("expected VelocityVector for velocity")
+        VelocityVector._pack_into(self.velocity, wire, offset + 32)
+        if not isinstance(self.angular_velocity, AngularVelocityVector):
+            raise TypeError("expected AngularVelocityVector for angular_velocity")
+        AngularVelocityVector._pack_into(self.angular_velocity, wire, offset + 44)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'Sphere2GeomRec':

@@ -9,7 +9,7 @@ from pathlib import Path
 from struct import Struct, error as StructError
 from typing import ClassVar
 
-from . import DecodeError, _as_binary32, _wire_view
+from . import DecodeError, _as_binary32, _output_view, _wire_view
 from .cabi import CAbi
 
 def _integer(value: int, lower: int, upper: int) -> int:
@@ -32,6 +32,15 @@ class AccelerationVector:
 
     def encode(self) -> bytes:
         return _ACCELERATION_VECTOR.pack(self.x_acceleration, self.y_acceleration, self.z_acceleration)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _ACCELERATION_VECTOR.pack_into(wire, offset, self.x_acceleration, self.y_acceleration, self.z_acceleration)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'AccelerationVector':
@@ -68,6 +77,15 @@ class AngularVelocityVector:
     def encode(self) -> bytes:
         return _ANGULAR_VELOCITY_VECTOR.pack(self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _ANGULAR_VELOCITY_VECTOR.pack_into(wire, offset, self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'AngularVelocityVector':
         wire = _wire_view(data)
@@ -97,6 +115,15 @@ class ClockTime:
     def encode(self) -> bytes:
         return _CLOCK_TIME.pack(self.hours, self.time_past_the_hour)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _CLOCK_TIME.pack_into(wire, offset, self.hours, self.time_past_the_hour)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'ClockTime':
         wire = _wire_view(data)
@@ -125,6 +152,15 @@ class Dimension:
 
     def encode(self) -> bytes:
         return _DIMENSION.pack(self.x_axis_length, self.y_axis_length, self.z_axis_length)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _DIMENSION.pack_into(wire, offset, self.x_axis_length, self.y_axis_length, self.z_axis_length)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'Dimension':
@@ -156,6 +192,15 @@ class LocalEulerAngles:
     def encode(self) -> bytes:
         return _LOCAL_EULER_ANGLES.pack(self.local_yaw, self.local_pitch, self.local_roll)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _LOCAL_EULER_ANGLES.pack_into(wire, offset, self.local_yaw, self.local_pitch, self.local_roll)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'LocalEulerAngles':
         wire = _wire_view(data)
@@ -186,6 +231,15 @@ class RelativePosition:
     def encode(self) -> bytes:
         return _RELATIVE_POSITION.pack(self.body_x_distance, self.body_y_distance, self.body_z_distance)
 
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _RELATIVE_POSITION.pack_into(wire, offset, self.body_x_distance, self.body_y_distance, self.body_z_distance)
+
     @classmethod
     def decode(cls, data: Buffer) -> 'RelativePosition':
         wire = _wire_view(data)
@@ -214,6 +268,15 @@ class RelativeRangeBearing:
 
     def encode(self) -> bytes:
         return _RELATIVE_RANGE_BEARING.pack(self.range, self.bearing)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _RELATIVE_RANGE_BEARING.pack_into(wire, offset, self.range, self.bearing)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'RelativeRangeBearing':
@@ -244,6 +307,15 @@ class ScaledWorldOrientationQuaternion:
 
     def encode(self) -> bytes:
         return _SCALED_WORLD_ORIENTATION_QUATERNION.pack(self.scaled0, self.x, self.y, self.z)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _SCALED_WORLD_ORIENTATION_QUATERNION.pack_into(wire, offset, self.scaled0, self.x, self.y, self.z)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'ScaledWorldOrientationQuaternion':
@@ -280,6 +352,15 @@ class VelocityVector:
 
     def encode(self) -> bytes:
         return _VELOCITY_VECTOR.pack(self.x_velocity, self.y_velocity, self.z_velocity)
+
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+        """Write into a reusable buffer and return the number of bytes written."""
+        wire, offset = _output_view(buffer, offset, self.wire_size)
+        self._pack_into(wire, offset)
+        return self.wire_size
+
+    def _pack_into(self, wire: memoryview, offset: int) -> None:
+        _VELOCITY_VECTOR.pack_into(wire, offset, self.x_velocity, self.y_velocity, self.z_velocity)
 
     @classmethod
     def decode(cls, data: Buffer) -> 'VelocityVector':

@@ -39,18 +39,30 @@ class GoldenRecords(TestCase):
                             EntityIdentifier(FederateIdentifier(site, app), entity),
                         )
                         self.assertEqual(value.encode(), data)
+                        target = bytearray(b"!" * (len(data) + 2))
+                        self.assertEqual(value.encode_into(target, offset=1), len(data))
+                        self.assertEqual(target, b"!" + data + b"!")
                     case "type":
                         entity_type = EntityType.decode(data)
                         self.assertEqual(entity_type, EntityType(*map(int, raw)))
                         self.assertEqual(entity_type.encode(), data)
+                        target = bytearray(b"!" * (len(data) + 2))
+                        self.assertEqual(entity_type.encode_into(target, offset=1), len(data))
+                        self.assertEqual(target, b"!" + data + b"!")
                     case "location":
                         loc = Location.decode(data)
                         self.assertEqual(loc, Location(*map(float, raw)))
                         self.assertEqual(loc.encode(), data)
+                        target = bytearray(b"!" * (len(data) + 2))
+                        self.assertEqual(loc.encode_into(target, offset=1), len(data))
+                        self.assertEqual(target, b"!" + data + b"!")
                     case "orientation":
                         orientation = Orientation.decode(data)
                         self.assertEqual(orientation, Orientation(*map(float, raw)))
                         self.assertEqual(orientation.encode(), data)
+                        target = bytearray(b"!" * (len(data) + 2))
+                        self.assertEqual(orientation.encode_into(target, offset=1), len(data))
+                        self.assertEqual(target, b"!" + data + b"!")
                     case _:
                         self.fail(f"unknown kind: {kind}")
         self.assertEqual(len(vectors), 8)
