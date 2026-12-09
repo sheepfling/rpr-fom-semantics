@@ -16,25 +16,25 @@ class DynamicTests(TestCase):
         coverage = set(dynamic.supported_keys()) & metadata.keys()
         self.assertEqual(len(coverage), 674)
         blocked = (
-            (root.parent / "docs" / "dynamic-unresolved.csv").read_text().splitlines()
+            (root.parent / "docs" / "dynamic-profile-required.csv")
+            .read_text()
+            .splitlines()
         )
         self.assertEqual(set(blocked[1:]), metadata.keys() - coverage)
 
         seen = set()
         paths = (root / "dynamic_vectors.tsv").read_text().splitlines()
-        self.assertEqual(len(paths), 89)
         for line in paths:
             key, hex_wire = line.split("\t")
             seen.add(key)
             with self.subTest(key=key, wire=hex_wire):
-                wire = bytes.fromhex(hex_wire)
+                wire = b"" if hex_wire == "-" else bytes.fromhex(hex_wire)
                 self.assertEqual(
                     dynamic.encode(key, dynamic.decode(key, memoryview(wire))), wire
                 )
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):
                     dynamic.decode(key, wire + b"\0")
-        self.assertEqual(seen, {k for k in coverage if not metadata[k].codec})
-        self.assertEqual(len(seen), 48)
+        self.assertEqual(seen, coverage)
 
     def test_reference_layout_and_no_matching_alternative(self) -> None:
         # GRIM §6.9.7 gives the record's 16-bit discriminator and two pad bytes.
@@ -73,3 +73,70 @@ class DynamicTests(TestCase):
             wire = t.to_bytes(8, "big", signed=True) + b"\x01"
             self.assertEqual(dynamic.decode(key, wire), (t, 1))
             self.assertEqual(dynamic.encode(key, (t, 1)), wire)
+
+    def test_explicit_profile_covers_every_remaining_catalog_key(self) -> None:
+        profile = dynamic.Profile.RPR_ALIGNED_U32
+        root = Path(__file__).resolve().parent
+        expected = {
+            item.key
+            for item in registry.entries()
+            if item.kind
+            in {"basic", "simple", "enum", "array", "fixed_record", "variant_record"}
+        }
+        self.assertEqual(len(expected), 710)
+        self.assertLessEqual(expected, set(dynamic.supported_keys(profile)))
+        seen = set()
+        vectors = (root / "rpr_extended_vectors.tsv").read_text().splitlines()
+        self.assertEqual(len(vectors), 111)
+        for line in vectors:
+            key, hex_data = line.split("\t")
+            seen.add(key)
+            with self.subTest(key=key, wire=hex_data):
+                wire = b"" if hex_data == "-" else bytes.fromhex(hex_data)
+                value = dynamic.decode(key, memoryview(wire), profile=profile)
+                self.assertEqual(dynamic.encode(key, value, profile=profile), wire)
+                with self.assertRaisesRegex(DecodeError, "wrong_size"):
+                    dynamic.decode(key, wire + b"\0", profile=profile)
+                for cut in range(len(wire)):
+                    with self.assertRaises(DecodeError):
+                        dynamic.decode(key, memoryview(wire)[:cut], profile=profile)
+                with self.assertRaisesRegex(DecodeError, "unsupported"):
+                    dynamic.decode(key, wire)
+        self.assertEqual(seen, expected - set(dynamic.supported_keys()))
+        self.assertEqual(len(seen), 36)
+
+    def test_grim_point_and_line_length_examples(self) -> None:
+        profile = dynamic.Profile.RPR_ALIGNED_U32
+        key = "variant_record:EnvironmentRecVariantStruct"
+        # GRIM §6.9.5.1 specifies lengths 24 and 48 for these alternatives.
+        # The selector values come from Annex A; the coordinates are fixture values.
+        point = bytes.fromhex(
+            "000a0000000000183ff000000000000040000000000000004008000000000000"
+        )
+        line_prefix = bytes.fromhex("000c000000000030")
+        line = line_prefix + point[8:] * 2
+        self.assertEqual(
+            dynamic.decode(key, point, profile=profile), (655360, (1.0, 2.0, 3.0))
+        )
+        self.assertEqual(
+            dynamic.encode(
+                key, (786432, ((1.0, 2.0, 3.0), (1.0, 2.0, 3.0))), profile=profile
+            ),
+            line,
+        )
+        for incorrect in (0, 23, 25, 0xFFFFFFFF):
+            changed = point[:4] + incorrect.to_bytes(4, "big") + point[8:]
+            with self.assertRaisesRegex(DecodeError, "wrong_size"):
+                dynamic.decode(key, changed, profile=profile)
+
+    def test_opaque_unknown_frame_round_trips_without_guessing(self) -> None:
+        profile = dynamic.Profile.RPR_ALIGNED_U32
+        key = "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct"
+        value = (0x28, b"\xf1\x22")
+        framed = bytes.fromhex("2800000000000002f122")
+        self.assertEqual(dynamic.encode(key, value, profile=profile), framed)
+        self.assertEqual(dynamic.decode(key, framed, profile=profile), value)
+        with self.assertRaisesRegex(DecodeError, "limit"):
+            dynamic.decode(key, framed, profile=profile, node_limit=2)
+        with self.assertRaisesRegex(TypeError, "invalid_value"):
+            dynamic.encode(key, (0x28, (1,)), profile=profile)

@@ -28,7 +28,7 @@ install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
 if(BUILD_TESTING)
   add_executable(rpr3_dynamic tests/dynamic.cpp)
   target_link_libraries(rpr3_dynamic PRIVATE rpr3::semantics)
-  add_test(NAME rpr3_dynamic COMMAND rpr3_dynamic "${CMAKE_CURRENT_SOURCE_DIR}/tests/dynamic_vectors.tsv")
+  add_test(NAME rpr3_dynamic COMMAND rpr3_dynamic "${CMAKE_CURRENT_SOURCE_DIR}/tests/dynamic_vectors.tsv" "${CMAKE_CURRENT_SOURCE_DIR}/tests/rpr_extended_vectors.tsv")
   add_executable(rpr3_static_record_arrays tests/static_record_arrays.cpp)
   target_link_libraries(rpr3_static_record_arrays PRIVATE rpr3::semantics)
   add_test(NAME rpr3_static_record_arrays COMMAND rpr3_static_record_arrays)

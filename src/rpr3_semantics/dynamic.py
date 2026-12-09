@@ -3,6 +3,7 @@
 import json
 from collections.abc import Buffer
 from dataclasses import dataclass
+from enum import Enum
 from functools import cache
 from importlib.resources import files
 from struct import Struct
@@ -10,7 +11,12 @@ from struct import error as StructError
 
 from . import DecodeError, _wire_view
 
-type Value = int | float | tuple[Value, ...]
+type Value = int | float | bytes | tuple[Value, ...]
+
+
+class Profile(Enum):
+    STRICT_HLA = "strict-hla"
+    RPR_ALIGNED_U32 = "rpr-aligned-u32"
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +27,7 @@ class _Layout:
     low: int
     high: int
     edges: tuple[tuple[str, int], ...]
+    requires_rpr: bool
 
 
 @cache
@@ -28,7 +35,7 @@ def _layouts() -> dict[str, _Layout]:
     layouts = {}
     source = files("rpr3_semantics").joinpath("dynamic_layouts.jsonl")
     for line in source.read_text(encoding="utf-8").splitlines():
-        key, kind, align, code, low, high, edges = json.loads(line)
+        key, kind, align, code, low, high, edges, requires_rpr = json.loads(line)
         layouts[key] = _Layout(
             kind,
             align,
@@ -36,13 +43,25 @@ def _layouts() -> dict[str, _Layout]:
             low,
             high,
             tuple((name, tag) for name, tag in edges),
+            requires_rpr,
         )
     return layouts
 
 
-def supported_keys() -> tuple[str, ...]:
-    """Exact registry keys for which both dynamic codecs are generated."""
-    return tuple(_layouts())
+def supported_keys(profile: Profile = Profile.STRICT_HLA) -> tuple[str, ...]:
+    """Exact registry keys available under the selected wire profile."""
+    return tuple(
+        key
+        for key, shape in _layouts().items()
+        if not shape.requires_rpr or profile is Profile.RPR_ALIGNED_U32
+    )
+
+
+def _supported(key: str, profile: Profile) -> bool:
+    shape = _layouts().get(key)
+    return shape is not None and (
+        not shape.requires_rpr or profile is Profile.RPR_ALIGNED_U32
+    )
 
 
 def _alt(shape: _Layout, discriminant: Value) -> str | None:
@@ -71,6 +90,24 @@ class _Reader:
         start = self.pos
         if shape.scalar:
             return shape.scalar.unpack(self.take(shape.scalar.size))[0]
+        if shape.kind == "extended":
+            tag = self.next(shape.edges[0][0])
+            self.take((start - self.pos) % 4)
+            size = int.from_bytes(self.take(4), "big")
+            self.take((start - self.pos) % shape.low)
+            payload = self.take(size)
+            selected = _alt(shape, tag)
+            if not selected:
+                if self.budget <= 0:
+                    raise DecodeError("limit")
+                self.budget -= 1
+                return tag, bytes(payload)
+            bounded = _Reader(payload, self.budget)
+            value = bounded.next(selected)
+            if bounded.pos != size:
+                raise DecodeError("wrong_size")
+            self.budget = bounded.budget
+            return tag, value
         if shape.kind == "variant":
             tag = self.next(shape.edges[0][0])
             selected = _alt(shape, tag)
@@ -112,6 +149,33 @@ class _Writer:
             return
         if not isinstance(value, tuple):
             raise TypeError("invalid_value")
+        if shape.kind == "extended":
+            if len(value) != 2:
+                raise ValueError("invalid_value")
+            tag, body = value
+            self.next(shape.edges[0][0], tag)
+            self.out.extend(bytes((start - len(self.out)) % 4))
+            length_at = len(self.out)
+            self.out.extend(bytes(4))
+            self.out.extend(bytes((start - len(self.out)) % shape.low))
+            begin = len(self.out)
+            selected = _alt(shape, tag)
+            if selected:
+                self.next(selected, body)
+            else:
+                if not isinstance(body, bytes):
+                    raise TypeError("invalid_value")
+                if self.budget <= 0:
+                    raise ValueError("limit")
+                if len(body) > 0xFFFFFFFF:
+                    raise ValueError("count_out_of_range")
+                self.budget -= 1
+                self.out.extend(body)
+            size = len(self.out) - begin
+            if size > 0xFFFFFFFF:
+                raise ValueError("count_out_of_range")
+            self.out[length_at : length_at + 4] = size.to_bytes(4, "big")
+            return
         if shape.kind == "variant":
             if not value:
                 raise ValueError("invalid_value")
@@ -139,9 +203,15 @@ class _Writer:
             self.next(child, item)
 
 
-def decode(key: str, data: Buffer, *, node_limit: int = 1_000_000) -> Value:
+def decode(
+    key: str,
+    data: Buffer,
+    *,
+    node_limit: int = 1_000_000,
+    profile: Profile = Profile.STRICT_HLA,
+) -> Value:
     """Decode one full value with no trailing bytes."""
-    if key not in _layouts():
+    if not _supported(key, profile):
         raise DecodeError("unsupported")
     reader = _Reader(_wire_view(data), node_limit)
     value = reader.next(key)
@@ -150,9 +220,15 @@ def decode(key: str, data: Buffer, *, node_limit: int = 1_000_000) -> Value:
     return value
 
 
-def encode(key: str, value: Value, *, node_limit: int = 1_000_000) -> bytes:
+def encode(
+    key: str,
+    value: Value,
+    *,
+    node_limit: int = 1_000_000,
+    profile: Profile = Profile.STRICT_HLA,
+) -> bytes:
     """Encode a value; records and arrays are ordered tuples."""
-    if key not in _layouts():
+    if not _supported(key, profile):
         raise ValueError("unsupported")
     writer = _Writer(node_limit)
     writer.next(key, value)

@@ -210,11 +210,37 @@ The recursive profile uses the [IEEE 1516.2-2010 OMT](https://standards.ieee.org
 value-tree budget. Encoders write zero padding; decoders ignore padding
 bytes. Byte-for-byte tests use canonical zero padding.
 
-The generated `docs/dynamic-unresolved.csv` lists definitions excluded from
-this profile. All remaining gaps depend directly or transitively on the
-custom `RPRextendedVariantRecord` (GRIM §6.9.5.1). The length field is not
-modeled by treating those declarations as `HLAvariantRecord` or the later
-IEEE `HLAextendableVariantRecord`. No RTI behavior is provided.
+### RPR extended-variant profile
+
+The default still implements standard HLA framing only (674 Annex A
+datatypes). The remaining 36 declarations are listed in
+`docs/dynamic-profile-required.csv`. They all work under the explicit
+`Profile.RPR_ALIGNED_U32` option in Python or `Profile::rpr_aligned_u32`
+in C++. No profile is inferred from incoming bytes.
+
+| Wire decision | Source or qualification |
+| --- | --- |
+| Length field counts the encoded alternative in bytes; use big-endian unsigned 32-bit. | RPR FOM 3.0 GRIM §6.9.5.1. Its environment-record examples give lengths 24 and 48; the tests reproduce both. |
+| Align length to 4 bytes, payload and enclosing value to 8 bytes; do not count padding in the length. | Explicit profile choice, informed by GRIM §6.9.3 and the structurally similar IEEE 1516.2-2025 §4.14.10.3 layout. The 2025 HLA length is signed, not the RPR unsigned length. |
+| Unknown selectors yield the tag and exact length-delimited payload. | GRIM §6.9.5.1 describes skipping future alternatives. This library preserves those bytes for re-encoding and does not infer their structure. |
+
+```python
+from rpr3_semantics import dynamic
+
+key = "variant_record:EnvironmentRecVariantStruct"
+profile = dynamic.Profile.RPR_ALIGNED_U32
+wire = dynamic.encode(key, (655360, (1.0, 2.0, 3.0)), profile=profile)
+value = dynamic.decode(key, wire, profile=profile)
+```
+
+Known alternatives must consume the entire declared payload. Decoders
+bound nested parsing at that length, so a malformed record cannot consume
+a following sibling as part of its payload. For unknown alternatives use
+`bytes` in Python or `Value::Opaque` in C++. The profile is unit-tested
+in both languages for all Annex A datatypes. Its narrow-tag padding and
+nested framing are not yet qualified against an independent RPR encoder
+or capture. Keep default mode for unqualified data and select this profile
+only where the framing convention is known. No RTI behavior is provided.
 
 ## Regenerate everything
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from struct import Struct
 
 from generate_registry import Entry
@@ -19,6 +19,7 @@ class Layout:
     low: int = 0
     high: int = 0
     edges: tuple[tuple[str, int], ...] = ()
+    requires_rpr: bool = False
 
 
 def align_up(pos: int, boundary: int) -> int:
@@ -53,7 +54,13 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
         item.key: item
         for item in entries
         if item.encoding
-        in {"HLAfixedRecord", "HLAfixedArray", "HLAvariableArray", "HLAvariantRecord"}
+        in {
+            "HLAfixedRecord",
+            "HLAfixedArray",
+            "HLAvariableArray",
+            "HLAvariantRecord",
+            "RPRextendedVariantRecord",
+        }
         and item.key.partition(":")[0] in {"array", "fixed_record", "variant_record"}
     }
     while pending:
@@ -68,7 +75,7 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                     max(shapes[m.datatype].align for m in members),
                     edges=tuple((m.datatype, 0) for m in members),
                 )
-            elif item.encoding == "HLAvariantRecord":
+            elif item.encoding in {"HLAvariantRecord", "RPRextendedVariantRecord"}:
                 arms = [x for x in children[key] if x.key.startswith("variant_arm:")]
                 if item.datatype not in shapes or any(
                     x.datatype not in shapes for x in arms
@@ -85,10 +92,15 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                         if previous != arm.datatype:
                             raise ValueError(f"{key}: conflicting selector {value}")
                 align = max((shapes[arm.datatype].align for arm in arms), default=1)
+                extended = item.encoding == "RPRextendedVariantRecord"
+                if extended and (disc.align > 8 or align > 8):
+                    raise ValueError(
+                        f"{key}: aligned-u32 does not support >8 byte boundaries"
+                    )
                 shape = Layout(
-                    "variant",
-                    max(disc.align, align),
-                    low=align,
+                    "extended" if extended else "variant",
+                    8 if extended else max(disc.align, align),
+                    low=8 if extended else align,
                     edges=(
                         (item.datatype, 0),
                         *[(ty, tag) for tag, ty in sorted(selectors.items())],
@@ -110,7 +122,10 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                     edges=((item.datatype, 0),),
                 )
             del pending[key]
-            shapes[key] = shape
+            requires_rpr = shape.kind == "extended" or any(
+                shapes[ref].requires_rpr for ref, _ in shape.edges
+            )
+            shapes[key] = replace(shape, requires_rpr=requires_rpr)
         if prior == len(pending):
             break
     return shapes
@@ -127,16 +142,32 @@ def samples(key: str, shapes: dict[str, Layout], turn: int = 0) -> list[bytes]:
             data.extend(bytes(-len(data) % shapes[child].align))
             data.extend(samples(child, shapes, turn + i)[0])
         return [bytes(data)]
-    if layout.kind == "variant":
+    if layout.kind in {"variant", "extended"}:
         disc = shapes[layout.edges[0][0]]
         prefix = Struct(">" + disc.code)
+        used = {tag for _, tag in layout.edges[1:]}
+        unknown = next(tag for tag in range(128) if tag not in used)
+        if layout.kind == "extended":
+
+            def framed(tag: int, payload: bytes) -> bytes:
+                discriminator = prefix.pack(tag)
+                length = len(payload).to_bytes(4, "big")
+                head = discriminator + bytes(-len(discriminator) % 4) + length
+                return head + bytes(-len(head) % 8) + payload
+
+            return [
+                *[
+                    framed(tag, samples(child, shapes, turn)[0])
+                    for child, tag in layout.edges[1:]
+                ],
+                framed(unknown, b"\x12\x34"),
+                framed(unknown, b""),
+            ]
         out = [
             prefix.pack(tag).ljust(align_up(prefix.size, layout.low), b"\x00")
             + samples(child, shapes, turn)[0]
             for child, tag in layout.edges[1:]
         ]
-        used = {tag for _, tag in layout.edges[1:]}
-        unknown = next(tag for tag in range(128) if tag not in used)
         return [*out, prefix.pack(unknown)]
     counts = {layout.low, max(layout.low, min(layout.high, 2))}
     child = layout.edges[0][0]
@@ -165,7 +196,8 @@ def artifacts(entries: list[Entry], scalar_table: str) -> dict[str, str]:
         code = repr(shape.code) if shape.code else "'\\0'"
         rows.append(
             f"    {{{escaped}, Kind::{shape.kind}, {code}, {shape.align}, "
-            f"{shape.low}, {shape.high}, {len(edge_rows)}, {len(shape.edges)}}},"
+            f"{shape.low}, {shape.high}, {len(edge_rows)}, {len(shape.edges)}, "
+            f"{str(shape.requires_rpr).lower()}}},"
         )
         edge_rows.extend(f"    {{{indices[ref]}, {tag}}}," for ref, tag in shape.edges)
         table.append(
@@ -178,6 +210,7 @@ def artifacts(entries: list[Entry], scalar_table: str) -> dict[str, str]:
                     shape.low,
                     shape.high,
                     shape.edges,
+                    shape.requires_rpr,
                 ],
                 separators=(",", ":"),
                 ensure_ascii=True,
@@ -185,25 +218,32 @@ def artifacts(entries: list[Entry], scalar_table: str) -> dict[str, str]:
         )
     headers += ["inline constexpr Edge edges[] = {", *edge_rows, "};"]
     headers += ["inline constexpr Layout layouts[] = {", *rows, "};", ""]
-    added = [
-        e.key
-        for e in entries
-        if e.key in shapes and not e.codec and not e.key.startswith("external_type:")
-    ]
-    fixtures = "".join(
-        f"{key}\t{wire.hex()}\n" for key in added for wire in samples(key, shapes)
-    )
-    blockers = sorted(
+    scoped = {
         e.key
         for e in entries
         if e.key.partition(":")[0]
         in {"basic", "simple", "enum", "array", "fixed_record", "variant_record"}
-        and e.key not in shapes
+    }
+    blockers = sorted(scoped - shapes.keys())
+    if blockers:
+        raise ValueError(f"missing dynamic layouts: {', '.join(blockers)}")
+    fixtures = "".join(
+        f"{key}\t{wire.hex() or '-'}\n"
+        for key in sorted(scoped)
+        if not shapes[key].requires_rpr
+        for wire in samples(key, shapes)
+    )
+    extended = sorted(key for key in scoped if shapes[key].requires_rpr)
+    extended_fixtures = "".join(
+        f"{key}\t{wire.hex() or '-'}\n"
+        for key in extended
+        for wire in samples(key, shapes)
     )
     return {
         "include/rpr3/dynamic_data.inc": "\n".join(headers),
         "src/rpr3_semantics/dynamic_layouts.jsonl": "\n".join(table) + "\n",
         "tests/dynamic_vectors.tsv": fixtures,
-        "docs/dynamic-unresolved.csv": "registry_key\n"
-        + "".join(f"{key}\n" for key in blockers),
+        "tests/rpr_extended_vectors.tsv": extended_fixtures,
+        "docs/dynamic-profile-required.csv": "registry_key\n"
+        + "".join(f"{key}\n" for key in extended),
     }

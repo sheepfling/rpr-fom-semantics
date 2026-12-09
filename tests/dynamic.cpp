@@ -12,28 +12,35 @@ constexpr unsigned nibble(char ch) noexcept {
 
 int main(int argc, char* argv[]) {
     using namespace rpr3::dynamic;
-    if (argc != 2) return 1;
-    std::ifstream in(argv[1]);
-    if (!in) return 2;
-    std::string line;
-    std::size_t count = 0;
-    for (; std::getline(in, line); ++count) {
-        const auto sep = line.find('\t');
-        if (sep == std::string::npos) return 3;
-        const auto key = std::string_view(line).substr(0, sep);
-        const auto hex = std::string_view(line).substr(sep + 1);
-        std::vector<std::byte> bytes(hex.size() / 2);
-        for (std::size_t i = 0; i < bytes.size(); ++i)
-            bytes[i] = static_cast<std::byte>((nibble(hex[i * 2]) << 4) | nibble(hex[i * 2 + 1]));
-        const auto decoded = decode(key, bytes);
-        if (!decoded || encode(key, *decoded) != bytes) {
-            std::cerr << "Round trip failed: " << key << '\n';
-            return 4;
+    if (argc != 3) return 1;
+    for (const int input : {1, 2}) {
+        std::ifstream in(argv[input]);
+        if (!in) return 2;
+        std::string line;
+        std::size_t count = 0;
+        const auto profile = input == 1 ? Profile::strict_hla : Profile::rpr_aligned_u32;
+        for (; std::getline(in, line); ++count) {
+            const auto sep = line.find('\t');
+            if (sep == std::string::npos) return 3;
+            const auto key = std::string_view(line).substr(0, sep);
+            auto hex = std::string_view(line).substr(sep + 1);
+            if (hex == "-") hex = {};
+            if (hex.size() % 2 != 0) return 3;
+            std::vector<std::byte> bytes(hex.size() / 2);
+            for (std::size_t i = 0; i < bytes.size(); ++i)
+                bytes[i] = static_cast<std::byte>((nibble(hex[i * 2]) << 4) | nibble(hex[i * 2 + 1]));
+            const auto decoded = decode(key, bytes, 1'000'000, profile);
+            if (!decoded || encode(key, *decoded, 1'000'000, profile) != bytes) {
+                std::cerr << "Round trip failed: " << key << '\n';
+                return 4;
+            }
+            bytes.push_back(std::byte{});
+            const auto trailing = decode(key, bytes, 1'000'000, profile);
+            if (trailing || trailing.error() != Error::wrong_size) return 5;
+            if (input == 2 && supports(key)) return 12;
         }
-        bytes.push_back(std::byte{});
-        if (decode(key, bytes).error() != Error::wrong_size) return 5;
+        if (count != (input == 1 ? 756 : 111)) return 6;
     }
-    if (count != 89) return 6;
     constexpr auto encoded = std::array{std::byte{0x00}, std::byte{0x0f},
         std::byte{0x00}, std::byte{0x00}, std::byte{0x3f}, std::byte{0x80},
         std::byte{0x00}, std::byte{0x00}, std::byte{0xc0}, std::byte{0x00},
@@ -54,4 +61,25 @@ int main(int argc, char* argv[]) {
     const auto stamp = encode(time_tag, tagged);
     if (!stamp || stamp->size() != 9 || stamp->front() != std::byte{0x80}
         || stamp->back() != std::byte{1} || decode(time_tag, *stamp) != tagged) return 11;
+    constexpr auto extension = "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct";
+    constexpr std::array frame{
+        std::byte{0x28}, std::byte{}, std::byte{}, std::byte{},
+        std::byte{}, std::byte{}, std::byte{}, std::byte{2}, std::byte{0xf1}, std::byte{0x22},
+    };
+    const auto opaque = decode(extension, frame, 10, Profile::rpr_aligned_u32);
+    if (!opaque || *opaque != Value{Value::Sequence{
+            Value{std::uint64_t{0x28}}, Value{Value::Opaque{std::byte{0xf1}, std::byte{0x22}}},
+        }}) return 13;
+    if (decode(extension, frame, 3).error() != Error::unsupported) return 14;
+    constexpr auto environment = "variant_record:EnvironmentRecVariantStruct";
+    std::array<std::byte, 32> point{};
+    point[1] = std::byte{0x0a};  // Point_Record_1
+    point[7] = std::byte{24};    // GRIM §6.9.5.1, excludes the prefix
+    const auto decoded_point = decode(environment, point, 10, Profile::rpr_aligned_u32);
+    if (!decoded_point) return 15;
+    const auto encoded_point = encode(environment, *decoded_point, 10, Profile::rpr_aligned_u32);
+    if (!encoded_point || !std::ranges::equal(*encoded_point, point)) return 16;
+    point[7] = std::byte{23};    // Structured alternative would overrun its declared payload.
+    const auto malformed = decode(environment, point, 10, Profile::rpr_aligned_u32);
+    if (malformed || malformed.error() != Error::wrong_size) return 17;
 }

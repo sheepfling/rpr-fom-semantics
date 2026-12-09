@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <limits>
 #include <span>
 #include <string_view>
 #include <variant>
@@ -15,15 +16,17 @@
 namespace rpr3::dynamic {
 
 enum class Error { unsupported, wrong_size, invalid_value, count_out_of_range, limit };
+enum class Profile { strict_hla, rpr_aligned_u32 };
 
 struct Value {
     using Sequence = std::vector<Value>;
-    std::variant<std::uint64_t, std::int64_t, float, double, Sequence> data;
+    using Opaque = std::vector<std::byte>;
+    std::variant<std::uint64_t, std::int64_t, float, double, Sequence, Opaque> data;
     friend bool operator==(const Value&, const Value&) = default;
 };
 
 namespace detail {
-enum class Kind { scalar, fixed, counted, record, variant };
+enum class Kind { scalar, fixed, counted, record, variant, extended };
 struct Edge { std::size_t index; std::int64_t tag; };
 struct Layout {
     std::string_view key;
@@ -34,6 +37,7 @@ struct Layout {
     std::size_t high;
     std::size_t first;
     std::size_t count;
+    bool requires_rpr;
 };
 #include <rpr3/dynamic_data.inc>
 
@@ -90,6 +94,7 @@ public:
             }
             return Value{*raw};
         }
+        if (shape.kind == Kind::extended) return extended(shape, start);
         if (shape.kind == Kind::variant) {
             auto disc = next(layouts[edges[shape.first].index]);
             if (!disc) return std::unexpected{disc.error()};
@@ -127,6 +132,37 @@ public:
     [[nodiscard]] bool done() const noexcept { return pos == in.size(); }
 
 private:
+    [[nodiscard]] std::expected<Value, Error> extended(const Layout& shape, std::size_t start) {
+        auto disc = next(layouts[edges[shape.first].index]);
+        if (!disc) return std::unexpected{disc.error()};
+        if (!skip(padding(pos - start, 4))) return std::unexpected{Error::wrong_size};
+        const auto n = bits(4);
+        if (!n) return std::unexpected{n.error()};
+        if (!skip(padding(pos - start, shape.low))) return std::unexpected{Error::wrong_size};
+        const auto begin = pos;
+        if (*n > in.size() - begin || !skip(static_cast<std::size_t>(*n)))
+            return std::unexpected{Error::wrong_size};
+        const auto payload = in.subspan(begin, static_cast<std::size_t>(*n));
+        const auto* selected = arm(shape, *disc);
+        Value piece;
+        if (selected) {
+            Reader bounded(payload, remaining_nodes);
+            auto decoded = bounded.next(*selected);
+            if (!decoded) return std::unexpected{decoded.error()};
+            if (!bounded.done()) return std::unexpected{Error::wrong_size};
+            remaining_nodes = bounded.remaining_nodes;
+            piece = std::move(*decoded);
+        } else {
+            if (remaining_nodes == 0) return std::unexpected{Error::limit};
+            --remaining_nodes;
+            piece = Value{Value::Opaque(payload.begin(), payload.end())};
+        }
+        Value::Sequence value;
+        value.push_back(std::move(*disc));
+        value.push_back(std::move(piece));
+        return Value{std::move(value)};
+    }
+
     [[nodiscard]] bool skip(std::size_t n) noexcept {
         if (n > in.size() - pos) return false;
         pos += n;
@@ -156,6 +192,7 @@ public:
         if (shape.kind == Kind::scalar) return scalar(shape.code, value);
         const auto* items = std::get_if<Value::Sequence>(&value.data);
         if (!items) return std::unexpected{Error::invalid_value};
+        if (shape.kind == Kind::extended) return extended(shape, *items, start);
         if (shape.kind == Kind::variant) {
             if (items->empty()) return std::unexpected{Error::invalid_value};
             auto status = next(layouts[edges[shape.first].index], (*items)[0]);
@@ -187,6 +224,36 @@ public:
     std::vector<std::byte> out;
 
 private:
+    [[nodiscard]] std::expected<void, Error> extended(
+        const Layout& shape, const Value::Sequence& values, std::size_t start) {
+        if (values.size() != 2) return std::unexpected{Error::invalid_value};
+        auto status = next(layouts[edges[shape.first].index], values[0]);
+        if (!status) return status;
+        pad(start, 4);
+        const auto count_at = out.size();
+        bits(0, 4);
+        pad(start, shape.low);
+        const auto begin = out.size();
+        if (const auto* selected = arm(shape, values[0])) {
+            status = next(*selected, values[1]);
+            if (!status) return status;
+        } else {
+            const auto* opaque = std::get_if<Value::Opaque>(&values[1].data);
+            if (!opaque) return std::unexpected{Error::invalid_value};
+            if (opaque->size() > std::numeric_limits<std::uint32_t>::max())
+                return std::unexpected{Error::count_out_of_range};
+            if (remaining_nodes == 0) return std::unexpected{Error::limit};
+            --remaining_nodes;
+            out.insert(out.end(), opaque->begin(), opaque->end());
+        }
+        const auto n = out.size() - begin;
+        if (n > std::numeric_limits<std::uint32_t>::max())
+            return std::unexpected{Error::count_out_of_range};
+        for (std::size_t i = 0; i < 4; ++i)
+            out[count_at + i] = static_cast<std::byte>((n >> ((3 - i) * 8)) & 0xff);
+        return {};
+    }
+
     void pad(std::size_t start, std::size_t alignment) {
         out.insert(out.end(), padding(out.size() - start, alignment), std::byte{});
     }
@@ -232,14 +299,18 @@ private:
 };
 } // namespace detail
 
-[[nodiscard]] constexpr bool supports(std::string_view key) noexcept {
-    return detail::lookup(key) != nullptr;
+[[nodiscard]] constexpr bool supports(
+    std::string_view key, Profile profile = Profile::strict_hla) noexcept {
+    const auto* shape = detail::lookup(key);
+    return shape && (!shape->requires_rpr || profile == Profile::rpr_aligned_u32);
 }
 
 [[nodiscard]] inline std::expected<Value, Error> decode(
-    std::string_view key, std::span<const std::byte> wire, std::size_t node_limit = 1'000'000) {
+    std::string_view key, std::span<const std::byte> wire, std::size_t node_limit = 1'000'000,
+    Profile profile = Profile::strict_hla) {
     const auto* shape = detail::lookup(key);
-    if (!shape) return std::unexpected{Error::unsupported};
+    if (!shape || (shape->requires_rpr && profile != Profile::rpr_aligned_u32))
+        return std::unexpected{Error::unsupported};
     detail::Reader reader(wire, node_limit);
     auto result = reader.next(*shape);
     if (result && !reader.done()) return std::unexpected{Error::wrong_size};
@@ -247,9 +318,11 @@ private:
 }
 
 [[nodiscard]] inline std::expected<std::vector<std::byte>, Error> encode(
-    std::string_view key, const Value& value, std::size_t node_limit = 1'000'000) {
+    std::string_view key, const Value& value, std::size_t node_limit = 1'000'000,
+    Profile profile = Profile::strict_hla) {
     const auto* shape = detail::lookup(key);
-    if (!shape) return std::unexpected{Error::unsupported};
+    if (!shape || (shape->requires_rpr && profile != Profile::rpr_aligned_u32))
+        return std::unexpected{Error::unsupported};
     detail::Writer writer(node_limit);
     auto result = writer.next(*shape, value);
     if (!result) return std::unexpected{result.error()};
