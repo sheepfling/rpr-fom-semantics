@@ -47,6 +47,7 @@ def _write_into(
     offset: int,
     size: int,
     pack: Callable[[memoryview, int], None],
+    custom_encode: Callable[[], bytes] | None,
 ) -> int:
     """Validate the target and release only views created by this call."""
     offset = index(offset)
@@ -61,7 +62,10 @@ def _write_into(
             view = original.cast("B")
         if offset < 0 or offset > len(view) - size:
             raise ValueError("encode_into record region is outside the buffer")
-        pack(view, offset)
+        if custom_encode is None:
+            pack(view, offset)
+        else:
+            view[offset:offset + size] = custom_encode()
         return size
     finally:
         if view is not original:
@@ -112,7 +116,10 @@ class EntityIdentifier:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is EntityIdentifier else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ID.pack_into(wire, offset, self.federate.site_id, self.federate.application_id, self.entity_number)
@@ -157,7 +164,10 @@ class EntityType:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is EntityType else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _TYPE.pack_into(
@@ -186,7 +196,10 @@ class Location:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is Location else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _LOCATION.pack_into(wire, offset, self.x_m, self.y_m, self.z_m)
@@ -226,7 +239,10 @@ class Orientation:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is Orientation else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ORIENTATION.pack_into(wire, offset, self.psi_rad, self.theta_rad, self.phi_rad)

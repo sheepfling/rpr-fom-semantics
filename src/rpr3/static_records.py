@@ -50,7 +50,10 @@ class AggregateMarkingStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is AggregateMarkingStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
@@ -86,7 +89,10 @@ class AngleDeceptionAngleDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is AngleDeceptionAngleDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_offset)
@@ -122,7 +128,10 @@ class AngleDeceptionStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is AngleDeceptionStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_azimuth_angle_data) is AngleDeceptionAngleDataStruct:
@@ -164,7 +173,10 @@ class ArticulatedPartParameterTypeStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ArticulatedPartParameterTypeStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_parameter_type_class)
@@ -202,7 +214,10 @@ class ArticulatedPartVPStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ArticulatedPartVPStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -244,7 +259,10 @@ class BeamSpotShapeStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is BeamSpotShapeStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_cross_section_semi_major_axis)
@@ -284,7 +302,10 @@ class BlankingSectorStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is BlankingSectorStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_left_azimuth)
@@ -332,7 +353,10 @@ class CCTTSINCGARSModulationStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is CCTTSINCGARSModulationStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_fh_net_id)
@@ -374,7 +398,10 @@ class ConstituentPartRelationshipStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ConstituentPartRelationshipStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_nature)
@@ -408,7 +435,10 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is DEDamageDescriptionComponentVisualDamageStatusDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_is_fire_present)
@@ -440,7 +470,10 @@ class DEFireFlagsDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is DEFireFlagsDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_weapon_on)
@@ -472,7 +505,10 @@ class DimensionRateStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is DimensionRateStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_x_rate)
@@ -516,7 +552,10 @@ class EngineFuelReloadStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is EngineFuelReloadStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
@@ -562,7 +601,10 @@ class EngineFuelStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is EngineFuelStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
@@ -600,7 +642,10 @@ class EntityCoordinateVectorStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is EntityCoordinateVectorStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_x_component)
@@ -634,7 +679,10 @@ class EntityTypeVPStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is EntityTypeVPStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -676,7 +724,10 @@ class EnvironmentObjectTypeStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is EnvironmentObjectTypeStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_domain)
@@ -722,7 +773,10 @@ class FalseTargetsStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is FalseTargetsStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_false_target_count)
@@ -765,7 +819,10 @@ class FederateIdentifierStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is FederateIdentifierStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_site_id)
@@ -797,7 +854,10 @@ class FixedDatumStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is FixedDatumStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fixed_datum_identifier)
@@ -835,7 +895,10 @@ class FlareStateRecStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is FlareStateRecStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
@@ -888,7 +951,10 @@ class GroundInitiatedCommBIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is GroundInitiatedCommBIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_ti_link_type)
@@ -939,7 +1005,10 @@ class IOEffectStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is IOEffectStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_status)
@@ -977,7 +1046,10 @@ class InteractiveMode4ReplyIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is InteractiveMode4ReplyIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
@@ -1005,7 +1077,10 @@ class InteractiveMode5ReplyIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is InteractiveMode5ReplyIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
@@ -1051,7 +1126,10 @@ class InterrogatedModesStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is InterrogatedModesStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_mode1_included)
@@ -1101,7 +1179,10 @@ class InterrogatorSideLobeSuppressionStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is InterrogatorSideLobeSuppressionStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_antenna_type)
@@ -1139,7 +1220,10 @@ class JammingTechniqueStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is JammingTechniqueStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_kind)
@@ -1175,7 +1259,10 @@ class MarkingStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is MarkingStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
@@ -1209,7 +1296,10 @@ class MineFusingStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is MineFusingStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_primary)
@@ -1243,7 +1333,10 @@ class MinefieldDataPaintSchemeStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is MinefieldDataPaintSchemeStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_algae)
@@ -1335,7 +1428,10 @@ class Mode5MessageFormatsStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is Mode5MessageFormatsStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_message_format0_included)
@@ -1427,7 +1523,10 @@ class ModeCAltitudeStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ModeCAltitudeStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_positive_negative_indicator)
@@ -1472,7 +1571,10 @@ class ModeSDAPSourceStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ModeSDAPSourceStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_indicated_air_speed_data_is_present)
@@ -1522,7 +1624,10 @@ class ModeSLevelsPresentStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ModeSLevelsPresentStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_level1_is_present)
@@ -1562,7 +1667,10 @@ class NETIDStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is NETIDStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_net_number)
@@ -1596,7 +1704,10 @@ class NamedLocationIdentificationStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is NamedLocationIdentificationStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_station_name)
@@ -1628,7 +1739,10 @@ class PerimeterPointStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is PerimeterPointStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_x)
@@ -1662,7 +1776,10 @@ class PlumeDimensionRateStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is PlumeDimensionRateStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_length_rate)
@@ -1698,7 +1815,10 @@ class PlumeDimensionStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is PlumeDimensionStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_length)
@@ -1732,7 +1852,10 @@ class PropulsionSystemDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is PropulsionSystemDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_power_setting)
@@ -1774,7 +1897,10 @@ class RadioTypeStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is RadioTypeStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_entity_kind)
@@ -1816,7 +1942,10 @@ class RegularGridAxisStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is RegularGridAxisStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_number_of_points)
@@ -1850,7 +1979,10 @@ class ShaftDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ShaftDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_h.pack_into(wire, base + 0, self.f_current_shaft_rate)
@@ -1884,7 +2016,10 @@ class SilentAggregateStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is SilentAggregateStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_aggregate_type) is EntityType:
@@ -1933,7 +2068,10 @@ class SquitterAirbornePositionReportIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is SquitterAirbornePositionReportIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -1987,7 +2125,10 @@ class SquitterAirborneVelocityReportIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is SquitterAirborneVelocityReportIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2035,7 +2176,10 @@ class SquitterIdentificationReportIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is SquitterIdentificationReportIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2081,7 +2225,10 @@ class SquitterSurfacePositionReportIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is SquitterSurfacePositionReportIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2131,7 +2278,10 @@ class StorageFuelReloadStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is StorageFuelReloadStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
@@ -2177,7 +2327,10 @@ class StorageFuelStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is StorageFuelStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
@@ -2213,7 +2366,10 @@ class SupplyStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is SupplyStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_supply_type) is EntityType:
@@ -2248,7 +2404,10 @@ class UniformGeomRecStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is UniformGeomRecStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_field1)
@@ -2278,7 +2437,10 @@ class VectoringNozzleSystemDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is VectoringNozzleSystemDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_f.pack_into(wire, base + 0, self.f_horizontal_deflection_angle)
@@ -2314,7 +2476,10 @@ class AntennaLocationIFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is AntennaLocationIFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_system_name)
@@ -2359,7 +2524,10 @@ class AttachedPartVPStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is AttachedPartVPStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_detached_indicator)
@@ -2403,7 +2571,10 @@ class BasicHAVEQUICKModulationStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is BasicHAVEQUICKModulationStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
@@ -2453,7 +2624,10 @@ class BeamAntennaStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is BeamAntennaStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_beam_orientation) is Orientation:
@@ -2517,7 +2691,10 @@ class COMBICStateRecStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is COMBICStateRecStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
@@ -2584,7 +2761,10 @@ class GaussPlumeGeomRecStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is GaussPlumeGeomRecStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_source_location) is Location:
@@ -2661,7 +2841,10 @@ class GaussPuffGeomRecStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is GaussPuffGeomRecStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_puff_location) is Location:
@@ -2754,7 +2937,10 @@ class HighFidelityHAVEQUICKStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is HighFidelityHAVEQUICKStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
@@ -2804,7 +2990,10 @@ class InteractiveBasicMode5IFFDataStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is InteractiveBasicMode5IFFDataStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_message_formats) is Mode5MessageFormatsStruct:
@@ -2867,7 +3056,10 @@ class LinearSegmentStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is LinearSegmentStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_segment_number)
@@ -2938,7 +3130,10 @@ class MinefieldLaneMarkerStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is MinefieldLaneMarkerStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -2983,7 +3178,10 @@ class RectVol2GeomRecStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is RectVol2GeomRecStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_corner_location) is Location:
@@ -3057,7 +3255,10 @@ class SpeedBumpStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is SpeedBumpStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3102,7 +3303,10 @@ class WireStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is WireStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3141,7 +3345,10 @@ class BreachStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is BreachStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3180,7 +3387,10 @@ class BreachableSegmentStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is BreachableSegmentStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3225,7 +3435,10 @@ class ExhaustSmokeStruct:
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, self.wire_size, self._pack_into)
+        return _write_into(
+            buffer, offset, self.wire_size, self._pack_into,
+            None if type(self) is ExhaustSmokeStruct else self.encode,
+        )
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:

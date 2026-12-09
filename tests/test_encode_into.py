@@ -91,10 +91,26 @@ class EncodeIntoTests(TestCase):
             def encode(self) -> bytes:
                 return Location(self.x_m + 3, self.y_m, self.z_m).encode()
 
+        custom = CustomLocation(1.0, 2.0, 3.0)
+        direct = bytearray(custom.wire_size)
+        self.assertEqual(custom.encode_into(direct), custom.wire_size)
+        self.assertEqual(direct, custom.encode())
+
         value = RectVol1GeomRec(
-            CustomLocation(1.0, 2.0, 3.0), Dimension(4.0, 5.0, 6.0),
+            custom, Dimension(4.0, 5.0, 6.0),
             Orientation(0.0, 0.5, 1.0),
         )
         target = bytearray(value.wire_size)
         self.assertEqual(value.encode_into(target), value.wire_size)
         self.assertEqual(target, value.encode())
+
+    def test_subclass_output_must_fit_the_fixed_width(self) -> None:
+        class ShortLocation(Location):
+            def encode(self) -> bytes:
+                return b""
+
+        value = ShortLocation(1.0, 2.0, 3.0)
+        target = bytearray(b"!" * (value.wire_size + 2))
+        with self.assertRaises(ValueError):
+            value.encode_into(target, 1)
+        self.assertEqual(target, b"!" * (value.wire_size + 2))
