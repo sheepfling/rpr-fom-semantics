@@ -6,10 +6,10 @@ import re
 from collections import defaultdict
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex
-from generate_record_semantics import Note, cpp_comments, python_docstring
-from generate_registry import Entry, required
-from generate_scalars import CPP
+from .annex_source import Annex
+from .generate_record_semantics import Note, cpp_comments, python_docstring
+from .generate_registry import Entry, required
+from .generate_scalars import CPP
 
 
 def member_name(label: str) -> str:

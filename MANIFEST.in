@@ -1,0 +1,6 @@
+include CMakeLists.txt
+exclude .git_archival.txt
+recursive-include cmake *.cmake *.in
+graft cpp
+graft include
+global-exclude *.zip *.xml record_semantics.py record_semantics.hpp

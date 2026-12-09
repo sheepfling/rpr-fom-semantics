@@ -8,12 +8,12 @@ from collections import defaultdict
 from dataclasses import dataclass
 from struct import Struct
 
-from generate_catalog import CODECS
-from generate_record_semantics import Note, cpp_comments, python_docstring
-from generate_records import snake
-from generate_registry import Entry
-from generate_scalars import CPP
-from scalar_array_profile import HLA_ARRAY_SCALARS, bounds
+from .generate_catalog import CODECS
+from .generate_record_semantics import Note, cpp_comments, python_docstring
+from .generate_records import snake
+from .generate_registry import Entry
+from .generate_scalars import CPP
+from .scalar_array_profile import HLA_ARRAY_SCALARS, bounds
 
 
 @dataclass(frozen=True)

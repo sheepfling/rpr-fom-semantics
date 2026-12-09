@@ -7,8 +7,8 @@ from struct import Struct
 from struct import error as StructError
 from xml.etree import ElementTree as ET
 
-from annex_source import Annex
-from generate_registry import Entry, cell
+from .annex_source import Annex
+from .generate_registry import Entry, cell
 
 BASIC = {
     8: "B",

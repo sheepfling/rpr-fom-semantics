@@ -7,9 +7,9 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 from struct import Struct
 
-from generate_registry import Entry
-from rpr_3_0_framing import EXTENDED_LAYOUTS, RECORD_ALIGNMENTS
-from scalar_array_profile import HLA_ARRAY_SCALARS, MAX_COUNT, bounds
+from .generate_registry import Entry
+from .rpr_3_0_framing import EXTENDED_LAYOUTS, RECORD_ALIGNMENTS
+from .scalar_array_profile import HLA_ARRAY_SCALARS, MAX_COUNT, bounds
 
 
 @dataclass(frozen=True)

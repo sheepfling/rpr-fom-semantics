@@ -1,0 +1,6 @@
+#pragma once
+#include <string_view>
+
+namespace rpr3 {
+inline constexpr std::string_view package_version = "@RPR3_SEMANTICS_FULL_VERSION@";
+}

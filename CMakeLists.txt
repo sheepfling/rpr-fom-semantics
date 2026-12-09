@@ -1,14 +1,18 @@
 cmake_minimum_required(VERSION 3.25)
-project(rpr3_semantics VERSION 0.1.0 LANGUAGES C CXX)
+include(cmake/RprVersion.cmake)
+project(rpr3_semantics VERSION ${RPR3_SEMANTICS_CORE_VERSION} LANGUAGES C CXX)
 
 include(CTest)
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+configure_file(cmake/version.hpp.in generated/rpr3/version.hpp @ONLY)
 add_library(rpr3_semantics INTERFACE)
 add_library(rpr3::semantics ALIAS rpr3_semantics)
 set_target_properties(rpr3_semantics PROPERTIES EXPORT_NAME semantics)
 target_compile_features(rpr3_semantics INTERFACE cxx_std_23)
 target_include_directories(rpr3_semantics INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/generated>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 add_library(rpr3_cabi SHARED cpp/cabi.cpp cpp/cabi_records.cpp cpp/cabi_composite_records.cpp cpp/cabi_array_records.cpp cpp/catalog_cabi.cpp)
@@ -22,8 +26,23 @@ target_include_directories(rpr3_cabi PUBLIC
 
 install(TARGETS rpr3_semantics rpr3_cabi EXPORT rpr3_semantics_targets)
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsConfig.cmake
-  NAMESPACE rpr3:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/rpr3/version.hpp"
+  DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/rpr3")
+set(_rpr_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/rpr3_semantics")
+install(EXPORT rpr3_semantics_targets FILE rpr3_semanticsTargets.cmake
+  NAMESPACE rpr3:: DESTINATION "${_rpr_config_dir}")
+configure_package_config_file(cmake/rpr3_semanticsConfig.cmake.in
+  rpr3_semanticsConfig.cmake INSTALL_DESTINATION "${_rpr_config_dir}")
+if(RPR3_SEMANTICS_FULL_VERSION STREQUAL RPR3_SEMANTICS_CORE_VERSION)
+  write_basic_package_version_file(rpr3_semanticsConfigVersion.cmake
+    VERSION "${RPR3_SEMANTICS_CORE_VERSION}" COMPATIBILITY ExactVersion)
+else()
+  configure_file(cmake/UnversionedPrerelease.cmake.in rpr3_semanticsConfigVersion.cmake @ONLY)
+endif()
+install(FILES
+  "${CMAKE_CURRENT_BINARY_DIR}/rpr3_semanticsConfig.cmake"
+  "${CMAKE_CURRENT_BINARY_DIR}/rpr3_semanticsConfigVersion.cmake"
+  DESTINATION "${_rpr_config_dir}")
 
 if(BUILD_TESTING)
   add_executable(rpr3_named_enums tests/enums.cpp)

@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from xml.etree import ElementTree
 
-from annex_source import Annex, opened
+from .annex_source import Annex, load_locked
 
 RECORDS = {
     "FederateIdentifierStruct": (
@@ -31,8 +31,8 @@ RECORDS = {
 }
 
 
-def check(annex: Annex | Path) -> None:
-    source = opened(annex)
+def check(annex: Annex) -> None:
+    source = annex
     modules = {
         name: ElementTree.fromstring(source.family(name))
         for name in ("Base", "Foundation", "Enumerations")
@@ -82,4 +82,6 @@ def check(annex: Annex | Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("annex_a", type=Path)
-    check(parser.parse_args().annex_a)
+    parser.add_argument("--checkout", type=Path, default=Path("."))
+    args = parser.parse_args()
+    check(load_locked(args.annex_a, args.checkout))

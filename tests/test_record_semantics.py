@@ -1,13 +1,10 @@
 """Local source prose is documentation, not part of a wire declaration."""
 
 import ast
-import sys
-from pathlib import Path
 from unittest import TestCase
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from annex_source import Annex
-from generate_record_semantics import artifacts, cpp_comments, python_docstring, read
+from tools.annex_source import Annex
+from tools.generate_record_semantics import artifacts, cpp_comments, python_docstring, read
 
 
 class RecordSemanticsTests(TestCase):

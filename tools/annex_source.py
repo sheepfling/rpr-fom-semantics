@@ -5,15 +5,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 from typing import TypedDict
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
-LOCK = ROOT / "docs" / "annex-source.json"
+LOCK_PATH = Path("docs/annex-source.json")
 MAX_MODULE_BYTES = 16 * 1024 * 1024
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
 NAME = re.compile(r"[A-Za-z0-9_.-]+\.xml\Z")
@@ -102,17 +101,46 @@ def load(source: Path) -> Annex:
     return Annex(MappingProxyType(data))
 
 
-def opened(source: Annex | Path) -> Annex:
-    if isinstance(source, Annex):
-        return source
+def load_locked(source: Path, checkout: Path) -> Annex:
     annex = load(source)
-    if annex.manifest() != pinned_manifest():
+    if annex.manifest() != pinned_manifest(checkout):
         raise ValueError(
-            "input XML differs from the content lock; use regenerate.py --candidate "
+            "input XML differs from the content lock; use python -m tools.regenerate --candidate "
             "--output-root /path/to/staging to inspect an update"
         )
     return annex
 
 
-def pinned_manifest() -> Manifest:
-    return json.loads(LOCK.read_text(encoding="utf-8"))
+def pinned_manifest(checkout: Path) -> Manifest:
+    return json.loads((checkout / LOCK_PATH).read_text(encoding="utf-8"))
+
+
+def require_staging_root(output: Path, checkout: Path) -> None:
+    """Reject local-prose or candidate staging inside a source checkout."""
+    root = output.resolve()
+    if root.is_relative_to(checkout.resolve()):
+        raise ValueError("--output-root must be outside this checkout")
+    # Protect other worktrees and unpacked source trees without deriving a
+    # repository path from the location of this module.
+    for parent in (root, *root.parents):
+        marker = parent / ".git"
+        if marker.exists() or marker.is_symlink() or (
+            (parent / LOCK_PATH).is_file()
+            and (parent / "tools" / "regenerate.py").is_file()
+        ):
+            raise ValueError("--output-root must be outside any source checkout")
+
+
+def check_staging_destinations(
+    keys: Iterable[str], output: Path, checkout: Path
+) -> None:
+    """Preflight every generated file, including existing nested checkouts."""
+    root = output.resolve()
+    for key in keys:
+        destination = root / key
+        target = destination.resolve()
+        if not target.is_relative_to(root):
+            raise ValueError(f"generated path escapes output root: {key}")
+        require_staging_root(destination.parent, checkout)
+        if target.parent != destination.parent.resolve():
+            require_staging_root(target.parent, checkout)

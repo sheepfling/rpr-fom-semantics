@@ -11,3 +11,5 @@ docs/*.csv text eol=lf
 tests/*.inc text eol=lf
 tests/*.tsv text eol=lf
 src/rpr3/*.jsonl text eol=lf
+
+.git_archival.txt export-subst

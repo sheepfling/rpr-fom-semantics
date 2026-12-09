@@ -1,14 +1,12 @@
 """Test the qualification harness with deliberately synthetic fixtures only."""
 
 import json
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from check_rpr_witnesses import REQUIRED, verify
+from tools.check_rpr_witnesses import REQUIRED, verify
 
 
 class WitnessHarnessTests(TestCase):

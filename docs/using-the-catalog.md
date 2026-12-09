@@ -82,7 +82,7 @@ Annex A, use the README's local-only `--include-source-values` workflow.
 With your pinned Annex A ZIP, generate a local copy outside the checkout:
 
 ```sh
-python tools/regenerate.py /path/to/annex-a.zip \
+python -m tools.regenerate /path/to/annex-a.zip \
   --include-record-semantics --include-enum-semantics \
   --output-root /path/to/local/rpr-notes
 ```

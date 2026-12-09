@@ -1,82 +1,137 @@
-# RPR FOM 3.0 semantic helpers
+# RPR FOM 3.0 Semantics
 
-A narrow, RTI-independent C++23 and typed Python alpha for working with
-selected RPR FOM values. A C++ object and a Python object have the same
-fields and encode to the same standalone record bytes. They do not share
-a compiler ABI or expose C++ memory layouts as a protocol.
+An independent C++23 and typed Python library for **inspecting RPR FOM 3.0
+declarations and translating values to and from wire bytes**. The generated
+catalog covers all 15 normative Annex A modules. All 710 declared
+datatypes have registry-keyed codecs in Python and C++, and the native C ABI
+exposes that same catalog. Many datatypes also have named, typed APIs.
 
-| Value | Meaning | Scope of this alpha |
-| --- | --- | --- |
-| EntityIdentifier | Nested federate identifier (site and application) plus entity number | Preserve all three unsigned 16-bit values, including symbolic values. An exercise/federation scope belongs outside the record; do not use the triple as a globally unique key. |
-| EntityType | The seven numeric classification fields | Preserve the country and classification codes exactly, including unrecognized values. Resolving them into names needs a separate, versioned vocabulary. |
-| Orientation | Z/Y/X Euler-angle fields Psi, Theta, Phi in radians, encoded as binary32 | No axis wrapping, quaternion conversion, or reference-frame inference. Python rounds once to binary32. |
-| Location | Three Cartesian coordinates in meters | Preserve the axes and numeric values. The containing field/use determines the reference system. Encoding does not silently convert world and relative frames. No finite-only policy is imposed by the wire codec. |
+The library operates on values you already have. Your application supplies
+the class or datatype and the bytes for one complete value; it owns RTI
+handles, messages, and transport. No RTI or Annex ZIP is needed to use the
+installed library.
 
-These codecs accept exactly one standalone record at offset zero. They
-do not parse an RTI callback, publish an object, implement Spatial or dead
-reckoning, or infer entity identity from an RTI handle. In particular,
-Location is a record used within Spatial, not a substitute for a complete
-Spatial attribute. No RTI, DIS transport, PHOS, or Petrova dependency.
-This is not a claim of whole-FOM coverage or RTI conformance.
+## Quickstart: find a datatype, then round-trip a value
 
-Start with the [catalog and codec guide](docs/using-the-catalog.md) to find a
-record or enum, choose the right API, and round-trip its bytes.
+### 1. Install from this checkout
 
-## Try it
+There is no published PyPI release yet. Install the `siso-rpr3` distribution
+from the repository with Python 3.12 or newer; the import name is `rpr3`.
 
-Install the `rpr3-semantics` distribution and import it as `rpr3`.
+```sh
+python -m pip install .
+```
 
-~~~python
-from rpr3 import EntityIdentifier
+For C++23 or C consumers, build and install the CMake package:
 
-observed = EntityIdentifier.decode(bytes.fromhex("000100020003"))
-assert observed.federate.site_id == 1
-assert observed.federate.application_id == 2
-assert observed.entity_number == 3
-assert observed.encode().hex() == "000100020003"
-~~~
+```sh
+cmake -S . -B build/native -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --config Release
+cmake --install build/native --config Release --prefix "$PWD/build/installed"
+```
 
-~~~cpp
+### 2. Resolve the datatype you want to read or write
+
+If you already know the datatype, use its exact registry key. If you start
+with a class and member name, use `registry.find_class_member` in Python or
+`rpr3::registry::find_class_member` from `<rpr3/registry.hpp>` in C++. That
+finds the declaring member even when it is inherited. The
+[datatype inventory](docs/datatypes.csv) and [catalog guide](docs/using-the-catalog.md)
+show how to look up keys, fields, and enum values.
+
+For example, if your application already knows it has an aircraft's
+`EntityIdentifier` attribute, use the member's `datatype` as the codec key:
+
+```python
+from rpr3 import dynamic, registry
+
+aircraft = "object_class:HLAobjectRoot.BaseEntity.PhysicalEntity.Platform.Aircraft"
+member = registry.find_class_member(aircraft, "EntityIdentifier")
+assert member is not None
+wire = bytes.fromhex("000100020003")
+value = dynamic.decode(member.datatype, wire)
+assert value == ((1, 2), 3)  # ((site, application), entity)
+assert dynamic.encode(member.datatype, value) == wire
+```
+
+### 3. Decode bytes, work with the value, then encode it
+
+Use a named record when it suits your code. Use `dynamic` when the type is
+chosen at runtime or has no dedicated record API. Both routes produce the
+same bytes for the same value. Here is one `LocationStruct` round trip:
+
+```python
+from rpr3 import Location, dynamic, registry
+
+key = "fixed_record:LocationStruct"
+assert [field.name for field in registry.children(key)] == ["X", "Y", "Z"]
+
+wire = bytes.fromhex("3ff0000000000000 c000000000000000 4008000000000000")
+location = Location.decode(wire)
+assert location == Location(x_m=1.0, y_m=-2.0, z_m=3.0)
+assert location.encode() == wire
+
+# The registry-keyed API uses fields in declaration order.
+assert dynamic.decode(key, memoryview(wire)) == (1.0, -2.0, 3.0)
+assert dynamic.encode(key, (1.0, -2.0, 3.0)) == wire
+```
+
+For the equivalent C++ example, put these files in a separate consumer
+directory. The consumer links against the installed CMake target, not the
+library source tree.
+
+```cmake
+cmake_minimum_required(VERSION 3.25)
+project(rpr3_example LANGUAGES CXX)
+find_package(rpr3_semantics CONFIG REQUIRED)
+add_executable(rpr3_example main.cpp)
+target_link_libraries(rpr3_example PRIVATE rpr3::semantics)
+```
+
+```cpp
+#include <cstddef>
 #include <rpr3/semantics.hpp>
 
 int main() {
-    const auto bytes = rpr3::encode(rpr3::EntityIdentifier{
-        .federate = {.site_id = 1, .application_id = 2},
-        .entity_number = 3,
-    });
-    const auto observed = rpr3::decode_entity_identifier(bytes);
-    return observed && observed->federate.site_id == 1 ? 0 : 1;
+    const rpr3::Location value{.x_m = 1.0, .y_m = -2.0, .z_m = 3.0};
+    const auto wire = rpr3::encode(value);
+    const auto decoded = rpr3::decode_location(wire);
+    return wire.size() == rpr3::Location::wire_size
+        && wire[0] == std::byte{0x3f} && decoded && *decoded == value ? 0 : 1;
 }
-~~~
+```
 
-~~~sh
-cmake -S . -B build/native
-cmake --build build/native
-ctest --test-dir build/native --output-on-failure
-cmake --install build/native --prefix build/installed
+Configure the consumer with
+`cmake -S . -B build -DCMAKE_PREFIX_PATH=/absolute/path/to/rpr-fom-semantics/build/installed`,
+then build with `cmake --build build --config Release` and run
+`rpr3_example` (under `build/Release` on multi-config builds, typically
+`build/` on single-config builds).
 
-python3 -m pip install .
-python3 -m unittest discover -s tests -v
+### Where to go next
 
-# Optional evidence check; use the caller-supplied original ZIP.
-python3 tools/check_annex.py /path/to/annex-a.zip
-~~~
+| If you need to… | Use… |
+| --- | --- |
+| Discover the fields and types behind a class, record, or enum | [Declaration registry](#full-declaration-registry) |
+| Work with a known type using named fields | [Generated records and arrays](#generated-record-profile) and [named enums](docs/using-the-catalog.md#discover-the-names-and-values) |
+| Decode any catalog datatype, including a variant | [Registry-keyed codecs](#registry-keyed-recursive-wire-codecs) |
+| Call the native library from C or another language | [Catalog C ABI](#full-catalog-c-abi), or a [typed C fast path](#passing-actual-records-across-the-c-abi) |
+| Find the original XML declaration or regenerate the library | [XML projection](#ordered-xml-projection) and [regeneration](#regenerate-everything) |
 
-C++ consumers use find_package(rpr3_semantics CONFIG REQUIRED) and
-link rpr3::semantics. Python has no runtime dependencies. Both suites
-consume the same independently specified hex vectors, including the
-unsigned high-bit cases and a signed-zero coordinate. C++ encoders
-return fixed-size byte arrays directly and are `noexcept`. Decoding a
-variable-size buffer still reports a wrong length; the C ABI also checks
-for null arguments.
+Wire bytes are not native struct memory. Decode one value at a time, and
+use the type's declared encoding: the default uses standard HLA layouts or
+RPR 3.0 extensions as appropriate. Strict HLA is an explicit opt-out that
+rejects extension types. A location is Cartesian meters; the containing
+attribute determines its reference frame. The codec does not transform it.
+
+## Typed codec details
 
 Use `rpr3::Location::wire_size` (C++), `Location.wire_size` (Python),
 or `RPR3_LOCATION_BYTES` from `<rpr3/wire_sizes.h>` (C) to size a buffer
 without constructing a record. All implemented records and the nested
 federate identifier expose their standalone wire width. These widths are
 not native `sizeof` values and exclude enclosing HLA alignment padding.
-Catalog-only types have no size API yet; variable-sized records will need
-a value-dependent encoded size rather than a constant.
+For registry-keyed values, use the encoded byte length; variable-width
+values do not have a universal constant size for a given datatype.
 
 C++ integer-only records use defaulted `<=>`: declaration-order
 lexicographic comparison and generated equality operators. This is field
@@ -118,14 +173,15 @@ capacity and leaves the unused tail intact; decoding requires one
 complete array with no trailing data and checks output capacity before
 writing. Counts are checked against bytes present before iterating.
 The array builder is limited to fixed-width leaves aligned to at most
-four octets. Other variable layouts and variants are not implemented.
+four octets. Use the [registry-keyed codecs](#registry-keyed-recursive-wire-codecs)
+for other variable layouts and variants.
 The coverage CSV distinguishes actual codecs from declarations. The
 generator fails rather than guessing an unsupported selected layout.
 
 ```sh
-python3 tools/generate_records.py /path/to/annex-a.zip --check
-python3 tools/generate_catalog.py /path/to/annex-a.zip --check
-python3 tools/audit_coverage.py /path/to/annex-a.zip --check
+python3 -m tools.generate_records /path/to/annex-a.zip --check
+python3 -m tools.generate_catalog /path/to/annex-a.zip --check
+python3 -m tools.audit_coverage /path/to/annex-a.zip --check
 ```
 
 ## Provenance
@@ -170,7 +226,7 @@ resolve RTI handles or generate behavior. The codec label identifies a
 named API, not whether a datatype has a registry-keyed codec.
 
 ```sh
-python3 tools/generate_registry.py /path/to/annex-a.zip --check
+python3 -m tools.generate_registry /path/to/annex-a.zip --check
 ```
 
 ## Generated constant-width records
@@ -287,8 +343,11 @@ the OMT. The 1516-2000 projection adds one Mode S no-data placeholder,
 which is not imported into normative 1516-2010 semantics. Example values
 are synthetic; no raw SISO files are included.
 
+Use the same Python environment where you installed `rpr3` in the
+[quickstart](#1-install-from-this-checkout):
+
 ```sh
-PYTHONPATH=src python3 tools/check_annex_b_rpr3.py /path/to/2025-annex-b.zip \
+python3 -m tools.check_annex_b_rpr3 /path/to/2025-annex-b.zip \
   --library /path/to/librpr3_cabi.dylib
 ```
 
@@ -296,7 +355,7 @@ The supplied Annex B is an informative layout, not an independently captured
 runtime trace. Codec testing against a separate implementation remains a
 different check, with an explicit input interface below.
 
-Supply a JSON bundle with `schema: "rpr-wire-witness-v1"` and a
+With the Python package installed, supply a JSON bundle with `schema: "rpr-wire-witness-v1"` and a
 `vectors` array. Each item has `id`, `key`, `source` (encoder name and
 version or capture provenance), `expected` (ordered semantic inputs),
 and `wire_hex`. Represent opaque semantic bytes as
@@ -317,7 +376,7 @@ the input format (not independent evidence):
 ```
 
 ```sh
-PYTHONPATH=src python3 tools/check_rpr_witnesses.py /path/to/vendor-witness.json \
+python3 -m tools.check_rpr_witnesses /path/to/vendor-witness.json \
   --library /path/to/librpr3_cabi.dylib
 ```
 
@@ -326,15 +385,19 @@ cases separately from mismatches. The tool does not verify source
 provenance or certify interoperation. Independent vendor-byte comparison
 is not yet verified.
 
+For source archives, CMake package version discovery, and release rehearsals, see
+[Build Python and C++ from the same version](docs/releasing.md).
+
 ## Verify the Python wheel
 
 Build a wheel, then run the wheel check on the resulting file:
 
 ```sh
 python -m pip wheel --no-deps --wheel-dir dist .
-python tools/check_wheel.py dist/rpr3_semantics-0.1.0a1-py3-none-any.whl
+python -m tools.check_wheel "dist/REPLACE_WITH_THE_BUILT_WHEEL.whl"
 ```
 
+Replace the last argument with the actual wheel path printed by the build.
 The check verifies the generated resources in the archive and installs the
 wheel into a clean temporary environment outside the checkout. It imports
 `rpr3` in isolated mode and exercises the installed catalogs and codecs.
@@ -360,12 +423,17 @@ C++ uses caller-owned, nonoverlapping buffers and provides `encoded_size`
 and `decoded_count` before a write. Standalone decoding rejects truncated
 or trailing bytes. Arrays of nested types use their separate record-array profile.
 
-Use Python 3.12+ and a copy of the Annex A ZIP or a directory of its
-extracted XML modules. No network or external package is required:
+Run the maintainer commands as Python modules from the repository checkout.
+Regeneration needs Python 3.12+ and the Annex A ZIP or a directory of its
+extracted XML modules. No network or installed package is required for it.
+The checkout supplies the content lock and the default output directory.
+Use `--checkout /path/to/repo` to select that input explicitly if running
+from another directory with the repository on your module search path.
+Use `--output-root` to choose where generated files go.
 
 ```sh
-python3 tools/regenerate.py /path/to/annex-a.zip
-python3 tools/regenerate.py /path/to/extracted-xml --check
+python3 -m tools.regenerate /path/to/annex-a.zip
+python3 -m tools.regenerate /path/to/extracted-xml --check
 ```
 
 The content lock in `docs/annex-source.json` hashes each XML file by
@@ -375,7 +443,7 @@ lists missing or stale outputs. A changed source is not silently
 accepted. Stage a candidate outside this checkout:
 
 ```sh
-python3 tools/regenerate.py /path/to/new-annex-a.zip --candidate \
+python3 -m tools.regenerate /path/to/new-annex-a.zip --candidate \
   --output-root /tmp/rpr-annex-candidate
 ```
 
@@ -409,8 +477,8 @@ To generate a private copy that retains all non-whitespace element
 text from your own input, place it **outside the checkout**:
 
 ```sh
-python3 tools/generate_projection.py /path/to/annex-a.zip --check
-python3 tools/generate_projection.py /path/to/annex-a.zip \
+python3 -m tools.generate_projection /path/to/annex-a.zip --check
+python3 -m tools.generate_projection /path/to/annex-a.zip \
   --include-source-values --output-root /path/to/local/projection
 ```
 
@@ -461,7 +529,7 @@ spelling where included, not an assumed ordinal.
 Verify canonical generation against the supplied original archive:
 
 ~~~sh
-python3 tools/generate_catalog.py /path/to/annex-a.zip --check
+python3 -m tools.generate_catalog /path/to/annex-a.zip --check
 ~~~
 
 Both packaged languages consume the same generated rows. The suite
@@ -471,7 +539,7 @@ with the packaged Python data, and rejects spelling mismatches.
 ## Passing actual records across the C ABI
 
 The installed shared library exports the C interface in
-[include/rpr3/cabi.h](include/rpr3/cabi.h). Consumers see ordinary C
+[`<rpr3/cabi.h>`](include/rpr3/cabi.h). Consumers see ordinary C
 structs and fixed-width status codes, not C++ classes, templates,
 exceptions or pointers to library-owned memory. Each function uses
 caller-owned record and byte buffers; output is unchanged on failure.
@@ -480,9 +548,9 @@ separate big-endian codec defines bytes and deliberately does not depend
 on host layout.
 
 C gets its own compilation and linking test. Python's optional ctypes
-bridge mirrors the C records (CFederateIdentifier, CEntityIdentifier,
-CEntityType, CLocation, COrientation), passes pointers, and returns the typed Python
-domain objects. No native library is loaded merely by importing the
+bridge mirrors the C records (`CFederateIdentifier`, `CEntityIdentifier`,
+`CEntityType`, `CLocation`, `COrientation`), passes pointers, and returns
+typed Python objects. No native library is loaded merely by importing the
 package. Build/install the shared library for the target OS and supply
 its path explicitly:
 
@@ -498,19 +566,19 @@ assert abi.decode_entity_identifier(encoded) == value
 assert encoded == value.encode()
 ~~~
 
-Installed CMake clients link rpr3::cabi. A pure Python installation can
+Installed CMake clients link `rpr3::cabi`. A pure Python installation can
 use the semantic records and byte codecs with no dependency on the
-shared library; the wheel does not bundle native binaries. The ABI
-covers the four records above, not every catalog entry.
+shared library; the wheel does not bundle native binaries. These are a
+subset of the typed fast paths. For all 710 datatypes, use the
+[registry-keyed C ABI](#full-catalog-c-abi).
 
 ~~~sh
 RPR3_CABI_LIBRARY="$PWD/build/native/librpr3_cabi.dylib" \
   python3 -m unittest discover -s tests -v
 ~~~
 
-The C ABI and Python bridge have been tested on macOS arm64. Linux and
-Windows native compilation, DLL loading, and RTI interoperability remain
-unverified. Only pass correctly aligned C record pointers; the functions
+Native consumers have been tested on macOS and Windows. Independent
+vendor interoperability is not claimed. Only pass correctly aligned C record pointers; the functions
 are not a way to validate arbitrary pointers.
 
 
@@ -529,9 +597,10 @@ representation, and interoperability evidence.
    cardinality, enum literals, unit/frame conventions and unknown values.
    Resolve references before expanding codecs. Do not mistake a nested
    record codec for a complete attribute codec.
-3. **Wire and ABI qualification:** require independent vectors, malformed
-   input cases, alignment/padding checks, and installed C/C++/Python
-   agreement. Extend the current macOS evidence to Linux and Windows.
+3. **Wire and ABI qualification:** the catalog tests cover all 710 datatypes,
+   including malformed inputs and alignment cases. Installed C and C++
+   consumer checks cover macOS and Windows. Independent vendor byte evidence
+   remains separate from these tests.
 4. **Behavioral evidence:** separately read the applicable published
    [GRIM](https://www.sisostandards.org/page/StandardsProducts) and track
    reference implementation or RTI interoperability evidence only where
@@ -539,13 +608,13 @@ representation, and interoperability evidence.
    to fill in missing normative behavior.
 
 Reproduce the audit with
-`python3 tools/audit_coverage.py /path/to/annex-a.zip --check`.
+`python3 -m tools.audit_coverage /path/to/annex-a.zip --check`.
 
 
 ## Named keys in application code
 
-The generated C++ header rpr3/keys.hpp and Python module
-rpr3.keys expose the exact qualified object and interaction
+The generated C++ header `<rpr3/keys.hpp>` and Python module
+`rpr3.keys` expose the exact qualified object and interaction
 class names. Python's values are string enums; C++ values are constexpr
 string views. They hold names, not handles. The same interface exposes
 named keys for the currently detailed attribute profile.
