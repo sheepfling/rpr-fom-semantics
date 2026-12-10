@@ -68,3 +68,24 @@ Benchmarked on an arm64 MBP, CPython 3.12.16. Do not extrapolate these
 results to x86-64, real network I/O, or GIL-free concurrent writes. See
 the paired benchmark transcripts for timings and the verification report
 for recommendations and tested coverage.
+
+## Batch lifetime benchmark
+
+The companion benchmark includes opening and releasing one view or prepared
+writer per batch. It writes different values at adjacent byte offsets and
+checks all bytes, both exterior sentinels, and that storage can resize after
+the batch. Run from outside the checkout against the installed candidate:
+
+```sh
+/path/to/venv/bin/python -I /path/to/repo/tools/benchmark_encode_buffer_batches.py
+```
+
+The JSON output includes nine timing samples and their median for each
+batch size and method. Methods are interleaved in seeded order. On one
+arm64 macOS machine across CPython 3.12–3.15, the prepared path was slower
+than ordinary checked writes for a single 48-byte composite, faster at
+the next sampled size of four, and 22–24% faster than a reused checked
+view at 256. The single-write winner on this composite was ordinary
+`encode_into()`; for the scalar `Location`, immutable encode plus copy
+won on elapsed time even at 256, but that path still copies. These
+measurements are workload evidence, not a universal crossover guarantee.
