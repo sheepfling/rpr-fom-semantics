@@ -13,6 +13,7 @@ from .enums import CountryEnum16
 
 __all__: Final = [
     "DecodeError",
+    "EncodeBuffer",
     "EntityIdentifier",
     "EntityType",
     "FederateIdentifier",
@@ -42,6 +43,42 @@ def _wire_view(data: Buffer) -> memoryview:
     if view.ndim == 1 and view.format == "B":
         return view
     return view.cast("B")
+
+
+class EncodeBuffer:
+    """A retained writable byte view for repeated fixed-record writes.
+
+    Use as a context manager or close explicitly to release the export.
+    The caller's original memoryview is never released.
+    """
+
+    __slots__ = ("_wire",)
+
+    def __init__(self, buffer: Buffer) -> None:
+        original = memoryview(buffer)
+        try:
+            if original.readonly:
+                raise TypeError("encode_into requires a writable buffer")
+            if not original.c_contiguous:
+                raise ValueError("encode_into requires a C-contiguous buffer")
+            if original.ndim == 1 and original.format == "B":
+                self._wire = original
+                return
+            self._wire = original.cast("B")
+        except BaseException:
+            original.release()
+            raise
+        original.release()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Release this writer's view; repeated calls are safe."""
+        self._wire.release()
 
 
 def _write_into(
@@ -130,6 +167,16 @@ class EntityIdentifier:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ID.size, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _ID.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _ID.size
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ID.pack_into(wire, offset, self.federate.site_id, self.federate.application_id, self.entity_number)
 
@@ -175,6 +222,16 @@ class EntityType:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _TYPE.size, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _TYPE.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _TYPE.size
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _TYPE.pack_into(
             wire, offset, self.kind, self.domain, self.country_code, self.category,
@@ -203,6 +260,16 @@ class Location:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _LOCATION.size, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _LOCATION.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _LOCATION.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _LOCATION.pack_into(wire, offset, self.x_m, self.y_m, self.z_m)
@@ -243,6 +310,16 @@ class Orientation:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ORIENTATION.size, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _ORIENTATION.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _ORIENTATION.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ORIENTATION.pack_into(wire, offset, self.psi_rad, self.theta_rad, self.phi_rad)

@@ -14,6 +14,7 @@ from .generate_records import snake
 from .generate_registry import Entry
 from .generate_scalars import CPP
 from .scalar_array_profile import HLA_ARRAY_SCALARS, bounds
+from .python_buffer_writer import prepared_writer
 
 
 @dataclass(frozen=True)
@@ -108,11 +109,12 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "",
         "from collections.abc import Buffer, Mapping",
         "from dataclasses import dataclass",
+        "from operator import index",
         "from struct import Struct",
         "from types import MappingProxyType",
         "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into",
+        "from . import DecodeError, EncodeBuffer, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into",
         "from . import enums as _enums",
         "from ._enum_values import enum_or_int",
         "from .composite_records import (",
@@ -332,6 +334,7 @@ def render(
         '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
         '        """Write into a reusable buffer and return the number of bytes written."""',
         f"        return _write_into(buffer, offset, {size}, self._pack_into)",
+        *prepared_writer(size),
         '',
         '    def _pack_into(self, wire: memoryview, base: int) -> None:',
         *direct,

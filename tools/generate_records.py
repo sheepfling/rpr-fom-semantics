@@ -15,6 +15,7 @@ from .generate_arrays import generate as generate_arrays
 from .generate_composites import PROFILE as COMPOSITE_PROFILE
 from .generate_composites import generate as generate_composites
 from .generate_record_semantics import Note, cpp_comments, python_docstring
+from .python_buffer_writer import prepared_writer
 
 # Explicit profile: never generate behavior or automatically promote new entries.
 PROFILE = frozenset(
@@ -165,7 +166,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "from struct import Struct",
         "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError, _as_binary32, _wire_view, _write_into",
+        "from . import DecodeError, EncodeBuffer, _as_binary32, _wire_view, _write_into",
         "from .cabi import CAbi",
         "",
     ]
@@ -307,6 +308,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
             '        """Write into a reusable buffer and return the number of bytes written."""',
             f"        return _write_into(buffer, offset, {layout}.size, self._pack_into)",
+            *prepared_writer(f"{layout}.size"),
             '',
             '    def _pack_into(self, wire: memoryview, offset: int) -> None:',
             f"        {layout}.pack_into(wire, offset, {', '.join('self.' + f.name for f in r.fields)})",

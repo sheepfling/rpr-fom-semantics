@@ -11,7 +11,7 @@ from pathlib import Path
 from struct import Struct, error as StructError
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, _as_binary32, _wire_view, _write_into
+from . import DecodeError, EncodeBuffer, _as_binary32, _wire_view, _write_into
 from .cabi import CAbi
 
 def _integer(value: int, lower: int, upper: int) -> int:
@@ -38,6 +38,16 @@ class AccelerationVector:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ACCELERATION_VECTOR.size, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _ACCELERATION_VECTOR.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _ACCELERATION_VECTOR.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ACCELERATION_VECTOR.pack_into(wire, offset, self.x_acceleration, self.y_acceleration, self.z_acceleration)
@@ -81,6 +91,16 @@ class AngularVelocityVector:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ANGULAR_VELOCITY_VECTOR.size, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _ANGULAR_VELOCITY_VECTOR.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _ANGULAR_VELOCITY_VECTOR.size
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ANGULAR_VELOCITY_VECTOR.pack_into(wire, offset, self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
 
@@ -117,6 +137,16 @@ class ClockTime:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _CLOCK_TIME.size, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _CLOCK_TIME.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _CLOCK_TIME.size
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _CLOCK_TIME.pack_into(wire, offset, self.hours, self.time_past_the_hour)
 
@@ -152,6 +182,16 @@ class Dimension:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _DIMENSION.size, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _DIMENSION.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _DIMENSION.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _DIMENSION.pack_into(wire, offset, self.x_axis_length, self.y_axis_length, self.z_axis_length)
@@ -190,6 +230,16 @@ class LocalEulerAngles:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _LOCAL_EULER_ANGLES.size, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _LOCAL_EULER_ANGLES.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _LOCAL_EULER_ANGLES.size
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _LOCAL_EULER_ANGLES.pack_into(wire, offset, self.local_yaw, self.local_pitch, self.local_roll)
 
@@ -227,6 +277,16 @@ class RelativePosition:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _RELATIVE_POSITION.size, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _RELATIVE_POSITION.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _RELATIVE_POSITION.size
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _RELATIVE_POSITION.pack_into(wire, offset, self.body_x_distance, self.body_y_distance, self.body_z_distance)
 
@@ -262,6 +322,16 @@ class RelativeRangeBearing:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _RELATIVE_RANGE_BEARING.size, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _RELATIVE_RANGE_BEARING.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _RELATIVE_RANGE_BEARING.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _RELATIVE_RANGE_BEARING.pack_into(wire, offset, self.range, self.bearing)
@@ -299,6 +369,16 @@ class ScaledWorldOrientationQuaternion:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _SCALED_WORLD_ORIENTATION_QUATERNION.size, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _SCALED_WORLD_ORIENTATION_QUATERNION.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _SCALED_WORLD_ORIENTATION_QUATERNION.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _SCALED_WORLD_ORIENTATION_QUATERNION.pack_into(wire, offset, self.scaled0, self.x, self.y, self.z)
@@ -342,6 +422,16 @@ class VelocityVector:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _VELOCITY_VECTOR.size, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - _VELOCITY_VECTOR.size:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return _VELOCITY_VECTOR.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _VELOCITY_VECTOR.pack_into(wire, offset, self.x_velocity, self.y_velocity, self.z_velocity)

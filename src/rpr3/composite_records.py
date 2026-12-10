@@ -6,11 +6,12 @@ from __future__ import annotations
 from collections.abc import Buffer
 from ctypes import Structure, c_float
 from dataclasses import dataclass
+from operator import index
 from pathlib import Path
 from struct import Struct
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, Location, Orientation, _wire_view, _write_into
+from . import DecodeError, EncodeBuffer, Location, Orientation, _wire_view, _write_into
 from .cabi import CLocation, COrientation
 from .records import (
     AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,
@@ -39,6 +40,16 @@ class Cone1GeomRec:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 44, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 44:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 44
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -102,6 +113,16 @@ class Cone2GeomRec:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 76, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 76:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 76
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -174,6 +195,16 @@ class Ellipsoid1GeomRec:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 48:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 48
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
             self.centroid_location._pack_into(wire, offset + 0)
@@ -232,6 +263,16 @@ class Ellipsoid2GeomRec:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 84, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 84:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 84
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -302,6 +343,16 @@ class Line1GeomRec:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 48:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 48
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
             self.start_point_location._pack_into(wire, offset + 0)
@@ -350,6 +401,16 @@ class Line2GeomRec:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 72, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 72:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 72
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
@@ -408,6 +469,16 @@ class Point2GeomRec:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 36, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 36:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 36
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.location) is Location:
             self.location._pack_into(wire, offset + 0)
@@ -454,6 +525,16 @@ class RectVol1GeomRec:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 48:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 48
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.corner_location) is Location:
@@ -508,6 +589,16 @@ class RectVol3GeomRec:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 48:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 48
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.center_location) is Location:
             self.center_location._pack_into(wire, offset + 0)
@@ -559,6 +650,16 @@ class Sphere1GeomRec:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 28, self._pack_into)
 
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 28:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 28
+
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
             self.centroid_location._pack_into(wire, offset + 0)
@@ -606,6 +707,16 @@ class Sphere2GeomRec:
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 56, self._pack_into)
+
+    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
+        """Write into a prepared buffer without repeating its shape validation."""
+        if type(offset) is not int:
+            offset = index(offset)
+        wire = buffer._wire
+        if offset < 0 or offset > len(wire) - 56:
+            raise ValueError("encode_into record region is outside the buffer")
+        self._pack_into(wire, offset)
+        return 56
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
