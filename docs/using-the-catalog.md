@@ -16,6 +16,21 @@ All 710 Annex A datatypes have registry-keyed codecs under the default RPR
 profile. The inventory's `declaration_only` label means no dedicated named
 codec in that inventory, not that the registry-keyed codec is unavailable.
 
+## Find a declaration
+
+`registry.search_catalog("Aircraft")` searches datatypes, classes, attributes
+and parameters by case-insensitive substring. Exact local names sort first.
+Use `registry.resolve("Aircraft.EntityType")` for the declaring entry of an
+inherited attribute. Exact resolution accepts case-sensitive short names,
+qualified names and full registry keys. An ambiguous name such as
+`PercentComplete` raises `ValueError` listing the possible keys.
+
+```sh
+python -m rpr3 search PercentComplete
+python -m rpr3 show ArealObject.PercentComplete
+python -m rpr3 show AcknowledgeR.OriginatingEntity
+```
+
 ## Discover a Python codec
 
 Use `registry.search("location")` to list datatypes whose key contains the
@@ -47,7 +62,7 @@ classes, members and fields. It still returns `None` for a missing key.
   and ordered tuples. `encode(value)` accepts this format or the matching
   typed value.
 - `decode_named(wire)` and `encode_named(value)` use dictionaries for records
-  and variants, tuples for arrays and numbers for scalar values. Field names
+  and variants, tuples or lists for arrays and numbers for scalar values. Field names
   must match the XML exactly. Dictionary order is immaterial.
 - `decode_typed(wire)` uses the dedicated codec. Known enums become enum
   members and unknown values remain integers. Record arrays return a tuple
@@ -73,6 +88,84 @@ assert variant.named_codec is None
 value = (15, (1.0, -2.0))
 assert variant.decode(variant.encode(value)) == value
 ```
+
+### Construct and validate named JSON
+
+`new()` returns a fresh example using zero for simple numbers, zero or the
+first declared value for enums, and the minimum element count for arrays.
+Variants select their first declared arm when available. Pass a numeric
+`selector` to choose a different arm. An unknown extended selector uses an
+empty hexadecimal payload. These choices are editable placeholders.
+
+`validate(value)` checks a named value without constructing a wire message.
+It verifies field sets, scalar representability, array counts, variant shape,
+profile and node budget. It permits unknown enum numbers that fit their wire
+type. It does not check domain constraints such as whether a country code
+and platform classification describe a real entity.
+
+```python
+import json
+from rpr3 import registry
+
+target = registry.object_class("Aircraft").attribute("EntityType")
+wire = bytes.fromhex("010200e103040506")
+data = target.decode_named(wire, labels=True, json_safe=True)
+restored = json.loads(json.dumps(data, allow_nan=False))
+assert restored["CountryCode"]["value"] == 225
+target.validate(restored)
+assert target.encode_named(restored) == wire
+```
+
+With `labels=True`, known enum values carry both the numeric `value` and
+the original `label`. To change one, replace the whole pair with a number
+or supply the matching label. Stale labels raise an error. Unknown values
+remain numbers. With `json_safe=True`, arrays become lists, opaque payloads
+become hex strings and nonfinite floats use `"nan"`, `"inf"` or `"-inf"`.
+JSON cannot preserve NaN payload bits. Original padding bytes are not retained.
+
+The CLI accepts an exact datatype or member path. Read from a UTF-8 file
+with `--file` or from standard input by default. Edit the template before
+encoding to use real application values.
+
+```sh
+python -m rpr3 template StationNameLocationVariantStruct --selector 15 > station.json
+python -m rpr3 validate StationNameLocationVariantStruct --file station.json
+python -m rpr3 encode StationNameLocationVariantStruct --file station.json
+python -m rpr3 decode Aircraft.EntityType 010200e103040506 --labels | python -m rpr3 encode Aircraft.EntityType
+```
+
+### Opt-in GRIM defaults
+
+`rpr3.grim` contains a small, reviewed subset of SISO-STD-001-2025.
+Lookups use the declaring member, including inherited members. A missing
+rule means the catalog has no guidance for that member. No datatype,
+constructor, decoder or template applies these rules automatically.
+
+| Scope | Reviewed guidance |
+| --- | --- |
+| [ArealObject attributes, table 25, p. 84](https://cdn.ymaws.com/www.sisostandards.org/resource/resmgr/standards_products/siso-std-001-2025_grim_rpr_f.pdf#page=84) | Required PointsData and seven optional attributes |
+| [ArealObjectTransaction parameters, table 43, p. 95](https://cdn.ymaws.com/www.sisostandards.org/resource/resmgr/standards_products/siso-std-001-2025_grim_rpr_f.pdf#page=95) | Required PointsData and seven optional parameters |
+| [MinefieldData attribute, table 59, p. 107](https://cdn.ymaws.com/www.sisostandards.org/resource/resmgr/standards_products/siso-std-001-2025_grim_rpr_f.pdf#page=107) | WireVertices has a conditional requirement. Inspect the rule before using its fallback. |
+
+```python
+from rpr3 import grim, registry
+
+scope = registry.object_class("ArealObject").entry.key
+assert grim.default(scope, "PercentComplete") == 100
+initial = grim.with_defaults(scope, {"PercentComplete": 0})
+later = grim.with_defaults(scope, {"Damage": 1}, previous=initial)
+assert later["PercentComplete"] == 0
+rule = grim.lookup(scope, "PointsData")
+assert rule is not None and rule.requirement == "required"
+```
+
+`default` returns only unconditional optional values. `with_defaults` fills
+missing reviewed optional members on initial receipt. It leaves required,
+conditional and unreviewed members alone. Callers remain responsible for
+completeness. For an object update, pass `previous` even if it is empty.
+Only explicitly supplied fields then replace existing state. In particular,
+an explicitly empty association can clear an earlier one
+([GRIM §6.9.6.1, p. 43](https://cdn.ymaws.com/www.sisostandards.org/resource/resmgr/standards_products/siso-std-001-2025_grim_rpr_f.pdf#page=43)). Interactions have no previous state.
 
 ### Inspect a variant
 

@@ -25,7 +25,9 @@ __all__ = [
     "interaction_class",
     "lookup",
     "object_class",
+    "resolve",
     "search",
+    "search_catalog",
 ]
 
 
@@ -154,6 +156,47 @@ def search(query: str, *, kind: str | None = None) -> tuple[Entry, ...]:
     )
 
 
+@cache
+def _catalog() -> tuple[Entry, ...]:
+    kinds = {"object_class", "interaction_class", "attribute", "parameter"}
+    return tuple(e for e in entries() if e.kind in kinds or e.key in _datatypes())
+
+
+def search_catalog(query: str, *, kind: str | None = None) -> tuple[Entry, ...]:
+    """Search types, classes and members. Exact names precede substring matches."""
+    text = query.strip().casefold()
+    matches = (
+        e
+        for e in _catalog()
+        if (kind is None or e.kind == kind) and text in e.key.casefold()
+    )
+    return tuple(sorted(matches, key=lambda e: (e.name.casefold() != text, e.key)))
+
+
+def resolve(name: str) -> Entry:
+    """Resolve an exact local name, qualified path or key across the catalog."""
+    matches = [
+        e for e in _catalog() if name in (e.name, e.key, e.key.partition(":")[2])
+    ]
+    if not matches and "." in name:
+        owner, _, member = name.rpartition(".")
+        matches = [
+            entry
+            for scope in _catalog()
+            if scope.kind in ("object_class", "interaction_class")
+            and owner in (scope.name, scope.key, scope.key.partition(":")[2])
+            if (entry := find_class_member(scope.key, member)) is not None
+        ]
+    if not matches:
+        raise KeyError(
+            f"Unknown declaration {name!r}. Try registry.search_catalog({name!r})"
+        )
+    if len(matches) > 1:
+        choices = ", ".join(e.key for e in matches)
+        raise ValueError(f"Ambiguous name {name!r}. Use a full key from {choices}")
+    return matches[0]
+
+
 def datatype(name: str) -> Datatype:
     """Resolve an exact Annex A datatype name or key. Never guess a partial match."""
     types = _datatypes()
@@ -172,7 +215,15 @@ class _Encodable(Protocol):
     def encode(self) -> bytes: ...
 
 
-type NamedValue = int | float | bytes | tuple[NamedValue, ...] | dict[str, NamedValue]
+type NamedValue = (
+    int
+    | float
+    | bytes
+    | str
+    | tuple[NamedValue, ...]
+    | list[NamedValue]
+    | dict[str, NamedValue]
+)
 
 
 def _standalone_type(name: str) -> type:
@@ -354,10 +405,33 @@ class Datatype:
             return value
         return codec.decode(data)
 
+    def new(self, *, selector: int | None = None) -> NamedValue:
+        """Build an editable structural example. No GRIM member defaults are applied."""
+        from ._named import template
+
+        value = template(self.key, selector)
+        if selector is not None:
+            self.validate(value)
+        return value
+
+    def validate(
+        self,
+        value: NamedValue,
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> None:
+        """Check named shape and wire representability without building a message."""
+        from ._named import pack
+
+        pack(self.key, value, node_limit, profile, validate=True)
+
     def decode_named(
         self,
         data: Buffer,
         *,
+        labels: bool = False,
+        json_safe: bool = False,
         node_limit: int = 1_000_000,
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> NamedValue:
@@ -365,7 +439,10 @@ class Datatype:
         from ._named import unpack
 
         return unpack(
-            self.key, self.decode(data, node_limit=node_limit, profile=profile)
+            self.key,
+            self.decode(data, node_limit=node_limit, profile=profile),
+            labels=labels,
+            json_safe=json_safe,
         )
 
     def encode_named(
@@ -380,7 +457,7 @@ class Datatype:
 
         return dynamic.encode(
             self.key,
-            pack(self.key, value, node_limit),
+            pack(self.key, value, node_limit, profile),
             node_limit=node_limit,
             profile=profile,
         )

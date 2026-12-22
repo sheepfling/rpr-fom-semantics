@@ -1,30 +1,53 @@
 """Convert named values at the boundary of the dynamic wire codec."""
 
+from functools import cache
+from math import isfinite
+from struct import error as StructError
+
 from . import dynamic
 from .registry import NamedValue, _arms, children
 
 
-def unpack(key: str, value: dynamic.Value) -> NamedValue:
-    if not isinstance(value, tuple):
-        return value
-    layout = dynamic._layouts()[key]
-    if layout.kind == "record":
-        return {
-            field.name: unpack(field.datatype, item)
-            for field, item in zip(children(key), value, strict=True)
-        }
-    if layout.kind in ("fixed", "counted"):
-        return tuple(unpack(layout.edges[0][0], item) for item in value)
+@cache
+def _labels(key: str) -> dict[int, str]:
+    return {int(item.literal): item.name for item in children(key)}
 
-    tag = value[0]
-    assert isinstance(tag, int)
-    result: dict[str, NamedValue] = {children(key)[0].name: tag}
-    arm = _arms(key).get(tag)
-    if arm:
-        result[arm.name] = unpack(arm.datatype, value[1])
-    elif len(value) == 2:
-        result["_payload"] = value[1]
-    return result
+
+def unpack(
+    key: str, value: dynamic.Value, *, labels: bool, json_safe: bool
+) -> NamedValue:
+    def visit(key: str, value: dynamic.Value) -> NamedValue:
+        if not isinstance(value, tuple):
+            if labels and key.startswith("enum:") and isinstance(value, int):
+                label = _labels(key).get(value)
+                if label is not None:
+                    return {"value": value, "label": label}
+            if json_safe and isinstance(value, float) and not isfinite(value):
+                return str(value)
+            return value
+        layout = dynamic._layouts()[key]
+        if layout.kind == "record":
+            return {
+                field.name: visit(field.datatype, item)
+                for field, item in zip(children(key), value, strict=True)
+            }
+        if layout.kind in ("fixed", "counted"):
+            items = (visit(layout.edges[0][0], item) for item in value)
+            return list(items) if json_safe else tuple(items)
+        tag = value[0]
+        assert isinstance(tag, int)
+        field = children(key)[0]
+        result = {field.name: visit(field.datatype, tag)}
+        arm = _arms(key).get(tag)
+        if arm:
+            result[arm.name] = visit(arm.datatype, value[1])
+        elif len(value) == 2:
+            payload = value[1]
+            assert isinstance(payload, bytes)
+            result["_payload"] = payload.hex() if json_safe else payload
+        return result
+
+    return visit(key, value)
 
 
 def _check_fields(path: str, value: dict[str, NamedValue], names: set[str]) -> None:
@@ -34,22 +57,65 @@ def _check_fields(path: str, value: dict[str, NamedValue], names: set[str]) -> N
         raise ValueError(f"{path} missing fields {missing}, unexpected fields {extra}")
 
 
-def pack(key: str, value: NamedValue, node_limit: int) -> dynamic.Value:
-    """Bound the conversion itself as well as the subsequent wire encoding."""
+def pack(
+    key: str,
+    value: NamedValue,
+    node_limit: int,
+    profile: dynamic.Profile,
+    *,
+    validate: bool = False,
+) -> dynamic.Value:
+    """Bound conversion and use the wire codec's scalar checks for validation."""
+    if not dynamic._supported(key, profile):
+        error = ValueError("unsupported")
+        error.add_note(dynamic._unsupported(key))
+        raise error
+    # Reuse a single scalar slot for range checks, regardless of message size.
+    scratch = bytearray(8) if validate else None
 
-    def visit(key: str, value: NamedValue, path: str) -> dynamic.Value:
+    def consume() -> None:
         nonlocal node_limit
         if node_limit <= 0:
             raise ValueError("limit")
         node_limit -= 1
+
+    def visit(key: str, value: NamedValue, path: str) -> dynamic.Value:
+        consume()
         layout = dynamic._layouts()[key]
         if layout.scalar:
+            if key.startswith("enum:") and isinstance(value, dict):
+                _check_fields(path, value, {"value", "label"})
+                number = value["value"]
+                if (
+                    not isinstance(number, int)
+                    or not isinstance(value["label"], str)
+                    or _labels(key).get(number) != value["label"]
+                ):
+                    raise ValueError(f"{path} enum label does not match {number!r}")
+                value = number
+            if (
+                layout.scalar.format[-1] in "fd"
+                and isinstance(value, str)
+                and value in ("nan", "inf", "-inf")
+            ):
+                value = float(value)
             if not isinstance(value, (int, float)):
                 raise TypeError(f"{path} expected a number")
+            if scratch is not None:
+                try:
+                    layout.scalar.pack_into(scratch, 0, value)
+                except (StructError, OverflowError) as exc:
+                    raise ValueError(f"{path} expected {key} ({exc})") from exc
             return value
         if layout.kind in ("fixed", "counted"):
-            if not isinstance(value, tuple):
-                raise TypeError(f"{path} expected a tuple of elements")
+            if not isinstance(value, (tuple, list)):
+                raise TypeError(f"{path} expected an array of elements")
+            if not layout.low <= len(value) <= layout.high:
+                error = ValueError("count_out_of_range")
+                error.add_note(
+                    f"{path} expected {layout.low} to {layout.high} elements, received {len(value)}"
+                )
+                raise error
             if len(value) > node_limit:
                 raise ValueError("limit")
             return tuple(
@@ -64,8 +130,11 @@ def pack(key: str, value: NamedValue, node_limit: int) -> dynamic.Value:
             return tuple(
                 visit(f.datatype, value[f.name], f"{path}.{f.name}") for f in fields
             )
-        name = fields[0].name
-        tag = value.get(name)
+        field = fields[0]
+        name = field.name
+        if name not in value:
+            raise ValueError(f"{path} missing discriminant {name}")
+        tag = visit(field.datatype, value[name], f"{path}.{name}")
         if not isinstance(tag, int):
             raise TypeError(f"{path}.{name} expected an integer discriminant")
         arm = _arms(key).get(tag)
@@ -73,12 +142,44 @@ def pack(key: str, value: NamedValue, node_limit: int) -> dynamic.Value:
             _check_fields(path, value, {name, arm.name})
             return tag, visit(arm.datatype, value[arm.name], f"{path}.{arm.name}")
         if layout.kind == "extended":
+            consume()
             _check_fields(path, value, {name, "_payload"})
             body = value["_payload"]
+            if isinstance(body, str):
+                try:
+                    body = bytes.fromhex(body)
+                except ValueError as exc:
+                    raise ValueError(f"{path} expected hexadecimal _payload") from exc
             if not isinstance(body, bytes):
-                raise TypeError(f"{path} expected bytes for the unknown payload")
+                raise TypeError(f"{path} expected bytes or hexadecimal _payload")
+            if len(body) > 0xFFFFFFFF:
+                raise ValueError("count_out_of_range")
             return tag, body
         _check_fields(path, value, {name})
         return (tag,)
 
     return visit(key, value, key)
+
+
+def template(key: str, selector: int | None = None) -> NamedValue:
+    """Make independent JSON-ready placeholders at minimum cardinality."""
+    layout = dynamic._layouts()[key]
+    if selector is not None and layout.kind not in ("variant", "extended"):
+        raise ValueError("A selector requires a variant record")
+    if layout.scalar:
+        if key.startswith("enum:"):
+            labels = _labels(key)
+            return 0 if 0 in labels else next(iter(labels))
+        return 0.0 if layout.scalar.format[-1] in "fd" else 0
+    if layout.kind in ("fixed", "counted"):
+        return [template(layout.edges[0][0]) for _ in range(layout.low)]
+    if layout.kind == "record":
+        return {field.name: template(field.datatype) for field in children(key)}
+    arms = _arms(key)
+    tag = next(iter(arms), 0) if selector is None else selector
+    result: dict[str, NamedValue] = {children(key)[0].name: tag}
+    if arm := arms.get(tag):
+        result[arm.name] = template(arm.datatype)
+    elif layout.kind == "extended":
+        result["_payload"] = ""
+    return result

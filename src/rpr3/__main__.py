@@ -2,8 +2,10 @@
 
 import argparse
 import json
+import sys
 from collections.abc import Iterator
 from html import escape
+from pathlib import Path
 
 from . import dynamic, registry
 
@@ -100,20 +102,61 @@ filter();
 </script></html>""")
 
 
-def _opaque(value: object) -> str:
-    if isinstance(value, bytes):
-        return value.hex()
-    raise TypeError(type(value).__name__)
+def _unique_fields(
+    pairs: list[tuple[str, registry.NamedValue]],
+) -> dict[str, registry.NamedValue]:
+    result = {}
+    for name, value in pairs:
+        if name in result:
+            raise ValueError(f"Duplicate JSON field {name!r}")
+        result[name] = value
+    return result
+
+
+def _invalid_constant(token: str) -> None:
+    raise ValueError(f"Invalid JSON number {token!r}")
+
+
+def _target(entry: registry.Entry) -> registry.Datatype:
+    if entry.kind in ("object_class", "interaction_class"):
+        raise ValueError(f"Choose a member of {entry.name}, e.g. use show {entry.key}")
+    if entry.kind in ("attribute", "parameter"):
+        target = registry.lookup(entry.datatype)
+        assert target is not None
+        return registry.Datatype(target)
+    return registry.Datatype(entry)
+
+
+def _show(name: str) -> None:
+    entry = registry.resolve(name)
+    if entry.kind in ("object_class", "interaction_class"):
+        print(*_class_details(entry), sep="\n")
+        return
+    if entry.kind in ("attribute", "parameter"):
+        from . import grim
+
+        print(entry.key)
+        rule = grim.lookup(entry.owner, entry.name)
+        if rule:
+            print(f"GRIM: {rule.requirement} (table {rule.table}, p. {rule.page})")
+            if rule.required_when:
+                print(f"Required when: {rule.required_when}")
+            if rule.fallback is not None:
+                print(f"Fallback: {rule.fallback}")
+            print(rule.source)
+    print(*_describe(_target(entry)), sep="\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rpr3", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    search = commands.add_parser("search", help="Find datatype keys by substring")
+    search = commands.add_parser("search", help="Find types, classes and members")
     search.add_argument("query", nargs="?", default="")
-    search.add_argument("--kind", choices=sorted({e.kind for e in registry.search("")}))
-    show = commands.add_parser("show", help="Inspect an exact datatype name or key")
-    show.add_argument("datatype")
+    search.add_argument(
+        "--kind", choices=sorted({e.kind for e in registry.search_catalog("")})
+    )
+    show = commands.add_parser("show", help="Inspect a type, class or member")
+    show.add_argument("name")
     members = commands.add_parser("members", help="List effective class members")
     members.add_argument("kind", choices=("object", "interaction"))
     members.add_argument("name")
@@ -122,12 +165,29 @@ def main() -> None:
     )
     decode.add_argument("datatype")
     decode.add_argument("hex")
-    decode.add_argument("--strict-hla", action="store_true")
+    decode.add_argument(
+        "--labels", action="store_true", help="Include declared enum labels"
+    )
+    template = commands.add_parser("template", help="Print an editable JSON example")
+    template.add_argument("datatype")
+    template.add_argument("--selector", type=int, help="Variant discriminant")
+    for command in (decode, template):
+        command.add_argument("--strict-hla", action="store_true")
+    for name, description in (
+        ("encode", "Encode named JSON to hexadecimal"),
+        ("validate", "Check named JSON without emitting wire bytes"),
+    ):
+        command = commands.add_parser(name, help=description)
+        command.add_argument("datatype")
+        command.add_argument(
+            "--file", default="-", help="UTF-8 JSON path (default: stdin)"
+        )
+        command.add_argument("--strict-hla", action="store_true")
     commands.add_parser("reference", help="Write searchable HTML to standard output")
     args = parser.parse_args()
     try:
         if args.command == "search":
-            for entry in registry.search(args.query, kind=args.kind):
+            for entry in registry.search_catalog(args.query, kind=args.kind):
                 print(entry.key)
         elif args.command == "reference":
             _reference()
@@ -139,18 +199,43 @@ def main() -> None:
             )
             print(*_class_details(resolve(args.name).entry), sep="\n")
         elif args.command == "show":
-            print(*_describe(registry.datatype(args.datatype)), sep="\n")
+            _show(args.name)
         else:
             profile = (
                 dynamic.Profile.STRICT_HLA
                 if args.strict_hla
                 else dynamic.Profile.RPR_3_0
             )
-            value = registry.datatype(args.datatype).decode_named(
-                bytes.fromhex(args.hex), profile=profile
-            )
-            print(json.dumps(value, indent=2, default=_opaque))
-    except (KeyError, ValueError) as exc:
+            target = _target(registry.resolve(args.datatype))
+            if args.command == "decode":
+                value = target.decode_named(
+                    bytes.fromhex(args.hex),
+                    profile=profile,
+                    labels=args.labels,
+                    json_safe=True,
+                )
+                print(json.dumps(value, indent=2, allow_nan=False))
+            elif args.command == "template":
+                value = target.new(selector=args.selector)
+                target.validate(value, profile=profile)
+                print(json.dumps(value, indent=2))
+            else:
+                text = (
+                    sys.stdin.read()
+                    if args.file == "-"
+                    else Path(args.file).read_text(encoding="utf-8")
+                )
+                value = json.loads(
+                    text,
+                    object_pairs_hook=_unique_fields,
+                    parse_constant=_invalid_constant,
+                )
+                if args.command == "validate":
+                    target.validate(value, profile=profile)
+                    print(f"Valid for {target.key}")
+                else:
+                    print(target.encode_named(value, profile=profile).hex())
+    except (KeyError, ValueError, TypeError, OSError) as exc:
         parser.error("\n".join([str(exc), *getattr(exc, "__notes__", ())]))
 
 

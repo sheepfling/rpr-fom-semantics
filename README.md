@@ -26,12 +26,18 @@ Try the Python CLI from the installed package. The last command creates a
 searchable offline reference with datatypes, object classes and interactions.
 
 ```sh
-python -m rpr3 search location --kind fixed_record
-python -m rpr3 show LocationStruct
-python -m rpr3 members object Aircraft
-python -m rpr3 decode EntityIdentifierStruct 000100020003
+python -m rpr3 search Aircraft --kind object_class
+python -m rpr3 show Aircraft
+python -m rpr3 template Aircraft.EntityType > entity.json
+python -m rpr3 validate Aircraft.EntityType --file entity.json
+python -m rpr3 encode Aircraft.EntityType --file entity.json
+python -m rpr3 decode Aircraft.EntityType 010200e103040506 --labels
 python -m rpr3 reference > rpr3-reference.html
 ```
+
+Edit the JSON template to supply your own values. Templates are structural
+examples. You can [request reviewed GRIM defaults](docs/using-the-catalog.md#opt-in-grim-defaults)
+separately for specific attributes and parameters.
 
 For C++23 or C consumers, build and install the CMake package:
 
@@ -90,6 +96,22 @@ assert identity.decode(wire) == ((1, 2), 3)
 For member metadata including the declaring class, use
 `registry.find_class_member` in Python or `rpr3::registry::find_class_member`
 from `<rpr3/registry.hpp>` in C++.
+
+To construct a record from scratch, use its XML field names. Validation
+checks the shape and wire representation. Your application still chooses a
+meaningful combination of classification codes.
+
+```python
+from rpr3 import registry
+
+entity = registry.object_class("Aircraft").attribute("EntityType")
+value = entity.new()
+assert isinstance(value, dict)
+value.update(EntityKind=1, Domain=2, CountryCode=225)
+entity.validate(value)
+wire = entity.encode_named(value)
+assert wire.hex() == "010200e100000000"
+```
 
 ### 3. Decode bytes, work with the value, then encode it
 

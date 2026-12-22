@@ -1,5 +1,6 @@
 """Exercise discovery using the same vectors as the wire codecs."""
 
+import json
 from pathlib import Path
 from unittest import TestCase
 
@@ -60,6 +61,10 @@ class DiscoveryTests(TestCase):
                     self.assertEqual(
                         datatype.encode_named(datatype.decode_named(wire)), wire
                     )
+                    labelled = datatype.decode_named(wire, json_safe=True, labels=True)
+                    restored = json.loads(json.dumps(labelled, allow_nan=False))
+                    datatype.validate(restored)
+                    self.assertEqual(datatype.encode_named(restored), wire)
                     codec = datatype.named_codec
                     self.assertEqual(codec is not None, bool(datatype.entry.codec))
                     if codec is None:

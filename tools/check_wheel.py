@@ -32,7 +32,7 @@ from importlib.metadata import distribution
 from pathlib import Path
 
 import rpr3
-from rpr3 import catalog, dynamic, projection, registry, scalar_arrays, scalars
+from rpr3 import catalog, dynamic, grim, projection, registry, scalar_arrays, scalars
 from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8
 
 assert sys.prefix != sys.base_prefix
@@ -48,6 +48,9 @@ point = rpr3.Location(1, 2, 3)
 assert location.decode_typed(location.encode(point)) == point
 identity = registry.object_class("Aircraft").attribute("EntityIdentifier")
 assert identity.decode_named(bytes(6))["EntityNumber"] == 0
+identity.validate(identity.new())
+assert registry.resolve("Aircraft.EntityIdentifier").datatype == identity.key
+assert grim.default(registry.object_class("ArealObject").entry.key, "PercentComplete") == 100
 assert registry.datatype("EntityTypeVPStruct").named_codec is not None
 assert len(scalars.codecs()) == 481
 assert PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran == 7
