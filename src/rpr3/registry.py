@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer, Mapping
+from collections.abc import Buffer, Mapping, Sequence
 from dataclasses import dataclass
+from difflib import get_close_matches
 from functools import cache
 from typing import Protocol, cast
 
@@ -17,6 +18,7 @@ __all__ = [
     "InteractionClass",
     "NamedValue",
     "ObjectClass",
+    "ValidationError",
     "children",
     "datatype",
     "effective_members",
@@ -162,15 +164,39 @@ def _catalog() -> tuple[Entry, ...]:
     return tuple(e for e in entries() if e.kind in kinds or e.key in _datatypes())
 
 
-def search_catalog(query: str, *, kind: str | None = None) -> tuple[Entry, ...]:
-    """Search types, classes and members. Exact names precede substring matches."""
-    text = query.strip().casefold()
-    matches = (
+def _scopes(owner: str) -> tuple[Entry, ...]:
+    return tuple(
         e
         for e in _catalog()
-        if (kind is None or e.kind == kind) and text in e.key.casefold()
+        if e.kind in ("object_class", "interaction_class")
+        and owner.casefold()
+        in (e.name.casefold(), e.key.casefold(), e.key.partition(":")[2].casefold())
     )
-    return tuple(sorted(matches, key=lambda e: (e.name.casefold() != text, e.key)))
+
+
+def _hint(name: str, candidates: Sequence[str], prefix: str = "") -> str:
+    choices = {item.casefold(): item for item in candidates}
+    matches = get_close_matches(name.casefold(), choices, n=3, cutoff=0.65)
+    if not matches:
+        return ""
+    return " Did you mean " + ", ".join(prefix + choices[m] for m in matches) + "?"
+
+
+def search_catalog(query: str, *, kind: str | None = None) -> tuple[Entry, ...]:
+    """Search types, classes and members, including inherited Class.Member paths."""
+    text = query.strip().casefold()
+    matches = {e for e in _catalog() if text in e.key.casefold()}
+    owner, dot, member = text.rpartition(".")
+    if dot:
+        for scope in _scopes(owner):
+            matches.update(
+                e for e in effective_members(scope.key) if member in e.name.casefold()
+            )
+    if kind is not None:
+        matches = {e for e in matches if e.kind == kind}
+    return tuple(
+        sorted(matches, key=lambda e: (e.name.casefold() not in (text, member), e.key))
+    )
 
 
 def resolve(name: str) -> Entry:
@@ -180,17 +206,21 @@ def resolve(name: str) -> Entry:
     ]
     if not matches and "." in name:
         owner, _, member = name.rpartition(".")
-        matches = [
-            entry
-            for scope in _catalog()
-            if scope.kind in ("object_class", "interaction_class")
-            and owner in (scope.name, scope.key, scope.key.partition(":")[2])
-            if (entry := find_class_member(scope.key, member)) is not None
+        scopes = [
+            scope
+            for scope in _scopes(owner)
+            if owner in (scope.name, scope.key, scope.key.partition(":")[2])
         ]
+        candidates = [
+            entry for scope in scopes for entry in effective_members(scope.key)
+        ]
+        matches = [entry for entry in candidates if entry.name == member]
+        if scopes and not matches:
+            hint = _hint(member, [e.name for e in candidates], owner + ".")
+            raise KeyError(f"Unknown member {member!r} on {owner!r}.{hint}")
     if not matches:
-        raise KeyError(
-            f"Unknown declaration {name!r}. Try registry.search_catalog({name!r})"
-        )
+        hint = _hint(name, [e.name for e in _catalog()])
+        raise KeyError(f"Unknown declaration {name!r}.{hint}")
     if len(matches) > 1:
         choices = ", ".join(e.key for e in matches)
         raise ValueError(f"Ambiguous name {name!r}. Use a full key from {choices}")
@@ -208,7 +238,19 @@ def datatype(name: str) -> Datatype:
     if matches:
         keys = ", ".join(entry.key for entry in matches)
         raise ValueError(f"Ambiguous datatype {name!r}. Use one of {keys}")
-    raise KeyError(f"Unknown Annex A datatype {name!r}. Try registry.search({name!r})")
+    hint = _hint(name, [e.name for e in types.values()])
+    raise KeyError(
+        f"Unknown Annex A datatype {name!r}.{hint} Try registry.search({name!r})"
+    )
+
+
+class ValidationError(ValueError):
+    """Independent problems found while validating a named value or member set."""
+
+    def __init__(self, errors: Sequence[str]) -> None:
+        self.errors = tuple(errors)
+        noun = "error" if len(errors) == 1 else "errors"
+        super().__init__(f"{len(errors)} validation {noun}\n" + "\n".join(errors))
 
 
 class _Encodable(Protocol):
@@ -426,6 +468,22 @@ class Datatype:
 
         pack(self.key, value, node_limit, profile, validate=True)
 
+    def explain(
+        self,
+        data: Buffer,
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> tuple[dynamic.WireSpan, ...]:
+        """Return contiguous wire spans with offsets and field names."""
+        return dynamic.explain(self.key, data, node_limit=node_limit, profile=profile)
+
+    def json_schema(self) -> dict[str, object]:
+        """JSON Schema for named inputs, including numeric and labelled enums."""
+        from ._schema import schema
+
+        return schema(self.key)
+
     def decode_named(
         self,
         data: Buffer,
@@ -479,7 +537,8 @@ def _class(name: str, kind: str) -> Entry:
         return entry
     matches = [e for e in entries() if e.kind == kind and e.name == name]
     if not matches:
-        raise KeyError(f"Unknown {kind} {name!r}")
+        hint = _hint(name, [e.name for e in _catalog() if e.kind == kind])
+        raise KeyError(f"Unknown {kind} {name!r}.{hint}")
     if len(matches) > 1:
         raise ValueError(f"Ambiguous {kind} {name!r}. Use a fully qualified name")
     return matches[0]
@@ -488,15 +547,85 @@ def _class(name: str, kind: str) -> Entry:
 def _member(scope: Entry, name: str) -> Datatype:
     entry = find_class_member(scope.key, name)
     if entry is None:
-        raise KeyError(f"{scope.key} has no member {name!r}")
+        hint = _hint(name, [e.name for e in effective_members(scope.key)])
+        raise KeyError(f"{scope.key} has no member {name!r}.{hint}")
     return Datatype(_index()[entry.datatype])
 
 
 @dataclass(frozen=True, slots=True)
-class ObjectClass:
+class _Class:
+    entry: Entry
+
+    def json_schema(self) -> dict[str, object]:
+        """Schema for a partial set of effective members."""
+        from ._schema import schema
+
+        return schema(self.entry.key)
+
+    def _new(self, names: Sequence[str] | None) -> dict[str, NamedValue]:
+        if names is None:
+            names = [e.name for e in effective_members(self.entry.key)]
+        if isinstance(names, str) or len(set(names)) != len(names):
+            raise ValueError("Supply a sequence of distinct member names")
+        return {name: _member(self.entry, name).new() for name in names}
+
+    def validate(
+        self,
+        values: Mapping[str, NamedValue],
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> None:
+        """Check supplied members independently. The node limit applies per value."""
+        if not isinstance(values, Mapping):
+            raise TypeError("Expected an object mapping member names to values")
+        errors = []
+        for name, value in values.items():
+            try:
+                _member(self.entry, name).validate(
+                    value, node_limit=node_limit, profile=profile
+                )
+            except ValidationError as exc:
+                errors.extend(f"{name}: {issue}" for issue in exc.errors)
+            except (TypeError, ValueError, KeyError) as exc:
+                message = str(exc.args[0]) if isinstance(exc, KeyError) else str(exc)
+                detail = " ".join([message, *getattr(exc, "__notes__", ())])
+                errors.append(f"{name}: {detail}")
+        if errors:
+            raise ValidationError(errors)
+
+    def _encode(
+        self,
+        values: Mapping[str, NamedValue],
+        node_limit: int,
+        profile: dynamic.Profile,
+    ) -> dict[str, bytes]:
+        self.validate(values, node_limit=node_limit, profile=profile)
+        return {
+            name: _member(self.entry, name).encode_named(
+                value, node_limit=node_limit, profile=profile
+            )
+            for name, value in values.items()
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class ObjectClass(_Class):
     """Object class with its effective Annex A attributes."""
 
-    entry: Entry
+    def new(self, attributes: Sequence[str] | None = None) -> dict[str, NamedValue]:
+        """Create editable templates for selected attributes or all effective ones."""
+        return self._new(attributes)
+
+    def encode_attributes(
+        self,
+        values: Mapping[str, NamedValue],
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> dict[str, bytes]:
+        """Encode each supplied attribute as an independent wire value."""
+        return self._encode(values, node_limit, profile)
 
     @property
     def attributes(self) -> tuple[Entry, ...]:
@@ -511,10 +640,22 @@ class ObjectClass:
 
 
 @dataclass(frozen=True, slots=True)
-class InteractionClass:
+class InteractionClass(_Class):
     """Interaction class with its effective Annex A parameters."""
 
-    entry: Entry
+    def new(self, parameters: Sequence[str] | None = None) -> dict[str, NamedValue]:
+        """Create editable templates for selected parameters or all effective ones."""
+        return self._new(parameters)
+
+    def encode_parameters(
+        self,
+        values: Mapping[str, NamedValue],
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> dict[str, bytes]:
+        """Encode each supplied parameter as an independent wire value."""
+        return self._encode(values, node_limit, profile)
 
     @property
     def parameters(self) -> tuple[Entry, ...]:

@@ -5,7 +5,7 @@ from math import isfinite
 from struct import error as StructError
 
 from . import dynamic
-from .registry import NamedValue, _arms, children
+from .registry import NamedValue, ValidationError, _arms, children
 
 
 @cache
@@ -73,6 +73,8 @@ def pack(
     # Reuse a single scalar slot for range checks, regardless of message size.
     scratch = bytearray(8) if validate else None
 
+    errors: list[str] = []
+
     def consume() -> None:
         nonlocal node_limit
         if node_limit <= 0:
@@ -80,6 +82,18 @@ def pack(
         node_limit -= 1
 
     def visit(key: str, value: NamedValue, path: str) -> dynamic.Value:
+        if not validate:
+            return convert(key, value, path)
+        try:
+            return convert(key, value, path)
+        except (TypeError, ValueError) as exc:
+            if str(exc) == "limit":
+                raise
+            errors.append(" ".join([str(exc), *getattr(exc, "__notes__", ())]))
+            # Salvage sibling checks. Invalid trees are never returned to a caller.
+            return 0
+
+    def convert(key: str, value: NamedValue, path: str) -> dynamic.Value:
         consume()
         layout = dynamic._layouts()[key]
         if layout.scalar:
@@ -105,7 +119,13 @@ def pack(
                 try:
                     layout.scalar.pack_into(scratch, 0, value)
                 except (StructError, OverflowError) as exc:
-                    raise ValueError(f"{path} expected {key} ({exc})") from exc
+                    bounds = dynamic._integer_bounds(layout.scalar)
+                    expected = (
+                        f"an integer in {bounds[0]}..{bounds[1]}" if bounds else key
+                    )
+                    raise ValueError(
+                        f"{path} received {value!r}, expected {expected}"
+                    ) from exc
             return value
         if layout.kind in ("fixed", "counted"):
             if not isinstance(value, (tuple, list)):
@@ -115,7 +135,9 @@ def pack(
                 error.add_note(
                     f"{path} expected {layout.low} to {layout.high} elements, received {len(value)}"
                 )
-                raise error
+                if not validate:
+                    raise error
+                errors.append(f"count_out_of_range {error.__notes__[0]}")
             if len(value) > node_limit:
                 raise ValueError("limit")
             return tuple(
@@ -126,15 +148,28 @@ def pack(
             raise TypeError(f"{path} expected a dictionary")
         fields = children(key)
         if layout.kind == "record":
-            _check_fields(path, value, {field.name for field in fields})
+            names = {field.name for field in fields}
+            if validate:
+                errors.extend(
+                    f"{path}.{name} missing field"
+                    for name in sorted(names - value.keys())
+                )
+                errors.extend(
+                    f"{path}.{name} unexpected field"
+                    for name in sorted(value.keys() - names)
+                )
+            else:
+                _check_fields(path, value, names)
             return tuple(
-                visit(f.datatype, value[f.name], f"{path}.{f.name}") for f in fields
+                visit(f.datatype, value[f.name], f"{path}.{f.name}")
+                for f in fields
+                if f.name in value
             )
         field = fields[0]
         name = field.name
         if name not in value:
             raise ValueError(f"{path} missing discriminant {name}")
-        tag = visit(field.datatype, value[name], f"{path}.{name}")
+        tag = convert(field.datatype, value[name], f"{path}.{name}")
         if not isinstance(tag, int):
             raise TypeError(f"{path}.{name} expected an integer discriminant")
         arm = _arms(key).get(tag)
@@ -158,7 +193,10 @@ def pack(
         _check_fields(path, value, {name})
         return (tag,)
 
-    return visit(key, value, key)
+    result = visit(key, value, key)
+    if errors:
+        raise ValidationError(errors)
+    return result
 
 
 def template(key: str, selector: int | None = None) -> NamedValue:

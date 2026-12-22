@@ -61,6 +61,14 @@ class DiscoveryTests(TestCase):
                     self.assertEqual(
                         datatype.encode_named(datatype.decode_named(wire)), wire
                     )
+                    offset = 0
+                    for span in datatype.explain(wire):
+                        self.assertEqual(span.offset, offset)
+                        self.assertEqual(
+                            span.data, wire[offset : offset + len(span.data)]
+                        )
+                        offset += len(span.data)
+                    self.assertEqual(offset, len(wire))
                     labelled = datatype.decode_named(wire, json_safe=True, labels=True)
                     restored = json.loads(json.dumps(labelled, allow_nan=False))
                     datatype.validate(restored)

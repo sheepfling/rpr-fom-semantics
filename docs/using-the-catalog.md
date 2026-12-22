@@ -20,6 +20,9 @@ codec in that inventory, not that the registry-keyed codec is unavailable.
 
 `registry.search_catalog("Aircraft")` searches datatypes, classes, attributes
 and parameters by case-insensitive substring. Exact local names sort first.
+Searching for `Aircraft.EntityType` also finds inherited attributes and
+returns the declaring entry. A misspelling such as `Aircraft.EntityTyp`
+in `show` or `resolve` produces a suggestion without selecting a match.
 Use `registry.resolve("Aircraft.EntityType")` for the declaring entry of an
 inherited attribute. Exact resolution accepts case-sensitive short names,
 qualified names and full registry keys. An ambiguous name such as
@@ -132,6 +135,125 @@ python -m rpr3 template StationNameLocationVariantStruct --selector 15 > station
 python -m rpr3 validate StationNameLocationVariantStruct --file station.json
 python -m rpr3 encode StationNameLocationVariantStruct --file station.json
 python -m rpr3 decode Aircraft.EntityType 010200e103040506 --labels | python -m rpr3 encode Aircraft.EntityType
+```
+
+### Work with several members
+
+Use a class template to prepare a partial update. Omitting the selection
+creates a template for every effective member, including inherited ones.
+An empty selection creates an empty mapping. Only the supplied members
+are validated and encoded. The resulting buffers are independent values
+for your application to pass to its RTI.
+
+```python
+from rpr3 import registry
+
+aircraft = registry.object_class("Aircraft")
+values = aircraft.new(attributes=["EntityIdentifier", "EntityType"])
+values["EntityIdentifier"] = {
+    "FederateIdentifier": {"SiteID": 1, "ApplicationID": 2},
+    "EntityNumber": 3,
+}
+aircraft.validate(values)
+buffers = aircraft.encode_attributes(values)
+assert buffers["EntityIdentifier"].hex() == "000100020003"
+assert len(buffers["EntityType"]) == 8
+
+reply = registry.interaction_class("AcknowledgeR")
+params = reply.new(parameters=["OriginatingEntity"])
+params["OriginatingEntity"] = values["EntityIdentifier"]
+assert reply.encode_parameters(params)["OriginatingEntity"] == buffers["EntityIdentifier"]
+```
+
+The CLI accepts the same class names. Repeat `--member` for a subset.
+A class produces a JSON object of hexadecimal strings. A single member
+produces just its hexadecimal string.
+
+```sh
+python -m rpr3 template Aircraft --member EntityIdentifier --member EntityType > aircraft.json
+python -m rpr3 validate Aircraft --file aircraft.json
+python -m rpr3 encode Aircraft --file aircraft.json
+python -m rpr3 template AcknowledgeR --member OriginatingEntity | python -m rpr3 encode AcknowledgeR
+```
+
+Class validation checks each member as a separate value with its own node
+budget. It does not require every attribute or parameter to be present,
+apply defaults or enforce simulation policy. For example, 101 fits an
+unsigned byte even though it exceeds 100 percent.
+
+### Fix several validation errors together
+
+`validate` reports independent errors in a single pass. A malformed
+discriminant prevents checking its dependent payload. Profile and
+node-limit failures stop validation of the affected value.
+
+```python
+from rpr3 import registry
+
+entity = registry.datatype("EntityTypeStruct")
+value = entity.new()
+assert isinstance(value, dict)
+value.update(Domain=300, CountryCode=99999)
+try:
+    entity.validate(value)
+except registry.ValidationError as exc:
+    assert len(exc.errors) == 2
+    for issue in exc.errors:
+        print(issue)
+```
+
+### Connect a JSON editor
+
+Generate a self-contained Draft 2020-12 schema for a class, datatype or
+member. It describes field names, integer bounds, array lengths, variant
+choices and labelled enum inputs. Class members are optional. Inside a
+supplied record all fields are required.
+
+```sh
+python -m rpr3 schema Aircraft > aircraft.schema.json
+python -m rpr3 schema Aircraft.EntityType > entity.schema.json
+```
+
+Associate the files in the editor rather than inserting an extra field
+into the input. For example, merge this setting into a VS Code workspace's
+`.vscode/settings.json` when the schemas are at its root.
+
+```json
+{
+  "json.schemas": [
+    {"fileMatch": ["aircraft.json"], "url": "./aircraft.schema.json"},
+    {"fileMatch": ["entity.json"], "url": "./entity.schema.json"}
+  ]
+}
+```
+
+Python callers can use `aircraft.json_schema()` and `entity.json_schema()`.
+Still run `validate` to check runtime limits and your selected wire profile.
+JSON Schema considers `1.0` an integer, while an integer wire field expects
+an integer token such as `1`.
+
+### Inspect the original bytes
+
+```sh
+python -m rpr3 explain Aircraft.EntityIdentifier 000100020003
+python -m rpr3 explain StationNameLocationVariantStruct 000fabcd3f800000c0000000
+```
+
+Offsets are zero-based hexadecimal byte positions in the input. Sizes are
+decimal byte counts. The second example shows `abcd` as padding, even though
+re-encoding the value would write zero padding. Counts and extended payload
+lengths have their own rows. Opaque bytes and padding have no scalar value.
+Use `--strict-hla` to reject RPR extensions.
+
+```python
+from rpr3 import registry
+
+identity = registry.object_class("Aircraft").attribute("EntityIdentifier")
+wire = bytes.fromhex("000100020003")
+spans = identity.explain(wire)
+assert spans[1].path == "FederateIdentifier.ApplicationID"
+assert spans[1].offset == 2 and spans[1].value == 2
+assert b"".join(span.data for span in spans) == wire
 ```
 
 ### Opt-in GRIM defaults

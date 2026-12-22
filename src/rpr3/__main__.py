@@ -147,6 +147,88 @@ def _show(name: str) -> None:
     print(*_describe(_target(entry)), sep="\n")
 
 
+def _explain(spans: tuple[dynamic.WireSpan, ...]) -> None:
+    rows = [("Offset", "Size", "Bytes", "Field", "Value")]
+    rows.extend(
+        (
+            f"0x{s.offset:04x}",
+            str(len(s.data)),
+            s.data.hex(),
+            s.path,
+            "" if s.value is None else str(s.value),
+        )
+        for s in spans
+    )
+    # Long opaque bodies should not force every scalar row to the same width.
+    widths = [min(40, max(map(len, column))) for column in zip(*rows, strict=True)]
+    for row in rows:
+        print(
+            "  ".join(
+                cell.ljust(width) for cell, width in zip(row, widths, strict=True)
+            ).rstrip()
+        )
+
+
+def _command(args: argparse.Namespace) -> None:
+    entry = registry.resolve(args.datatype)
+    profile = dynamic.Profile.STRICT_HLA if args.strict_hla else dynamic.Profile.RPR_3_0
+    if entry.kind == "object_class":
+        target = registry.ObjectClass(entry)
+    elif entry.kind == "interaction_class":
+        target = registry.InteractionClass(entry)
+    else:
+        target = _target(entry)
+    if args.command == "schema":
+        print(json.dumps(target.json_schema(), indent=2))
+        return
+    if args.command in ("decode", "explain"):
+        if not isinstance(target, registry.Datatype):
+            raise ValueError("Choose a single attribute or parameter to decode")
+        data = bytes.fromhex(args.hex)
+        if args.command == "explain":
+            _explain(target.explain(data, profile=profile))
+        else:
+            value = target.decode_named(
+                data, profile=profile, labels=args.labels, json_safe=True
+            )
+            print(json.dumps(value, indent=2, allow_nan=False))
+        return
+    if args.command == "template":
+        if isinstance(target, registry.Datatype):
+            if args.member:
+                raise ValueError("--member requires a class")
+            value = target.new(selector=args.selector)
+            target.validate(value, profile=profile)
+        else:
+            if args.selector is not None:
+                raise ValueError("--selector requires a variant")
+            value = target.new(args.member)
+            target.validate(value, profile=profile)
+        print(json.dumps(value, indent=2))
+        return
+
+    text = (
+        sys.stdin.read()
+        if args.file == "-"
+        else Path(args.file).read_text(encoding="utf-8")
+    )
+    values = json.loads(
+        text, object_pairs_hook=_unique_fields, parse_constant=_invalid_constant
+    )
+    if args.command == "validate":
+        target.validate(values, profile=profile)
+        print(f"Valid for {entry.key} (wire checks only)")
+    elif isinstance(target, registry.Datatype):
+        print(target.encode_named(values, profile=profile).hex())
+    else:
+        parts = (
+            target.encode_attributes(values, profile=profile)
+            if isinstance(target, registry.ObjectClass)
+            else target.encode_parameters(values, profile=profile)
+        )
+        print(json.dumps({name: wire.hex() for name, wire in parts.items()}, indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rpr3", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -169,16 +251,35 @@ def main() -> None:
         "--labels", action="store_true", help="Include declared enum labels"
     )
     template = commands.add_parser("template", help="Print an editable JSON example")
-    template.add_argument("datatype")
+    template.add_argument(
+        "datatype", metavar="TARGET", help="Class, datatype or Class.Member"
+    )
     template.add_argument("--selector", type=int, help="Variant discriminant")
-    for command in (decode, template):
+    template.add_argument(
+        "--member", action="append", help="Select a class member (repeatable)"
+    )
+    explain = commands.add_parser(
+        "explain", help="Trace offsets, padding and field values"
+    )
+    explain.add_argument("datatype")
+    explain.add_argument("hex")
+    schema = commands.add_parser(
+        "schema", help="Write JSON Schema for a datatype or class"
+    )
+    schema.add_argument(
+        "datatype", metavar="TARGET", help="Class, datatype or Class.Member"
+    )
+    schema.set_defaults(strict_hla=False)
+    for command in (decode, template, explain):
         command.add_argument("--strict-hla", action="store_true")
     for name, description in (
         ("encode", "Encode named JSON to hexadecimal"),
         ("validate", "Check named JSON without emitting wire bytes"),
     ):
         command = commands.add_parser(name, help=description)
-        command.add_argument("datatype")
+        command.add_argument(
+            "datatype", metavar="TARGET", help="Class, datatype or Class.Member"
+        )
         command.add_argument(
             "--file", default="-", help="UTF-8 JSON path (default: stdin)"
         )
@@ -201,42 +302,10 @@ def main() -> None:
         elif args.command == "show":
             _show(args.name)
         else:
-            profile = (
-                dynamic.Profile.STRICT_HLA
-                if args.strict_hla
-                else dynamic.Profile.RPR_3_0
-            )
-            target = _target(registry.resolve(args.datatype))
-            if args.command == "decode":
-                value = target.decode_named(
-                    bytes.fromhex(args.hex),
-                    profile=profile,
-                    labels=args.labels,
-                    json_safe=True,
-                )
-                print(json.dumps(value, indent=2, allow_nan=False))
-            elif args.command == "template":
-                value = target.new(selector=args.selector)
-                target.validate(value, profile=profile)
-                print(json.dumps(value, indent=2))
-            else:
-                text = (
-                    sys.stdin.read()
-                    if args.file == "-"
-                    else Path(args.file).read_text(encoding="utf-8")
-                )
-                value = json.loads(
-                    text,
-                    object_pairs_hook=_unique_fields,
-                    parse_constant=_invalid_constant,
-                )
-                if args.command == "validate":
-                    target.validate(value, profile=profile)
-                    print(f"Valid for {target.key}")
-                else:
-                    print(target.encode_named(value, profile=profile).hex())
+            _command(args)
     except (KeyError, ValueError, TypeError, OSError) as exc:
-        parser.error("\n".join([str(exc), *getattr(exc, "__notes__", ())]))
+        message = str(exc.args[0]) if isinstance(exc, KeyError) else str(exc)
+        parser.error("\n".join([message, *getattr(exc, "__notes__", ())]))
 
 
 if __name__ == "__main__":

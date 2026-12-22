@@ -70,6 +70,13 @@ assert len(annex_types.intersection(dynamic.supported_keys(dynamic.Profile.STRIC
 key = "variant_record:AttachedOrArticulatedPartParameterTypeVariantStruct"
 wire = bytes.fromhex("000000000500000089abcdef42")
 assert dynamic.encode(key, dynamic.decode(key, wire)) == wire
+aircraft = registry.object_class("Aircraft")
+values = aircraft.new(attributes=["EntityIdentifier", "EntityType"])
+aircraft.validate(values)
+parts = aircraft.encode_attributes(values)
+assert parts == {"EntityIdentifier": bytes(6), "EntityType": bytes(8)}
+assert identity.explain(parts["EntityIdentifier"])[0].path == "FederateIdentifier.SiteID"
+assert "EntityIdentifier" in aircraft.json_schema()["properties"]
 print("Installed rpr3 resources and default RPR codec verified.")
 """
 

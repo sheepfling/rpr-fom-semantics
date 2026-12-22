@@ -32,12 +32,27 @@ python -m rpr3 template Aircraft.EntityType > entity.json
 python -m rpr3 validate Aircraft.EntityType --file entity.json
 python -m rpr3 encode Aircraft.EntityType --file entity.json
 python -m rpr3 decode Aircraft.EntityType 010200e103040506 --labels
+python -m rpr3 explain Aircraft.EntityIdentifier 000100020003
 python -m rpr3 reference > rpr3-reference.html
 ```
 
 Edit the JSON template to supply your own values. Templates are structural
 examples. You can [request reviewed GRIM defaults](docs/using-the-catalog.md#opt-in-grim-defaults)
 separately for specific attributes and parameters.
+
+To prepare several attributes together, select them by name. The class
+encoder returns one hexadecimal value per attribute. Each value can be
+decoded or inspected independently.
+
+```sh
+python -m rpr3 template Aircraft --member EntityIdentifier --member EntityType > aircraft.json
+python -m rpr3 schema Aircraft > aircraft.schema.json
+python -m rpr3 validate Aircraft --file aircraft.json
+python -m rpr3 encode Aircraft --file aircraft.json
+```
+
+See the [catalog guide](docs/using-the-catalog.md#work-with-several-members)
+for editor setup, Python examples and validation diagnostics.
 
 For C++23 or C consumers, build and install the CMake package:
 

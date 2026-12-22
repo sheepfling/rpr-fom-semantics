@@ -14,8 +14,10 @@ from . import DecodeError, _wire_view
 __all__ = [
     "Profile",
     "Value",
+    "WireSpan",
     "decode",
     "encode",
+    "explain",
     "supported_keys",
 ]
 
@@ -88,6 +90,17 @@ def supported_keys(profile: Profile = Profile.RPR_3_0) -> tuple[str, ...]:
     )
 
 
+def _integer_bounds(scalar: Struct) -> tuple[int, int] | None:
+    code = scalar.format[-1]
+    if code in "fd":
+        return None
+    width = 8 * scalar.size
+    if code.isupper():
+        return 0, (1 << width) - 1
+    limit = 1 << (width - 1)
+    return -limit, limit - 1
+
+
 def _supported(key: str, profile: Profile) -> bool:
     shape = _layouts().get(key)
     return shape is not None and (not shape.requires_rpr or profile is Profile.RPR_3_0)
@@ -98,7 +111,7 @@ def _alt(shape: _Layout, discriminant: Value) -> str | None:
 
 
 def _segment(key: str, index: int) -> str:
-    # Resolve field names only while unwinding a failed operation.
+    # Only traces and failures need the registry field names.
     if _layouts()[key].kind == "record":
         from .registry import children
 
@@ -112,12 +125,29 @@ def _unsupported(key: str) -> str:
     return f"Unknown codec key {key!r}. Use registry.search() to find an exact key."
 
 
+@dataclass(frozen=True, slots=True)
+class WireSpan:
+    """One contiguous part of the original wire, including nonzero padding."""
+
+    offset: int
+    path: str
+    data: bytes
+    value: int | float | None
+
+
 class _Reader:
-    def __init__(self, wire: memoryview, budget: int, base: int = 0) -> None:
+    def __init__(
+        self,
+        wire: memoryview,
+        budget: int,
+        base: int = 0,
+        trace: list[WireSpan] | None = None,
+    ) -> None:
         self.wire = wire
         self.budget = budget
         self.pos = 0
         self.base = base
+        self.trace = trace
         self.path = ""
 
     def take(self, n: int) -> memoryview:
@@ -132,28 +162,75 @@ class _Reader:
         self.pos = end
         return out
 
-    def next(self, key: str) -> Value:
+    def _span(self, start: int, path: str, value: float | None = None) -> None:
+        if self.trace is not None and self.pos > start:
+            self.trace.append(
+                WireSpan(
+                    self.base + start,
+                    path.lstrip("."),
+                    bytes(self.wire[start : self.pos]),
+                    value,
+                )
+            )
+
+    def _pad(self, size: int, path: str) -> None:
+        if size:
+            start = self.pos
+            self.take(size)
+            if self.trace is not None:
+                self._span(start, path + ".<padding>")
+
+    def next(self, key: str, path: str = "") -> Value:
         if self.budget <= 0:
             raise DecodeError("limit")
         self.budget -= 1
         shape = _layouts()[key]
         start = self.pos
         if shape.scalar:
-            return shape.scalar.unpack(self.take(shape.scalar.size))[0]
-        if shape.kind == "extended":
-            tag = self.next(shape.edges[0][0])
-            size = int.from_bytes(self.take(4), "big")
-            self.take(shape.low)
-            payload = self.take(size)
+            scalar = shape.scalar.unpack(self.take(shape.scalar.size))[0]
+            if self.trace is not None:
+                self._span(start, path or key, scalar)
+            return scalar
+        if shape.kind in ("extended", "variant"):
+            tag_path = ""
+            if self.trace is not None:
+                from .registry import children
+
+                tag_path = path + "." + children(key)[0].name
+            tag = self.next(shape.edges[0][0], tag_path)
             selected = _alt(shape, tag)
+            payload_path = ""
+            if self.trace is not None:
+                from .registry import _arms
+
+                assert isinstance(tag, int)
+                arm = _arms(key).get(tag)
+                payload_path = path + "." + (arm.name if arm else "_payload")
+            if shape.kind == "variant":
+                if not selected:
+                    return (tag,)
+                self._pad((start - self.pos) % shape.low, path)
+                try:
+                    return tag, self.next(selected, payload_path)
+                except DecodeError:
+                    self.path = ".payload" + self.path
+                    raise
+            size = int.from_bytes(self.take(4), "big")
+            if self.trace is not None:
+                self._span(self.pos - 4, path + ".<length>", size)
+            self._pad(shape.low, path)
+            payload = self.take(size)
             if not selected:
                 if self.budget <= 0:
                     raise DecodeError("limit")
                 self.budget -= 1
+                self._span(self.pos - size, payload_path)
                 return tag, bytes(payload)
-            bounded = _Reader(payload, self.budget, self.base + self.pos - size)
+            bounded = _Reader(
+                payload, self.budget, self.base + self.pos - size, self.trace
+            )
             try:
-                value = bounded.next(selected)
+                value = bounded.next(selected, payload_path)
             except DecodeError:
                 self.path = ".payload" + bounded.path
                 raise
@@ -165,20 +242,11 @@ class _Reader:
                 raise error
             self.budget = bounded.budget
             return tag, value
-        if shape.kind == "variant":
-            tag = self.next(shape.edges[0][0])
-            selected = _alt(shape, tag)
-            if not selected:
-                return (tag,)
-            self.take((start - self.pos) % shape.low)
-            try:
-                return tag, self.next(selected)
-            except DecodeError:
-                self.path = ".payload" + self.path
-                raise
         count = len(shape.edges) if shape.kind == "record" else shape.low
         if shape.kind == "counted":
             count = int.from_bytes(self.take(4), "big")
+            if self.trace is not None:
+                self._span(start, path + ".<count>", count)
             if not shape.low <= count <= shape.high:
                 error = DecodeError("count_out_of_range")
                 error.add_note(
@@ -191,8 +259,9 @@ class _Reader:
         for i in range(count):
             child = shape.edges[i if shape.kind == "record" else 0][0]
             try:
-                self.take((start - self.pos) % _layouts()[child].align)
-                values.append(self.next(child))
+                self._pad((start - self.pos) % _layouts()[child].align, path)
+                child_path = path + _segment(key, i) if self.trace is not None else ""
+                values.append(self.next(child, child_path))
             except DecodeError:
                 self.path = _segment(key, i) + self.path
                 raise
@@ -326,11 +395,34 @@ def decode(
     profile: Profile = Profile.RPR_3_0,
 ) -> Value:
     """Decode one full value with no trailing bytes."""
+    return _decode(key, data, node_limit, profile, None)
+
+
+def explain(
+    key: str,
+    data: Buffer,
+    *,
+    node_limit: int = 1_000_000,
+    profile: Profile = Profile.RPR_3_0,
+) -> tuple[WireSpan, ...]:
+    """Trace the actual decoder reads for one complete value."""
+    spans: list[WireSpan] = []
+    _decode(key, data, node_limit, profile, spans)
+    return tuple(spans)
+
+
+def _decode(
+    key: str,
+    data: Buffer,
+    node_limit: int,
+    profile: Profile,
+    trace: list[WireSpan] | None,
+) -> Value:
     if not _supported(key, profile):
         error = DecodeError("unsupported")
         error.add_note(_unsupported(key))
         raise error
-    reader = _Reader(_wire_view(data), node_limit)
+    reader = _Reader(_wire_view(data), node_limit, trace=trace)
     try:
         value = reader.next(key)
     except DecodeError as exc:
