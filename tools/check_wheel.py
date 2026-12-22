@@ -40,6 +40,11 @@ assert distribution("siso-rpr3").metadata["Name"] == "siso-rpr3"
 assert Path(rpr3.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
 assert catalog.lookup("fixed_record:LocationStruct") is not None
 assert len(registry.children("fixed_record:LocationStruct")) == 3
+assert len(registry.search("")) == 710
+location = registry.datatype("LocationStruct")
+assert location.python_type is rpr3.Location
+assert location.decode(location.encode((1, 2, 3))) == (1, 2, 3)
+assert registry.datatype("EntityTypeVPStruct").named_codec is not None
 assert len(scalars.codecs()) == 481
 assert PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran == 7
 assert len(scalar_arrays.codecs()) == 23
@@ -75,9 +80,12 @@ def check_wheel(wheel: Path) -> None:
         if unexpected:
             raise SystemExit(f"Wheel contains unexpected tables: {', '.join(sorted(unexpected))}")
         for name in sorted(RESOURCES):
-            if name.endswith(".gz") and f"rpr3/{name}" in members:
-                if not decompress(archive.read(f"rpr3/{name}")):
-                    raise SystemExit(f"Wheel contains an empty table: {name}")
+            if (
+                name.endswith(".gz")
+                and f"rpr3/{name}" in members
+                and not decompress(archive.read(f"rpr3/{name}"))
+            ):
+                raise SystemExit(f"Wheel contains an empty table: {name}")
     if missing:
         raise SystemExit(f"Wheel is missing resources: {', '.join(sorted(missing))}")
 

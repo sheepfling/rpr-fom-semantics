@@ -32,8 +32,31 @@ cmake --install build/native --config Release --prefix "$PWD/build/installed"
 
 ### 2. Resolve the datatype you want to read or write
 
-If you already know the datatype, use its exact registry key. If you start
-with a class and member name, use `registry.find_class_member` in Python or
+In Python, search by part of a name, then resolve an exact datatype name
+or registry key. The result tells you which named API is available and can
+also encode and decode ordered tuples directly.
+
+```python
+from rpr3 import Location, registry
+
+matches = registry.search("location", kind="fixed_record")
+datatype = registry.datatype("LocationStruct")
+assert datatype.entry in matches
+assert datatype.key == "fixed_record:LocationStruct"
+assert datatype.python_type is Location
+assert datatype.wire_size == 24
+assert [field.name for field in datatype.fields] == ["X", "Y", "Z"]
+
+wire = datatype.encode((1.0, -2.0, 3.0))
+assert datatype.decode(wire) == (1.0, -2.0, 3.0)
+assert Location.decode(wire) == Location(1.0, -2.0, 3.0)
+```
+
+See [datatype discovery and diagnostics](docs/using-the-catalog.md#discover-a-python-codec)
+for arrays, enums and types without a dedicated codec.
+
+If you start with a class and member name, use `registry.find_class_member`
+in Python or
 `rpr3::registry::find_class_member` from `<rpr3/registry.hpp>` in C++. That
 finds the declaring member even when it is inherited. The
 [datatype inventory](docs/datatypes.csv) and [catalog guide](docs/using-the-catalog.md)

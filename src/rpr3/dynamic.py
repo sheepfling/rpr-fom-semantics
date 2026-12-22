@@ -56,6 +56,29 @@ def _layouts() -> dict[str, _Layout]:
     return layouts
 
 
+@cache
+def _fixed_size(key: str) -> int | None:
+    shape = _layouts()[key]
+    if shape.scalar:
+        return shape.scalar.size
+    if shape.kind == "fixed":
+        child = shape.edges[0][0]
+        size = _fixed_size(child)
+        if size is None:
+            return None
+        stride = size + (-size % _layouts()[child].align)
+        return (shape.low - 1) * stride + size if shape.low else 0
+    if shape.kind == "record":
+        total = 0
+        for child, _ in shape.edges:
+            size = _fixed_size(child)
+            if size is None:
+                return None
+            total += (-total % _layouts()[child].align) + size
+        return total
+    return None
+
+
 def supported_keys(profile: Profile = Profile.RPR_3_0) -> tuple[str, ...]:
     """Exact registry keys available under the selected wire profile."""
     return tuple(
@@ -74,16 +97,37 @@ def _alt(shape: _Layout, discriminant: Value) -> str | None:
     return next((child for child, tag in shape.edges[1:] if tag == discriminant), None)
 
 
+def _segment(key: str, index: int) -> str:
+    # Resolve field names only while unwinding a failed operation.
+    if _layouts()[key].kind == "record":
+        from .registry import children
+
+        return "." + children(key)[index].name
+    return f"[{index}]"
+
+
+def _unsupported(key: str) -> str:
+    if key in _layouts():
+        return f"{key} requires Profile.RPR_3_0"
+    return f"Unknown codec key {key!r}. Use registry.search() to find an exact key."
+
+
 class _Reader:
-    def __init__(self, wire: memoryview, budget: int) -> None:
+    def __init__(self, wire: memoryview, budget: int, base: int = 0) -> None:
         self.wire = wire
         self.budget = budget
         self.pos = 0
+        self.base = base
+        self.path = ""
 
     def take(self, n: int) -> memoryview:
         end = self.pos + n
         if end > len(self.wire):
-            raise DecodeError("wrong_size")
+            error = DecodeError("wrong_size")
+            error.add_note(
+                f"Need {n} bytes at offset {self.base + self.pos}, have {len(self.wire) - self.pos}"
+            )
+            raise error
         out = self.wire[self.pos : end]
         self.pos = end
         return out
@@ -107,10 +151,18 @@ class _Reader:
                     raise DecodeError("limit")
                 self.budget -= 1
                 return tag, bytes(payload)
-            bounded = _Reader(payload, self.budget)
-            value = bounded.next(selected)
+            bounded = _Reader(payload, self.budget, self.base + self.pos - size)
+            try:
+                value = bounded.next(selected)
+            except DecodeError:
+                self.path = ".payload" + bounded.path
+                raise
             if bounded.pos != size:
-                raise DecodeError("wrong_size")
+                error = DecodeError("wrong_size")
+                error.add_note(
+                    f"{selected} consumed {bounded.pos} of {size} payload bytes"
+                )
+                raise error
             self.budget = bounded.budget
             return tag, value
         if shape.kind == "variant":
@@ -119,19 +171,31 @@ class _Reader:
             if not selected:
                 return (tag,)
             self.take((start - self.pos) % shape.low)
-            return tag, self.next(selected)
+            try:
+                return tag, self.next(selected)
+            except DecodeError:
+                self.path = ".payload" + self.path
+                raise
         count = len(shape.edges) if shape.kind == "record" else shape.low
         if shape.kind == "counted":
             count = int.from_bytes(self.take(4), "big")
             if not shape.low <= count <= shape.high:
-                raise DecodeError("count_out_of_range")
+                error = DecodeError("count_out_of_range")
+                error.add_note(
+                    f"Expected {shape.low} to {shape.high} elements, received {count}"
+                )
+                raise error
         if count > self.budget:
             raise DecodeError("limit")
         values = []
         for i in range(count):
             child = shape.edges[i if shape.kind == "record" else 0][0]
-            self.take((start - self.pos) % _layouts()[child].align)
-            values.append(self.next(child))
+            try:
+                self.take((start - self.pos) % _layouts()[child].align)
+                values.append(self.next(child))
+            except DecodeError:
+                self.path = _segment(key, i) + self.path
+                raise
         return tuple(values)
 
 
@@ -139,6 +203,14 @@ class _Writer:
     def __init__(self, budget: int) -> None:
         self.budget = budget
         self.out = bytearray()
+        self.path = ""
+
+    def _payload(self, key: str, value: Value) -> None:
+        try:
+            self.next(key, value)
+        except (TypeError, ValueError):
+            self.path = ".payload" + self.path
+            raise
 
     def next(self, key: str, value: Value) -> None:
         if self.budget <= 0:
@@ -150,13 +222,25 @@ class _Writer:
             try:
                 self.out.extend(shape.scalar.pack(value))
             except (StructError, OverflowError) as exc:
-                raise ValueError("invalid_value") from exc
+                error = ValueError("invalid_value")
+                error.add_note(
+                    f"Expected {key.split(':')[-1]}, received {type(value).__name__} ({exc})"
+                )
+                raise error from exc
             return
         if not isinstance(value, tuple):
-            raise TypeError("invalid_value")
+            error = TypeError("invalid_value")
+            error.add_note(
+                f"Expected a tuple for {key}, received {type(value).__name__}"
+            )
+            raise error
         if shape.kind == "extended":
             if len(value) != 2:
-                raise ValueError("invalid_value")
+                error = ValueError("invalid_value")
+                error.add_note(
+                    f"Expected (discriminant, payload), received {len(value)} items"
+                )
+                raise error
             tag, body = value
             self.next(shape.edges[0][0], tag)
             length_at = len(self.out)
@@ -164,10 +248,14 @@ class _Writer:
             begin = len(self.out)
             selected = _alt(shape, tag)
             if selected:
-                self.next(selected, body)
+                self._payload(selected, body)
             else:
                 if not isinstance(body, bytes):
-                    raise TypeError("invalid_value")
+                    error = TypeError("invalid_value")
+                    error.add_note(
+                        f"Unknown selector {tag} requires bytes, received {type(body).__name__}"
+                    )
+                    raise error
                 if self.budget <= 0:
                     raise ValueError("limit")
                 if len(body) > 0xFFFFFFFF:
@@ -181,21 +269,41 @@ class _Writer:
             return
         if shape.kind == "variant":
             if not value:
-                raise ValueError("invalid_value")
+                error = ValueError("invalid_value")
+                error.add_note(
+                    "Expected a variant discriminant, received an empty tuple"
+                )
+                raise error
             self.next(shape.edges[0][0], value[0])
             selected = _alt(shape, value[0])
             if len(value) != (2 if selected else 1):
-                raise ValueError("invalid_value")
+                error = ValueError("invalid_value")
+                expected = f"a {selected} payload" if selected else "no payload"
+                error.add_note(
+                    f"Selector {value[0]} expects {expected}, received {len(value) - 1} payload items"
+                )
+                raise error
             if selected:
                 self.out.extend(bytes((start - len(self.out)) % shape.low))
-                self.next(selected, value[1])
+                self._payload(selected, value[1])
             return
         if shape.kind == "record":
             if len(value) != len(shape.edges):
-                raise ValueError("invalid_value")
+                from .registry import children
+
+                fields = ", ".join(field.name for field in children(key))
+                error = ValueError("invalid_value")
+                error.add_note(
+                    f"Expected {len(shape.edges)} fields ({fields}), received {len(value)}"
+                )
+                raise error
         else:
             if not shape.low <= len(value) <= shape.high:
-                raise ValueError("count_out_of_range")
+                error = ValueError("count_out_of_range")
+                error.add_note(
+                    f"Expected {shape.low} to {shape.high} elements, received {len(value)}"
+                )
+                raise error
             if shape.kind == "counted":
                 self.out.extend(len(value).to_bytes(4, "big"))
         if len(value) > self.budget:
@@ -203,7 +311,11 @@ class _Writer:
         for i, item in enumerate(value):
             child = shape.edges[i if shape.kind == "record" else 0][0]
             self.out.extend(bytes((start - len(self.out)) % _layouts()[child].align))
-            self.next(child, item)
+            try:
+                self.next(child, item)
+            except (TypeError, ValueError):
+                self.path = _segment(key, i) + self.path
+                raise
 
 
 def decode(
@@ -215,11 +327,19 @@ def decode(
 ) -> Value:
     """Decode one full value with no trailing bytes."""
     if not _supported(key, profile):
-        raise DecodeError("unsupported")
+        error = DecodeError("unsupported")
+        error.add_note(_unsupported(key))
+        raise error
     reader = _Reader(_wire_view(data), node_limit)
-    value = reader.next(key)
+    try:
+        value = reader.next(key)
+    except DecodeError as exc:
+        exc.add_note(f"While decoding {key}{reader.path}")
+        raise
     if reader.pos != len(reader.wire):
-        raise DecodeError("wrong_size")
+        error = DecodeError("wrong_size")
+        error.add_note(f"{key} consumed {reader.pos} of {len(reader.wire)} bytes")
+        raise error
     return value
 
 
@@ -232,7 +352,13 @@ def encode(
 ) -> bytes:
     """Encode a value; records and arrays are ordered tuples."""
     if not _supported(key, profile):
-        raise ValueError("unsupported")
+        error = ValueError("unsupported")
+        error.add_note(_unsupported(key))
+        raise error
     writer = _Writer(node_limit)
-    writer.next(key, value)
+    try:
+        writer.next(key, value)
+    except (ValueError, TypeError) as exc:
+        exc.add_note(f"While encoding {key}{writer.path}")
+        raise
     return bytes(writer.out)

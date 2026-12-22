@@ -16,6 +16,70 @@ All 710 Annex A datatypes have registry-keyed codecs under the default RPR
 profile. The inventory's `declaration_only` label means no dedicated named
 codec in that inventory, not that the registry-keyed codec is unavailable.
 
+## Discover a Python codec
+
+Use `registry.search("location")` to list datatypes whose key contains the
+text, ignoring case. Pass `kind="array"` to narrow the results or use
+`registry.search("")` to list all 710 Annex A datatypes in key order.
+The five external HLA wire helpers in `dynamic.supported_keys()` are outside
+this inventory.
+
+Use `registry.datatype(name)` for an exact, case-sensitive name or full key.
+Unknown names raise `KeyError`. Ambiguous names require a full key.
+Use `registry.lookup(key)` for exact lookup of any declaration, including
+classes, members and fields. It still returns `None` for a missing key.
+
+| Property | What it provides |
+| --- | --- |
+| `entry` and `key` | Registry metadata and the full codec key |
+| `fields` | Fixed-record fields in wire order, empty for other kinds |
+| `wire_size` | Fixed byte count, or `None` when the size depends on the value |
+| `python_type` | A named record, array wrapper or enum class when available |
+| `named_codec` | A dedicated record or array class, scalar or array codec object, or `None` |
+
+The descriptor's `encode` and `decode` always follow `rpr3.dynamic` conventions,
+including `profile` and `node_limit`. They use numeric enum values and tuples
+for records and arrays. For a typed record, call its class's `decode(wire)`
+and the resulting instance's `encode()`. Scalar and array codec objects
+provide `encode(value)` and `decode(wire)`.
+
+```python
+from rpr3 import registry, scalars
+from rpr3.enums import CountryEnum16
+
+country = registry.datatype("enum:CountryEnum16")
+assert country.python_type is CountryEnum16
+codec = country.named_codec
+assert isinstance(codec, scalars.Scalar)
+assert codec.encode(1) == country.encode(1)
+
+variant = registry.datatype("StationNameLocationVariantStruct")
+assert variant.named_codec is None
+value = (15, (1.0, -2.0))
+assert variant.decode(variant.encode(value)) == value
+```
+
+### Diagnose an invalid value
+
+Dynamic codecs attach context to exceptions as Python exception notes.
+Tracebacks display these automatically. If you catch the exception, inspect
+`getattr(exc, "__notes__", ())` for details. Existing error strings and
+`DecodeError.code` stay stable.
+
+```python
+from rpr3 import registry
+
+try:
+    registry.datatype("LocationStruct").encode(("west", 2.0, 3.0))
+except ValueError as exc:
+    assert str(exc) == "invalid_value"
+    print(*exc.__notes__, sep="\n")
+```
+
+The notes identify `fixed_record:LocationStruct.X`, the expected
+`MeterFloat64` and the supplied `str`. Short reads report the byte offset
+from the start of the input, including inside a length-delimited payload.
+
 ## Discover the names and values
 
 ```python
