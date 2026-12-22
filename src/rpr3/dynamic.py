@@ -1,45 +1,54 @@
 """Registry-keyed, recursive HLA wire codecs for heterogeneous values."""
 
-import json
-from collections.abc import Buffer
-from dataclasses import dataclass
-from enum import Enum
-from functools import cache
-from importlib.resources import files
-from struct import Struct
-from struct import error as StructError
+import json as _json
+from collections.abc import Buffer as _Buffer
+from dataclasses import dataclass as _dataclass
+from enum import Enum as _Enum
+from functools import cache as _cache
+from importlib.resources import files as _files
+from struct import Struct as _Struct
+from struct import error as _StructError
 
-from . import DecodeError, _wire_view
+from . import DecodeError as _DecodeError
+from . import _wire_view
+
+__all__ = [
+    "Profile",
+    "Value",
+    "decode",
+    "encode",
+    "supported_keys",
+]
 
 type Value = int | float | bytes | tuple[Value, ...]
 
 
-class Profile(Enum):
+class Profile(_Enum):
     STRICT_HLA = "strict-hla"
     RPR_3_0 = "rpr-3.0"
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class _Layout:
     kind: str
     align: int
-    scalar: Struct | None
+    scalar: _Struct | None
     low: int
     high: int
     edges: tuple[tuple[str, int], ...]
     requires_rpr: bool
 
 
-@cache
+@_cache
 def _layouts() -> dict[str, _Layout]:
     layouts = {}
-    source = files("rpr3").joinpath("_data").joinpath("dynamic_layouts.jsonl")
+    source = _files("rpr3").joinpath("_data").joinpath("dynamic_layouts.jsonl")
     for line in source.read_text(encoding="utf-8").splitlines():
-        key, kind, align, code, low, high, edges, requires_rpr = json.loads(line)
+        key, kind, align, code, low, high, edges, requires_rpr = _json.loads(line)
         layouts[key] = _Layout(
             kind,
             align,
-            Struct(">" + code) if code else None,
+            _Struct(">" + code) if code else None,
             low,
             high,
             tuple((name, tag) for name, tag in edges),
@@ -75,14 +84,14 @@ class _Reader:
     def take(self, n: int) -> memoryview:
         end = self.pos + n
         if end > len(self.wire):
-            raise DecodeError("wrong_size")
+            raise _DecodeError("wrong_size")
         out = self.wire[self.pos : end]
         self.pos = end
         return out
 
     def next(self, key: str) -> Value:
         if self.budget <= 0:
-            raise DecodeError("limit")
+            raise _DecodeError("limit")
         self.budget -= 1
         shape = _layouts()[key]
         start = self.pos
@@ -96,13 +105,13 @@ class _Reader:
             selected = _alt(shape, tag)
             if not selected:
                 if self.budget <= 0:
-                    raise DecodeError("limit")
+                    raise _DecodeError("limit")
                 self.budget -= 1
                 return tag, bytes(payload)
             bounded = _Reader(payload, self.budget)
             value = bounded.next(selected)
             if bounded.pos != size:
-                raise DecodeError("wrong_size")
+                raise _DecodeError("wrong_size")
             self.budget = bounded.budget
             return tag, value
         if shape.kind == "variant":
@@ -116,9 +125,9 @@ class _Reader:
         if shape.kind == "counted":
             count = int.from_bytes(self.take(4), "big")
             if not shape.low <= count <= shape.high:
-                raise DecodeError("count_out_of_range")
+                raise _DecodeError("count_out_of_range")
         if count > self.budget:
-            raise DecodeError("limit")
+            raise _DecodeError("limit")
         values = []
         for i in range(count):
             child = shape.edges[i if shape.kind == "record" else 0][0]
@@ -141,7 +150,7 @@ class _Writer:
         if shape.scalar:
             try:
                 self.out.extend(shape.scalar.pack(value))
-            except (StructError, OverflowError) as exc:
+            except (_StructError, OverflowError) as exc:
                 raise ValueError("invalid_value") from exc
             return
         if not isinstance(value, tuple):
@@ -200,18 +209,18 @@ class _Writer:
 
 def decode(
     key: str,
-    data: Buffer,
+    data: _Buffer,
     *,
     node_limit: int = 1_000_000,
     profile: Profile = Profile.RPR_3_0,
 ) -> Value:
     """Decode one full value with no trailing bytes."""
     if not _supported(key, profile):
-        raise DecodeError("unsupported")
+        raise _DecodeError("unsupported")
     reader = _Reader(_wire_view(data), node_limit)
     value = reader.next(key)
     if reader.pos != len(reader.wire):
-        raise DecodeError("wrong_size")
+        raise _DecodeError("wrong_size")
     return value
 
 

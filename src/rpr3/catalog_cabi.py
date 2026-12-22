@@ -2,36 +2,41 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer, Iterable
-from ctypes import (
-    CDLL,
-    POINTER,
-    Array,
-    Structure,
-    byref,
-    c_char_p,
-    c_int32,
-    c_size_t,
-    c_uint8,
-    c_uint32,
-    c_uint64,
-)
-from pathlib import Path
-from struct import Struct
-from struct import error as StructError
-from typing import Final
+from collections.abc import Buffer as _Buffer
+from collections.abc import Iterable as _Iterable
+from ctypes import CDLL as _CDLL
+from ctypes import POINTER as _POINTER
+from ctypes import Array as _Array
+from ctypes import Structure as _Structure
+from ctypes import byref as _byref
+from ctypes import c_char_p as _c_char_p
+from ctypes import c_int32 as _c_int32
+from ctypes import c_size_t as _c_size_t
+from ctypes import c_uint8 as _c_uint8
+from ctypes import c_uint32 as _c_uint32
+from ctypes import c_uint64 as _c_uint64
+from pathlib import Path as _Path
+from struct import Struct as _Struct
+from struct import error as _StructError
+from typing import Final as _Final
 
-from . import DecodeError, _wire_view, dynamic
+from . import DecodeError as _DecodeError
+from . import _wire_view
+from . import dynamic as _dynamic
+
+__all__ = [
+    "CatalogCAbi",
+]
 
 # Value tags in the catalog C ABI.
-_UNSIGNED: Final = 0
-_SIGNED: Final = 1
-_FLOAT32: Final = 2
-_FLOAT64: Final = 3
-_SEQUENCE: Final = 4
-_OPAQUE: Final = 5
-_NEED: Final = 11
-_STATUS: Final = {
+_UNSIGNED: _Final = 0
+_SIGNED: _Final = 1
+_FLOAT32: _Final = 2
+_FLOAT64: _Final = 3
+_SEQUENCE: _Final = 4
+_OPAQUE: _Final = 5
+_NEED: _Final = 11
+_STATUS: _Final = {
     1: "null_argument",
     2: "wrong_size",
     10: "count_out_of_range",
@@ -43,54 +48,54 @@ _STATUS: Final = {
 }
 
 
-class _Type(Structure):
-    _fields_ = [("key", c_char_p), ("size", c_size_t)]
+class _Type(_Structure):
+    _fields_ = [("key", _c_char_p), ("size", _c_size_t)]
 
 
-class _Node(Structure):
+class _Node(_Structure):
     bits: int
     offset: int
     count: int
     kind: int
     reserved: int
     _fields_ = [
-        ("bits", c_uint64),
-        ("offset", c_size_t),
-        ("count", c_size_t),
-        ("kind", c_uint32),
-        ("reserved", c_uint32),
+        ("bits", _c_uint64),
+        ("offset", _c_size_t),
+        ("count", _c_size_t),
+        ("kind", _c_uint32),
+        ("reserved", _c_uint32),
     ]
 
 
-def _profile(profile: dynamic.Profile) -> int:
-    if profile is dynamic.Profile.STRICT_HLA:
+def _profile(profile: _dynamic.Profile) -> int:
+    if profile is _dynamic.Profile.STRICT_HLA:
         return 0
-    if profile is dynamic.Profile.RPR_3_0:
+    if profile is _dynamic.Profile.RPR_3_0:
         return 1
     raise TypeError("expected dynamic.Profile")
 
 
-def _buffer(data: Buffer) -> Array[c_uint8]:
+def _buffer(data: _Buffer) -> _Array[_c_uint8]:
     view = _wire_view(data)
-    return (c_uint8 * len(view)).from_buffer_copy(view)
+    return (_c_uint8 * len(view)).from_buffer_copy(view)
 
 
 def _node_error(status: int) -> None:
     if status:
-        raise DecodeError(_STATUS.get(status, f"native_status_{status}"))
+        raise _DecodeError(_STATUS.get(status, f"native_status_{status}"))
 
 
 def _flatten(
-    key: str, value: dynamic.Value, nodes: list[_Node], opaque: bytearray
+    key: str, value: _dynamic.Value, nodes: list[_Node], opaque: bytearray
 ) -> None:
     if len(nodes) >= 1_000_000:
         raise ValueError("limit")
-    shape = dynamic._layouts()[key]
+    shape = _dynamic._layouts()[key]
     if shape.scalar:
         code = shape.scalar.format[-1]
         try:
             raw = shape.scalar.pack(value)
-        except (StructError, OverflowError) as exc:
+        except (_StructError, OverflowError) as exc:
             raise ValueError("invalid_value") from exc
         if code in {"h", "i", "q"}:
             bits = int.from_bytes(raw, "big", signed=True) & 0xFFFFFFFFFFFFFFFF
@@ -109,7 +114,7 @@ def _flatten(
         if not value:
             raise ValueError("invalid_value")
         _flatten(shape.edges[0][0], value[0], nodes, opaque)
-        arm = dynamic._alt(shape, value[0])
+        arm = _dynamic._alt(shape, value[0])
         if len(value) != (2 if arm or shape.kind == "extended" else 1):
             raise ValueError("invalid_value")
         if arm:
@@ -130,14 +135,14 @@ def _flatten(
         _flatten(child, item, nodes, opaque)
 
 
-_F32: Final = Struct(">f")
-_F64: Final = Struct(">d")
+_F32: _Final = _Struct(">f")
+_F64: _Final = _Struct(">d")
 
 
-def _unflatten(nodes: Iterable[_Node], opaque: bytes) -> dynamic.Value:
+def _unflatten(nodes: _Iterable[_Node], opaque: bytes) -> _dynamic.Value:
     cursor = iter(nodes)
 
-    def visit() -> dynamic.Value:
+    def visit() -> _dynamic.Value:
         node = next(cursor)
         if node.kind == _SEQUENCE:
             return tuple(visit() for _ in range(node.count))
@@ -151,7 +156,7 @@ def _unflatten(nodes: Iterable[_Node], opaque: bytes) -> dynamic.Value:
             return _F32.unpack(node.bits.to_bytes(4, "big"))[0]
         if node.kind == _FLOAT64:
             return _F64.unpack(node.bits.to_bytes(8, "big"))[0]
-        raise DecodeError("invalid_value")
+        raise _DecodeError("invalid_value")
 
     return visit()
 
@@ -159,48 +164,48 @@ def _unflatten(nodes: Iterable[_Node], opaque: bytes) -> dynamic.Value:
 class CatalogCAbi:
     """Use the native codec over structured Python values, not just bytes."""
 
-    def __init__(self, library: Path) -> None:
-        self._library = CDLL(str(library))
+    def __init__(self, library: _Path) -> None:
+        self._library = _CDLL(str(library))
         self._decode = self._library.rpr3_catalog_decode
         self._decode.argtypes = [
             _Type,
-            c_uint32,
-            POINTER(c_uint8),
-            c_size_t,
-            POINTER(_Node),
-            c_size_t,
-            POINTER(c_uint8),
-            c_size_t,
-            POINTER(c_size_t),
-            POINTER(c_size_t),
+            _c_uint32,
+            _POINTER(_c_uint8),
+            _c_size_t,
+            _POINTER(_Node),
+            _c_size_t,
+            _POINTER(_c_uint8),
+            _c_size_t,
+            _POINTER(_c_size_t),
+            _POINTER(_c_size_t),
         ]
-        self._decode.restype = c_int32
+        self._decode.restype = _c_int32
         self._encode = self._library.rpr3_catalog_encode
         self._encode.argtypes = [
             _Type,
-            c_uint32,
-            POINTER(_Node),
-            c_size_t,
-            POINTER(c_uint8),
-            c_size_t,
-            POINTER(c_uint8),
-            c_size_t,
-            POINTER(c_size_t),
+            _c_uint32,
+            _POINTER(_Node),
+            _c_size_t,
+            _POINTER(_c_uint8),
+            _c_size_t,
+            _POINTER(_c_uint8),
+            _c_size_t,
+            _POINTER(_c_size_t),
         ]
-        self._encode.restype = c_int32
+        self._encode.restype = _c_int32
 
     def decode(
         self,
         key: str,
-        data: Buffer,
+        data: _Buffer,
         *,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
-    ) -> dynamic.Value:
+        profile: _dynamic.Profile = _dynamic.Profile.RPR_3_0,
+    ) -> _dynamic.Value:
         name = key.encode("utf-8")
         kind = _Type(name, len(name))
         wire = _buffer(data)
         mode = _profile(profile)
-        nodes_needed, opaque_needed = c_size_t(), c_size_t()
+        nodes_needed, opaque_needed = _c_size_t(), _c_size_t()
         status = self._decode(
             kind,
             mode,
@@ -210,13 +215,13 @@ class CatalogCAbi:
             0,
             None,
             0,
-            byref(nodes_needed),
-            byref(opaque_needed),
+            _byref(nodes_needed),
+            _byref(opaque_needed),
         )
         if status != _NEED:
             _node_error(status)
         nodes = (_Node * nodes_needed.value)()
-        opaque = (c_uint8 * opaque_needed.value)()
+        opaque = (_c_uint8 * opaque_needed.value)()
         _node_error(
             self._decode(
                 kind,
@@ -227,8 +232,8 @@ class CatalogCAbi:
                 len(nodes),
                 opaque,
                 len(opaque),
-                byref(nodes_needed),
-                byref(opaque_needed),
+                _byref(nodes_needed),
+                _byref(opaque_needed),
             )
         )
         return _unflatten(nodes, bytes(opaque))
@@ -236,13 +241,13 @@ class CatalogCAbi:
     def encode(
         self,
         key: str,
-        value: dynamic.Value,
+        value: _dynamic.Value,
         *,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: _dynamic.Profile = _dynamic.Profile.RPR_3_0,
     ) -> bytes:
         mode = _profile(profile)
-        if not dynamic._supported(key, profile):
-            raise DecodeError("unsupported")
+        if not _dynamic._supported(key, profile):
+            raise _DecodeError("unsupported")
         name = key.encode("utf-8")
         kind = _Type(name, len(name))
         entries: list[_Node] = []
@@ -250,7 +255,7 @@ class CatalogCAbi:
         _flatten(key, value, entries, storage)
         nodes = (_Node * len(entries))(*entries)
         opaque = _buffer(storage)
-        wire_needed = c_size_t()
+        wire_needed = _c_size_t()
         status = self._encode(
             kind,
             mode,
@@ -260,13 +265,13 @@ class CatalogCAbi:
             len(opaque),
             None,
             0,
-            byref(wire_needed),
+            _byref(wire_needed),
         )
         if status != _NEED:
             _node_error(status)
         if wire_needed.value == 0:
             return b""
-        wire = (c_uint8 * wire_needed.value)()
+        wire = (_c_uint8 * wire_needed.value)()
         _node_error(
             self._encode(
                 kind,
@@ -277,7 +282,7 @@ class CatalogCAbi:
                 len(opaque),
                 wire,
                 len(wire),
-                byref(wire_needed),
+                _byref(wire_needed),
             )
         )
         return bytes(wire)

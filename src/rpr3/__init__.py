@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer, Callable
-from dataclasses import dataclass
-from operator import index
-from struct import Struct
-from typing import ClassVar, Final, Self
+from collections.abc import Buffer as _Buffer
+from collections.abc import Callable as _Callable
+from dataclasses import dataclass as _dataclass
+from operator import index as _index
+from struct import Struct as _Struct
+from typing import ClassVar as _ClassVar
+from typing import Final as _Final
+from typing import Self as _Self
 
-from ._enum_values import enum_or_int
-from .enums import CountryEnum16
+from ._enum_values import enum_or_int as _enum_or_int
+from .enums import CountryEnum16 as _CountryEnum16
 
-__all__: Final = [
+__all__: _Final = [
     "DecodeError",
     "EntityIdentifier",
     "EntityType",
@@ -34,7 +37,7 @@ def _uint(value: int, size: int, field: str) -> None:
         raise ValueError(f"{field} must be an unsigned {size}-bit integer")
 
 
-def _wire_view(data: Buffer) -> memoryview:
+def _wire_view(data: _Buffer) -> memoryview:
     """Normalize a contiguous buffer to a one-dimensional byte view without copying."""
     view = data if isinstance(data, memoryview) else memoryview(data)
     if not view.c_contiguous:
@@ -45,14 +48,14 @@ def _wire_view(data: Buffer) -> memoryview:
 
 
 def _write_into(
-    buffer: Buffer,
+    buffer: _Buffer,
     offset: int,
     size: int,
-    pack: Callable[[memoryview, int], None],
+    pack: _Callable[[memoryview, int], None],
 ) -> int:
     """Validate the target and release only views created by this call."""
     if type(offset) is not int:
-        offset = index(offset)
+        offset = _index(offset)
     # A caller-owned byte view needs neither a cast nor export cleanup.
     if (
         isinstance(buffer, memoryview)
@@ -86,22 +89,22 @@ def _write_into(
             original.release()
 
 
-def _require_size(value: Buffer, record: Struct) -> memoryview:
+def _require_size(value: _Buffer, record: _Struct) -> memoryview:
     view = _wire_view(value)
     if len(view) != record.size:
         raise DecodeError("wrong_size")
     return view
 
 
-_FEDERATE_ID: Final = Struct(">HH")
-_ID: Final = Struct(">HHH")
-_TYPE: Final = Struct(">BBHBBBB")
-_LOCATION: Final = Struct(">ddd")
+_FEDERATE_ID: _Final = _Struct(">HH")
+_ID: _Final = _Struct(">HHH")
+_TYPE: _Final = _Struct(">BBHBBBB")
+_LOCATION: _Final = _Struct(">ddd")
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class FederateIdentifier:
-    wire_size: ClassVar[int] = _FEDERATE_ID.size
+    wire_size: _ClassVar[int] = _FEDERATE_ID.size
 
     site_id: int
     application_id: int
@@ -111,9 +114,9 @@ class FederateIdentifier:
         _uint(self.application_id, 16, "application_id")
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class EntityIdentifier:
-    wire_size: ClassVar[int] = _ID.size
+    wire_size: _ClassVar[int] = _ID.size
 
     federate: FederateIdentifier
     entity_number: int
@@ -126,7 +129,7 @@ class EntityIdentifier:
             self.federate.site_id, self.federate.application_id, self.entity_number
         )
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ID.size, self._pack_into)
 
@@ -134,19 +137,19 @@ class EntityIdentifier:
         _ID.pack_into(wire, offset, self.federate.site_id, self.federate.application_id, self.entity_number)
 
     @classmethod
-    def decode(cls, data: Buffer) -> Self:
+    def decode(cls, data: _Buffer) -> _Self:
         wire = _require_size(data, _ID)
         site, app, number = _ID.unpack(wire)
         return cls(FederateIdentifier(site, app), number)
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class EntityType:
-    wire_size: ClassVar[int] = _TYPE.size
+    wire_size: _ClassVar[int] = _TYPE.size
 
     kind: int
     domain: int
-    country_code: CountryEnum16 | int
+    country_code: _CountryEnum16 | int
     category: int
     subcategory: int
     specific: int
@@ -156,9 +159,9 @@ class EntityType:
         for field in ("kind", "domain", "category", "subcategory", "specific", "extra"):
             _uint(getattr(self, field), 8, field)
         country = self.country_code
-        raw_country = int(country) if isinstance(country, CountryEnum16) else country
+        raw_country = int(country) if isinstance(country, _CountryEnum16) else country
         _uint(raw_country, 16, "country_code")
-        object.__setattr__(self, "country_code", enum_or_int(CountryEnum16, raw_country))
+        object.__setattr__(self, "country_code", _enum_or_int(_CountryEnum16, raw_country))
 
     def encode(self) -> bytes:
         return _TYPE.pack(
@@ -171,7 +174,7 @@ class EntityType:
             self.extra,
         )
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _TYPE.size, self._pack_into)
 
@@ -182,16 +185,16 @@ class EntityType:
         )
 
     @classmethod
-    def decode(cls, data: Buffer) -> Self:
+    def decode(cls, data: _Buffer) -> _Self:
         wire = _require_size(data, _TYPE)
         return cls(*_TYPE.unpack(wire))
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class Location:
     """Cartesian meters; the enclosing attribute/use declares the reference system."""
 
-    wire_size: ClassVar[int] = _LOCATION.size
+    wire_size: _ClassVar[int] = _LOCATION.size
 
     x_m: float
     y_m: float
@@ -200,7 +203,7 @@ class Location:
     def encode(self) -> bytes:
         return _LOCATION.pack(self.x_m, self.y_m, self.z_m)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _LOCATION.size, self._pack_into)
 
@@ -208,13 +211,13 @@ class Location:
         _LOCATION.pack_into(wire, offset, self.x_m, self.y_m, self.z_m)
 
     @classmethod
-    def decode(cls, data: Buffer) -> Self:
+    def decode(cls, data: _Buffer) -> _Self:
         wire = _require_size(data, _LOCATION)
         return cls(*_LOCATION.unpack(wire))
 
 
-_BINARY32: Final = Struct(">f")
-_ORIENTATION: Final = Struct(">fff")
+_BINARY32: _Final = _Struct(">f")
+_ORIENTATION: _Final = _Struct(">fff")
 
 
 def _as_binary32(value: float) -> float:
@@ -222,11 +225,11 @@ def _as_binary32(value: float) -> float:
     return _BINARY32.unpack(_BINARY32.pack(value))[0]
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class Orientation:
     """RPR Z/Y/X Euler angles in radians; rounds once to the binary32 field type."""
 
-    wire_size: ClassVar[int] = _ORIENTATION.size
+    wire_size: _ClassVar[int] = _ORIENTATION.size
 
     psi_rad: float
     theta_rad: float
@@ -240,7 +243,7 @@ class Orientation:
     def encode(self) -> bytes:
         return _ORIENTATION.pack(self.psi_rad, self.theta_rad, self.phi_rad)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ORIENTATION.size, self._pack_into)
 
@@ -248,6 +251,6 @@ class Orientation:
         _ORIENTATION.pack_into(wire, offset, self.psi_rad, self.theta_rad, self.phi_rad)
 
     @classmethod
-    def decode(cls, data: Buffer) -> Self:
+    def decode(cls, data: _Buffer) -> _Self:
         wire = _require_size(data, _ORIENTATION)
         return cls(*_ORIENTATION.unpack(wire))

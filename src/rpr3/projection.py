@@ -2,28 +2,39 @@
 
 from __future__ import annotations
 
-import json
-from collections.abc import Iterator
-from dataclasses import dataclass
-from enum import IntEnum
-from functools import cache
+import json as _json
+from collections.abc import Iterator as _Iterator
+from dataclasses import dataclass as _dataclass
+from enum import IntEnum as _IntEnum
+from functools import cache as _cache
 
-from ._resources import open_table
+from ._resources import open_table as _open_table
+
+__all__ = [
+    "Attribute",
+    "Module",
+    "Node",
+    "TextState",
+    "get",
+    "lookup_module",
+    "modules",
+    "occurrences",
+]
 
 
-class TextState(IntEnum):
+class TextState(_IntEnum):
     ABSENT = 0
     PRESENT = 1
     WITHHELD = 2
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class Attribute:
     name: str
     value: str
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class Node:
     id: int
     tag: str
@@ -51,13 +62,13 @@ class Node:
         return next((n for n in self.children() if n.local_name == local_name), None)
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class Module:
     name: str
     root: Node
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class _Projection:
     nodes: tuple[Node, ...]
     attributes: tuple[Attribute, ...]
@@ -65,15 +76,15 @@ class _Projection:
     bindings: dict[str, tuple[Node, ...]]
 
 
-def _rows(name: str) -> Iterator[list[str]]:
-    with open_table(f"projection_{name}.tsv") as stream:
+def _rows(name: str) -> _Iterator[list[str]]:
+    with _open_table(f"projection_{name}.tsv") as stream:
         for line in stream:
             yield line.rstrip("\n").split("\t")
 
 
-@cache
+@_cache
 def _load() -> _Projection:
-    strings = tuple(json.loads(value) for _, value in _rows("strings"))
+    strings = tuple(_json.loads(value) for _, value in _rows("strings"))
     nodes = []
     for i, row in enumerate(_rows("nodes")):
         tag, parent, child, count, attr, n_attr, value, state = map(int, row)

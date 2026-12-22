@@ -37,7 +37,7 @@ class Layout:
     @property
     def py(self) -> str:
         if not self.scalar:
-            return self.name
+            return f"_{self.name}" if self.legacy else self.name
         one = (
             f"_enums.{self.enum} | int" if self.enum
             else ("float" if self.scalar in "fd" else "int")
@@ -48,6 +48,20 @@ class Layout:
 def field_name(source: str) -> str:
     # Prefix all fields: C++ and Python keywords and class-method names are legal XML.
     return "f_" + snake(source.replace("_", ""))
+
+
+def _record_module(name: str) -> str:
+    if name in {"EntityIdentifier", "EntityType", "Location", "Orientation"}:
+        return ""
+    return "composite_records" if name.endswith("GeomRec") else "records"
+
+
+def _record_imports(imports: dict[str, set[str]]) -> list[str]:
+    lines = []
+    for path, names in sorted(imports.items()):
+        for name in sorted(names, key=str.lower):
+            lines.append(f"from .{path} import {name} as _{name}")
+    return lines
 
 
 def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
@@ -106,27 +120,18 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "",
         "from __future__ import annotations",
         "",
-        "from collections.abc import Buffer, Mapping",
-        "from dataclasses import dataclass",
-        "from struct import Struct",
-        "from types import MappingProxyType",
-        "from typing import ClassVar, Final, Self",
-        "",
-        "from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into",
-        "from . import enums as _enums",
-        "from ._enum_values import enum_or_int",
-        "from .composite_records import (",
-        "    Cone1GeomRec, Cone2GeomRec, Ellipsoid1GeomRec, Ellipsoid2GeomRec,",
-        "    Line1GeomRec, Line2GeomRec, Point2GeomRec, RectVol1GeomRec, RectVol3GeomRec,",
-        "    Sphere1GeomRec, Sphere2GeomRec,",
-        ")",
-        "from .records import (",
-        "    AccelerationVector, AngularVelocityVector, ClockTime, Dimension, LocalEulerAngles,",
-        "    RelativePosition, RelativeRangeBearing, ScaledWorldOrientationQuaternion, VelocityVector,",
-        ")",
-        "",
+        "from collections.abc import Buffer as _Buffer",
+        "from collections.abc import Mapping as _Mapping",
+        "from dataclasses import dataclass as _dataclass",
+        "from struct import Struct as _Struct",
+        "from types import MappingProxyType as _MappingProxyType",
+        "from typing import ClassVar as _ClassVar",
+        "from typing import Final as _Final",
+        "from typing import Self as _Self",
         "",
     ]
+    imports: dict[str, set[str]] = defaultdict(set)
+    header_end = len(py)
     remaining = {
         entry.key: entry
         for entry in entries
@@ -176,6 +181,9 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
             for i, (offset, code) in enumerate(slots):
                 Struct(">" + code).pack_into(wire, offset, i % 113 + 1)
             vectors.append(f'RECORD_VECTOR({name}, "{wire.hex()}")\n')
+            for _, layout, _ in decls:
+                if layout.legacy:
+                    imports[_record_module(layout.name)].add(layout.name)
             index[key] = name
             render(name, size, align, decls, headers, py, formats, (notes or {}).get(key, ()))
         if pending == len(remaining):
@@ -183,13 +191,24 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
                 f"missing or cyclic static record layouts: {', '.join(remaining)}"
             )
 
-    i = py.index("@dataclass(frozen=True, slots=True)")
-    py[i:i] = [
-        *(f'_WIRE_{fmt[1:]}: Final = Struct("{fmt}")' for fmt in sorted(formats)),
+    py[header_end:header_end] = [
+        "from . import DecodeError as _DecodeError",
+        *_record_imports({"": imports.pop("", set())}),
+        "from . import _wire_view, _write_into",
+        "from . import enums as _enums",
+        "from ._enum_values import enum_or_int as _enum_or_int",
+        *_record_imports(imports),
+        "",
+        "__all__ = [",
+        *(f'    "{name}",' for name in ["CODECS", *sorted(index.values())]),
+        "]",
+        "",
+        "",
+        *(f'_WIRE_{fmt[1:]}: _Final = _Struct("{fmt}")' for fmt in sorted(formats)),
         "",
         "",
     ]
-    py += ["CODECS: Final[Mapping[str, type]] = MappingProxyType({"]
+    py += ["CODECS: _Final[_Mapping[str, type]] = _MappingProxyType({"]
     py += [f"    {json.dumps(key)}: {name}," for key, name in sorted(index.items())]
     py += ["})", ""]
     headers += ["", "} // namespace rpr3::static_records", ""]
@@ -228,11 +247,11 @@ def render(
     )
     py.extend(
         [
-            "@dataclass(frozen=True, slots=True)",
+            "@_dataclass(frozen=True, slots=True)",
             f"class {name}:",
             *(python_docstring(notes) if notes else ()),
-            f"    wire_size: ClassVar[int] = {size}",
-            f"    wire_alignment: ClassVar[int] = {align}",
+            f"    wire_size: _ClassVar[int] = {size}",
+            f"    wire_alignment: _ClassVar[int] = {align}",
             *(f"    {field}: {value.py}" for field, value, _ in fields),
             "",
             "    def encode(self) -> bytes:",
@@ -261,13 +280,13 @@ def render(
                 f"        memoryview(wire)[{offset}:{end}] = self.{field}.encode()"
             )
             direct.extend([
-                f"        if type(self.{field}) is {layout.name}:",
+                f"        if type(self.{field}) is {layout.py}:",
                 f"            self.{field}._pack_into(wire, base + {offset})",
                 "        else:",
                 f"            wire[base + {offset}:base + {end}] = self.{field}.encode()",
             ])
             pd.append(
-                f"            {field}={layout.name}.decode(wire[{offset}:{end}]),"
+                f"            {field}={layout.py}.decode(wire[{offset}:{end}]),"
             )
             continue
         stride = Struct(">" + layout.scalar).size
@@ -308,8 +327,8 @@ def render(
         if layout.enum:
             constructor = f"_enums.{layout.enum}"
             decoded = (
-                f"enum_or_int({constructor}, {decoded}[0])" if layout.count is None
-                else f"tuple(enum_or_int({constructor}, item) for item in {decoded})"
+                f"_enum_or_int({constructor}, {decoded}[0])" if layout.count is None
+                else f"tuple(_enum_or_int({constructor}, item) for item in {decoded})"
             )
         else:
             decoded += suffix
@@ -329,7 +348,7 @@ def render(
     py += [
         "        return bytes(wire)",
         "",
-        '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
+        '    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:',
         '        """Write into a reusable buffer and return the number of bytes written."""',
         f"        return _write_into(buffer, offset, {size}, self._pack_into)",
         '',
@@ -337,10 +356,10 @@ def render(
         *direct,
         "",
         "    @classmethod",
-        "    def decode(cls, data: Buffer) -> Self:",
+        "    def decode(cls, data: _Buffer) -> _Self:",
         "        wire = _wire_view(data)",
         "        if len(wire) != cls.wire_size:",
-        '            raise DecodeError("wrong_size")',
+        '            raise _DecodeError("wrong_size")',
         "        return cls(",
         *pd,
         "        )",
@@ -364,10 +383,9 @@ def array_artifacts(
     ]
     py = [
         "# Generated by tools/generate_static_records.py. Do not edit.",
-        "from types import MappingProxyType",
-        "from typing import Final",
+        "from types import MappingProxyType as _MappingProxyType",
+        "from typing import Final as _Final",
         "",
-        "from .static_record_arrays import RecordArray",
     ]
     imports: dict[str, set[str]] = defaultdict(set)
     vectors: list[str] = ["// Generated from Annex A.\n"]
@@ -390,23 +408,18 @@ def array_artifacts(
         else:
             cpp_type = element.cpp
             decoder = f"rpr3::decode_{snake(element.name)}"
-            if element.name in {
-                "EntityIdentifier",
-                "EntityType",
-                "Location",
-                "Orientation",
-            }:
-                py_module = ""
-            elif element.name.endswith("GeomRec"):
-                py_module = "composite_records"
-            else:
-                py_module = "records"
-        imports[py_module].add(element.name)
+            py_module = _record_module(element.name)
+        if py_module:
+            imports[""].add(py_module)
+            element_type = f"_{py_module}.{element.name}"
+        else:
+            imports[""].add(element.name)
+            element_type = f"_{element.name}"
         cpp.append(
             f"using {entry.name} = Array<{cpp_type}, {decoder}, {element.align}, {low}, {high}>;"
         )
         definitions.append(
-            f'    "{entry.key}": RecordArray({element.name}, {element.align}, {low}, {high}),'
+            f'    "{entry.key}": _RecordArray({element_type}, {element.align}, {low}, {high}),'
         )
         if low > 2:
             raise ValueError(f"fixture would require >2 records: {entry.key}")
@@ -422,9 +435,9 @@ def array_artifacts(
                         wire, start + offset, (i + record) % 113 + 1
                     )
             vectors.append(f'ARRAY_VECTOR({entry.name}, {n}, "{wire.hex()}")\n')
-    for path, names in sorted(imports.items()):
-        py.append(f"from .{path} import {', '.join(sorted(names))}")
-    py += ["", "CODECS: Final = MappingProxyType({", *definitions, "})", ""]
+    imports["static_record_arrays"].add("RecordArray")
+    py.extend(_record_imports(imports))
+    py += ["", "CODECS: _Final = _MappingProxyType({", *definitions, "})", ""]
     cpp += ["} // namespace rpr3::static_record_arrays", ""]
     return {
         "include/rpr3/static_record_arrays.hpp": "\n".join(cpp),

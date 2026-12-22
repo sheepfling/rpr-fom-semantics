@@ -12,7 +12,7 @@ PROFILE = {
 }
 
 
-def generate(archive, child):
+def generate(archive: Annex, child):
     base = ET.fromstring(archive.family("Base"))
     declarations = {
         child(e, "name"): e for e in base.findall("./{*}dataTypes/{*}arrayDataTypes/*")
@@ -59,15 +59,23 @@ def generate(archive, child):
         "",
         "from __future__ import annotations",
         "",
-        "from collections.abc import Buffer",
-        "from dataclasses import dataclass",
-        "from struct import Struct",
-        "from typing import ClassVar, Final, Self",
+        "from collections.abc import Buffer as _Buffer",
+        "from dataclasses import dataclass as _dataclass",
+        "from struct import Struct as _Struct",
+        "from typing import ClassVar as _ClassVar",
+        "from typing import Final as _Final",
+        "from typing import Self as _Self",
         "",
-        "from . import DecodeError, Orientation, _wire_view",
-        "from .records import ClockTime",
+        "from . import DecodeError as _DecodeError",
+        "from . import Orientation as _Orientation",
+        "from . import _wire_view",
+        "from .records import ClockTime as _ClockTime",
         "",
-        '_COUNT: Final = Struct(">i")',
+        "__all__ = [",
+        *(f'    "{leaf}Array",' for _, (leaf, _, _) in sorted(PROFILE.items())),
+        "]",
+        "",
+        '_COUNT: _Final = _Struct(">i")',
         "",
     ]
     for symbol, (leaf, key, old) in sorted(PROFILE.items()):
@@ -128,30 +136,30 @@ def generate(archive, child):
             "",
         ]
         py += [
-            "@dataclass(frozen=True, slots=True)",
+            "@_dataclass(frozen=True, slots=True)",
             f"class {name}:",
-            "    wire_alignment: ClassVar[int] = 4",
-            f"    records: tuple[{leaf}, ...]",
+            "    wire_alignment: _ClassVar[int] = 4",
+            f"    records: tuple[_{leaf}, ...]",
             "",
             "    @property",
             "    def encoded_size(self) -> int:",
-            f"        return 4 + len(self.records) * {leaf}.wire_size",
+            f"        return 4 + len(self.records) * _{leaf}.wire_size",
             "",
             "    def encode(self) -> bytes:",
             '        return _COUNT.pack(len(self.records)) + b"".join(record.encode() for record in self.records)',
             "",
             "    @classmethod",
-            "    def decode(cls, data: Buffer) -> Self:",
+            "    def decode(cls, data: _Buffer) -> _Self:",
             "        wire = _wire_view(data)",
             "        if len(wire) < 4:",
-            '            raise DecodeError("wrong_size")',
+            '            raise _DecodeError("wrong_size")',
             "        (count,) = _COUNT.unpack_from(wire)",
             "        if count < 0:",
-            '            raise DecodeError("count_out_of_range")',
-            f"        width = {leaf}.wire_size",
+            '            raise _DecodeError("count_out_of_range")',
+            f"        width = _{leaf}.wire_size",
             "        if len(wire) != 4 + count * width:",
-            '            raise DecodeError("wrong_size")',
-            f"        return cls(tuple({leaf}.decode(wire[i:i + width]) for i in range(4, len(wire), width)))",
+            '            raise _DecodeError("wrong_size")',
+            f"        return cls(tuple(_{leaf}.decode(wire[i:i + width]) for i in range(4, len(wire), width)))",
             "",
             "",
         ]

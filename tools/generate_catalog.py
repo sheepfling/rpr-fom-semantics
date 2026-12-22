@@ -216,14 +216,18 @@ def key_artifacts(entries: list[Row]) -> tuple[str, str]:
     py = [
         '"""Generated qualified FOM names for use in code."""',
         "",
-        "from enum import StrEnum",
+        "from enum import StrEnum as _StrEnum",
+        "",
+        "__all__ = [",
+        *(f'    "{name}",' for name in sorted(name for _, name in selectors)),
+        "]",
         "",
     ]
     for kind, name in selectors:
         prefix = kind + ":"
         names: set[str] = set()
         hpp.extend(("", f"namespace {kind} {{"))
-        py.extend(("", f"class {name}(StrEnum):"))
+        py.extend(("", f"class {name}(_StrEnum):"))
         for key, *_ in entries:
             if not key.startswith(prefix):
                 continue

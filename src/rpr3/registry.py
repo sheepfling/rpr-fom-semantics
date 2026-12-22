@@ -1,12 +1,21 @@
 """Exact Annex A declaration and reference lookup. No RTI behavior."""
 
-from dataclasses import dataclass
-from functools import cache
+from dataclasses import dataclass as _dataclass
+from functools import cache as _cache
 
-from ._resources import open_table
+from ._resources import open_table as _open_table
+
+__all__ = [
+    "Entry",
+    "children",
+    "effective_members",
+    "entries",
+    "find_class_member",
+    "lookup",
+]
 
 
-@dataclass(frozen=True, slots=True)
+@_dataclass(frozen=True, slots=True)
 class Entry:
     key: str
     name: str
@@ -25,10 +34,10 @@ class Entry:
         return self.key.partition(":")[0]
 
 
-@cache
+@_cache
 def _index() -> dict[str, Entry]:
     out: dict[str, Entry] = {}
-    with open_table("registry.tsv") as stream:
+    with _open_table("registry.tsv") as stream:
         for line in stream:
             (
                 key,
@@ -59,7 +68,7 @@ def _index() -> dict[str, Entry]:
     return out
 
 
-@cache
+@_cache
 def _children() -> dict[str, tuple[Entry, ...]]:
     grouped: dict[str, list[Entry]] = {}
     for entry in _index().values():
@@ -71,7 +80,7 @@ def _children() -> dict[str, tuple[Entry, ...]]:
     }
 
 
-@cache
+@_cache
 def entries() -> tuple[Entry, ...]:
     """All declaration keys, in stable key order."""
     return tuple(_index().values())
