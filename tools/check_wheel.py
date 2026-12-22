@@ -44,6 +44,10 @@ assert len(registry.search("")) == 710
 location = registry.datatype("LocationStruct")
 assert location.python_type is rpr3.Location
 assert location.decode(location.encode((1, 2, 3))) == (1, 2, 3)
+point = rpr3.Location(1, 2, 3)
+assert location.decode_typed(location.encode(point)) == point
+identity = registry.object_class("Aircraft").attribute("EntityIdentifier")
+assert identity.decode_named(bytes(6))["EntityNumber"] == 0
 assert registry.datatype("EntityTypeVPStruct").named_codec is not None
 assert len(scalars.codecs()) == 481
 assert PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran == 7
@@ -111,6 +115,11 @@ def check_wheel(wheel: Path) -> None:
             check=True,
         )
         run([python, "-I", "-c", SMOKE], cwd=scratch, check=True)
+        run(
+            [python, "-I", "-m", "rpr3", "decode", "EntityIdentifierStruct", "000100020003"],
+            cwd=scratch,
+            check=True,
+        )
 
 
 def main() -> None:

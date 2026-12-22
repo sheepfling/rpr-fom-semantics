@@ -2,22 +2,29 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer
+from collections.abc import Buffer, Mapping
 from dataclasses import dataclass
 from functools import cache
+from typing import Protocol, cast
 
-from . import dynamic, scalar_arrays, scalars, static_record_arrays
+from . import dynamic, keys, scalar_arrays, scalars, static_record_arrays
+from ._enum_values import enum_or_int
 from ._resources import open_table
 
 __all__ = [
     "Datatype",
     "Entry",
+    "InteractionClass",
+    "NamedValue",
+    "ObjectClass",
     "children",
     "datatype",
     "effective_members",
     "entries",
     "find_class_member",
+    "interaction_class",
     "lookup",
+    "object_class",
     "search",
 ]
 
@@ -105,6 +112,8 @@ def children(owner: str) -> tuple[Entry, ...]:
 
 def effective_members(class_key: str) -> tuple[Entry, ...]:
     """Declared then inherited members; nearest class wins on duplicate names."""
+    if isinstance(class_key, (keys.ObjectClass, keys.InteractionClass)):
+        class_key = class_key.registry_key
     scope = lookup(class_key)
     if scope is None or scope.kind not in {"object_class", "interaction_class"}:
         return ()
@@ -159,6 +168,13 @@ def datatype(name: str) -> Datatype:
     raise KeyError(f"Unknown Annex A datatype {name!r}. Try registry.search({name!r})")
 
 
+class _Encodable(Protocol):
+    def encode(self) -> bytes: ...
+
+
+type NamedValue = int | float | bytes | tuple[NamedValue, ...] | dict[str, NamedValue]
+
+
 def _standalone_type(name: str) -> type:
     import rpr3
 
@@ -191,6 +207,49 @@ class Datatype:
     def wire_size(self) -> int | None:
         """Constant encoded size in bytes, or None for a variable layout."""
         return dynamic._fixed_size(self.key)
+
+    @property
+    def wire_alignment(self) -> int:
+        """Required alignment in bytes within a containing value."""
+        return dynamic._layouts()[self.key].align
+
+    @property
+    def requires_rpr(self) -> bool:
+        return dynamic._layouts()[self.key].requires_rpr
+
+    @property
+    def element(self) -> Entry | None:
+        """Array element declaration, including external HLA primitives."""
+        layout = dynamic._layouts()[self.key]
+        return (
+            lookup(layout.edges[0][0]) if layout.kind in ("fixed", "counted") else None
+        )
+
+    @property
+    def count_bounds(self) -> tuple[int, int] | None:
+        """Inclusive element counts for an array."""
+        if self.element is None:
+            return None
+        layout = dynamic._layouts()[self.key]
+        return layout.low, layout.high
+
+    @property
+    def enum_values(self) -> dict[str, int]:
+        """Original Annex A labels and their numeric values."""
+        if self.entry.kind != "enum":
+            return {}
+        return {item.name: int(item.literal) for item in children(self.key)}
+
+    @property
+    def discriminant(self) -> Entry | None:
+        return children(self.key)[0] if self.entry.kind == "variant_record" else None
+
+    @property
+    def alternatives(self) -> dict[int, Entry]:
+        """Variant arms by numeric selector, including shared arms."""
+        if self.entry.kind != "variant_record":
+            return {}
+        return dict(_arms(self.key))
 
     @property
     def named_codec(
@@ -231,13 +290,37 @@ class Datatype:
 
     def encode(
         self,
-        value: dynamic.Value,
+        value: object,
         *,
         node_limit: int = 1_000_000,
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> bytes:
-        """Encode a dynamic value, using ordered tuples for records and arrays."""
-        return dynamic.encode(self.key, value, node_limit=node_limit, profile=profile)
+        """Encode a dynamic value or the corresponding named Python record."""
+        if (
+            isinstance(value, tuple)
+            and value
+            and self.entry.codec == "static_record_array"
+        ):
+            array = static_record_arrays.codecs()[self.key]
+            if isinstance(value[0], array.element):
+                if len(value) >= node_limit:
+                    raise ValueError("limit")
+                wire = array.encode(value)
+                self.decode(wire, node_limit=node_limit, profile=profile)
+                return wire
+        if isinstance(value, (int, float, bytes, tuple)):
+            return dynamic.encode(
+                self.key, value, node_limit=node_limit, profile=profile
+            )
+        codec = self.named_codec
+        if not isinstance(codec, type) or not isinstance(value, codec):
+            raise TypeError(
+                f"Expected a dynamic value or matching typed record for {self.key}"
+            )
+        wire = cast(_Encodable, value).encode()
+        # Apply the same profile and node budget as the tuple path.
+        self.decode(wire, node_limit=node_limit, profile=profile)
+        return wire
 
     def decode(
         self,
@@ -248,3 +331,131 @@ class Datatype:
     ) -> dynamic.Value:
         """Decode to the same representation as dynamic.decode."""
         return dynamic.decode(self.key, data, node_limit=node_limit, profile=profile)
+
+    def decode_typed(
+        self,
+        data: Buffer,
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> object:
+        """Return a dedicated Python value. Raise LookupError when unavailable."""
+        codec = self.named_codec
+        if codec is None:
+            raise LookupError(
+                f"{self.key} has no dedicated codec. Use decode_named() or decode()"
+            )
+        value = self.decode(data, node_limit=node_limit, profile=profile)
+        if self.entry.kind == "enum" and isinstance(value, int):
+            from . import enums
+
+            return enum_or_int(getattr(enums, self.entry.name), value)
+        if isinstance(codec, (scalars.Scalar, scalar_arrays.Array)):
+            return value
+        return codec.decode(data)
+
+    def decode_named(
+        self,
+        data: Buffer,
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> NamedValue:
+        """Use XML names for fixed-record fields and selected variant arms."""
+        from ._named import unpack
+
+        return unpack(
+            self.key, self.decode(data, node_limit=node_limit, profile=profile)
+        )
+
+    def encode_named(
+        self,
+        value: NamedValue,
+        *,
+        node_limit: int = 1_000_000,
+        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+    ) -> bytes:
+        """Encode a named tree with exactly the declared fields."""
+        from ._named import pack
+
+        return dynamic.encode(
+            self.key,
+            pack(self.key, value, node_limit),
+            node_limit=node_limit,
+            profile=profile,
+        )
+
+
+@cache
+def _arms(key: str) -> Mapping[int, Entry]:
+    return {
+        int(_index()[selector].literal): arm
+        for arm in children(key)
+        for selector in arm.selectors
+    }
+
+
+def _class(name: str, kind: str) -> Entry:
+    full = name if name.startswith(kind + ":") else f"{kind}:{name}"
+    entry = lookup(full)
+    if entry is not None:
+        return entry
+    matches = [e for e in entries() if e.kind == kind and e.name == name]
+    if not matches:
+        raise KeyError(f"Unknown {kind} {name!r}")
+    if len(matches) > 1:
+        raise ValueError(f"Ambiguous {kind} {name!r}. Use a fully qualified name")
+    return matches[0]
+
+
+def _member(scope: Entry, name: str) -> Datatype:
+    entry = find_class_member(scope.key, name)
+    if entry is None:
+        raise KeyError(f"{scope.key} has no member {name!r}")
+    return Datatype(_index()[entry.datatype])
+
+
+@dataclass(frozen=True, slots=True)
+class ObjectClass:
+    """Object class with its effective Annex A attributes."""
+
+    entry: Entry
+
+    @property
+    def attributes(self) -> tuple[Entry, ...]:
+        return effective_members(self.entry.key)
+
+    @property
+    def inherited_attributes(self) -> tuple[Entry, ...]:
+        return tuple(a for a in self.attributes if a.owner != self.entry.key)
+
+    def attribute(self, name: str) -> Datatype:
+        return _member(self.entry, name)
+
+
+@dataclass(frozen=True, slots=True)
+class InteractionClass:
+    """Interaction class with its effective Annex A parameters."""
+
+    entry: Entry
+
+    @property
+    def parameters(self) -> tuple[Entry, ...]:
+        return effective_members(self.entry.key)
+
+    @property
+    def inherited_parameters(self) -> tuple[Entry, ...]:
+        return tuple(p for p in self.parameters if p.owner != self.entry.key)
+
+    def parameter(self, name: str) -> Datatype:
+        return _member(self.entry, name)
+
+
+def object_class(name: str) -> ObjectClass:
+    """Resolve a short name, qualified name, generated key or registry key."""
+    return ObjectClass(_class(name, "object_class"))
+
+
+def interaction_class(name: str) -> InteractionClass:
+    """Resolve a short name, qualified name, generated key or registry key."""
+    return InteractionClass(_class(name, "interaction_class"))

@@ -22,6 +22,17 @@ from the repository with Python 3.12 or newer; the import name is `rpr3`.
 python -m pip install .
 ```
 
+Try the Python CLI from the installed package. The last command creates a
+searchable offline reference with datatypes, object classes and interactions.
+
+```sh
+python -m rpr3 search location --kind fixed_record
+python -m rpr3 show LocationStruct
+python -m rpr3 members object Aircraft
+python -m rpr3 decode EntityIdentifierStruct 000100020003
+python -m rpr3 reference > rpr3-reference.html
+```
+
 For C++23 or C consumers, build and install the CMake package:
 
 ```sh
@@ -49,33 +60,36 @@ assert [field.name for field in datatype.fields] == ["X", "Y", "Z"]
 
 wire = datatype.encode((1.0, -2.0, 3.0))
 assert datatype.decode(wire) == (1.0, -2.0, 3.0)
-assert Location.decode(wire) == Location(1.0, -2.0, 3.0)
+point = Location(1.0, -2.0, 3.0)
+assert datatype.encode(point) == wire
+assert datatype.decode_typed(wire) == point
 ```
 
 See [datatype discovery and diagnostics](docs/using-the-catalog.md#discover-a-python-codec)
 for arrays, enums and types without a dedicated codec.
 
-If you start with a class and member name, use `registry.find_class_member`
-in Python or
-`rpr3::registry::find_class_member` from `<rpr3/registry.hpp>` in C++. That
-finds the declaring member even when it is inherited. The
-[datatype inventory](docs/datatypes.csv) and [catalog guide](docs/using-the-catalog.md)
-show how to look up keys, fields, and enum values.
-
-For example, if your application already knows it has an aircraft's
-`EntityIdentifier` attribute, use the member's `datatype` as the codec key:
+If you start with a class and member name, resolve the member directly.
+This example finds an attribute inherited by Aircraft. The named API uses
+the original XML field names, including inside nested records.
 
 ```python
-from rpr3 import dynamic, registry
+from rpr3 import registry
 
-aircraft = "object_class:HLAobjectRoot.BaseEntity.PhysicalEntity.Platform.Aircraft"
-member = registry.find_class_member(aircraft, "EntityIdentifier")
-assert member is not None
+aircraft = registry.object_class("Aircraft")
+identity = aircraft.attribute("EntityIdentifier")
 wire = bytes.fromhex("000100020003")
-value = dynamic.decode(member.datatype, wire)
-assert value == ((1, 2), 3)  # ((site, application), entity)
-assert dynamic.encode(member.datatype, value) == wire
+value = identity.decode_named(wire)
+assert value == {
+    "FederateIdentifier": {"SiteID": 1, "ApplicationID": 2},
+    "EntityNumber": 3,
+}
+assert identity.encode_named(value) == wire
+assert identity.decode(wire) == ((1, 2), 3)
 ```
+
+For member metadata including the declaring class, use
+`registry.find_class_member` in Python or `rpr3::registry::find_class_member`
+from `<rpr3/registry.hpp>` in C++.
 
 ### 3. Decode bytes, work with the value, then encode it
 

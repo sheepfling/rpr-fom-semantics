@@ -57,10 +57,14 @@ class DiscoveryTests(TestCase):
                     self.assertEqual(datatype.encode(datatype.decode(wire)), wire)
                     if datatype.wire_size is not None:
                         self.assertEqual(datatype.wire_size, len(wire))
+                    self.assertEqual(
+                        datatype.encode_named(datatype.decode_named(wire)), wire
+                    )
                     codec = datatype.named_codec
                     self.assertEqual(codec is not None, bool(datatype.entry.codec))
                     if codec is None:
                         continue
+                    self.assertEqual(datatype.encode(datatype.decode_typed(wire)), wire)
                     if isinstance(codec, type):
                         encoded = codec.decode(wire).encode()
                     elif isinstance(codec, scalars.Scalar):

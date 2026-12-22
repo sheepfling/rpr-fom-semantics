@@ -36,12 +36,27 @@ classes, members and fields. It still returns `None` for a missing key.
 | `wire_size` | Fixed byte count, or `None` when the size depends on the value |
 | `python_type` | A named record, array wrapper or enum class when available |
 | `named_codec` | A dedicated record or array class, scalar or array codec object, or `None` |
+| `wire_alignment` and `requires_rpr` | Alignment in bytes and whether strict HLA rejects this layout |
+| `element` and `count_bounds` | Array element declaration and inclusive minimum and maximum counts |
+| `enum_values` | Original enum labels mapped to integers |
+| `discriminant` and `alternatives` | Variant selector declaration and numeric selector-to-arm mapping |
 
-The descriptor's `encode` and `decode` always follow `rpr3.dynamic` conventions,
-including `profile` and `node_limit`. They use numeric enum values and tuples
-for records and arrays. For a typed record, call its class's `decode(wire)`
-and the resulting instance's `encode()`. Scalar and array codec objects
-provide `encode(value)` and `decode(wire)`.
+### Choose a representation
+
+- `decode(wire)` returns the dynamic representation with numeric enum values
+  and ordered tuples. `encode(value)` accepts this format or the matching
+  typed value.
+- `decode_named(wire)` and `encode_named(value)` use dictionaries for records
+  and variants, tuples for arrays and numbers for scalar values. Field names
+  must match the XML exactly. Dictionary order is immaterial.
+- `decode_typed(wire)` uses the dedicated codec. Known enums become enum
+  members and unknown values remain integers. Record arrays return a tuple
+  of records or the dedicated array wrapper. A type without a dedicated
+  codec raises `LookupError`. Use `decode_named` for those types.
+
+These methods accept `profile` and `node_limit`. Typed record conversions
+also run the dynamic decoder to check limits and profile compatibility.
+For a direct typed fast path use the record class's own `decode` and `encode`.
 
 ```python
 from rpr3 import registry, scalars
@@ -58,6 +73,62 @@ assert variant.named_codec is None
 value = (15, (1.0, -2.0))
 assert variant.decode(variant.encode(value)) == value
 ```
+
+### Inspect a variant
+
+The discriminant determines which payload field is valid. A standard variant
+without a matching arm has only its discriminant. For an unknown extended
+variant, `_payload` contains opaque bytes that round-trip unchanged.
+
+```python
+from rpr3 import registry
+
+station = registry.datatype("StationNameLocationVariantStruct")
+assert station.alternatives[15].name == "RelativeRangeAndBearing"
+wire = bytes.fromhex("000f00003f800000c0000000")
+named = station.decode_named(wire)
+assert named == {
+    "StationName": 15,
+    "RelativeRangeAndBearing": {"Range": 1.0, "Bearing": -2.0},
+}
+assert station.encode_named(named) == wire
+```
+
+### Find attributes and parameters
+
+Class lookup accepts a unique short name, qualified name, full registry key
+or generated class enum. Names are case-sensitive. Missing classes or members
+raise `KeyError`. Ambiguous short names require qualification.
+
+```python
+from rpr3 import registry
+from rpr3.keys import ObjectClass
+
+aircraft = registry.object_class(ObjectClass.BaseEntity_PhysicalEntity_Platform_Aircraft)
+identity = aircraft.attribute("EntityIdentifier")
+reply = registry.interaction_class("AcknowledgeR")
+assert reply.parameter("OriginatingEntity") == identity
+assert any(p.name == "OriginatingEntity" for p in reply.inherited_parameters)
+```
+
+`attributes` and `parameters` include inherited members. Each entry's
+`owner` gives the declaring class. Use `inherited_attributes` or
+`inherited_parameters` for just the inherited subset.
+
+### Inspect from the terminal
+
+```sh
+python -m rpr3 members interaction AcknowledgeR
+python -m rpr3 show StationNameLocationVariantStruct
+python -m rpr3 decode StationNameLocationVariantStruct 000f00003f800000c0000000
+python -m rpr3 reference > rpr3-reference.html
+```
+
+Open the HTML file in a browser and filter by name, field, enum label or
+module. The Python examples assume `from rpr3 import registry`. C++23 snippets
+assume `#include <rpr3/dynamic.hpp>` and a byte span named `wire`.
+The CLI displays tuples as arrays and opaque payloads as hexadecimal.
+Add `--strict-hla` to `decode` to reject RPR extensions.
 
 ### Diagnose an invalid value
 
