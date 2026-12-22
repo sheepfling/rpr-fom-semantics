@@ -9,6 +9,11 @@ from types import MappingProxyType
 
 from . import DecodeError, _wire_view
 
+__all__ = [
+    "Scalar",
+    "codecs",
+]
+
 
 @dataclass(frozen=True, slots=True)
 class Scalar:

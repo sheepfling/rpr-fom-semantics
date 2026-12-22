@@ -6,6 +6,12 @@ from typing import ClassVar, Protocol, Self
 
 from . import DecodeError, _wire_view
 
+__all__ = [
+    "Record",
+    "RecordArray",
+    "codecs",
+]
+
 
 class Record(Protocol):
     wire_size: ClassVar[int]

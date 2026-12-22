@@ -13,9 +13,40 @@ from typing import ClassVar, Final, Self
 from . import DecodeError, Location, Orientation, _wire_view, _write_into
 from .cabi import CLocation, COrientation
 from .records import (
-    AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,
-    _CAngularVelocityVector, _CDimension, _CVelocityVector,
+    AngularVelocityVector,
+    Dimension,
+    RecordsCAbi,
+    VelocityVector,
+    _CAngularVelocityVector,
+    _CDimension,
+    _CVelocityVector,
 )
+
+__all__ = [
+    "CCone1GeomRec",
+    "CCone2GeomRec",
+    "CEllipsoid1GeomRec",
+    "CEllipsoid2GeomRec",
+    "CLine1GeomRec",
+    "CLine2GeomRec",
+    "CPoint2GeomRec",
+    "CRectVol1GeomRec",
+    "CRectVol3GeomRec",
+    "CSphere1GeomRec",
+    "CSphere2GeomRec",
+    "CompositeRecordsCAbi",
+    "Cone1GeomRec",
+    "Cone2GeomRec",
+    "Ellipsoid1GeomRec",
+    "Ellipsoid2GeomRec",
+    "Line1GeomRec",
+    "Line2GeomRec",
+    "Point2GeomRec",
+    "RectVol1GeomRec",
+    "RectVol3GeomRec",
+    "Sphere1GeomRec",
+    "Sphere2GeomRec",
+]
 
 _FLOAT: Final = Struct(">f")
 

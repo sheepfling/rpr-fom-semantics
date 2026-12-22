@@ -122,7 +122,7 @@ def artifacts(records: dict[str, tuple[Note, ...]]) -> dict[str, str]:
                 json.dumps(item, ensure_ascii=False) for item in (note.key, note.text)
             )
             cpp.append(f"    {{{key}, {value}}},")
-    py += ["}", ""]
+    py += ["}", "", '__all__ = ["SEMANTICS"]', ""]
     cpp += ["};", "} // namespace rpr3::record_semantics", ""]
     return {
         "include/rpr3/record_semantics.hpp": "\n".join(cpp),

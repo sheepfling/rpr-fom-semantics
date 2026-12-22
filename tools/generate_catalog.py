@@ -218,6 +218,10 @@ def key_artifacts(entries: list[Row]) -> tuple[str, str]:
         "",
         "from enum import StrEnum",
         "",
+        "__all__ = [",
+        *(f'    "{name}",' for name in sorted(name for _, name in selectors)),
+        "]",
+        "",
     ]
     for kind, name in selectors:
         prefix = kind + ":"

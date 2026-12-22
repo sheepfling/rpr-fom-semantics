@@ -4,6 +4,12 @@ from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
 
+__all__ = [
+    "Symbol",
+    "lookup",
+    "symbols",
+]
+
 
 @dataclass(frozen=True, slots=True)
 class Symbol:

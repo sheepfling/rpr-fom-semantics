@@ -5,6 +5,15 @@ from functools import cache
 
 from ._resources import open_table
 
+__all__ = [
+    "Entry",
+    "children",
+    "effective_members",
+    "entries",
+    "find_class_member",
+    "lookup",
+]
+
 
 @dataclass(frozen=True, slots=True)
 class Entry:

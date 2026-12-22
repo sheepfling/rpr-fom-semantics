@@ -10,6 +10,17 @@ from functools import cache
 
 from ._resources import open_table
 
+__all__ = [
+    "Attribute",
+    "Module",
+    "Node",
+    "TextState",
+    "get",
+    "lookup_module",
+    "modules",
+    "occurrences",
+]
+
 
 class TextState(IntEnum):
     ABSENT = 0

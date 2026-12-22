@@ -40,7 +40,7 @@ EXISTING = {
 }
 
 
-def generate(archive, flat_records, child, snake, *, notes=None):
+def generate(archive: Annex, flat_records, child, snake, *, notes=None):
     """The archive has already been pinned by the parent generator."""
     known = dict(EXISTING)
     for record in flat_records:
@@ -97,6 +97,8 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "#include <cstring>",
         "",
     ]
+    types = [symbol.removesuffix("Struct") for symbol in sorted(PROFILE)]
+    exports = types + ["C" + name for name in types] + ["CompositeRecordsCAbi"]
     py = [
         "# " + banner,
         '"""General-purpose nested HLA fixed records."""',
@@ -113,9 +115,18 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "from . import DecodeError, Location, Orientation, _wire_view, _write_into",
         "from .cabi import CLocation, COrientation",
         "from .records import (",
-        "    AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,",
-        "    _CAngularVelocityVector, _CDimension, _CVelocityVector,",
+        "    AngularVelocityVector,",
+        "    Dimension,",
+        "    RecordsCAbi,",
+        "    VelocityVector,",
+        "    _CAngularVelocityVector,",
+        "    _CDimension,",
+        "    _CVelocityVector,",
         ")",
+        "",
+        "__all__ = [",
+        *(f'    "{name}",' for name in sorted(exports)),
+        "]",
         "",
         '_FLOAT: Final = Struct(">f")',
         "",

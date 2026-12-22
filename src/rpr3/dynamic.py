@@ -11,6 +11,14 @@ from struct import error as StructError
 
 from . import DecodeError, _wire_view
 
+__all__ = [
+    "Profile",
+    "Value",
+    "decode",
+    "encode",
+    "supported_keys",
+]
+
 type Value = int | float | bytes | tuple[Value, ...]
 
 

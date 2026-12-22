@@ -9,6 +9,11 @@ from types import MappingProxyType
 
 from . import DecodeError, _wire_view, scalars
 
+__all__ = [
+    "Array",
+    "codecs",
+]
+
 
 @dataclass(frozen=True, slots=True)
 class Array:

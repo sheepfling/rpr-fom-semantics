@@ -153,6 +153,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "#include <cstring>",
         "",
     ]
+    exports = [record.name for record in records] + ["RecordsCAbi"]
     py = [
         f"# {MARK}",
         '"""Typed, fixed-width records generated from Annex A."""',
@@ -162,11 +163,18 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "from collections.abc import Buffer",
         "from ctypes import Structure, c_float, c_int32, c_uint16, c_uint32",
         "from dataclasses import dataclass",
+        "from operator import index",
+        "from pathlib import Path",
         "from struct import Struct",
+        "from struct import error as StructError",
         "from typing import ClassVar, Final, Self",
         "",
         "from . import DecodeError, _as_binary32, _wire_view, _write_into",
         "from .cabi import CAbi",
+        "",
+        "__all__ = [",
+        *(f'    "{name}",' for name in sorted(exports)),
+        "]",
         "",
     ]
     py_abi = [
@@ -175,12 +183,6 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "",
         "    def __init__(self, library: Path) -> None:",
         "        super().__init__(library)",
-    ]
-    i = py.index("from struct import Struct")
-    py[i : i + 1] = [
-        "from operator import index",
-        "from pathlib import Path",
-        "from struct import Struct, error as StructError",
     ]
     py.extend(
         (

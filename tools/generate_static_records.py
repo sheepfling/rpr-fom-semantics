@@ -39,7 +39,7 @@ class Layout:
         if not self.scalar:
             return self.name
         one = (
-            f"_enums.{self.enum} | int" if self.enum
+            f"enums.{self.enum} | int" if self.enum
             else ("float" if self.scalar in "fd" else "int")
         )
         return f"tuple[{one}, ...]" if self.count is not None else one
@@ -48,6 +48,19 @@ class Layout:
 def field_name(source: str) -> str:
     # Prefix all fields: C++ and Python keywords and class-method names are legal XML.
     return "f_" + snake(source.replace("_", ""))
+
+
+def _record_module(name: str) -> str:
+    if name in {"EntityIdentifier", "EntityType", "Location", "Orientation"}:
+        return ""
+    return "composite_records" if name.endswith("GeomRec") else "records"
+
+
+def _record_imports(imports: dict[str, set[str]]) -> list[str]:
+    lines = []
+    for path, names in sorted(imports.items()):
+        lines.append(f"from .{path} import {', '.join(sorted(names))}")
+    return lines
 
 
 def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
@@ -112,21 +125,9 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "from types import MappingProxyType",
         "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into",
-        "from . import enums as _enums",
-        "from ._enum_values import enum_or_int",
-        "from .composite_records import (",
-        "    Cone1GeomRec, Cone2GeomRec, Ellipsoid1GeomRec, Ellipsoid2GeomRec,",
-        "    Line1GeomRec, Line2GeomRec, Point2GeomRec, RectVol1GeomRec, RectVol3GeomRec,",
-        "    Sphere1GeomRec, Sphere2GeomRec,",
-        ")",
-        "from .records import (",
-        "    AccelerationVector, AngularVelocityVector, ClockTime, Dimension, LocalEulerAngles,",
-        "    RelativePosition, RelativeRangeBearing, ScaledWorldOrientationQuaternion, VelocityVector,",
-        ")",
-        "",
-        "",
     ]
+    imports: dict[str, set[str]] = defaultdict(set)
+    header_end = len(py)
     remaining = {
         entry.key: entry
         for entry in entries
@@ -176,6 +177,9 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
             for i, (offset, code) in enumerate(slots):
                 Struct(">" + code).pack_into(wire, offset, i % 113 + 1)
             vectors.append(f'RECORD_VECTOR({name}, "{wire.hex()}")\n')
+            for _, layout, _ in decls:
+                if layout.legacy:
+                    imports[_record_module(layout.name)].add(layout.name)
             index[key] = name
             render(name, size, align, decls, headers, py, formats, (notes or {}).get(key, ()))
         if pending == len(remaining):
@@ -183,8 +187,22 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
                 f"missing or cyclic static record layouts: {', '.join(remaining)}"
             )
 
-    i = py.index("@dataclass(frozen=True, slots=True)")
-    py[i:i] = [
+    py[header_end:header_end] = [
+        "from . import (",
+        "    DecodeError,",
+        *(f"    {name}," for name in sorted(imports.pop("", set()))),
+        "    _wire_view,",
+        "    _write_into,",
+        "    enums,",
+        ")",
+        "from ._enum_values import enum_or_int",
+        *_record_imports(imports),
+        "",
+        "__all__ = [",
+        *(f'    "{name}",' for name in ["CODECS", *sorted(index.values())]),
+        "]",
+        "",
+        "",
         *(f'_WIRE_{fmt[1:]}: Final = Struct("{fmt}")' for fmt in sorted(formats)),
         "",
         "",
@@ -261,13 +279,13 @@ def render(
                 f"        memoryview(wire)[{offset}:{end}] = self.{field}.encode()"
             )
             direct.extend([
-                f"        if type(self.{field}) is {layout.name}:",
+                f"        if type(self.{field}) is {layout.py}:",
                 f"            self.{field}._pack_into(wire, base + {offset})",
                 "        else:",
                 f"            wire[base + {offset}:base + {end}] = self.{field}.encode()",
             ])
             pd.append(
-                f"            {field}={layout.name}.decode(wire[{offset}:{end}]),"
+                f"            {field}={layout.py}.decode(wire[{offset}:{end}]),"
             )
             continue
         stride = Struct(">" + layout.scalar).size
@@ -306,7 +324,7 @@ def render(
         direct.append(f"        {fmt_name}.pack_into(wire, base + {offset}, {args})")
         decoded = f"{fmt_name}.unpack_from(wire, {offset})"
         if layout.enum:
-            constructor = f"_enums.{layout.enum}"
+            constructor = f"enums.{layout.enum}"
             decoded = (
                 f"enum_or_int({constructor}, {decoded}[0])" if layout.count is None
                 else f"tuple(enum_or_int({constructor}, item) for item in {decoded})"
@@ -367,7 +385,6 @@ def array_artifacts(
         "from types import MappingProxyType",
         "from typing import Final",
         "",
-        "from .static_record_arrays import RecordArray",
     ]
     imports: dict[str, set[str]] = defaultdict(set)
     vectors: list[str] = ["// Generated from Annex A.\n"]
@@ -390,23 +407,18 @@ def array_artifacts(
         else:
             cpp_type = element.cpp
             decoder = f"rpr3::decode_{snake(element.name)}"
-            if element.name in {
-                "EntityIdentifier",
-                "EntityType",
-                "Location",
-                "Orientation",
-            }:
-                py_module = ""
-            elif element.name.endswith("GeomRec"):
-                py_module = "composite_records"
-            else:
-                py_module = "records"
-        imports[py_module].add(element.name)
+            py_module = _record_module(element.name)
+        if py_module:
+            imports[""].add(py_module)
+            element_type = f"{py_module}.{element.name}"
+        else:
+            imports[""].add(element.name)
+            element_type = element.name
         cpp.append(
             f"using {entry.name} = Array<{cpp_type}, {decoder}, {element.align}, {low}, {high}>;"
         )
         definitions.append(
-            f'    "{entry.key}": RecordArray({element.name}, {element.align}, {low}, {high}),'
+            f'    "{entry.key}": RecordArray({element_type}, {element.align}, {low}, {high}),'
         )
         if low > 2:
             raise ValueError(f"fixture would require >2 records: {entry.key}")
@@ -422,8 +434,8 @@ def array_artifacts(
                         wire, start + offset, (i + record) % 113 + 1
                     )
             vectors.append(f'ARRAY_VECTOR({entry.name}, {n}, "{wire.hex()}")\n')
-    for path, names in sorted(imports.items()):
-        py.append(f"from .{path} import {', '.join(sorted(names))}")
+    imports["static_record_arrays"].add("RecordArray")
+    py.extend(_record_imports(imports))
     py += ["", "CODECS: Final = MappingProxyType({", *definitions, "})", ""]
     cpp += ["} // namespace rpr3::static_record_arrays", ""]
     return {

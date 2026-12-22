@@ -23,6 +23,10 @@ from typing import Final
 
 from . import DecodeError, _wire_view, dynamic
 
+__all__ = [
+    "CatalogCAbi",
+]
+
 # Value tags in the catalog C ABI.
 _UNSIGNED: Final = 0
 _SIGNED: Final = 1

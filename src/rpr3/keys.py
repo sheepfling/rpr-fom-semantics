@@ -2,6 +2,12 @@
 
 from enum import StrEnum
 
+__all__ = [
+    "Attribute",
+    "InteractionClass",
+    "ObjectClass",
+]
+
 
 class ObjectClass(StrEnum):
     HLAobjectRoot = "HLAobjectRoot"

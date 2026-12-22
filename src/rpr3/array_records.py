@@ -11,6 +11,11 @@ from typing import ClassVar, Final, Self
 from . import DecodeError, Orientation, _wire_view
 from .records import ClockTime
 
+__all__ = [
+    "ClockTimeArray",
+    "OrientationArray",
+]
+
 _COUNT: Final = Struct(">i")
 
 @dataclass(frozen=True, slots=True)

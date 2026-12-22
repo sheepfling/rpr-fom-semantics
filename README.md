@@ -124,6 +124,20 @@ rejects extension types. A location is Cartesian meters; the containing
 attribute determines its reference frame. The codec does not transform it.
 
 
+## Python API visibility
+
+Import names from the public module that defines them, such as
+`from rpr3.records import ClockTime` or `from rpr3.enums import CountryEnum16`.
+Each public module lists its supported names in `__all__`. The package root
+provides `DecodeError`, `EntityIdentifier`, `EntityType`, `FederateIdentifier`,
+`Location` and `Orientation`.
+
+Modules and names beginning with `_` are internal. These conventions describe
+the supported API without restricting runtime access. Use conventional imports
+and aliases for dependencies. Include imported names in `__all__` only when
+you intend to re-export them.
+For generated modules, change the generator and regenerate the files.
+
 ## Encode into an existing Python buffer
 
 Named fixed-width Python records offer two ways to produce the same wire bytes:

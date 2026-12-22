@@ -12,7 +12,7 @@ PROFILE = {
 }
 
 
-def generate(archive, child):
+def generate(archive: Annex, child):
     base = ET.fromstring(archive.family("Base"))
     declarations = {
         child(e, "name"): e for e in base.findall("./{*}dataTypes/{*}arrayDataTypes/*")
@@ -66,6 +66,10 @@ def generate(archive, child):
         "",
         "from . import DecodeError, Orientation, _wire_view",
         "from .records import ClockTime",
+        "",
+        "__all__ = [",
+        *(f'    "{leaf}Array",' for _, (leaf, _, _) in sorted(PROFILE.items())),
+        "]",
         "",
         '_COUNT: Final = Struct(">i")',
         "",
