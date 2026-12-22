@@ -160,24 +160,17 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "",
         "from __future__ import annotations",
         "",
-        "from collections.abc import Buffer as _Buffer",
-        "from ctypes import Structure as _Structure",
-        "from ctypes import c_float as _c_float",
-        "from ctypes import c_int32 as _c_int32",
-        "from ctypes import c_uint16 as _c_uint16",
-        "from ctypes import c_uint32 as _c_uint32",
-        "from dataclasses import dataclass as _dataclass",
-        "from operator import index as _index",
-        "from pathlib import Path as _Path",
-        "from struct import Struct as _Struct",
-        "from struct import error as _StructError",
-        "from typing import ClassVar as _ClassVar",
-        "from typing import Final as _Final",
-        "from typing import Self as _Self",
+        "from collections.abc import Buffer",
+        "from ctypes import Structure, c_float, c_int32, c_uint16, c_uint32",
+        "from dataclasses import dataclass",
+        "from operator import index",
+        "from pathlib import Path",
+        "from struct import Struct",
+        "from struct import error as StructError",
+        "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError as _DecodeError",
-        "from . import _as_binary32, _wire_view, _write_into",
-        "from .cabi import CAbi as _CAbi",
+        "from . import DecodeError, _as_binary32, _wire_view, _write_into",
+        "from .cabi import CAbi",
         "",
         "__all__ = [",
         *(f'    "{name}",' for name in sorted(exports)),
@@ -185,18 +178,18 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "",
     ]
     py_abi = [
-        "class RecordsCAbi(_CAbi):",
+        "class RecordsCAbi(CAbi):",
         '    """Native access to the generated record profile."""',
         "",
-        "    def __init__(self, library: _Path) -> None:",
+        "    def __init__(self, library: Path) -> None:",
         "        super().__init__(library)",
     ]
     py.extend(
         (
             "def _integer(value: int, lower: int, upper: int) -> int:",
-            "    result = _index(value)",
+            "    result = index(value)",
             "    if not lower <= result <= upper:",
-            '        raise _StructError("integer does not fit the wire representation")',
+            '        raise StructError("integer does not fit the wire representation")',
             "    return result",
             "",
             "",
@@ -287,10 +280,10 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         ]
         layout = f"_{key.upper()}"
         py += [
-            f'{layout}: _Final = _Struct("{r.fmt}")',
+            f'{layout}: Final = Struct("{r.fmt}")',
             "",
             "",
-            "@_dataclass(frozen=True, slots=True)",
+            "@dataclass(frozen=True, slots=True)",
             f"class {name}:",
         ]
         if xml_notes:
@@ -304,8 +297,8 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
                 "",
             ]
         py += [
-            f"    wire_size: _ClassVar[int] = {layout}.size",
-            f"    wire_alignment: _ClassVar[int] = {r.alignment}",
+            f"    wire_size: ClassVar[int] = {layout}.size",
+            f"    wire_alignment: ClassVar[int] = {r.alignment}",
         ]
         py += [f"    {f.name}: {'float' if f.code == 'f' else 'int'}" for f in r.fields]
         py += [
@@ -313,7 +306,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             "    def encode(self) -> bytes:",
             f"        return {layout}.pack({', '.join('self.' + f.name for f in r.fields)})",
             "",
-            '    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:',
+            '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
             '        """Write into a reusable buffer and return the number of bytes written."""',
             f"        return _write_into(buffer, offset, {layout}.size, self._pack_into)",
             '',
@@ -321,17 +314,17 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             f"        {layout}.pack_into(wire, offset, {', '.join('self.' + f.name for f in r.fields)})",
             "",
             "    @classmethod",
-            "    def decode(cls, data: _Buffer) -> _Self:",
+            "    def decode(cls, data: Buffer) -> Self:",
             "        wire = _wire_view(data)",
             "        if len(wire) != cls.wire_size:",
-            '            raise _DecodeError("wrong_size")',
+            '            raise DecodeError("wrong_size")',
             f"        return cls(*{layout}.unpack(wire))",
             "",
             "",
-            f"class _C{name}(_Structure):",
+            f"class _C{name}(Structure):",
             "    _fields_ = [",
         ]
-        py += [f'        ("{f.name}", _{f.ctypes}),' for f in r.fields]
+        py += [f'        ("{f.name}", {f.ctypes}),' for f in r.fields]
         py += ["    ]", "", ""]
         index.append((name, key, r.fields))
         py_abi += [f'        self._bind("{key}", _C{name}, "{c}_encode", "{c}_decode")']
@@ -352,7 +345,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             "        )",
             f'        return self._encode("{key}", raw, {name}.wire_size)',
             "",
-            f"    def decode_{key}(self, data: _Buffer) -> {name}:",
+            f"    def decode_{key}(self, data: Buffer) -> {name}:",
             f'        raw = self._decode("{key}", data, _C{name}, {name}.wire_size)',
             f"        return {name}({', '.join('raw.' + f.name for f in fields)})",
         ]

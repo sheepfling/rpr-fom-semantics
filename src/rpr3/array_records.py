@@ -3,72 +3,68 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer as _Buffer
-from dataclasses import dataclass as _dataclass
-from struct import Struct as _Struct
-from typing import ClassVar as _ClassVar
-from typing import Final as _Final
-from typing import Self as _Self
+from collections.abc import Buffer
+from dataclasses import dataclass
+from struct import Struct
+from typing import ClassVar, Final, Self
 
-from . import DecodeError as _DecodeError
-from . import Orientation as _Orientation
-from . import _wire_view
-from .records import ClockTime as _ClockTime
+from . import DecodeError, Orientation, _wire_view
+from .records import ClockTime
 
 __all__ = [
     "ClockTimeArray",
     "OrientationArray",
 ]
 
-_COUNT: _Final = _Struct(">i")
+_COUNT: Final = Struct(">i")
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class ClockTimeArray:
-    wire_alignment: _ClassVar[int] = 4
-    records: tuple[_ClockTime, ...]
+    wire_alignment: ClassVar[int] = 4
+    records: tuple[ClockTime, ...]
 
     @property
     def encoded_size(self) -> int:
-        return 4 + len(self.records) * _ClockTime.wire_size
+        return 4 + len(self.records) * ClockTime.wire_size
 
     def encode(self) -> bytes:
         return _COUNT.pack(len(self.records)) + b"".join(record.encode() for record in self.records)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) < 4:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         (count,) = _COUNT.unpack_from(wire)
         if count < 0:
-            raise _DecodeError("count_out_of_range")
-        width = _ClockTime.wire_size
+            raise DecodeError("count_out_of_range")
+        width = ClockTime.wire_size
         if len(wire) != 4 + count * width:
-            raise _DecodeError("wrong_size")
-        return cls(tuple(_ClockTime.decode(wire[i:i + width]) for i in range(4, len(wire), width)))
+            raise DecodeError("wrong_size")
+        return cls(tuple(ClockTime.decode(wire[i:i + width]) for i in range(4, len(wire), width)))
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class OrientationArray:
-    wire_alignment: _ClassVar[int] = 4
-    records: tuple[_Orientation, ...]
+    wire_alignment: ClassVar[int] = 4
+    records: tuple[Orientation, ...]
 
     @property
     def encoded_size(self) -> int:
-        return 4 + len(self.records) * _Orientation.wire_size
+        return 4 + len(self.records) * Orientation.wire_size
 
     def encode(self) -> bytes:
         return _COUNT.pack(len(self.records)) + b"".join(record.encode() for record in self.records)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) < 4:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         (count,) = _COUNT.unpack_from(wire)
         if count < 0:
-            raise _DecodeError("count_out_of_range")
-        width = _Orientation.wire_size
+            raise DecodeError("count_out_of_range")
+        width = Orientation.wire_size
         if len(wire) != 4 + count * width:
-            raise _DecodeError("wrong_size")
-        return cls(tuple(_Orientation.decode(wire[i:i + width]) for i in range(4, len(wire), width)))
+            raise DecodeError("wrong_size")
+        return cls(tuple(Orientation.decode(wire[i:i + width]) for i in range(4, len(wire), width)))

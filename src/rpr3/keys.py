@@ -1,6 +1,6 @@
 """Generated qualified FOM names for use in code."""
 
-from enum import StrEnum as _StrEnum
+from enum import StrEnum
 
 __all__ = [
     "Attribute",
@@ -9,7 +9,7 @@ __all__ = [
 ]
 
 
-class ObjectClass(_StrEnum):
+class ObjectClass(StrEnum):
     HLAobjectRoot = "HLAobjectRoot"
     ActiveSonarBeam = "HLAobjectRoot.ActiveSonarBeam"
     BaseEntity = "HLAobjectRoot.BaseEntity"
@@ -111,7 +111,7 @@ class ObjectClass(_StrEnum):
         return "object_class:" + self.value
 
 
-class InteractionClass(_StrEnum):
+class InteractionClass(StrEnum):
     HLAinteractionRoot = "HLAinteractionRoot"
     Acknowledge = "HLAinteractionRoot.Acknowledge"
     Acknowledge_AcknowledgeR = "HLAinteractionRoot.Acknowledge.AcknowledgeR"
@@ -218,7 +218,7 @@ class InteractionClass(_StrEnum):
         return "interaction_class:" + self.value
 
 
-class Attribute(_StrEnum):
+class Attribute(StrEnum):
     BaseEntity_EntityIdentifier = "HLAobjectRoot.BaseEntity.EntityIdentifier"
     BaseEntity_EntityType = "HLAobjectRoot.BaseEntity.EntityType"
     BaseEntity_Spatial = "HLAobjectRoot.BaseEntity.Spatial"

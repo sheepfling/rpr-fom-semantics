@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import json as _json
-from collections.abc import Iterator as _Iterator
-from dataclasses import dataclass as _dataclass
-from enum import IntEnum as _IntEnum
-from functools import cache as _cache
+import json
+from collections.abc import Iterator
+from dataclasses import dataclass
+from enum import IntEnum
+from functools import cache
 
-from ._resources import open_table as _open_table
+from ._resources import open_table
 
 __all__ = [
     "Attribute",
@@ -22,19 +22,19 @@ __all__ = [
 ]
 
 
-class TextState(_IntEnum):
+class TextState(IntEnum):
     ABSENT = 0
     PRESENT = 1
     WITHHELD = 2
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Attribute:
     name: str
     value: str
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Node:
     id: int
     tag: str
@@ -62,13 +62,13 @@ class Node:
         return next((n for n in self.children() if n.local_name == local_name), None)
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Module:
     name: str
     root: Node
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class _Projection:
     nodes: tuple[Node, ...]
     attributes: tuple[Attribute, ...]
@@ -76,15 +76,15 @@ class _Projection:
     bindings: dict[str, tuple[Node, ...]]
 
 
-def _rows(name: str) -> _Iterator[list[str]]:
-    with _open_table(f"projection_{name}.tsv") as stream:
+def _rows(name: str) -> Iterator[list[str]]:
+    with open_table(f"projection_{name}.tsv") as stream:
         for line in stream:
             yield line.rstrip("\n").split("\t")
 
 
-@_cache
+@cache
 def _load() -> _Projection:
-    strings = tuple(_json.loads(value) for _, value in _rows("strings"))
+    strings = tuple(json.loads(value) for _, value in _rows("strings"))
     nodes = []
     for i, row in enumerate(_rows("nodes")):
         tag, parent, child, count, attr, n_attr, value, state = map(int, row)

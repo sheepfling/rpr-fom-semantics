@@ -105,27 +105,20 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
         "",
         "from __future__ import annotations",
         "",
-        "from collections.abc import Buffer as _Buffer",
-        "from ctypes import Structure as _Structure",
-        "from ctypes import c_float as _c_float",
-        "from dataclasses import dataclass as _dataclass",
-        "from pathlib import Path as _Path",
-        "from struct import Struct as _Struct",
-        "from typing import ClassVar as _ClassVar",
-        "from typing import Final as _Final",
-        "from typing import Self as _Self",
+        "from collections.abc import Buffer",
+        "from ctypes import Structure, c_float",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from struct import Struct",
+        "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError as _DecodeError",
-        "from . import Location as _Location",
-        "from . import Orientation as _Orientation",
-        "from . import _wire_view, _write_into",
-        "from .cabi import CLocation as _CLocation",
-        "from .cabi import COrientation as _COrientation",
-        "from .records import AngularVelocityVector as _AngularVelocityVector",
-        "from .records import Dimension as _Dimension",
-        "from .records import RecordsCAbi as _RecordsCAbi",
-        "from .records import VelocityVector as _VelocityVector",
+        "from . import DecodeError, Location, Orientation, _wire_view, _write_into",
+        "from .cabi import CLocation, COrientation",
         "from .records import (",
+        "    AngularVelocityVector,",
+        "    Dimension,",
+        "    RecordsCAbi,",
+        "    VelocityVector,",
         "    _CAngularVelocityVector,",
         "    _CDimension,",
         "    _CVelocityVector,",
@@ -135,13 +128,13 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
         *(f'    "{name}",' for name in sorted(exports)),
         "]",
         "",
-        '_FLOAT: _Final = _Struct(">f")',
+        '_FLOAT: Final = Struct(">f")',
         "",
     ]
     py_abi = [
-        "class CompositeRecordsCAbi(_RecordsCAbi):",
+        "class CompositeRecordsCAbi(RecordsCAbi):",
         "",
-        "    def __init__(self, library: _Path) -> None:",
+        "    def __init__(self, library: Path) -> None:",
         "        super().__init__(library)",
     ]
     py_methods: list[str] = []
@@ -175,7 +168,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
                 cpp_fields.append(f"    float {name};")
                 c_fields.append(f"    float {name};")
                 py_fields.append(f"    {name}: float")
-                ctypes_fields.append(f'        ("{name}", _c_float),')
+                ctypes_fields.append(f'        ("{name}", c_float),')
                 en.append(
                     f"    detail::put(out, {offset}, std::bit_cast<std::uint32_t>(value.{name}));"
                 )
@@ -193,12 +186,12 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
                 pd.append(f"            {name}=_FLOAT.unpack_from(wire, {offset})[0],")
                 continue
             n, k = record.name, record.key
-            ctypes = f"_C{n}"
+            ctypes = f"C{n}" if record.original else f"_C{n}"
             enc = f"rpr3_encode_{k}" if record.original else f"rpr3_{k}_encode"
             dec = f"rpr3_decode_{k}" if record.original else f"rpr3_{k}_decode"
             cpp_fields.append(f"    {n} {name};")
             c_fields.append(f"    rpr3_{k} {name};")
-            py_fields.append(f"    {name}: _{n}")
+            py_fields.append(f"    {name}: {n}")
             ctypes_fields.append(f'        ("{name}", {ctypes}),')
             en.append(
                 f"    std::ranges::copy(encode(value.{name}), out.begin() + {offset});"
@@ -211,9 +204,9 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
                 f"    if (const auto status = {dec}(in + {offset}, {width}, &result.{name}); status != RPR3_OK) return status;"
             )
             pe.append(f"        memoryview(out)[{offset}:{end}] = self.{name}.encode()")
-            pd.append(f"            {name}=_{n}.decode(wire[{offset}:{end}]),")
+            pd.append(f"            {name}={n}.decode(wire[{offset}:{end}]),")
             direct.extend([
-                f"        if type(self.{name}) is _{n}:",
+                f"        if type(self.{name}) is {n}:",
                 f"            self.{name}._pack_into(wire, offset + {offset})",
                 "        else:",
                 f"            wire[offset + {offset}:offset + {end}] = self.{name}.encode()",
@@ -285,11 +278,11 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
             "",
         ]
         py += [
-            "@_dataclass(frozen=True, slots=True)",
+            "@dataclass(frozen=True, slots=True)",
             f"class {type_name}:",
             *(python_docstring(xml_notes) if xml_notes else ()),
-            f"    wire_size: _ClassVar[int] = {end}",
-            f"    wire_alignment: _ClassVar[int] = {alignment}",
+            f"    wire_size: ClassVar[int] = {end}",
+            f"    wire_alignment: ClassVar[int] = {alignment}",
             *py_fields,
             "",
             "    def encode(self) -> bytes:",
@@ -297,7 +290,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
             *pe,
             "        return bytes(out)",
             "",
-            '    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:',
+            '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
             '        """Write into a reusable buffer and return the number of bytes written."""',
             f"        return _write_into(buffer, offset, {end}, self._pack_into)",
             '',
@@ -305,16 +298,16 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
             *direct,
             "",
             "    @classmethod",
-            "    def decode(cls, data: _Buffer) -> _Self:",
+            "    def decode(cls, data: Buffer) -> Self:",
             "        wire = _wire_view(data)",
             "        if len(wire) != cls.wire_size:",
-            '            raise _DecodeError("wrong_size")',
+            '            raise DecodeError("wrong_size")',
             "        return cls(",
             *pd,
             "        )",
             "",
             "",
-            f"class C{type_name}(_Structure):",
+            f"class C{type_name}(Structure):",
             "    _fields_ = [",
             *ctypes_fields,
             "    ]",
@@ -329,7 +322,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
             f"    def encode_{key}(self, record: C{type_name}) -> bytes:",
             f'        return self._encode("{key}", record, {type_name}.wire_size)',
             "",
-            f"    def decode_{key}(self, data: _Buffer) -> C{type_name}:",
+            f"    def decode_{key}(self, data: Buffer) -> C{type_name}:",
             f'        return self._decode("{key}", data, C{type_name}, {type_name}.wire_size)',
         ]
     return {

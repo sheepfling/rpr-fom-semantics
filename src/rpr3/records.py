@@ -3,24 +3,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer as _Buffer
-from ctypes import Structure as _Structure
-from ctypes import c_float as _c_float
-from ctypes import c_int32 as _c_int32
-from ctypes import c_uint16 as _c_uint16
-from ctypes import c_uint32 as _c_uint32
-from dataclasses import dataclass as _dataclass
-from operator import index as _index
-from pathlib import Path as _Path
-from struct import Struct as _Struct
-from struct import error as _StructError
-from typing import ClassVar as _ClassVar
-from typing import Final as _Final
-from typing import Self as _Self
+from collections.abc import Buffer
+from ctypes import Structure, c_float, c_int32, c_uint16, c_uint32
+from dataclasses import dataclass
+from operator import index
+from pathlib import Path
+from struct import Struct
+from struct import error as StructError
+from typing import ClassVar, Final, Self
 
-from . import DecodeError as _DecodeError
-from . import _as_binary32, _wire_view, _write_into
-from .cabi import CAbi as _CAbi
+from . import DecodeError, _as_binary32, _wire_view, _write_into
+from .cabi import CAbi
 
 __all__ = [
     "AccelerationVector",
@@ -36,19 +29,19 @@ __all__ = [
 ]
 
 def _integer(value: int, lower: int, upper: int) -> int:
-    result = _index(value)
+    result = index(value)
     if not lower <= result <= upper:
-        raise _StructError("integer does not fit the wire representation")
+        raise StructError("integer does not fit the wire representation")
     return result
 
 
-_ACCELERATION_VECTOR: _Final = _Struct(">fff")
+_ACCELERATION_VECTOR: Final = Struct(">fff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class AccelerationVector:
-    wire_size: _ClassVar[int] = _ACCELERATION_VECTOR.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _ACCELERATION_VECTOR.size
+    wire_alignment: ClassVar[int] = 4
     x_acceleration: float
     y_acceleration: float
     z_acceleration: float
@@ -56,7 +49,7 @@ class AccelerationVector:
     def encode(self) -> bytes:
         return _ACCELERATION_VECTOR.pack(self.x_acceleration, self.y_acceleration, self.z_acceleration)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ACCELERATION_VECTOR.size, self._pack_into)
 
@@ -64,33 +57,33 @@ class AccelerationVector:
         _ACCELERATION_VECTOR.pack_into(wire, offset, self.x_acceleration, self.y_acceleration, self.z_acceleration)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_ACCELERATION_VECTOR.unpack(wire))
 
 
-class _CAccelerationVector(_Structure):
+class _CAccelerationVector(Structure):
     _fields_ = [
-        ("x_acceleration", _c_float),
-        ("y_acceleration", _c_float),
-        ("z_acceleration", _c_float),
+        ("x_acceleration", c_float),
+        ("y_acceleration", c_float),
+        ("z_acceleration", c_float),
     ]
 
 
-_ANGULAR_VELOCITY_VECTOR: _Final = _Struct(">fff")
+_ANGULAR_VELOCITY_VECTOR: Final = Struct(">fff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class AngularVelocityVector:
     """Rate of orientation change about the body axes, in radians per second.
 
     Annex A field prose says acceleration; the record and type describe angular rate.
     """
 
-    wire_size: _ClassVar[int] = _ANGULAR_VELOCITY_VECTOR.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _ANGULAR_VELOCITY_VECTOR.size
+    wire_alignment: ClassVar[int] = 4
     x_angular_velocity: float
     y_angular_velocity: float
     z_angular_velocity: float
@@ -98,7 +91,7 @@ class AngularVelocityVector:
     def encode(self) -> bytes:
         return _ANGULAR_VELOCITY_VECTOR.pack(self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _ANGULAR_VELOCITY_VECTOR.size, self._pack_into)
 
@@ -106,35 +99,35 @@ class AngularVelocityVector:
         _ANGULAR_VELOCITY_VECTOR.pack_into(wire, offset, self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_ANGULAR_VELOCITY_VECTOR.unpack(wire))
 
 
-class _CAngularVelocityVector(_Structure):
+class _CAngularVelocityVector(Structure):
     _fields_ = [
-        ("x_angular_velocity", _c_float),
-        ("y_angular_velocity", _c_float),
-        ("z_angular_velocity", _c_float),
+        ("x_angular_velocity", c_float),
+        ("y_angular_velocity", c_float),
+        ("z_angular_velocity", c_float),
     ]
 
 
-_CLOCK_TIME: _Final = _Struct(">iI")
+_CLOCK_TIME: Final = Struct(">iI")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class ClockTime:
-    wire_size: _ClassVar[int] = _CLOCK_TIME.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _CLOCK_TIME.size
+    wire_alignment: ClassVar[int] = 4
     hours: int
     time_past_the_hour: int
 
     def encode(self) -> bytes:
         return _CLOCK_TIME.pack(self.hours, self.time_past_the_hour)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _CLOCK_TIME.size, self._pack_into)
 
@@ -142,27 +135,27 @@ class ClockTime:
         _CLOCK_TIME.pack_into(wire, offset, self.hours, self.time_past_the_hour)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_CLOCK_TIME.unpack(wire))
 
 
-class _CClockTime(_Structure):
+class _CClockTime(Structure):
     _fields_ = [
-        ("hours", _c_int32),
-        ("time_past_the_hour", _c_uint32),
+        ("hours", c_int32),
+        ("time_past_the_hour", c_uint32),
     ]
 
 
-_DIMENSION: _Final = _Struct(">fff")
+_DIMENSION: Final = Struct(">fff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Dimension:
-    wire_size: _ClassVar[int] = _DIMENSION.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _DIMENSION.size
+    wire_alignment: ClassVar[int] = 4
     x_axis_length: float
     y_axis_length: float
     z_axis_length: float
@@ -170,7 +163,7 @@ class Dimension:
     def encode(self) -> bytes:
         return _DIMENSION.pack(self.x_axis_length, self.y_axis_length, self.z_axis_length)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _DIMENSION.size, self._pack_into)
 
@@ -178,28 +171,28 @@ class Dimension:
         _DIMENSION.pack_into(wire, offset, self.x_axis_length, self.y_axis_length, self.z_axis_length)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_DIMENSION.unpack(wire))
 
 
-class _CDimension(_Structure):
+class _CDimension(Structure):
     _fields_ = [
-        ("x_axis_length", _c_float),
-        ("y_axis_length", _c_float),
-        ("z_axis_length", _c_float),
+        ("x_axis_length", c_float),
+        ("y_axis_length", c_float),
+        ("z_axis_length", c_float),
     ]
 
 
-_LOCAL_EULER_ANGLES: _Final = _Struct(">fff")
+_LOCAL_EULER_ANGLES: Final = Struct(">fff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class LocalEulerAngles:
-    wire_size: _ClassVar[int] = _LOCAL_EULER_ANGLES.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _LOCAL_EULER_ANGLES.size
+    wire_alignment: ClassVar[int] = 4
     local_yaw: float
     local_pitch: float
     local_roll: float
@@ -207,7 +200,7 @@ class LocalEulerAngles:
     def encode(self) -> bytes:
         return _LOCAL_EULER_ANGLES.pack(self.local_yaw, self.local_pitch, self.local_roll)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _LOCAL_EULER_ANGLES.size, self._pack_into)
 
@@ -215,28 +208,28 @@ class LocalEulerAngles:
         _LOCAL_EULER_ANGLES.pack_into(wire, offset, self.local_yaw, self.local_pitch, self.local_roll)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_LOCAL_EULER_ANGLES.unpack(wire))
 
 
-class _CLocalEulerAngles(_Structure):
+class _CLocalEulerAngles(Structure):
     _fields_ = [
-        ("local_yaw", _c_float),
-        ("local_pitch", _c_float),
-        ("local_roll", _c_float),
+        ("local_yaw", c_float),
+        ("local_pitch", c_float),
+        ("local_roll", c_float),
     ]
 
 
-_RELATIVE_POSITION: _Final = _Struct(">fff")
+_RELATIVE_POSITION: Final = Struct(">fff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class RelativePosition:
-    wire_size: _ClassVar[int] = _RELATIVE_POSITION.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _RELATIVE_POSITION.size
+    wire_alignment: ClassVar[int] = 4
     body_x_distance: float
     body_y_distance: float
     body_z_distance: float
@@ -244,7 +237,7 @@ class RelativePosition:
     def encode(self) -> bytes:
         return _RELATIVE_POSITION.pack(self.body_x_distance, self.body_y_distance, self.body_z_distance)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _RELATIVE_POSITION.size, self._pack_into)
 
@@ -252,35 +245,35 @@ class RelativePosition:
         _RELATIVE_POSITION.pack_into(wire, offset, self.body_x_distance, self.body_y_distance, self.body_z_distance)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_RELATIVE_POSITION.unpack(wire))
 
 
-class _CRelativePosition(_Structure):
+class _CRelativePosition(Structure):
     _fields_ = [
-        ("body_x_distance", _c_float),
-        ("body_y_distance", _c_float),
-        ("body_z_distance", _c_float),
+        ("body_x_distance", c_float),
+        ("body_y_distance", c_float),
+        ("body_z_distance", c_float),
     ]
 
 
-_RELATIVE_RANGE_BEARING: _Final = _Struct(">ff")
+_RELATIVE_RANGE_BEARING: Final = Struct(">ff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class RelativeRangeBearing:
-    wire_size: _ClassVar[int] = _RELATIVE_RANGE_BEARING.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _RELATIVE_RANGE_BEARING.size
+    wire_alignment: ClassVar[int] = 4
     range: float
     bearing: float
 
     def encode(self) -> bytes:
         return _RELATIVE_RANGE_BEARING.pack(self.range, self.bearing)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _RELATIVE_RANGE_BEARING.size, self._pack_into)
 
@@ -288,27 +281,27 @@ class RelativeRangeBearing:
         _RELATIVE_RANGE_BEARING.pack_into(wire, offset, self.range, self.bearing)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_RELATIVE_RANGE_BEARING.unpack(wire))
 
 
-class _CRelativeRangeBearing(_Structure):
+class _CRelativeRangeBearing(Structure):
     _fields_ = [
-        ("range", _c_float),
-        ("bearing", _c_float),
+        ("range", c_float),
+        ("bearing", c_float),
     ]
 
 
-_SCALED_WORLD_ORIENTATION_QUATERNION: _Final = _Struct(">Hxxfff")
+_SCALED_WORLD_ORIENTATION_QUATERNION: Final = Struct(">Hxxfff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class ScaledWorldOrientationQuaternion:
-    wire_size: _ClassVar[int] = _SCALED_WORLD_ORIENTATION_QUATERNION.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _SCALED_WORLD_ORIENTATION_QUATERNION.size
+    wire_alignment: ClassVar[int] = 4
     scaled0: int
     x: float
     y: float
@@ -317,7 +310,7 @@ class ScaledWorldOrientationQuaternion:
     def encode(self) -> bytes:
         return _SCALED_WORLD_ORIENTATION_QUATERNION.pack(self.scaled0, self.x, self.y, self.z)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _SCALED_WORLD_ORIENTATION_QUATERNION.size, self._pack_into)
 
@@ -325,34 +318,34 @@ class ScaledWorldOrientationQuaternion:
         _SCALED_WORLD_ORIENTATION_QUATERNION.pack_into(wire, offset, self.scaled0, self.x, self.y, self.z)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_SCALED_WORLD_ORIENTATION_QUATERNION.unpack(wire))
 
 
-class _CScaledWorldOrientationQuaternion(_Structure):
+class _CScaledWorldOrientationQuaternion(Structure):
     _fields_ = [
-        ("scaled0", _c_uint16),
-        ("x", _c_float),
-        ("y", _c_float),
-        ("z", _c_float),
+        ("scaled0", c_uint16),
+        ("x", c_float),
+        ("y", c_float),
+        ("z", c_float),
     ]
 
 
-_VELOCITY_VECTOR: _Final = _Struct(">fff")
+_VELOCITY_VECTOR: Final = Struct(">fff")
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class VelocityVector:
     """Rate of position change along the three axes, in metres per second.
 
     The containing declaration supplies the coordinate context.
     """
 
-    wire_size: _ClassVar[int] = _VELOCITY_VECTOR.size
-    wire_alignment: _ClassVar[int] = 4
+    wire_size: ClassVar[int] = _VELOCITY_VECTOR.size
+    wire_alignment: ClassVar[int] = 4
     x_velocity: float
     y_velocity: float
     z_velocity: float
@@ -360,7 +353,7 @@ class VelocityVector:
     def encode(self) -> bytes:
         return _VELOCITY_VECTOR.pack(self.x_velocity, self.y_velocity, self.z_velocity)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, _VELOCITY_VECTOR.size, self._pack_into)
 
@@ -368,25 +361,25 @@ class VelocityVector:
         _VELOCITY_VECTOR.pack_into(wire, offset, self.x_velocity, self.y_velocity, self.z_velocity)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(*_VELOCITY_VECTOR.unpack(wire))
 
 
-class _CVelocityVector(_Structure):
+class _CVelocityVector(Structure):
     _fields_ = [
-        ("x_velocity", _c_float),
-        ("y_velocity", _c_float),
-        ("z_velocity", _c_float),
+        ("x_velocity", c_float),
+        ("y_velocity", c_float),
+        ("z_velocity", c_float),
     ]
 
 
-class RecordsCAbi(_CAbi):
+class RecordsCAbi(CAbi):
     """Native access to the generated record profile."""
 
-    def __init__(self, library: _Path) -> None:
+    def __init__(self, library: Path) -> None:
         super().__init__(library)
         self._bind("acceleration_vector", _CAccelerationVector, "rpr3_acceleration_vector_encode", "rpr3_acceleration_vector_decode")
         self._bind("angular_velocity_vector", _CAngularVelocityVector, "rpr3_angular_velocity_vector_encode", "rpr3_angular_velocity_vector_decode")
@@ -406,7 +399,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("acceleration_vector", raw, AccelerationVector.wire_size)
 
-    def decode_acceleration_vector(self, data: _Buffer) -> AccelerationVector:
+    def decode_acceleration_vector(self, data: Buffer) -> AccelerationVector:
         raw = self._decode("acceleration_vector", data, _CAccelerationVector, AccelerationVector.wire_size)
         return AccelerationVector(raw.x_acceleration, raw.y_acceleration, raw.z_acceleration)
 
@@ -418,7 +411,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("angular_velocity_vector", raw, AngularVelocityVector.wire_size)
 
-    def decode_angular_velocity_vector(self, data: _Buffer) -> AngularVelocityVector:
+    def decode_angular_velocity_vector(self, data: Buffer) -> AngularVelocityVector:
         raw = self._decode("angular_velocity_vector", data, _CAngularVelocityVector, AngularVelocityVector.wire_size)
         return AngularVelocityVector(raw.x_angular_velocity, raw.y_angular_velocity, raw.z_angular_velocity)
 
@@ -429,7 +422,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("clock_time", raw, ClockTime.wire_size)
 
-    def decode_clock_time(self, data: _Buffer) -> ClockTime:
+    def decode_clock_time(self, data: Buffer) -> ClockTime:
         raw = self._decode("clock_time", data, _CClockTime, ClockTime.wire_size)
         return ClockTime(raw.hours, raw.time_past_the_hour)
 
@@ -441,7 +434,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("dimension", raw, Dimension.wire_size)
 
-    def decode_dimension(self, data: _Buffer) -> Dimension:
+    def decode_dimension(self, data: Buffer) -> Dimension:
         raw = self._decode("dimension", data, _CDimension, Dimension.wire_size)
         return Dimension(raw.x_axis_length, raw.y_axis_length, raw.z_axis_length)
 
@@ -453,7 +446,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("local_euler_angles", raw, LocalEulerAngles.wire_size)
 
-    def decode_local_euler_angles(self, data: _Buffer) -> LocalEulerAngles:
+    def decode_local_euler_angles(self, data: Buffer) -> LocalEulerAngles:
         raw = self._decode("local_euler_angles", data, _CLocalEulerAngles, LocalEulerAngles.wire_size)
         return LocalEulerAngles(raw.local_yaw, raw.local_pitch, raw.local_roll)
 
@@ -465,7 +458,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("relative_position", raw, RelativePosition.wire_size)
 
-    def decode_relative_position(self, data: _Buffer) -> RelativePosition:
+    def decode_relative_position(self, data: Buffer) -> RelativePosition:
         raw = self._decode("relative_position", data, _CRelativePosition, RelativePosition.wire_size)
         return RelativePosition(raw.body_x_distance, raw.body_y_distance, raw.body_z_distance)
 
@@ -476,7 +469,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("relative_range_bearing", raw, RelativeRangeBearing.wire_size)
 
-    def decode_relative_range_bearing(self, data: _Buffer) -> RelativeRangeBearing:
+    def decode_relative_range_bearing(self, data: Buffer) -> RelativeRangeBearing:
         raw = self._decode("relative_range_bearing", data, _CRelativeRangeBearing, RelativeRangeBearing.wire_size)
         return RelativeRangeBearing(raw.range, raw.bearing)
 
@@ -489,7 +482,7 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("scaled_world_orientation_quaternion", raw, ScaledWorldOrientationQuaternion.wire_size)
 
-    def decode_scaled_world_orientation_quaternion(self, data: _Buffer) -> ScaledWorldOrientationQuaternion:
+    def decode_scaled_world_orientation_quaternion(self, data: Buffer) -> ScaledWorldOrientationQuaternion:
         raw = self._decode("scaled_world_orientation_quaternion", data, _CScaledWorldOrientationQuaternion, ScaledWorldOrientationQuaternion.wire_size)
         return ScaledWorldOrientationQuaternion(raw.scaled0, raw.x, raw.y, raw.z)
 
@@ -501,6 +494,6 @@ class RecordsCAbi(_CAbi):
         )
         return self._encode("velocity_vector", raw, VelocityVector.wire_size)
 
-    def decode_velocity_vector(self, data: _Buffer) -> VelocityVector:
+    def decode_velocity_vector(self, data: Buffer) -> VelocityVector:
         raw = self._decode("velocity_vector", data, _CVelocityVector, VelocityVector.wire_size)
         return VelocityVector(raw.x_velocity, raw.y_velocity, raw.z_velocity)

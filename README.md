@@ -133,8 +133,9 @@ provides `DecodeError`, `EntityIdentifier`, `EntityType`, `FederateIdentifier`,
 `Location` and `Orientation`.
 
 Modules and names beginning with `_` are internal. These conventions describe
-the supported API without restricting runtime access. When adding an import,
-give it a private alias unless you intend to re-export it through `__all__`.
+the supported API without restricting runtime access. Use conventional imports
+and aliases for dependencies. Include imported names in `__all__` only when
+you intend to re-export them.
 For generated modules, change the generator and regenerate the files.
 
 ## Encode into an existing Python buffer

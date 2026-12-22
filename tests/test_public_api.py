@@ -1,7 +1,5 @@
 """Check the supported Python namespace, including generated modules."""
 
-import __future__
-
 from importlib import import_module
 from pkgutil import iter_modules
 from unittest import TestCase
@@ -23,7 +21,7 @@ class PublicApiTests(TestCase):
             ],
         )
 
-    def test_public_names_match_exports(self) -> None:
+    def test_declared_exports_are_unique_and_available(self) -> None:
         submodules = {
             info.name
             for info in iter_modules(rpr3.__path__)
@@ -32,13 +30,16 @@ class PublicApiTests(TestCase):
         for name in ["rpr3", *(f"rpr3.{item}" for item in sorted(submodules))]:
             with self.subTest(module=name):
                 module = import_module(name)
-                # Python binds loaded submodules on their parent package.
-                public = {
-                    key
-                    for key, value in vars(module).items()
-                    if not key.startswith("_")
-                    and value is not __future__.annotations
-                    and not (module is rpr3 and key in submodules)
-                }
                 self.assertTrue(module.__all__)
-                self.assertCountEqual(module.__all__, public)
+                self.assertEqual(len(module.__all__), len(set(module.__all__)))
+                for export in module.__all__:
+                    self.assertFalse(export.startswith("_"), export)
+                    self.assertTrue(hasattr(module, export), export)
+
+    def test_dependencies_are_not_reexported(self) -> None:
+        from rpr3 import enums, records
+
+        self.assertNotIn("IntEnum", enums.__all__)
+        self.assertNotIn("dataclass", records.__all__)
+        self.assertNotIn("Buffer", records.__all__)
+        self.assertNotIn("CAbi", records.__all__)

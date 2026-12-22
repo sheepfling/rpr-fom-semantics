@@ -37,9 +37,9 @@ class Layout:
     @property
     def py(self) -> str:
         if not self.scalar:
-            return f"_{self.name}" if self.legacy else self.name
+            return self.name
         one = (
-            f"_enums.{self.enum} | int" if self.enum
+            f"enums.{self.enum} | int" if self.enum
             else ("float" if self.scalar in "fd" else "int")
         )
         return f"tuple[{one}, ...]" if self.count is not None else one
@@ -59,8 +59,7 @@ def _record_module(name: str) -> str:
 def _record_imports(imports: dict[str, set[str]]) -> list[str]:
     lines = []
     for path, names in sorted(imports.items()):
-        for name in sorted(names, key=str.lower):
-            lines.append(f"from .{path} import {name} as _{name}")
+        lines.append(f"from .{path} import {', '.join(sorted(names))}")
     return lines
 
 
@@ -120,14 +119,11 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "",
         "from __future__ import annotations",
         "",
-        "from collections.abc import Buffer as _Buffer",
-        "from collections.abc import Mapping as _Mapping",
-        "from dataclasses import dataclass as _dataclass",
-        "from struct import Struct as _Struct",
-        "from types import MappingProxyType as _MappingProxyType",
-        "from typing import ClassVar as _ClassVar",
-        "from typing import Final as _Final",
-        "from typing import Self as _Self",
+        "from collections.abc import Buffer, Mapping",
+        "from dataclasses import dataclass",
+        "from struct import Struct",
+        "from types import MappingProxyType",
+        "from typing import ClassVar, Final, Self",
         "",
     ]
     imports: dict[str, set[str]] = defaultdict(set)
@@ -192,11 +188,14 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
             )
 
     py[header_end:header_end] = [
-        "from . import DecodeError as _DecodeError",
-        *_record_imports({"": imports.pop("", set())}),
-        "from . import _wire_view, _write_into",
-        "from . import enums as _enums",
-        "from ._enum_values import enum_or_int as _enum_or_int",
+        "from . import (",
+        "    DecodeError,",
+        *(f"    {name}," for name in sorted(imports.pop("", set()))),
+        "    _wire_view,",
+        "    _write_into,",
+        "    enums,",
+        ")",
+        "from ._enum_values import enum_or_int",
         *_record_imports(imports),
         "",
         "__all__ = [",
@@ -204,11 +203,11 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "]",
         "",
         "",
-        *(f'_WIRE_{fmt[1:]}: _Final = _Struct("{fmt}")' for fmt in sorted(formats)),
+        *(f'_WIRE_{fmt[1:]}: Final = Struct("{fmt}")' for fmt in sorted(formats)),
         "",
         "",
     ]
-    py += ["CODECS: _Final[_Mapping[str, type]] = _MappingProxyType({"]
+    py += ["CODECS: Final[Mapping[str, type]] = MappingProxyType({"]
     py += [f"    {json.dumps(key)}: {name}," for key, name in sorted(index.items())]
     py += ["})", ""]
     headers += ["", "} // namespace rpr3::static_records", ""]
@@ -247,11 +246,11 @@ def render(
     )
     py.extend(
         [
-            "@_dataclass(frozen=True, slots=True)",
+            "@dataclass(frozen=True, slots=True)",
             f"class {name}:",
             *(python_docstring(notes) if notes else ()),
-            f"    wire_size: _ClassVar[int] = {size}",
-            f"    wire_alignment: _ClassVar[int] = {align}",
+            f"    wire_size: ClassVar[int] = {size}",
+            f"    wire_alignment: ClassVar[int] = {align}",
             *(f"    {field}: {value.py}" for field, value, _ in fields),
             "",
             "    def encode(self) -> bytes:",
@@ -325,10 +324,10 @@ def render(
         direct.append(f"        {fmt_name}.pack_into(wire, base + {offset}, {args})")
         decoded = f"{fmt_name}.unpack_from(wire, {offset})"
         if layout.enum:
-            constructor = f"_enums.{layout.enum}"
+            constructor = f"enums.{layout.enum}"
             decoded = (
-                f"_enum_or_int({constructor}, {decoded}[0])" if layout.count is None
-                else f"tuple(_enum_or_int({constructor}, item) for item in {decoded})"
+                f"enum_or_int({constructor}, {decoded}[0])" if layout.count is None
+                else f"tuple(enum_or_int({constructor}, item) for item in {decoded})"
             )
         else:
             decoded += suffix
@@ -348,7 +347,7 @@ def render(
     py += [
         "        return bytes(wire)",
         "",
-        '    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:',
+        '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
         '        """Write into a reusable buffer and return the number of bytes written."""',
         f"        return _write_into(buffer, offset, {size}, self._pack_into)",
         '',
@@ -356,10 +355,10 @@ def render(
         *direct,
         "",
         "    @classmethod",
-        "    def decode(cls, data: _Buffer) -> _Self:",
+        "    def decode(cls, data: Buffer) -> Self:",
         "        wire = _wire_view(data)",
         "        if len(wire) != cls.wire_size:",
-        '            raise _DecodeError("wrong_size")',
+        '            raise DecodeError("wrong_size")',
         "        return cls(",
         *pd,
         "        )",
@@ -383,8 +382,8 @@ def array_artifacts(
     ]
     py = [
         "# Generated by tools/generate_static_records.py. Do not edit.",
-        "from types import MappingProxyType as _MappingProxyType",
-        "from typing import Final as _Final",
+        "from types import MappingProxyType",
+        "from typing import Final",
         "",
     ]
     imports: dict[str, set[str]] = defaultdict(set)
@@ -411,15 +410,15 @@ def array_artifacts(
             py_module = _record_module(element.name)
         if py_module:
             imports[""].add(py_module)
-            element_type = f"_{py_module}.{element.name}"
+            element_type = f"{py_module}.{element.name}"
         else:
             imports[""].add(element.name)
-            element_type = f"_{element.name}"
+            element_type = element.name
         cpp.append(
             f"using {entry.name} = Array<{cpp_type}, {decoder}, {element.align}, {low}, {high}>;"
         )
         definitions.append(
-            f'    "{entry.key}": _RecordArray({element_type}, {element.align}, {low}, {high}),'
+            f'    "{entry.key}": RecordArray({element_type}, {element.align}, {low}, {high}),'
         )
         if low > 2:
             raise ValueError(f"fixture would require >2 records: {entry.key}")
@@ -437,7 +436,7 @@ def array_artifacts(
             vectors.append(f'ARRAY_VECTOR({entry.name}, {n}, "{wire.hex()}")\n')
     imports["static_record_arrays"].add("RecordArray")
     py.extend(_record_imports(imports))
-    py += ["", "CODECS: _Final = _MappingProxyType({", *definitions, "})", ""]
+    py += ["", "CODECS: Final = MappingProxyType({", *definitions, "})", ""]
     cpp += ["} // namespace rpr3::static_record_arrays", ""]
     return {
         "include/rpr3/static_record_arrays.hpp": "\n".join(cpp),

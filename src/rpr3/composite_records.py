@@ -3,27 +3,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer as _Buffer
-from ctypes import Structure as _Structure
-from ctypes import c_float as _c_float
-from dataclasses import dataclass as _dataclass
-from pathlib import Path as _Path
-from struct import Struct as _Struct
-from typing import ClassVar as _ClassVar
-from typing import Final as _Final
-from typing import Self as _Self
+from collections.abc import Buffer
+from ctypes import Structure, c_float
+from dataclasses import dataclass
+from pathlib import Path
+from struct import Struct
+from typing import ClassVar, Final, Self
 
-from . import DecodeError as _DecodeError
-from . import Location as _Location
-from . import Orientation as _Orientation
-from . import _wire_view, _write_into
-from .cabi import CLocation as _CLocation
-from .cabi import COrientation as _COrientation
-from .records import AngularVelocityVector as _AngularVelocityVector
-from .records import Dimension as _Dimension
-from .records import RecordsCAbi as _RecordsCAbi
-from .records import VelocityVector as _VelocityVector
+from . import DecodeError, Location, Orientation, _wire_view, _write_into
+from .cabi import CLocation, COrientation
 from .records import (
+    AngularVelocityVector,
+    Dimension,
+    RecordsCAbi,
+    VelocityVector,
     _CAngularVelocityVector,
     _CDimension,
     _CVelocityVector,
@@ -55,14 +48,14 @@ __all__ = [
     "Sphere2GeomRec",
 ]
 
-_FLOAT: _Final = _Struct(">f")
+_FLOAT: Final = Struct(">f")
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Cone1GeomRec:
-    wire_size: _ClassVar[int] = 44
-    wire_alignment: _ClassVar[int] = 8
-    vertex_location: _Location
-    orientation: _Orientation
+    wire_size: ClassVar[int] = 44
+    wire_alignment: ClassVar[int] = 8
+    vertex_location: Location
+    orientation: Orientation
     height: float
     peak_angle: float
 
@@ -74,16 +67,16 @@ class Cone1GeomRec:
         _FLOAT.pack_into(out, 40, self.peak_angle)
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 44, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.vertex_location) is _Location:
+        if type(self.vertex_location) is Location:
             self.vertex_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.vertex_location.encode()
-        if type(self.orientation) is _Orientation:
+        if type(self.orientation) is Orientation:
             self.orientation._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 36] = self.orientation.encode()
@@ -91,35 +84,35 @@ class Cone1GeomRec:
         _FLOAT.pack_into(wire, offset + 40, self.peak_angle)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            vertex_location=_Location.decode(wire[0:24]),
-            orientation=_Orientation.decode(wire[24:36]),
+            vertex_location=Location.decode(wire[0:24]),
+            orientation=Orientation.decode(wire[24:36]),
             height=_FLOAT.unpack_from(wire, 36)[0],
             peak_angle=_FLOAT.unpack_from(wire, 40)[0],
         )
 
 
-class CCone1GeomRec(_Structure):
+class CCone1GeomRec(Structure):
     _fields_ = [
-        ("vertex_location", _CLocation),
-        ("orientation", _COrientation),
-        ("height", _c_float),
-        ("peak_angle", _c_float),
+        ("vertex_location", CLocation),
+        ("orientation", COrientation),
+        ("height", c_float),
+        ("peak_angle", c_float),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Cone2GeomRec:
-    wire_size: _ClassVar[int] = 76
-    wire_alignment: _ClassVar[int] = 8
-    vertex_location: _Location
-    orientation: _Orientation
-    velocity: _VelocityVector
-    angular_velocity: _AngularVelocityVector
+    wire_size: ClassVar[int] = 76
+    wire_alignment: ClassVar[int] = 8
+    vertex_location: Location
+    orientation: Orientation
+    velocity: VelocityVector
+    angular_velocity: AngularVelocityVector
     height: float
     height_rate: float
     peak_angle: float
@@ -137,24 +130,24 @@ class Cone2GeomRec:
         _FLOAT.pack_into(out, 72, self.peak_angle_rate)
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 76, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.vertex_location) is _Location:
+        if type(self.vertex_location) is Location:
             self.vertex_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.vertex_location.encode()
-        if type(self.orientation) is _Orientation:
+        if type(self.orientation) is Orientation:
             self.orientation._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 36] = self.orientation.encode()
-        if type(self.velocity) is _VelocityVector:
+        if type(self.velocity) is VelocityVector:
             self.velocity._pack_into(wire, offset + 36)
         else:
             wire[offset + 36:offset + 48] = self.velocity.encode()
-        if type(self.angular_velocity) is _AngularVelocityVector:
+        if type(self.angular_velocity) is AngularVelocityVector:
             self.angular_velocity._pack_into(wire, offset + 48)
         else:
             wire[offset + 48:offset + 60] = self.angular_velocity.encode()
@@ -164,15 +157,15 @@ class Cone2GeomRec:
         _FLOAT.pack_into(wire, offset + 72, self.peak_angle_rate)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            vertex_location=_Location.decode(wire[0:24]),
-            orientation=_Orientation.decode(wire[24:36]),
-            velocity=_VelocityVector.decode(wire[36:48]),
-            angular_velocity=_AngularVelocityVector.decode(wire[48:60]),
+            vertex_location=Location.decode(wire[0:24]),
+            orientation=Orientation.decode(wire[24:36]),
+            velocity=VelocityVector.decode(wire[36:48]),
+            angular_velocity=AngularVelocityVector.decode(wire[48:60]),
             height=_FLOAT.unpack_from(wire, 60)[0],
             height_rate=_FLOAT.unpack_from(wire, 64)[0],
             peak_angle=_FLOAT.unpack_from(wire, 68)[0],
@@ -180,26 +173,26 @@ class Cone2GeomRec:
         )
 
 
-class CCone2GeomRec(_Structure):
+class CCone2GeomRec(Structure):
     _fields_ = [
-        ("vertex_location", _CLocation),
-        ("orientation", _COrientation),
+        ("vertex_location", CLocation),
+        ("orientation", COrientation),
         ("velocity", _CVelocityVector),
         ("angular_velocity", _CAngularVelocityVector),
-        ("height", _c_float),
-        ("height_rate", _c_float),
-        ("peak_angle", _c_float),
-        ("peak_angle_rate", _c_float),
+        ("height", c_float),
+        ("height_rate", c_float),
+        ("peak_angle", c_float),
+        ("peak_angle_rate", c_float),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Ellipsoid1GeomRec:
-    wire_size: _ClassVar[int] = 48
-    wire_alignment: _ClassVar[int] = 8
-    centroid_location: _Location
-    sigma_value: _Dimension
-    orientation: _Orientation
+    wire_size: ClassVar[int] = 48
+    wire_alignment: ClassVar[int] = 8
+    centroid_location: Location
+    sigma_value: Dimension
+    orientation: Orientation
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -208,54 +201,54 @@ class Ellipsoid1GeomRec:
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.centroid_location) is _Location:
+        if type(self.centroid_location) is Location:
             self.centroid_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.centroid_location.encode()
-        if type(self.sigma_value) is _Dimension:
+        if type(self.sigma_value) is Dimension:
             self.sigma_value._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 36] = self.sigma_value.encode()
-        if type(self.orientation) is _Orientation:
+        if type(self.orientation) is Orientation:
             self.orientation._pack_into(wire, offset + 36)
         else:
             wire[offset + 36:offset + 48] = self.orientation.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            centroid_location=_Location.decode(wire[0:24]),
-            sigma_value=_Dimension.decode(wire[24:36]),
-            orientation=_Orientation.decode(wire[36:48]),
+            centroid_location=Location.decode(wire[0:24]),
+            sigma_value=Dimension.decode(wire[24:36]),
+            orientation=Orientation.decode(wire[36:48]),
         )
 
 
-class CEllipsoid1GeomRec(_Structure):
+class CEllipsoid1GeomRec(Structure):
     _fields_ = [
-        ("centroid_location", _CLocation),
+        ("centroid_location", CLocation),
         ("sigma_value", _CDimension),
-        ("orientation", _COrientation),
+        ("orientation", COrientation),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Ellipsoid2GeomRec:
-    wire_size: _ClassVar[int] = 84
-    wire_alignment: _ClassVar[int] = 8
-    centroid_location: _Location
-    sigma_value: _Dimension
-    sigma_rate: _VelocityVector
-    orientation: _Orientation
-    velocity: _VelocityVector
-    angular_velocity: _AngularVelocityVector
+    wire_size: ClassVar[int] = 84
+    wire_alignment: ClassVar[int] = 8
+    centroid_location: Location
+    sigma_value: Dimension
+    sigma_rate: VelocityVector
+    orientation: Orientation
+    velocity: VelocityVector
+    angular_velocity: AngularVelocityVector
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -267,68 +260,68 @@ class Ellipsoid2GeomRec:
         memoryview(out)[72:84] = self.angular_velocity.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 84, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.centroid_location) is _Location:
+        if type(self.centroid_location) is Location:
             self.centroid_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.centroid_location.encode()
-        if type(self.sigma_value) is _Dimension:
+        if type(self.sigma_value) is Dimension:
             self.sigma_value._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 36] = self.sigma_value.encode()
-        if type(self.sigma_rate) is _VelocityVector:
+        if type(self.sigma_rate) is VelocityVector:
             self.sigma_rate._pack_into(wire, offset + 36)
         else:
             wire[offset + 36:offset + 48] = self.sigma_rate.encode()
-        if type(self.orientation) is _Orientation:
+        if type(self.orientation) is Orientation:
             self.orientation._pack_into(wire, offset + 48)
         else:
             wire[offset + 48:offset + 60] = self.orientation.encode()
-        if type(self.velocity) is _VelocityVector:
+        if type(self.velocity) is VelocityVector:
             self.velocity._pack_into(wire, offset + 60)
         else:
             wire[offset + 60:offset + 72] = self.velocity.encode()
-        if type(self.angular_velocity) is _AngularVelocityVector:
+        if type(self.angular_velocity) is AngularVelocityVector:
             self.angular_velocity._pack_into(wire, offset + 72)
         else:
             wire[offset + 72:offset + 84] = self.angular_velocity.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            centroid_location=_Location.decode(wire[0:24]),
-            sigma_value=_Dimension.decode(wire[24:36]),
-            sigma_rate=_VelocityVector.decode(wire[36:48]),
-            orientation=_Orientation.decode(wire[48:60]),
-            velocity=_VelocityVector.decode(wire[60:72]),
-            angular_velocity=_AngularVelocityVector.decode(wire[72:84]),
+            centroid_location=Location.decode(wire[0:24]),
+            sigma_value=Dimension.decode(wire[24:36]),
+            sigma_rate=VelocityVector.decode(wire[36:48]),
+            orientation=Orientation.decode(wire[48:60]),
+            velocity=VelocityVector.decode(wire[60:72]),
+            angular_velocity=AngularVelocityVector.decode(wire[72:84]),
         )
 
 
-class CEllipsoid2GeomRec(_Structure):
+class CEllipsoid2GeomRec(Structure):
     _fields_ = [
-        ("centroid_location", _CLocation),
+        ("centroid_location", CLocation),
         ("sigma_value", _CDimension),
         ("sigma_rate", _CVelocityVector),
-        ("orientation", _COrientation),
+        ("orientation", COrientation),
         ("velocity", _CVelocityVector),
         ("angular_velocity", _CAngularVelocityVector),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Line1GeomRec:
-    wire_size: _ClassVar[int] = 48
-    wire_alignment: _ClassVar[int] = 8
-    start_point_location: _Location
-    end_point_location: _Location
+    wire_size: ClassVar[int] = 48
+    wire_alignment: ClassVar[int] = 8
+    start_point_location: Location
+    end_point_location: Location
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -336,46 +329,46 @@ class Line1GeomRec:
         memoryview(out)[24:48] = self.end_point_location.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.start_point_location) is _Location:
+        if type(self.start_point_location) is Location:
             self.start_point_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.start_point_location.encode()
-        if type(self.end_point_location) is _Location:
+        if type(self.end_point_location) is Location:
             self.end_point_location._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 48] = self.end_point_location.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            start_point_location=_Location.decode(wire[0:24]),
-            end_point_location=_Location.decode(wire[24:48]),
+            start_point_location=Location.decode(wire[0:24]),
+            end_point_location=Location.decode(wire[24:48]),
         )
 
 
-class CLine1GeomRec(_Structure):
+class CLine1GeomRec(Structure):
     _fields_ = [
-        ("start_point_location", _CLocation),
-        ("end_point_location", _CLocation),
+        ("start_point_location", CLocation),
+        ("end_point_location", CLocation),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Line2GeomRec:
-    wire_size: _ClassVar[int] = 72
-    wire_alignment: _ClassVar[int] = 8
-    start_point_location: _Location
-    end_point_location: _Location
-    start_point_velocity: _VelocityVector
-    end_point_velocity: _VelocityVector
+    wire_size: ClassVar[int] = 72
+    wire_alignment: ClassVar[int] = 8
+    start_point_location: Location
+    end_point_location: Location
+    start_point_velocity: VelocityVector
+    end_point_velocity: VelocityVector
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -385,56 +378,56 @@ class Line2GeomRec:
         memoryview(out)[60:72] = self.end_point_velocity.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 72, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.start_point_location) is _Location:
+        if type(self.start_point_location) is Location:
             self.start_point_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.start_point_location.encode()
-        if type(self.end_point_location) is _Location:
+        if type(self.end_point_location) is Location:
             self.end_point_location._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 48] = self.end_point_location.encode()
-        if type(self.start_point_velocity) is _VelocityVector:
+        if type(self.start_point_velocity) is VelocityVector:
             self.start_point_velocity._pack_into(wire, offset + 48)
         else:
             wire[offset + 48:offset + 60] = self.start_point_velocity.encode()
-        if type(self.end_point_velocity) is _VelocityVector:
+        if type(self.end_point_velocity) is VelocityVector:
             self.end_point_velocity._pack_into(wire, offset + 60)
         else:
             wire[offset + 60:offset + 72] = self.end_point_velocity.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            start_point_location=_Location.decode(wire[0:24]),
-            end_point_location=_Location.decode(wire[24:48]),
-            start_point_velocity=_VelocityVector.decode(wire[48:60]),
-            end_point_velocity=_VelocityVector.decode(wire[60:72]),
+            start_point_location=Location.decode(wire[0:24]),
+            end_point_location=Location.decode(wire[24:48]),
+            start_point_velocity=VelocityVector.decode(wire[48:60]),
+            end_point_velocity=VelocityVector.decode(wire[60:72]),
         )
 
 
-class CLine2GeomRec(_Structure):
+class CLine2GeomRec(Structure):
     _fields_ = [
-        ("start_point_location", _CLocation),
-        ("end_point_location", _CLocation),
+        ("start_point_location", CLocation),
+        ("end_point_location", CLocation),
         ("start_point_velocity", _CVelocityVector),
         ("end_point_velocity", _CVelocityVector),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Point2GeomRec:
-    wire_size: _ClassVar[int] = 36
-    wire_alignment: _ClassVar[int] = 8
-    location: _Location
-    velocity: _VelocityVector
+    wire_size: ClassVar[int] = 36
+    wire_alignment: ClassVar[int] = 8
+    location: Location
+    velocity: VelocityVector
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -442,45 +435,45 @@ class Point2GeomRec:
         memoryview(out)[24:36] = self.velocity.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 36, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.location) is _Location:
+        if type(self.location) is Location:
             self.location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.location.encode()
-        if type(self.velocity) is _VelocityVector:
+        if type(self.velocity) is VelocityVector:
             self.velocity._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 36] = self.velocity.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            location=_Location.decode(wire[0:24]),
-            velocity=_VelocityVector.decode(wire[24:36]),
+            location=Location.decode(wire[0:24]),
+            velocity=VelocityVector.decode(wire[24:36]),
         )
 
 
-class CPoint2GeomRec(_Structure):
+class CPoint2GeomRec(Structure):
     _fields_ = [
-        ("location", _CLocation),
+        ("location", CLocation),
         ("velocity", _CVelocityVector),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class RectVol1GeomRec:
-    wire_size: _ClassVar[int] = 48
-    wire_alignment: _ClassVar[int] = 8
-    corner_location: _Location
-    dimensions: _Dimension
-    orientation: _Orientation
+    wire_size: ClassVar[int] = 48
+    wire_alignment: ClassVar[int] = 8
+    corner_location: Location
+    dimensions: Dimension
+    orientation: Orientation
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -489,51 +482,51 @@ class RectVol1GeomRec:
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.corner_location) is _Location:
+        if type(self.corner_location) is Location:
             self.corner_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.corner_location.encode()
-        if type(self.dimensions) is _Dimension:
+        if type(self.dimensions) is Dimension:
             self.dimensions._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 36] = self.dimensions.encode()
-        if type(self.orientation) is _Orientation:
+        if type(self.orientation) is Orientation:
             self.orientation._pack_into(wire, offset + 36)
         else:
             wire[offset + 36:offset + 48] = self.orientation.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            corner_location=_Location.decode(wire[0:24]),
-            dimensions=_Dimension.decode(wire[24:36]),
-            orientation=_Orientation.decode(wire[36:48]),
+            corner_location=Location.decode(wire[0:24]),
+            dimensions=Dimension.decode(wire[24:36]),
+            orientation=Orientation.decode(wire[36:48]),
         )
 
 
-class CRectVol1GeomRec(_Structure):
+class CRectVol1GeomRec(Structure):
     _fields_ = [
-        ("corner_location", _CLocation),
+        ("corner_location", CLocation),
         ("dimensions", _CDimension),
-        ("orientation", _COrientation),
+        ("orientation", COrientation),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class RectVol3GeomRec:
-    wire_size: _ClassVar[int] = 48
-    wire_alignment: _ClassVar[int] = 8
-    center_location: _Location
-    dimensions: _Dimension
-    orientation: _Orientation
+    wire_size: ClassVar[int] = 48
+    wire_alignment: ClassVar[int] = 8
+    center_location: Location
+    dimensions: Dimension
+    orientation: Orientation
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -542,49 +535,49 @@ class RectVol3GeomRec:
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.center_location) is _Location:
+        if type(self.center_location) is Location:
             self.center_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.center_location.encode()
-        if type(self.dimensions) is _Dimension:
+        if type(self.dimensions) is Dimension:
             self.dimensions._pack_into(wire, offset + 24)
         else:
             wire[offset + 24:offset + 36] = self.dimensions.encode()
-        if type(self.orientation) is _Orientation:
+        if type(self.orientation) is Orientation:
             self.orientation._pack_into(wire, offset + 36)
         else:
             wire[offset + 36:offset + 48] = self.orientation.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            center_location=_Location.decode(wire[0:24]),
-            dimensions=_Dimension.decode(wire[24:36]),
-            orientation=_Orientation.decode(wire[36:48]),
+            center_location=Location.decode(wire[0:24]),
+            dimensions=Dimension.decode(wire[24:36]),
+            orientation=Orientation.decode(wire[36:48]),
         )
 
 
-class CRectVol3GeomRec(_Structure):
+class CRectVol3GeomRec(Structure):
     _fields_ = [
-        ("center_location", _CLocation),
+        ("center_location", CLocation),
         ("dimensions", _CDimension),
-        ("orientation", _COrientation),
+        ("orientation", COrientation),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Sphere1GeomRec:
-    wire_size: _ClassVar[int] = 28
-    wire_alignment: _ClassVar[int] = 8
-    centroid_location: _Location
+    wire_size: ClassVar[int] = 28
+    wire_alignment: ClassVar[int] = 8
+    centroid_location: Location
     radius: float
 
     def encode(self) -> bytes:
@@ -593,44 +586,44 @@ class Sphere1GeomRec:
         _FLOAT.pack_into(out, 24, self.radius)
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 28, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.centroid_location) is _Location:
+        if type(self.centroid_location) is Location:
             self.centroid_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.centroid_location.encode()
         _FLOAT.pack_into(wire, offset + 24, self.radius)
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            centroid_location=_Location.decode(wire[0:24]),
+            centroid_location=Location.decode(wire[0:24]),
             radius=_FLOAT.unpack_from(wire, 24)[0],
         )
 
 
-class CSphere1GeomRec(_Structure):
+class CSphere1GeomRec(Structure):
     _fields_ = [
-        ("centroid_location", _CLocation),
-        ("radius", _c_float),
+        ("centroid_location", CLocation),
+        ("radius", c_float),
     ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Sphere2GeomRec:
-    wire_size: _ClassVar[int] = 56
-    wire_alignment: _ClassVar[int] = 8
-    centroid_location: _Location
+    wire_size: ClassVar[int] = 56
+    wire_alignment: ClassVar[int] = 8
+    centroid_location: Location
     radius: float
     radius_rate: float
-    velocity: _VelocityVector
-    angular_velocity: _AngularVelocityVector
+    velocity: VelocityVector
+    angular_velocity: AngularVelocityVector
 
     def encode(self) -> bytes:
         out = bytearray(self.wire_size)
@@ -641,53 +634,53 @@ class Sphere2GeomRec:
         memoryview(out)[44:56] = self.angular_velocity.encode()
         return bytes(out)
 
-    def encode_into(self, buffer: _Buffer, offset: int = 0) -> int:
+    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
         """Write into a reusable buffer and return the number of bytes written."""
         return _write_into(buffer, offset, 56, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
-        if type(self.centroid_location) is _Location:
+        if type(self.centroid_location) is Location:
             self.centroid_location._pack_into(wire, offset + 0)
         else:
             wire[offset + 0:offset + 24] = self.centroid_location.encode()
         _FLOAT.pack_into(wire, offset + 24, self.radius)
         _FLOAT.pack_into(wire, offset + 28, self.radius_rate)
-        if type(self.velocity) is _VelocityVector:
+        if type(self.velocity) is VelocityVector:
             self.velocity._pack_into(wire, offset + 32)
         else:
             wire[offset + 32:offset + 44] = self.velocity.encode()
-        if type(self.angular_velocity) is _AngularVelocityVector:
+        if type(self.angular_velocity) is AngularVelocityVector:
             self.angular_velocity._pack_into(wire, offset + 44)
         else:
             wire[offset + 44:offset + 56] = self.angular_velocity.encode()
 
     @classmethod
-    def decode(cls, data: _Buffer) -> _Self:
+    def decode(cls, data: Buffer) -> Self:
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
-            raise _DecodeError("wrong_size")
+            raise DecodeError("wrong_size")
         return cls(
-            centroid_location=_Location.decode(wire[0:24]),
+            centroid_location=Location.decode(wire[0:24]),
             radius=_FLOAT.unpack_from(wire, 24)[0],
             radius_rate=_FLOAT.unpack_from(wire, 28)[0],
-            velocity=_VelocityVector.decode(wire[32:44]),
-            angular_velocity=_AngularVelocityVector.decode(wire[44:56]),
+            velocity=VelocityVector.decode(wire[32:44]),
+            angular_velocity=AngularVelocityVector.decode(wire[44:56]),
         )
 
 
-class CSphere2GeomRec(_Structure):
+class CSphere2GeomRec(Structure):
     _fields_ = [
-        ("centroid_location", _CLocation),
-        ("radius", _c_float),
-        ("radius_rate", _c_float),
+        ("centroid_location", CLocation),
+        ("radius", c_float),
+        ("radius_rate", c_float),
         ("velocity", _CVelocityVector),
         ("angular_velocity", _CAngularVelocityVector),
     ]
 
 
-class CompositeRecordsCAbi(_RecordsCAbi):
+class CompositeRecordsCAbi(RecordsCAbi):
 
-    def __init__(self, library: _Path) -> None:
+    def __init__(self, library: Path) -> None:
         super().__init__(library)
         self._bind("cone1_geom_rec", CCone1GeomRec, "rpr3_cone1_geom_rec_encode", "rpr3_cone1_geom_rec_decode")
         self._bind("cone2_geom_rec", CCone2GeomRec, "rpr3_cone2_geom_rec_encode", "rpr3_cone2_geom_rec_decode")
@@ -704,65 +697,65 @@ class CompositeRecordsCAbi(_RecordsCAbi):
     def encode_cone1_geom_rec(self, record: CCone1GeomRec) -> bytes:
         return self._encode("cone1_geom_rec", record, Cone1GeomRec.wire_size)
 
-    def decode_cone1_geom_rec(self, data: _Buffer) -> CCone1GeomRec:
+    def decode_cone1_geom_rec(self, data: Buffer) -> CCone1GeomRec:
         return self._decode("cone1_geom_rec", data, CCone1GeomRec, Cone1GeomRec.wire_size)
 
     def encode_cone2_geom_rec(self, record: CCone2GeomRec) -> bytes:
         return self._encode("cone2_geom_rec", record, Cone2GeomRec.wire_size)
 
-    def decode_cone2_geom_rec(self, data: _Buffer) -> CCone2GeomRec:
+    def decode_cone2_geom_rec(self, data: Buffer) -> CCone2GeomRec:
         return self._decode("cone2_geom_rec", data, CCone2GeomRec, Cone2GeomRec.wire_size)
 
     def encode_ellipsoid1_geom_rec(self, record: CEllipsoid1GeomRec) -> bytes:
         return self._encode("ellipsoid1_geom_rec", record, Ellipsoid1GeomRec.wire_size)
 
-    def decode_ellipsoid1_geom_rec(self, data: _Buffer) -> CEllipsoid1GeomRec:
+    def decode_ellipsoid1_geom_rec(self, data: Buffer) -> CEllipsoid1GeomRec:
         return self._decode("ellipsoid1_geom_rec", data, CEllipsoid1GeomRec, Ellipsoid1GeomRec.wire_size)
 
     def encode_ellipsoid2_geom_rec(self, record: CEllipsoid2GeomRec) -> bytes:
         return self._encode("ellipsoid2_geom_rec", record, Ellipsoid2GeomRec.wire_size)
 
-    def decode_ellipsoid2_geom_rec(self, data: _Buffer) -> CEllipsoid2GeomRec:
+    def decode_ellipsoid2_geom_rec(self, data: Buffer) -> CEllipsoid2GeomRec:
         return self._decode("ellipsoid2_geom_rec", data, CEllipsoid2GeomRec, Ellipsoid2GeomRec.wire_size)
 
     def encode_line1_geom_rec(self, record: CLine1GeomRec) -> bytes:
         return self._encode("line1_geom_rec", record, Line1GeomRec.wire_size)
 
-    def decode_line1_geom_rec(self, data: _Buffer) -> CLine1GeomRec:
+    def decode_line1_geom_rec(self, data: Buffer) -> CLine1GeomRec:
         return self._decode("line1_geom_rec", data, CLine1GeomRec, Line1GeomRec.wire_size)
 
     def encode_line2_geom_rec(self, record: CLine2GeomRec) -> bytes:
         return self._encode("line2_geom_rec", record, Line2GeomRec.wire_size)
 
-    def decode_line2_geom_rec(self, data: _Buffer) -> CLine2GeomRec:
+    def decode_line2_geom_rec(self, data: Buffer) -> CLine2GeomRec:
         return self._decode("line2_geom_rec", data, CLine2GeomRec, Line2GeomRec.wire_size)
 
     def encode_point2_geom_rec(self, record: CPoint2GeomRec) -> bytes:
         return self._encode("point2_geom_rec", record, Point2GeomRec.wire_size)
 
-    def decode_point2_geom_rec(self, data: _Buffer) -> CPoint2GeomRec:
+    def decode_point2_geom_rec(self, data: Buffer) -> CPoint2GeomRec:
         return self._decode("point2_geom_rec", data, CPoint2GeomRec, Point2GeomRec.wire_size)
 
     def encode_rect_vol1_geom_rec(self, record: CRectVol1GeomRec) -> bytes:
         return self._encode("rect_vol1_geom_rec", record, RectVol1GeomRec.wire_size)
 
-    def decode_rect_vol1_geom_rec(self, data: _Buffer) -> CRectVol1GeomRec:
+    def decode_rect_vol1_geom_rec(self, data: Buffer) -> CRectVol1GeomRec:
         return self._decode("rect_vol1_geom_rec", data, CRectVol1GeomRec, RectVol1GeomRec.wire_size)
 
     def encode_rect_vol3_geom_rec(self, record: CRectVol3GeomRec) -> bytes:
         return self._encode("rect_vol3_geom_rec", record, RectVol3GeomRec.wire_size)
 
-    def decode_rect_vol3_geom_rec(self, data: _Buffer) -> CRectVol3GeomRec:
+    def decode_rect_vol3_geom_rec(self, data: Buffer) -> CRectVol3GeomRec:
         return self._decode("rect_vol3_geom_rec", data, CRectVol3GeomRec, RectVol3GeomRec.wire_size)
 
     def encode_sphere1_geom_rec(self, record: CSphere1GeomRec) -> bytes:
         return self._encode("sphere1_geom_rec", record, Sphere1GeomRec.wire_size)
 
-    def decode_sphere1_geom_rec(self, data: _Buffer) -> CSphere1GeomRec:
+    def decode_sphere1_geom_rec(self, data: Buffer) -> CSphere1GeomRec:
         return self._decode("sphere1_geom_rec", data, CSphere1GeomRec, Sphere1GeomRec.wire_size)
 
     def encode_sphere2_geom_rec(self, record: CSphere2GeomRec) -> bytes:
         return self._encode("sphere2_geom_rec", record, Sphere2GeomRec.wire_size)
 
-    def decode_sphere2_geom_rec(self, data: _Buffer) -> CSphere2GeomRec:
+    def decode_sphere2_geom_rec(self, data: Buffer) -> CSphere2GeomRec:
         return self._decode("sphere2_geom_rec", data, CSphere2GeomRec, Sphere2GeomRec.wire_size)

@@ -1,8 +1,8 @@
 """Immutable exact-name lookup for the pinned RPR FOM declarations."""
 
-from dataclasses import dataclass as _dataclass
-from functools import cache as _cache
-from importlib.resources import files as _files
+from dataclasses import dataclass
+from functools import cache
+from importlib.resources import files
 
 __all__ = [
     "Symbol",
@@ -11,7 +11,7 @@ __all__ = [
 ]
 
 
-@_dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class Symbol:
     key: str
     modules: tuple[str, ...]
@@ -19,11 +19,11 @@ class Symbol:
     codec: str | None
 
 
-@_cache
+@cache
 def _index() -> dict[str, Symbol]:
     result: dict[str, Symbol] = {}
     for row in (
-        _files("rpr3").joinpath("_data")
+        files("rpr3").joinpath("_data")
         .joinpath("catalog.tsv")
         .read_text(encoding="utf-8")
         .splitlines()
@@ -38,7 +38,7 @@ def _index() -> dict[str, Symbol]:
     return result
 
 
-@_cache
+@cache
 def symbols() -> tuple[Symbol, ...]:
     """Return the catalog in stable lexicographic key order."""
     return tuple(_index().values())
