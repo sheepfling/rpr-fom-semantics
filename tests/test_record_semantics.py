@@ -4,7 +4,12 @@ import ast
 from unittest import TestCase
 
 from tools.annex_source import Annex
-from tools.generate_record_semantics import artifacts, cpp_comments, python_docstring, read
+from tools.generate_record_semantics import (
+    artifacts,
+    cpp_comments,
+    python_docstring,
+    read,
+)
 
 
 class RecordSemanticsTests(TestCase):
@@ -44,6 +49,10 @@ class RecordSemanticsTests(TestCase):
         if isinstance(decl, ast.ClassDef):
             self.assertIn('Keep "quotes" and */ safe.', ast.get_docstring(decl) or "")
         generated = artifacts(records)
-        catalog = ast.parse(generated["src/rpr3/record_semantics.py"]).body[1]
+        module = ast.parse(generated["src/rpr3/record_semantics.py"])
+        catalog = module.body[1]
+        exports = module.body[2]
+        assert isinstance(exports, ast.Assign)
+        self.assertEqual(ast.literal_eval(exports.value), ["SEMANTICS"])
         assert isinstance(catalog, ast.AnnAssign) and catalog.value is not None
         self.assertEqual(len(ast.literal_eval(catalog.value)), 6)

@@ -1,9 +1,9 @@
 """Validate native, Python and wire parity under both catalog profiles."""
 
-import os
 from pathlib import Path
-from unittest import TestCase, skipUnless
+from unittest import TestCase
 
+from _integration import cabi_library
 from rpr3 import DecodeError, dynamic, registry
 from rpr3.catalog_cabi import CatalogCAbi
 
@@ -34,11 +34,10 @@ class CatalogNamesTests(TestCase):
             )
 
 
-@skipUnless(os.environ.get("RPR3_CABI_LIBRARY"), "requires native catalog library")
 class CatalogAbiTests(TestCase):
     def test_every_catalog_datatype_passes_across_flat_abi(self) -> None:
         root = Path(__file__).resolve().parent
-        native = CatalogCAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        native = CatalogCAbi(cabi_library())
         keys: set[str] = set()
         n = 0
         for name, profile in (
@@ -59,7 +58,7 @@ class CatalogAbiTests(TestCase):
         self.assertEqual(len(keys), 710)
 
     def test_rejects_strict_profile_extensions_and_bad_buffers(self) -> None:
-        api = CatalogCAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        api = CatalogCAbi(cabi_library())
         with self.assertRaisesRegex(DecodeError, "unsupported"):
             api.decode(
                 "variant_record:EnvironmentRecVariantStruct",

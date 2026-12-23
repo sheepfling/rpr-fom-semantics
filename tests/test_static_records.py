@@ -29,8 +29,8 @@ class StaticRecordTests(TestCase):
                 self.assertEqual(value.encode_into(target, offset=1), len(wire))
                 self.assertEqual(target, b"!" + wire + b"!")
                 target[:] = b"!" * len(target)
-                with EncodeBuffer(target) as prepared:
-                    self.assertEqual(value.encode_into_prepared(prepared, offset=1), len(wire))
+                with EncodeBuffer(target) as writer:
+                    self.assertEqual(writer.write(value, offset=1), len(wire))
                 self.assertEqual(target, b"!" + wire + b"!")
                 self.assertRaisesRegex(
                     DecodeError, "wrong_size", codec.decode, wire + b"\0"

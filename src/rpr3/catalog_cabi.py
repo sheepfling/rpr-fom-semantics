@@ -19,9 +19,15 @@ from ctypes import (
 from pathlib import Path
 from struct import Struct
 from struct import error as StructError
+from types import MappingProxyType
 from typing import Final
 
-from . import DecodeError, _wire_view, dynamic
+from . import DecodeError, _wire_view
+from .dynamic import Profile, Value, _allows_rpr, _alt, _layouts, _supported
+
+__all__ = [
+    "CatalogCAbi",
+]
 
 # Value tags in the catalog C ABI.
 _UNSIGNED: Final = 0
@@ -31,16 +37,18 @@ _FLOAT64: Final = 3
 _SEQUENCE: Final = 4
 _OPAQUE: Final = 5
 _NEED: Final = 11
-_STATUS: Final = {
-    1: "null_argument",
-    2: "wrong_size",
-    10: "count_out_of_range",
-    11: "insufficient_capacity",
-    20: "unsupported",
-    21: "invalid_value",
-    22: "limit",
-    23: "allocation_failure",
-}
+_STATUS: Final = MappingProxyType(
+    {
+        1: "null_argument",
+        2: "wrong_size",
+        10: "count_out_of_range",
+        11: "insufficient_capacity",
+        20: "unsupported",
+        21: "invalid_value",
+        22: "limit",
+        23: "allocation_failure",
+    }
+)
 
 
 class _Type(Structure):
@@ -62,14 +70,6 @@ class _Node(Structure):
     ]
 
 
-def _profile(profile: dynamic.Profile) -> int:
-    if profile is dynamic.Profile.STRICT_HLA:
-        return 0
-    if profile is dynamic.Profile.RPR_3_0:
-        return 1
-    raise TypeError("expected dynamic.Profile")
-
-
 def _buffer(data: Buffer) -> Array[c_uint8]:
     view = _wire_view(data)
     return (c_uint8 * len(view)).from_buffer_copy(view)
@@ -80,12 +80,10 @@ def _node_error(status: int) -> None:
         raise DecodeError(_STATUS.get(status, f"native_status_{status}"))
 
 
-def _flatten(
-    key: str, value: dynamic.Value, nodes: list[_Node], opaque: bytearray
-) -> None:
+def _flatten(key: str, value: Value, nodes: list[_Node], opaque: bytearray) -> None:
     if len(nodes) >= 1_000_000:
         raise ValueError("limit")
-    shape = dynamic._layouts()[key]
+    shape = _layouts()[key]
     if shape.scalar:
         code = shape.scalar.format[-1]
         try:
@@ -108,8 +106,8 @@ def _flatten(
     if shape.kind in {"variant", "extended"}:
         if not value:
             raise ValueError("invalid_value")
-        _flatten(shape.edges[0][0], value[0], nodes, opaque)
-        arm = dynamic._alt(shape, value[0])
+        _flatten(shape.edges[0].datatype, value[0], nodes, opaque)
+        arm = _alt(shape, value[0])
         if len(value) != (2 if arm or shape.kind == "extended" else 1):
             raise ValueError("invalid_value")
         if arm:
@@ -126,7 +124,7 @@ def _flatten(
     if shape.kind in {"fixed", "counted"} and not shape.low <= len(value) <= shape.high:
         raise ValueError("count_out_of_range")
     for i, item in enumerate(value):
-        child = shape.edges[i if shape.kind == "record" else 0][0]
+        child = shape.edges[i if shape.kind == "record" else 0].datatype
         _flatten(child, item, nodes, opaque)
 
 
@@ -134,10 +132,10 @@ _F32: Final = Struct(">f")
 _F64: Final = Struct(">d")
 
 
-def _unflatten(nodes: Iterable[_Node], opaque: bytes) -> dynamic.Value:
+def _unflatten(nodes: Iterable[_Node], opaque: bytes) -> Value:
     cursor = iter(nodes)
 
-    def visit() -> dynamic.Value:
+    def visit() -> Value:
         node = next(cursor)
         if node.kind == _SEQUENCE:
             return tuple(visit() for _ in range(node.count))
@@ -160,6 +158,7 @@ class CatalogCAbi:
     """Use the native codec over structured Python values, not just bytes."""
 
     def __init__(self, library: Path) -> None:
+        """Load the catalog encoder and decoder from the supplied library path."""
         self._library = CDLL(str(library))
         self._decode = self._library.rpr3_catalog_decode
         self._decode.argtypes = [
@@ -194,12 +193,13 @@ class CatalogCAbi:
         key: str,
         data: Buffer,
         *,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
-    ) -> dynamic.Value:
+        profile: Profile = Profile.RPR_3_0,
+    ) -> Value:
+        """Decode a complete wire value under the selected profile using its registry key."""
         name = key.encode("utf-8")
         kind = _Type(name, len(name))
         wire = _buffer(data)
-        mode = _profile(profile)
+        mode = int(_allows_rpr(profile))
         nodes_needed, opaque_needed = c_size_t(), c_size_t()
         status = self._decode(
             kind,
@@ -236,12 +236,13 @@ class CatalogCAbi:
     def encode(
         self,
         key: str,
-        value: dynamic.Value,
+        value: Value,
         *,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> bytes:
-        mode = _profile(profile)
-        if not dynamic._supported(key, profile):
+        """Encode a structured value under the selected profile using its registry key."""
+        mode = int(_allows_rpr(profile))
+        if not _supported(key, profile):
             raise DecodeError("unsupported")
         name = key.encode("utf-8")
         kind = _Type(name, len(name))

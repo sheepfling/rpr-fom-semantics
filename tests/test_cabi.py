@@ -1,7 +1,7 @@
-import os
 from pathlib import Path
-from unittest import TestCase, skipUnless
+from unittest import TestCase
 
+from _integration import cabi_library
 from rpr3 import (
     DecodeError,
     EntityIdentifier,
@@ -12,13 +12,9 @@ from rpr3 import (
 from rpr3.cabi import CAbi
 
 
-@skipUnless(
-    os.environ.get("RPR3_CABI_LIBRARY"),
-    "set RPR3_CABI_LIBRARY to run native round trips",
-)
 class CAbiTests(TestCase):
     def test_both_directions_match_wire_and_pure_python(self) -> None:
-        abi = CAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        abi = CAbi(cabi_library())
         for line in (
             Path(__file__)
             .with_name("golden.txt")
@@ -55,12 +51,12 @@ class CAbiTests(TestCase):
                         self.fail(f"unknown kind {kind}")
 
     def test_invalid_buffers(self) -> None:
-        abi = CAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        abi = CAbi(cabi_library())
         with self.assertRaisesRegex(DecodeError, "wrong_size"):
             abi.decode_location(bytes(23))
 
     def test_special_floats_through_abi(self) -> None:
-        abi = CAbi(Path(os.environ["RPR3_CABI_LIBRARY"]))
+        abi = CAbi(cabi_library())
         for decode, hex_data in [
             (abi.decode_location, "7ff80000000012347ff00000000000008000000000000000"),
             (abi.decode_orientation, "7fc01234ff80000080000000"),

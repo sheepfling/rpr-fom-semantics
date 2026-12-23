@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
-from .generate_record_semantics import cpp_comments, python_docstring
-from .python_buffer_writer import prepared_writer
+from .fixed_record_profile import Record
+from .generate_record_semantics import Note, cpp_comments, python_docstring
 
-PROFILE = frozenset(
+# Flat records whose native types are fields of public composite structures.
+NESTED_RECORDS: Final = ("AngularVelocityVector", "Dimension", "VelocityVector")
+
+PROFILE: Final = frozenset(
     {
         "Cone1GeomRecStruct",
         "Cone2GeomRecStruct",
@@ -35,15 +41,22 @@ class Existing:
     original: bool = False
 
 
-EXISTING = {
+_EXISTING: Final = MappingProxyType({
     "LocationStruct": Existing("Location", "location", 24, 8, True),
     "OrientationStruct": Existing("Orientation", "orientation", 12, 4, True),
-}
+})
 
 
-def generate(archive, flat_records, child, snake, *, notes=None):
+def generate(
+    archive: Annex,
+    flat_records: Iterable[Record],
+    child: Callable[[ET.Element, str], str],
+    snake: Callable[[str], str],
+    *,
+    notes: Mapping[str, tuple[Note, ...]] | None = None,
+) -> dict[str, str]:
     """The archive has already been pinned by the parent generator."""
-    known = dict(EXISTING)
+    known = dict(_EXISTING)
     for record in flat_records:
         known[record.name + "Struct"] = Existing(
             record.name,
@@ -98,6 +111,9 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "#include <cstring>",
         "",
     ]
+    types = [symbol.removesuffix("Struct") for symbol in sorted(PROFILE)]
+    exports = types + ["C" + name for name in types] + ["CompositeRecordsCAbi"]
+    imports = [*NESTED_RECORDS, "RecordsCAbi", *(f"C{name}" for name in NESTED_RECORDS)]
     py = [
         "# " + banner,
         '"""General-purpose nested HLA fixed records."""',
@@ -107,25 +123,29 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         "from collections.abc import Buffer",
         "from ctypes import Structure, c_float",
         "from dataclasses import dataclass",
-        "from operator import index",
         "from pathlib import Path",
         "from struct import Struct",
         "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError, EncodeBuffer, Location, Orientation, _wire_view, _write_into",
+        "from . import DecodeError, FixedRecord, Location, Orientation, _wire_view",
         "from .cabi import CLocation, COrientation",
         "from .records import (",
-        "    AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,",
-        "    _CAngularVelocityVector, _CDimension, _CVelocityVector,",
+        *(f"    {name}," for name in sorted(imports)),
         ")",
+        "",
+        "__all__ = [",
+        *(f'    "{name}",' for name in sorted(exports)),
+        "]",
         "",
         '_FLOAT: Final = Struct(">f")',
         "",
     ]
     py_abi = [
         "class CompositeRecordsCAbi(RecordsCAbi):",
+        '    """Native geometry codecs operating directly on ctypes structures."""',
         "",
         "    def __init__(self, library: Path) -> None:",
+        '        """Load the native library at the supplied path and bind the record codecs."""',
         "        super().__init__(library)",
     ]
     py_methods: list[str] = []
@@ -134,11 +154,20 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         xml_notes = (notes or {}).get(f"fixed_record:{symbol}", ())
         key = snake(type_name)
         c = f"rpr3_{key}"
-        cpp_fields, c_fields, py_fields, ctypes_fields = [], [], [], []
-        en, de, ce, cd, pe, pd = [], [], [], [], [], []
+        cpp_fields: list[str] = []
+        c_fields: list[str] = []
+        py_fields: list[str] = []
+        ctypes_fields: list[str] = []
+        ctypes_hints: list[str] = []
+        en: list[str] = []
+        de: list[str] = []
+        ce: list[str] = []
+        cd: list[str] = []
+        pe: list[str] = []
+        pd: list[str] = []
         direct: list[str] = []
         end, alignment = 0, 1
-        names = set()
+        names: set[str] = set()
         for field in decls[symbol].findall("{*}field"):
             name, datatype = snake(child(field, "name")), child(field, "dataType")
             if name in names:
@@ -159,6 +188,7 @@ def generate(archive, flat_records, child, snake, *, notes=None):
                 cpp_fields.append(f"    float {name};")
                 c_fields.append(f"    float {name};")
                 py_fields.append(f"    {name}: float")
+                ctypes_hints.append(f"    {name}: float")
                 ctypes_fields.append(f'        ("{name}", c_float),')
                 en.append(
                     f"    detail::put(out, {offset}, std::bit_cast<std::uint32_t>(value.{name}));"
@@ -177,13 +207,13 @@ def generate(archive, flat_records, child, snake, *, notes=None):
                 pd.append(f"            {name}=_FLOAT.unpack_from(wire, {offset})[0],")
                 continue
             n, k = record.name, record.key
-            ctypes = f"C{n}" if record.original else f"_C{n}"
+            ctypes_hints.append(f"    {name}: C{n}")
             enc = f"rpr3_encode_{k}" if record.original else f"rpr3_{k}_encode"
             dec = f"rpr3_decode_{k}" if record.original else f"rpr3_{k}_decode"
             cpp_fields.append(f"    {n} {name};")
             c_fields.append(f"    rpr3_{k} {name};")
             py_fields.append(f"    {name}: {n}")
-            ctypes_fields.append(f'        ("{name}", {ctypes}),')
+            ctypes_fields.append(f'        ("{name}", C{n}),')
             en.append(
                 f"    std::ranges::copy(encode(value.{name}), out.begin() + {offset});"
             )
@@ -270,27 +300,25 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         ]
         py += [
             "@dataclass(frozen=True, slots=True)",
-            f"class {type_name}:",
-            *(python_docstring(xml_notes) if xml_notes else ()),
+            f"class {type_name}(FixedRecord):",
+            *(python_docstring(xml_notes) if xml_notes else [f'    """Geometry record with {end} wire bytes and {alignment}-byte alignment."""']),
             f"    wire_size: ClassVar[int] = {end}",
+            "    _wire_size = wire_size",
             f"    wire_alignment: ClassVar[int] = {alignment}",
             *py_fields,
             "",
             "    def encode(self) -> bytes:",
+            '        """Pack the record in big-endian wire order."""',
             "        out = bytearray(self.wire_size)",
             *pe,
             "        return bytes(out)",
             "",
-            '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
-            '        """Write into a reusable buffer and return the number of bytes written."""',
-            f"        return _write_into(buffer, offset, {end}, self._pack_into)",
-            *prepared_writer(end),
-            '',
             '    def _pack_into(self, wire: memoryview, offset: int) -> None:',
             *direct,
             "",
             "    @classmethod",
             "    def decode(cls, data: Buffer) -> Self:",
+            '        """Read one complete record, raising DecodeError on a size mismatch."""',
             "        wire = _wire_view(data)",
             "        if len(wire) != cls.wire_size:",
             '            raise DecodeError("wrong_size")',
@@ -300,6 +328,8 @@ def generate(archive, flat_records, child, snake, *, notes=None):
             "",
             "",
             f"class C{type_name}(Structure):",
+            f'    """Native {type_name} layout for the geometry C ABI."""',
+            *ctypes_hints,
             "    _fields_ = [",
             *ctypes_fields,
             "    ]",
@@ -312,9 +342,11 @@ def generate(archive, flat_records, child, snake, *, notes=None):
         py_methods += [
             "",
             f"    def encode_{key}(self, record: C{type_name}) -> bytes:",
+            f'        """Encode C{type_name} in wire order using the native library."""',
             f'        return self._encode("{key}", record, {type_name}.wire_size)',
             "",
             f"    def decode_{key}(self, data: Buffer) -> C{type_name}:",
+            f'        """Decode exactly one C{type_name} using the native library."""',
             f'        return self._decode("{key}", data, C{type_name}, {type_name}.wire_size)',
         ]
     return {

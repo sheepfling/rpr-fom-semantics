@@ -9,23 +9,33 @@ from types import MappingProxyType
 
 from . import DecodeError, _wire_view
 
+__all__ = [
+    "Scalar",
+    "codecs",
+]
+
 
 @dataclass(frozen=True, slots=True)
 class Scalar:
+    """A fixed-width numeric codec backed by a single wire format."""
     _wire: Struct
 
     @property
     def wire_size(self) -> int:
+        """Return the encoded width in bytes."""
         return self._wire.size
 
     @property
     def wire_alignment(self) -> int:
+        """Return the required byte alignment within a containing record."""
         return self.wire_size
 
     def encode(self, value: int | float) -> bytes:  # noqa: PYI041
+        """Pack one numeric value according to the scalar representation."""
         return self._wire.pack(value)
 
     def decode(self, wire: Buffer) -> int | float:
+        """Read one number, raising DecodeError on a size mismatch."""
         wire = _wire_view(wire)
         if len(wire) != self.wire_size:
             raise DecodeError("wrong_size")

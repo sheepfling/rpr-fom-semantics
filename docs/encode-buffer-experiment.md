@@ -1,91 +1,49 @@
-# Reusing a validated buffer for fixed-record encoding
+# Writing batches of fixed-width records
 
-This is a local experiment against main at
-`d55fb5215a1149fc56970e7495416ae46f58ad9a`. It is not an API promise.
+Use [EncodeBuffer](../README.md#encode-into-an-existing-python-buffer) when
+writing many records into the same writable C-contiguous buffer. The writer
+acquires its own view once per batch. It accepts the named codecs derived
+from `rpr3.FixedRecord`, including mixed record types. Variable-length arrays
+and registry-driven encoding have separate contracts.
 
-The shipped `encode_into(buffer, offset)` uses a checked helper; it no
-longer has the outer exact-type dispatch described in the earlier PR
-snapshot. A nested exact built-in still writes directly. A nested other
-type calls its `encode()` and checks the bytes against the declared field
-width. That nested behavior is documented and regression-tested. An
-override of the outer value's `encode()` does not change its inherited
-`encode_into()`; this experiment preserves that distinction.
+Each call to `writer.write(record, offset=0)` checks the declared layout
+against the available bytes before packing. It returns the byte count and
+keeps no cursor. A negative offset or insufficient space raises `ValueError`
+without writing. Field errors may leave a partial record. Discard that region
+before sending the batch. Closing releases the writer's view even if a
+context exits with an exception. Caller-owned views stay valid. Writes after
+close raise `ValueError`.
 
-## Candidate and use
+## Measurements
 
-```python
-from rpr3 import EncodeBuffer, Location
-
-value = Location(1, 2, 3)
-storage = bytearray(128)
-with EncodeBuffer(storage) as target:
-    width = value.encode_into_prepared(target, 8)
-    value.encode_into_prepared(target, 8 + width)
-assert storage[8:32] == value.encode()
-```
-
-The prepared target acquires its own export, validates shape and
-writability once, and casts to a byte view without copying when needed.
-The exporter cannot be resized while it is retained. Close it explicitly
-or use the context manager; the caller's original view is never released.
-Each write still checks byte offset and full declared width before the
-first write. Field errors may leave a partial record, as in the current
-API. Use external synchronization when sharing buffers across threads.
-
-The prepared entry point deliberately has a different name: the first
-prototype dispatched on the argument type inside every `encode_into()`
-and added overhead even for callers without a prepared target. The final
-experiment leaves normal writes unchanged. The prepared method is emitted
-by the three fixed-record generators and supplied explicitly for the four
-handwritten encodable records. No wire format, codec field layout, or
-C/C++ code changes.
-
-## Reproduction
-
-Build both wheels in separate checkouts and use a fresh virtual environment
-per wheel. Run the following command from outside both checkouts, with an
-absolute path to the benchmark script from the experimental tree. The
-baseline will not have the prepared mode. Use the same interpreter build:
+Run from the repository root with each interpreter of interest.
 
 ```sh
-python3.12 -m venv /tmp/rpr-consumer
-/tmp/rpr-consumer/bin/python -m pip install /path/to/wheel.whl
-/tmp/rpr-consumer/bin/python -I /path/to/tools/benchmark_encode_into.py \
-  --number 150000 --repeat 7
+PYTHONPATH=src python3.12 tools/benchmark_encode_buffer_batches.py --samples 9
 ```
 
-The script verifies bytes and sentinels for each mode. It reports median
-nanoseconds for a fixed offset and for batches of 256 increasing offsets.
-Observed medians include Python wrapper and loop overhead and should not
-be subtracted as perfectly additive component costs. Independently reported
-one-write tracemalloc peaks describe traced temporary memory, not total
-allocations or actual wire-byte traffic. The copied-bytes control reuses a
-prebuilt payload; `encode+copy` creates it in the timed path. Direct
-`_pack_into` and direct `Struct.pack_into` are comparison floors, not safe
-substitutes for the checked API.
+The benchmark prebuilds records and storage, verifies the bytes and boundary
+sentinels, and checks that storage can resize after each method returns.
+It times batches of 1, 4, 16, 64 and 256 records including view or writer
+setup and release. A seeded shuffle varies method order after warmup.
+The JSON includes individual samples and medians in nanoseconds per batch.
 
-Benchmarked on an arm64 MBP, CPython 3.12.16. Do not extrapolate these
-results to x86-64, real network I/O, or GIL-free concurrent writes. See
-the paired benchmark transcripts for timings and the verification report
-for recommendations and tested coverage.
+Local macOS arm64 medians in **microseconds per 256 records** follow.
+The baseline uses `encode_into()` with one memoryview per batch on
+`e3aa398`. The draft uses the record-owned method from `42e6c8f`.
+The last two columns use the new code. Each revision ran separately.
 
-## Batch lifetime benchmark
+| CPython | Record | Baseline | Draft | Writer | encode and copy |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 3.12.16 | Location | 48.5 | 28.1 | 29.1 | 19.0 |
+| 3.13.18 | Location | 57.2 | 31.8 | 30.8 | 19.1 |
+| 3.14.10 | Location | 52.0 | 30.0 | 27.5 | 20.1 |
+| 3.12.16 | RectVol1GeomRec | 93.7 | 68.1 | 73.8 | 111.3 |
+| 3.13.18 | RectVol1GeomRec | 100.4 | 71.9 | 75.4 | 107.6 |
+| 3.14.10 | RectVol1GeomRec | 95.7 | 73.1 | 72.1 | 114.2 |
 
-The companion benchmark includes opening and releasing one view or prepared
-writer per batch. It writes different values at adjacent byte offsets and
-checks all bytes, both exterior sentinels, and that storage can resize after
-the batch. Run from outside the checkout against the installed candidate:
-
-```sh
-/path/to/venv/bin/python -I /path/to/repo/tools/benchmark_encode_buffer_batches.py
-```
-
-The JSON output includes nine timing samples and their median for each
-batch size and method. Methods are interleaved in seeded order. On one
-arm64 macOS machine across CPython 3.12–3.15, the prepared path was slower
-than ordinary checked writes for a single 48-byte composite, faster at
-the next sampled size of four, and 22–24% faster than a reused checked
-view at 256. The single-write winner on this composite was ordinary
-`encode_into()`; for the scalar `Location`, immutable encode plus copy
-won on elapsed time even at 256, but that path still copies. These
-measurements are workload evidence, not a universal crossover guarantee.
+The writer retained the batch advantage over repeated checked writes with
+one shared API. The draft took less time for composites on 3.12 and 3.13.
+For a single record, direct `encode_into(bytearray)` won over opening a writer.
+For flat locations, copying `encode()` output was fastest if temporary bytes
+were acceptable. Measure your own record mix before choosing a path.

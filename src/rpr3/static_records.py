@@ -3,25 +3,98 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer, Mapping
+from collections.abc import Buffer
 from dataclasses import dataclass
-from operator import index
 from struct import Struct
 from types import MappingProxyType
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, EncodeBuffer, EntityIdentifier, EntityType, Location, Orientation, _wire_view, _write_into
-from . import enums as _enums
+from . import (
+    DecodeError,
+    EntityType,
+    FixedRecord,
+    Location,
+    Orientation,
+    _wire_view,
+    enums,
+)
 from ._enum_values import enum_or_int
-from .composite_records import (
-    Cone1GeomRec, Cone2GeomRec, Ellipsoid1GeomRec, Ellipsoid2GeomRec,
-    Line1GeomRec, Line2GeomRec, Point2GeomRec, RectVol1GeomRec, RectVol3GeomRec,
-    Sphere1GeomRec, Sphere2GeomRec,
-)
-from .records import (
-    AccelerationVector, AngularVelocityVector, ClockTime, Dimension, LocalEulerAngles,
-    RelativePosition, RelativeRangeBearing, ScaledWorldOrientationQuaternion, VelocityVector,
-)
+from .records import AngularVelocityVector, Dimension, RelativePosition, VelocityVector
+
+__all__ = [
+    "CODECS",
+    "AggregateMarkingStruct",
+    "AngleDeceptionAngleDataStruct",
+    "AngleDeceptionStruct",
+    "AntennaLocationIFFDataStruct",
+    "ArticulatedPartParameterTypeStruct",
+    "ArticulatedPartVPStruct",
+    "AttachedPartVPStruct",
+    "BasicHAVEQUICKModulationStruct",
+    "BeamAntennaStruct",
+    "BeamSpotShapeStruct",
+    "BlankingSectorStruct",
+    "BreachStruct",
+    "BreachableSegmentStruct",
+    "CCTTSINCGARSModulationStruct",
+    "COMBICStateRecStruct",
+    "ConstituentPartRelationshipStruct",
+    "DEDamageDescriptionComponentVisualDamageStatusDataStruct",
+    "DEFireFlagsDataStruct",
+    "DimensionRateStruct",
+    "EngineFuelReloadStruct",
+    "EngineFuelStruct",
+    "EntityCoordinateVectorStruct",
+    "EntityTypeVPStruct",
+    "EnvironmentObjectTypeStruct",
+    "ExhaustSmokeStruct",
+    "FalseTargetsStruct",
+    "FederateIdentifierStruct",
+    "FixedDatumStruct",
+    "FlareStateRecStruct",
+    "GaussPlumeGeomRecStruct",
+    "GaussPuffGeomRecStruct",
+    "GroundInitiatedCommBIFFDataStruct",
+    "HighFidelityHAVEQUICKStruct",
+    "IOEffectStruct",
+    "InteractiveBasicMode5IFFDataStruct",
+    "InteractiveMode4ReplyIFFDataStruct",
+    "InteractiveMode5ReplyIFFDataStruct",
+    "InterrogatedModesStruct",
+    "InterrogatorSideLobeSuppressionStruct",
+    "JammingTechniqueStruct",
+    "LinearSegmentStruct",
+    "MarkingStruct",
+    "MineFusingStruct",
+    "MinefieldDataPaintSchemeStruct",
+    "MinefieldLaneMarkerStruct",
+    "Mode5MessageFormatsStruct",
+    "ModeCAltitudeStruct",
+    "ModeSDAPSourceStruct",
+    "ModeSLevelsPresentStruct",
+    "NETIDStruct",
+    "NamedLocationIdentificationStruct",
+    "PerimeterPointStruct",
+    "PlumeDimensionRateStruct",
+    "PlumeDimensionStruct",
+    "PropulsionSystemDataStruct",
+    "RadioTypeStruct",
+    "RectVol2GeomRecStruct",
+    "RegularGridAxisStruct",
+    "ShaftDataStruct",
+    "SilentAggregateStruct",
+    "SpeedBumpStruct",
+    "SquitterAirbornePositionReportIFFDataStruct",
+    "SquitterAirborneVelocityReportIFFDataStruct",
+    "SquitterIdentificationReportIFFDataStruct",
+    "SquitterSurfacePositionReportIFFDataStruct",
+    "StorageFuelReloadStruct",
+    "StorageFuelStruct",
+    "SupplyStruct",
+    "UniformGeomRecStruct",
+    "VectoringNozzleSystemDataStruct",
+    "WireStruct",
+]
 
 
 _WIRE_11B: Final = Struct(">11B")
@@ -33,37 +106,26 @@ _WIRE_8B: Final = Struct(">8B")
 _WIRE_B: Final = Struct(">B")
 _WIRE_H: Final = Struct(">H")
 _WIRE_I: Final = Struct(">I")
-_WIRE_f: Final = Struct(">f")
-_WIRE_h: Final = Struct(">h")
-_WIRE_i: Final = Struct(">i")
+_WIRE_FLOAT32: Final = Struct(">f")
+_WIRE_INT16: Final = Struct(">h")
+_WIRE_INT32: Final = Struct(">i")
 
 
 @dataclass(frozen=True, slots=True)
-class AggregateMarkingStruct:
+class AggregateMarkingStruct(FixedRecord):
+    """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_marking_encoding_type: _enums.EntityMarkingCharacterSetEnum8 | int
+    f_marking_encoding_type: enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_marking_encoding_type)
         _WIRE_31B.pack_into(wire, 1, *self.f_marking_data)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 32:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 32
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
@@ -71,18 +133,21 @@ class AggregateMarkingStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_marking_encoding_type=enum_or_int(_enums.EntityMarkingCharacterSetEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_marking_encoding_type=enum_or_int(enums.EntityMarkingCharacterSetEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_marking_data=_WIRE_31B.unpack_from(wire, 1),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class AngleDeceptionAngleDataStruct:
+class AngleDeceptionAngleDataStruct(FixedRecord):
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_offset: float
     f_width: float
@@ -90,72 +155,49 @@ class AngleDeceptionAngleDataStruct:
     f_pull_acceleration: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_offset)
-        _WIRE_f.pack_into(wire, 4, self.f_width)
-        _WIRE_f.pack_into(wire, 8, self.f_pull_rate)
-        _WIRE_f.pack_into(wire, 12, self.f_pull_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_offset)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_pull_rate)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_pull_acceleration)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 16:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 16
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_offset)
-        _WIRE_f.pack_into(wire, base + 4, self.f_width)
-        _WIRE_f.pack_into(wire, base + 8, self.f_pull_rate)
-        _WIRE_f.pack_into(wire, base + 12, self.f_pull_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_offset)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_pull_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_pull_acceleration)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_offset=_WIRE_f.unpack_from(wire, 0)[0],
-            f_width=_WIRE_f.unpack_from(wire, 4)[0],
-            f_pull_rate=_WIRE_f.unpack_from(wire, 8)[0],
-            f_pull_acceleration=_WIRE_f.unpack_from(wire, 12)[0],
+            f_offset=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_width=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_pull_rate=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
+            f_pull_acceleration=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class AngleDeceptionStruct:
+class AngleDeceptionStruct(FixedRecord):
+    """Fixed 32-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_azimuth_angle_data: AngleDeceptionAngleDataStruct
     f_elevation_angle_data: AngleDeceptionAngleDataStruct
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:16] = self.f_azimuth_angle_data.encode()
         memoryview(wire)[16:32] = self.f_elevation_angle_data.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 32:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 32
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_azimuth_angle_data) is AngleDeceptionAngleDataStruct:
@@ -169,6 +211,7 @@ class AngleDeceptionStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -179,31 +222,20 @@ class AngleDeceptionStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ArticulatedPartParameterTypeStruct:
+class ArticulatedPartParameterTypeStruct(FixedRecord):
+    """Fixed 5-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 5
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
-    f_parameter_type_class: _enums.ArticulatedPartsTypeClassEnum32 | int
-    f_parameter_type_metric: _enums.ArticulatedPartsTypeMetricEnum8 | int
+    f_parameter_type_class: enums.ArticulatedPartsTypeClassEnum32 | int
+    f_parameter_type_metric: enums.ArticulatedPartsTypeMetricEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, 4, self.f_parameter_type_metric)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 5, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 5:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 5
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_parameter_type_class)
@@ -211,47 +243,37 @@ class ArticulatedPartParameterTypeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_parameter_type_class=enum_or_int(_enums.ArticulatedPartsTypeClassEnum32, _WIRE_I.unpack_from(wire, 0)[0]),
-            f_parameter_type_metric=enum_or_int(_enums.ArticulatedPartsTypeMetricEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_parameter_type_class=enum_or_int(enums.ArticulatedPartsTypeClassEnum32, _WIRE_I.unpack_from(wire, 0)[0]),
+            f_parameter_type_metric=enum_or_int(enums.ArticulatedPartsTypeMetricEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class ArticulatedPartVPStruct:
+class ArticulatedPartVPStruct(FixedRecord):
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_change_indicator: int
     f_part_attached_to: int
-    f_parameter_type_class: _enums.ArticulatedPartsTypeClassEnum32 | int
-    f_parameter_type_metric: _enums.ArticulatedPartsTypeMetricEnum8 | int
+    f_parameter_type_class: enums.ArticulatedPartsTypeClassEnum32 | int
+    f_parameter_type_metric: enums.ArticulatedPartsTypeMetricEnum8 | int
     f_value: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_change_indicator)
         _WIRE_H.pack_into(wire, 2, self.f_part_attached_to)
         _WIRE_I.pack_into(wire, 4, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, 8, self.f_parameter_type_metric)
-        _WIRE_f.pack_into(wire, 12, self.f_value)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_value)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 16:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 16
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -260,71 +282,64 @@ class ArticulatedPartVPStruct:
         _WIRE_I.pack_into(wire, base + 4, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, base + 8, self.f_parameter_type_metric)
         wire[base + 9:base + 12] = b'\x00\x00\x00'
-        _WIRE_f.pack_into(wire, base + 12, self.f_value)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_value)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_change_indicator=_WIRE_B.unpack_from(wire, 0)[0],
             f_part_attached_to=_WIRE_H.unpack_from(wire, 2)[0],
-            f_parameter_type_class=enum_or_int(_enums.ArticulatedPartsTypeClassEnum32, _WIRE_I.unpack_from(wire, 4)[0]),
-            f_parameter_type_metric=enum_or_int(_enums.ArticulatedPartsTypeMetricEnum8, _WIRE_B.unpack_from(wire, 8)[0]),
-            f_value=_WIRE_f.unpack_from(wire, 12)[0],
+            f_parameter_type_class=enum_or_int(enums.ArticulatedPartsTypeClassEnum32, _WIRE_I.unpack_from(wire, 4)[0]),
+            f_parameter_type_metric=enum_or_int(enums.ArticulatedPartsTypeMetricEnum8, _WIRE_B.unpack_from(wire, 8)[0]),
+            f_value=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class BeamSpotShapeStruct:
+class BeamSpotShapeStruct(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_cross_section_semi_major_axis: float
     f_cross_section_semi_minor_axis: float
     f_cross_section_orientation_angle: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_cross_section_semi_major_axis)
-        _WIRE_f.pack_into(wire, 4, self.f_cross_section_semi_minor_axis)
-        _WIRE_f.pack_into(wire, 8, self.f_cross_section_orientation_angle)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_cross_section_semi_major_axis)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_cross_section_semi_minor_axis)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_cross_section_orientation_angle)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_cross_section_semi_major_axis)
-        _WIRE_f.pack_into(wire, base + 4, self.f_cross_section_semi_minor_axis)
-        _WIRE_f.pack_into(wire, base + 8, self.f_cross_section_orientation_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_cross_section_semi_major_axis)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_cross_section_semi_minor_axis)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_cross_section_orientation_angle)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_cross_section_semi_major_axis=_WIRE_f.unpack_from(wire, 0)[0],
-            f_cross_section_semi_minor_axis=_WIRE_f.unpack_from(wire, 4)[0],
-            f_cross_section_orientation_angle=_WIRE_f.unpack_from(wire, 8)[0],
+            f_cross_section_semi_major_axis=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_cross_section_semi_minor_axis=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_cross_section_orientation_angle=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class BlankingSectorStruct:
+class BlankingSectorStruct(FixedRecord):
+    """Fixed 20-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 20
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_left_azimuth: float
     f_right_azimuth: float
@@ -333,85 +348,62 @@ class BlankingSectorStruct:
     f_residual_power: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_left_azimuth)
-        _WIRE_f.pack_into(wire, 4, self.f_right_azimuth)
-        _WIRE_f.pack_into(wire, 8, self.f_lower_elevation)
-        _WIRE_f.pack_into(wire, 12, self.f_upper_elevation)
-        _WIRE_f.pack_into(wire, 16, self.f_residual_power)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_left_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_right_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_lower_elevation)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_upper_elevation)
+        _WIRE_FLOAT32.pack_into(wire, 16, self.f_residual_power)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 20, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 20:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 20
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_left_azimuth)
-        _WIRE_f.pack_into(wire, base + 4, self.f_right_azimuth)
-        _WIRE_f.pack_into(wire, base + 8, self.f_lower_elevation)
-        _WIRE_f.pack_into(wire, base + 12, self.f_upper_elevation)
-        _WIRE_f.pack_into(wire, base + 16, self.f_residual_power)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_left_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_right_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_lower_elevation)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_upper_elevation)
+        _WIRE_FLOAT32.pack_into(wire, base + 16, self.f_residual_power)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_left_azimuth=_WIRE_f.unpack_from(wire, 0)[0],
-            f_right_azimuth=_WIRE_f.unpack_from(wire, 4)[0],
-            f_lower_elevation=_WIRE_f.unpack_from(wire, 8)[0],
-            f_upper_elevation=_WIRE_f.unpack_from(wire, 12)[0],
-            f_residual_power=_WIRE_f.unpack_from(wire, 16)[0],
+            f_left_azimuth=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_right_azimuth=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_lower_elevation=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
+            f_upper_elevation=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
+            f_residual_power=_WIRE_FLOAT32.unpack_from(wire, 16)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class CCTTSINCGARSModulationStruct:
+class CCTTSINCGARSModulationStruct(FixedRecord):
+    """Fixed 14-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 14
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_fh_net_id: int
     f_hop_set_id: int
     f_lockout_set_id: int
-    f_start_of_message: _enums.CCTTSINCGARSStartOfMessageEnum8 | int
-    f_clear_channel: _enums.CCTTSINCGARSClearChannelEnum8 | int
+    f_start_of_message: enums.CCTTSINCGARSStartOfMessageEnum8 | int
+    f_clear_channel: enums.CCTTSINCGARSClearChannelEnum8 | int
     f_fh_synchronization_time_offset: int
     f_transmission_security_key: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_fh_net_id)
         _WIRE_H.pack_into(wire, 2, self.f_hop_set_id)
         _WIRE_H.pack_into(wire, 4, self.f_lockout_set_id)
         _WIRE_B.pack_into(wire, 6, self.f_start_of_message)
         _WIRE_B.pack_into(wire, 7, self.f_clear_channel)
-        _WIRE_i.pack_into(wire, 8, self.f_fh_synchronization_time_offset)
+        _WIRE_INT32.pack_into(wire, 8, self.f_fh_synchronization_time_offset)
         _WIRE_H.pack_into(wire, 12, self.f_transmission_security_key)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 14, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 14:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 14
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_fh_net_id)
@@ -419,11 +411,12 @@ class CCTTSINCGARSModulationStruct:
         _WIRE_H.pack_into(wire, base + 4, self.f_lockout_set_id)
         _WIRE_B.pack_into(wire, base + 6, self.f_start_of_message)
         _WIRE_B.pack_into(wire, base + 7, self.f_clear_channel)
-        _WIRE_i.pack_into(wire, base + 8, self.f_fh_synchronization_time_offset)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_fh_synchronization_time_offset)
         _WIRE_H.pack_into(wire, base + 12, self.f_transmission_security_key)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -431,39 +424,28 @@ class CCTTSINCGARSModulationStruct:
             f_fh_net_id=_WIRE_H.unpack_from(wire, 0)[0],
             f_hop_set_id=_WIRE_H.unpack_from(wire, 2)[0],
             f_lockout_set_id=_WIRE_H.unpack_from(wire, 4)[0],
-            f_start_of_message=enum_or_int(_enums.CCTTSINCGARSStartOfMessageEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
-            f_clear_channel=enum_or_int(_enums.CCTTSINCGARSClearChannelEnum8, _WIRE_B.unpack_from(wire, 7)[0]),
-            f_fh_synchronization_time_offset=_WIRE_i.unpack_from(wire, 8)[0],
+            f_start_of_message=enum_or_int(enums.CCTTSINCGARSStartOfMessageEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_clear_channel=enum_or_int(enums.CCTTSINCGARSClearChannelEnum8, _WIRE_B.unpack_from(wire, 7)[0]),
+            f_fh_synchronization_time_offset=_WIRE_INT32.unpack_from(wire, 8)[0],
             f_transmission_security_key=_WIRE_H.unpack_from(wire, 12)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class ConstituentPartRelationshipStruct:
+class ConstituentPartRelationshipStruct(FixedRecord):
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
-    f_nature: _enums.IsPartOfNatureEnum16 | int
-    f_position: _enums.IsPartOfPositionEnum16 | int
+    f_nature: enums.IsPartOfNatureEnum16 | int
+    f_position: enums.IsPartOfPositionEnum16 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_nature)
         _WIRE_H.pack_into(wire, 2, self.f_position)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_nature)
@@ -471,43 +453,33 @@ class ConstituentPartRelationshipStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_nature=enum_or_int(_enums.IsPartOfNatureEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
-            f_position=enum_or_int(_enums.IsPartOfPositionEnum16, _WIRE_H.unpack_from(wire, 2)[0]),
+            f_nature=enum_or_int(enums.IsPartOfNatureEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
+            f_position=enum_or_int(enums.IsPartOfPositionEnum16, _WIRE_H.unpack_from(wire, 2)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
+class DEDamageDescriptionComponentVisualDamageStatusDataStruct(FixedRecord):
+    """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_is_fire_present: _enums.RPRboolean | int
-    f_smoke: _enums.ComponentVisualDamageStatusSmokeEnum8 | int
-    f_surface_damage: _enums.ComponentVisualDamageStatusSurfaceDamageEnum8 | int
+    f_is_fire_present: enums.RPRboolean | int
+    f_smoke: enums.ComponentVisualDamageStatusSmokeEnum8 | int
+    f_surface_damage: enums.ComponentVisualDamageStatusSurfaceDamageEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_is_fire_present)
         _WIRE_B.pack_into(wire, 1, self.f_smoke)
         _WIRE_B.pack_into(wire, 2, self.f_surface_damage)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 3, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 3:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 3
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_is_fire_present)
@@ -516,192 +488,152 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_is_fire_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_smoke=enum_or_int(_enums.ComponentVisualDamageStatusSmokeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_surface_damage=enum_or_int(_enums.ComponentVisualDamageStatusSurfaceDamageEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_is_fire_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_smoke=enum_or_int(enums.ComponentVisualDamageStatusSmokeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_surface_damage=enum_or_int(enums.ComponentVisualDamageStatusSurfaceDamageEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class DEFireFlagsDataStruct:
+class DEFireFlagsDataStruct(FixedRecord):
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_weapon_on: _enums.RPRboolean | int
+    f_weapon_on: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_weapon_on)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 1:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 1
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_weapon_on)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_weapon_on=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_weapon_on=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class DimensionRateStruct:
+class DimensionRateStruct(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_x_rate: float
     f_y_rate: float
     f_z_rate: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_x_rate)
-        _WIRE_f.pack_into(wire, 4, self.f_y_rate)
-        _WIRE_f.pack_into(wire, 8, self.f_z_rate)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_x_rate)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_y_rate)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_z_rate)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_x_rate)
-        _WIRE_f.pack_into(wire, base + 4, self.f_y_rate)
-        _WIRE_f.pack_into(wire, base + 8, self.f_z_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_y_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_z_rate)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_x_rate=_WIRE_f.unpack_from(wire, 0)[0],
-            f_y_rate=_WIRE_f.unpack_from(wire, 4)[0],
-            f_z_rate=_WIRE_f.unpack_from(wire, 8)[0],
+            f_x_rate=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_y_rate=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_z_rate=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class EngineFuelReloadStruct:
+class EngineFuelReloadStruct(FixedRecord):
+    """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_standard_quantity: int
     f_maximum_quantity: int
     f_standard_quantity_reload_time: int
     f_maximum_quantity_reload_time: int
-    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
-    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
-    f_fuel_location: _enums.FuelLocationEnum8 | int
+    f_fuel_measurement_units: enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 18, self.f_fuel_location)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 19, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 19:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 19
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, base + 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, base + 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, base + 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, base + 18, self.f_fuel_location)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_standard_quantity=_WIRE_I.unpack_from(wire, 0)[0],
             f_maximum_quantity=_WIRE_I.unpack_from(wire, 4)[0],
-            f_standard_quantity_reload_time=_WIRE_i.unpack_from(wire, 8)[0],
-            f_maximum_quantity_reload_time=_WIRE_i.unpack_from(wire, 12)[0],
-            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
-            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
-            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
+            f_standard_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 8)[0],
+            f_maximum_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 12)[0],
+            f_fuel_measurement_units=enum_or_int(enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
+            f_fuel_type=enum_or_int(enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
+            f_fuel_location=enum_or_int(enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class EngineFuelStruct:
+class EngineFuelStruct(FixedRecord):
+    """Fixed 7-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 7
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
-    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
-    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
-    f_fuel_location: _enums.FuelLocationEnum8 | int
+    f_fuel_measurement_units: enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_fuel_quantity)
         _WIRE_B.pack_into(wire, 4, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, 5, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 6, self.f_fuel_location)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 7, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 7:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 7
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
@@ -711,89 +643,69 @@ class EngineFuelStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_fuel_quantity=_WIRE_I.unpack_from(wire, 0)[0],
-            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
-            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_fuel_measurement_units=enum_or_int(enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_fuel_type=enum_or_int(enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_fuel_location=enum_or_int(enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class EntityCoordinateVectorStruct:
+class EntityCoordinateVectorStruct(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_x_component: float
     f_y_component: float
     f_z_component: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_x_component)
-        _WIRE_f.pack_into(wire, 4, self.f_y_component)
-        _WIRE_f.pack_into(wire, 8, self.f_z_component)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_x_component)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_y_component)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_z_component)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_x_component)
-        _WIRE_f.pack_into(wire, base + 4, self.f_y_component)
-        _WIRE_f.pack_into(wire, base + 8, self.f_z_component)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x_component)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_y_component)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_z_component)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_x_component=_WIRE_f.unpack_from(wire, 0)[0],
-            f_y_component=_WIRE_f.unpack_from(wire, 4)[0],
-            f_z_component=_WIRE_f.unpack_from(wire, 8)[0],
+            f_x_component=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_y_component=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_z_component=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class EntityTypeVPStruct:
+class EntityTypeVPStruct(FixedRecord):
+    """Fixed 10-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 10
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
-    f_change_indicator: _enums.EntityVPRecordChangeIndicatorEnum8 | int
+    f_change_indicator: enums.EntityVPRecordChangeIndicatorEnum8 | int
     f_entity_type: EntityType
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_change_indicator)
         memoryview(wire)[2:10] = self.f_entity_type.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 10, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 10:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 10
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -805,45 +717,35 @@ class EntityTypeVPStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_change_indicator=enum_or_int(_enums.EntityVPRecordChangeIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_change_indicator=enum_or_int(enums.EntityVPRecordChangeIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_entity_type=EntityType.decode(wire[2:10]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class EnvironmentObjectTypeStruct:
+class EnvironmentObjectTypeStruct(FixedRecord):
+    """Fixed 4-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_domain: _enums.PlatformDomainEnum8 | int
-    f_kind: _enums.ObjectKindEnum8 | int
+    f_domain: enums.PlatformDomainEnum8 | int
+    f_kind: enums.ObjectKindEnum8 | int
     f_category: int
     f_subcategory: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_domain)
         _WIRE_B.pack_into(wire, 1, self.f_kind)
         _WIRE_B.pack_into(wire, 2, self.f_category)
         _WIRE_B.pack_into(wire, 3, self.f_subcategory)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_domain)
@@ -853,20 +755,23 @@ class EnvironmentObjectTypeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_domain=enum_or_int(_enums.PlatformDomainEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_kind=enum_or_int(_enums.ObjectKindEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_domain=enum_or_int(enums.PlatformDomainEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_kind=enum_or_int(enums.ObjectKindEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_category=_WIRE_B.unpack_from(wire, 2)[0],
             f_subcategory=_WIRE_B.unpack_from(wire, 3)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class FalseTargetsStruct:
+class FalseTargetsStruct(FixedRecord):
+    """Fixed 28-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 28
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_false_target_count: int
     f_walk_speed: float
@@ -877,82 +782,59 @@ class FalseTargetsStruct:
     f_first_target_offset: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_false_target_count)
-        _WIRE_f.pack_into(wire, 4, self.f_walk_speed)
-        _WIRE_f.pack_into(wire, 8, self.f_walk_acceleration)
-        _WIRE_f.pack_into(wire, 12, self.f_maximum_walk_distance)
-        _WIRE_f.pack_into(wire, 16, self.f_keep_time)
-        _WIRE_f.pack_into(wire, 20, self.f_echo_spacing)
-        _WIRE_f.pack_into(wire, 24, self.f_first_target_offset)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_walk_speed)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_walk_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_maximum_walk_distance)
+        _WIRE_FLOAT32.pack_into(wire, 16, self.f_keep_time)
+        _WIRE_FLOAT32.pack_into(wire, 20, self.f_echo_spacing)
+        _WIRE_FLOAT32.pack_into(wire, 24, self.f_first_target_offset)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 28, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 28:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 28
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_false_target_count)
         wire[base + 2:base + 4] = b'\x00\x00'
-        _WIRE_f.pack_into(wire, base + 4, self.f_walk_speed)
-        _WIRE_f.pack_into(wire, base + 8, self.f_walk_acceleration)
-        _WIRE_f.pack_into(wire, base + 12, self.f_maximum_walk_distance)
-        _WIRE_f.pack_into(wire, base + 16, self.f_keep_time)
-        _WIRE_f.pack_into(wire, base + 20, self.f_echo_spacing)
-        _WIRE_f.pack_into(wire, base + 24, self.f_first_target_offset)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_walk_speed)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_walk_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_maximum_walk_distance)
+        _WIRE_FLOAT32.pack_into(wire, base + 16, self.f_keep_time)
+        _WIRE_FLOAT32.pack_into(wire, base + 20, self.f_echo_spacing)
+        _WIRE_FLOAT32.pack_into(wire, base + 24, self.f_first_target_offset)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_false_target_count=_WIRE_H.unpack_from(wire, 0)[0],
-            f_walk_speed=_WIRE_f.unpack_from(wire, 4)[0],
-            f_walk_acceleration=_WIRE_f.unpack_from(wire, 8)[0],
-            f_maximum_walk_distance=_WIRE_f.unpack_from(wire, 12)[0],
-            f_keep_time=_WIRE_f.unpack_from(wire, 16)[0],
-            f_echo_spacing=_WIRE_f.unpack_from(wire, 20)[0],
-            f_first_target_offset=_WIRE_f.unpack_from(wire, 24)[0],
+            f_walk_speed=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_walk_acceleration=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
+            f_maximum_walk_distance=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
+            f_keep_time=_WIRE_FLOAT32.unpack_from(wire, 16)[0],
+            f_echo_spacing=_WIRE_FLOAT32.unpack_from(wire, 20)[0],
+            f_first_target_offset=_WIRE_FLOAT32.unpack_from(wire, 24)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class FederateIdentifierStruct:
+class FederateIdentifierStruct(FixedRecord):
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_site_id: int
     f_application_id: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_site_id)
         _WIRE_H.pack_into(wire, 2, self.f_application_id)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_site_id)
@@ -960,6 +842,7 @@ class FederateIdentifierStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -970,31 +853,20 @@ class FederateIdentifierStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class FixedDatumStruct:
+class FixedDatumStruct(FixedRecord):
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
-    f_fixed_datum_identifier: _enums.VariableRecordTypesEnum32 | int
+    f_fixed_datum_identifier: enums.VariableRecordTypesEnum32 | int
     f_fixed_datum_value: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_fixed_datum_identifier)
         _WIRE_4B.pack_into(wire, 4, *self.f_fixed_datum_value)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fixed_datum_identifier)
@@ -1002,18 +874,21 @@ class FixedDatumStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_fixed_datum_identifier=enum_or_int(_enums.VariableRecordTypesEnum32, _WIRE_I.unpack_from(wire, 0)[0]),
+            f_fixed_datum_identifier=enum_or_int(enums.VariableRecordTypesEnum32, _WIRE_I.unpack_from(wire, 0)[0]),
             f_fixed_datum_value=_WIRE_4B.unpack_from(wire, 4),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class FlareStateRecStruct:
+class FlareStateRecStruct(FixedRecord):
+    """Fixed 22-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 22
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_time_since_creation: int
     f_source: EntityType
@@ -1022,27 +897,14 @@ class FlareStateRecStruct:
     f_geometry_index: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_time_since_creation)
         memoryview(wire)[4:12] = self.f_source.encode()
-        _WIRE_i.pack_into(wire, 12, self.f_number_intensity)
-        _WIRE_i.pack_into(wire, 16, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, 12, self.f_number_intensity)
+        _WIRE_INT32.pack_into(wire, 16, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, 20, self.f_geometry_index)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 22, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 22:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 22
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
@@ -1050,29 +912,32 @@ class FlareStateRecStruct:
             self.f_source._pack_into(wire, base + 4)
         else:
             wire[base + 4:base + 12] = self.f_source.encode()
-        _WIRE_i.pack_into(wire, base + 12, self.f_number_intensity)
-        _WIRE_i.pack_into(wire, base + 16, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_number_intensity)
+        _WIRE_INT32.pack_into(wire, base + 16, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, base + 20, self.f_geometry_index)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_time_since_creation=_WIRE_I.unpack_from(wire, 0)[0],
             f_source=EntityType.decode(wire[4:12]),
-            f_number_intensity=_WIRE_i.unpack_from(wire, 12)[0],
-            f_number_of_sources=_WIRE_i.unpack_from(wire, 16)[0],
+            f_number_intensity=_WIRE_INT32.unpack_from(wire, 12)[0],
+            f_number_of_sources=_WIRE_INT32.unpack_from(wire, 16)[0],
             f_geometry_index=_WIRE_H.unpack_from(wire, 20)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class GroundInitiatedCommBIFFDataStruct:
+class GroundInitiatedCommBIFFDataStruct(FixedRecord):
+    """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
-    f_ti_link_type: _enums.TILinkTypeEnum16 | int
+    f_ti_link_type: enums.TILinkTypeEnum16 | int
     f_message_designator: int
     f_register_message_number: int
     f_process_status: int
@@ -1081,6 +946,7 @@ class GroundInitiatedCommBIFFDataStruct:
     f_message: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_ti_link_type)
         _WIRE_H.pack_into(wire, 2, self.f_message_designator)
@@ -1090,20 +956,6 @@ class GroundInitiatedCommBIFFDataStruct:
         _WIRE_I.pack_into(wire, 8, self.f_register)
         _WIRE_7B.pack_into(wire, 12, *self.f_message)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 19, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 19:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 19
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_ti_link_type)
@@ -1117,11 +969,12 @@ class GroundInitiatedCommBIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_ti_link_type=enum_or_int(_enums.TILinkTypeEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
+            f_ti_link_type=enum_or_int(enums.TILinkTypeEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
             f_message_designator=_WIRE_H.unpack_from(wire, 2)[0],
             f_register_message_number=_WIRE_B.unpack_from(wire, 4)[0],
             f_process_status=_WIRE_B.unpack_from(wire, 5)[0],
@@ -1132,17 +985,20 @@ class GroundInitiatedCommBIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class IOEffectStruct:
+class IOEffectStruct(FixedRecord):
+    """Fixed 8-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
-    f_status: _enums.IOEffectsRecordIOStatusEnum8 | int
-    f_link_type: _enums.IOEffectsRecordIOLinkTypeEnum8 | int
-    f_effect: _enums.IOEffectsRecordIOEffectEnum8 | int
+    f_status: enums.IOEffectsRecordIOStatusEnum8 | int
+    f_link_type: enums.IOEffectsRecordIOLinkTypeEnum8 | int
+    f_effect: enums.IOEffectsRecordIOEffectEnum8 | int
     f_effect_duty_cycle: int
     f_effect_duration: int
-    f_process: _enums.IOEffectsRecordIOProcessEnum16 | int
+    f_process: enums.IOEffectsRecordIOProcessEnum16 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_status)
         _WIRE_B.pack_into(wire, 1, self.f_link_type)
@@ -1151,20 +1007,6 @@ class IOEffectStruct:
         _WIRE_H.pack_into(wire, 4, self.f_effect_duration)
         _WIRE_H.pack_into(wire, 6, self.f_process)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_status)
@@ -1176,111 +1018,95 @@ class IOEffectStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_status=enum_or_int(_enums.IOEffectsRecordIOStatusEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_link_type=enum_or_int(_enums.IOEffectsRecordIOLinkTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_effect=enum_or_int(_enums.IOEffectsRecordIOEffectEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_status=enum_or_int(enums.IOEffectsRecordIOStatusEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_link_type=enum_or_int(enums.IOEffectsRecordIOLinkTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_effect=enum_or_int(enums.IOEffectsRecordIOEffectEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
             f_effect_duty_cycle=_WIRE_B.unpack_from(wire, 3)[0],
             f_effect_duration=_WIRE_H.unpack_from(wire, 4)[0],
-            f_process=enum_or_int(_enums.IOEffectsRecordIOProcessEnum16, _WIRE_H.unpack_from(wire, 6)[0]),
+            f_process=enum_or_int(enums.IOEffectsRecordIOProcessEnum16, _WIRE_H.unpack_from(wire, 6)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class InteractiveMode4ReplyIFFDataStruct:
+class InteractiveMode4ReplyIFFDataStruct(FixedRecord):
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_reply: _enums.IFFAlternateMode4ChallengeReplyEnum8 | int
+    f_reply: enums.IFFAlternateMode4ChallengeReplyEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_reply)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 1:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 1
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_reply=enum_or_int(_enums.IFFAlternateMode4ChallengeReplyEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_reply=enum_or_int(enums.IFFAlternateMode4ChallengeReplyEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class InteractiveMode5ReplyIFFDataStruct:
+class InteractiveMode5ReplyIFFDataStruct(FixedRecord):
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_reply: _enums.Mode5ReplyEnum8 | int
+    f_reply: enums.Mode5ReplyEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_reply)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 1:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 1
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_reply=enum_or_int(_enums.Mode5ReplyEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_reply=enum_or_int(enums.Mode5ReplyEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class InterrogatedModesStruct:
+class InterrogatedModesStruct(FixedRecord):
+    """Fixed 10-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 10
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_mode1_included: _enums.RPRboolean | int
-    f_mode2_included: _enums.RPRboolean | int
-    f_mode3_a_included: _enums.RPRboolean | int
-    f_mode4_included: _enums.RPRboolean | int
-    f_mode5_included: _enums.RPRboolean | int
-    f_mode_s_included: _enums.RPRboolean | int
-    f_mode_c_included: _enums.RPRboolean | int
-    f_tcas_included: _enums.RPRboolean | int
-    f_special_ip_included: _enums.RPRboolean | int
-    f_squitter_included: _enums.RPRboolean | int
+    f_mode1_included: enums.RPRboolean | int
+    f_mode2_included: enums.RPRboolean | int
+    f_mode3_a_included: enums.RPRboolean | int
+    f_mode4_included: enums.RPRboolean | int
+    f_mode5_included: enums.RPRboolean | int
+    f_mode_s_included: enums.RPRboolean | int
+    f_mode_c_included: enums.RPRboolean | int
+    f_tcas_included: enums.RPRboolean | int
+    f_special_ip_included: enums.RPRboolean | int
+    f_squitter_included: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_mode1_included)
         _WIRE_B.pack_into(wire, 1, self.f_mode2_included)
@@ -1293,20 +1119,6 @@ class InterrogatedModesStruct:
         _WIRE_B.pack_into(wire, 8, self.f_special_ip_included)
         _WIRE_B.pack_into(wire, 9, self.f_squitter_included)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 10, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 10:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 10
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_mode1_included)
@@ -1322,51 +1134,41 @@ class InterrogatedModesStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_mode1_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_mode2_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_mode3_a_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
-            f_mode4_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
-            f_mode5_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_mode_s_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
-            f_mode_c_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
-            f_tcas_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
-            f_special_ip_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 8)[0]),
-            f_squitter_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 9)[0]),
+            f_mode1_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_mode2_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_mode3_a_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_mode4_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_mode5_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_mode_s_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_mode_c_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_tcas_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
+            f_special_ip_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 8)[0]),
+            f_squitter_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 9)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class InterrogatorSideLobeSuppressionStruct:
+class InterrogatorSideLobeSuppressionStruct(FixedRecord):
+    """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_antenna_type: _enums.ISLSAntennaTypeEnum8 | int
+    f_antenna_type: enums.ISLSAntennaTypeEnum8 | int
     f_pulse_rise_time: int
     f_pulse_fall_time: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_antenna_type)
         _WIRE_B.pack_into(wire, 1, self.f_pulse_rise_time)
         _WIRE_B.pack_into(wire, 2, self.f_pulse_fall_time)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 3, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 3:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 3
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_antenna_type)
@@ -1375,19 +1177,22 @@ class InterrogatorSideLobeSuppressionStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_antenna_type=enum_or_int(_enums.ISLSAntennaTypeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_antenna_type=enum_or_int(enums.ISLSAntennaTypeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_pulse_rise_time=_WIRE_B.unpack_from(wire, 1)[0],
             f_pulse_fall_time=_WIRE_B.unpack_from(wire, 2)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class JammingTechniqueStruct:
+class JammingTechniqueStruct(FixedRecord):
+    """Fixed 4-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_kind: int
     f_category: int
@@ -1395,26 +1200,13 @@ class JammingTechniqueStruct:
     f_specific: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_kind)
         _WIRE_B.pack_into(wire, 1, self.f_category)
         _WIRE_B.pack_into(wire, 2, self.f_subcategory)
         _WIRE_B.pack_into(wire, 3, self.f_specific)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_kind)
@@ -1424,6 +1216,7 @@ class JammingTechniqueStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1436,31 +1229,20 @@ class JammingTechniqueStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class MarkingStruct:
+class MarkingStruct(FixedRecord):
+    """Fixed 12-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_marking_encoding_type: _enums.EntityMarkingCharacterSetEnum8 | int
+    f_marking_encoding_type: enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_marking_encoding_type)
         _WIRE_11B.pack_into(wire, 1, *self.f_marking_data)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
@@ -1468,43 +1250,33 @@ class MarkingStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_marking_encoding_type=enum_or_int(_enums.EntityMarkingCharacterSetEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_marking_encoding_type=enum_or_int(enums.EntityMarkingCharacterSetEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_marking_data=_WIRE_11B.unpack_from(wire, 1),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class MineFusingStruct:
+class MineFusingStruct(FixedRecord):
+    """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_primary: _enums.MinefieldFusingFuseTypeEnum8 | int
-    f_secondary: _enums.MinefieldFusingFuseTypeEnum8 | int
-    f_has_anti_handling_device: _enums.RPRboolean | int
+    f_primary: enums.MinefieldFusingFuseTypeEnum8 | int
+    f_secondary: enums.MinefieldFusingFuseTypeEnum8 | int
+    f_has_anti_handling_device: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_primary)
         _WIRE_B.pack_into(wire, 1, self.f_secondary)
         _WIRE_B.pack_into(wire, 2, self.f_has_anti_handling_device)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 3, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 3:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 3
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_primary)
@@ -1513,42 +1285,32 @@ class MineFusingStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_primary=enum_or_int(_enums.MinefieldFusingFuseTypeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_secondary=enum_or_int(_enums.MinefieldFusingFuseTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_has_anti_handling_device=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_primary=enum_or_int(enums.MinefieldFusingFuseTypeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_secondary=enum_or_int(enums.MinefieldFusingFuseTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_has_anti_handling_device=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class MinefieldDataPaintSchemeStruct:
+class MinefieldDataPaintSchemeStruct(FixedRecord):
+    """Fixed 2-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 2
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_algae: _enums.MinefieldPaintSchemeAlgaeEnum8 | int
-    f_paint_scheme: _enums.MinefieldPaintSchemePaintSchemeEnum8 | int
+    f_algae: enums.MinefieldPaintSchemeAlgaeEnum8 | int
+    f_paint_scheme: enums.MinefieldPaintSchemePaintSchemeEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_algae)
         _WIRE_B.pack_into(wire, 1, self.f_paint_scheme)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 2, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 2:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 2
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_algae)
@@ -1556,53 +1318,57 @@ class MinefieldDataPaintSchemeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_algae=enum_or_int(_enums.MinefieldPaintSchemeAlgaeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_paint_scheme=enum_or_int(_enums.MinefieldPaintSchemePaintSchemeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_algae=enum_or_int(enums.MinefieldPaintSchemeAlgaeEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_paint_scheme=enum_or_int(enums.MinefieldPaintSchemePaintSchemeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class Mode5MessageFormatsStruct:
+class Mode5MessageFormatsStruct(FixedRecord):
+    """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_message_format0_included: _enums.RPRboolean | int
-    f_message_format1_included: _enums.RPRboolean | int
-    f_message_format2_included: _enums.RPRboolean | int
-    f_message_format3_included: _enums.RPRboolean | int
-    f_message_format4_included: _enums.RPRboolean | int
-    f_message_format5_included: _enums.RPRboolean | int
-    f_message_format6_included: _enums.RPRboolean | int
-    f_message_format7_included: _enums.RPRboolean | int
-    f_message_format8_included: _enums.RPRboolean | int
-    f_message_format9_included: _enums.RPRboolean | int
-    f_message_format10_included: _enums.RPRboolean | int
-    f_message_format11_included: _enums.RPRboolean | int
-    f_message_format12_included: _enums.RPRboolean | int
-    f_message_format13_included: _enums.RPRboolean | int
-    f_message_format14_included: _enums.RPRboolean | int
-    f_message_format15_included: _enums.RPRboolean | int
-    f_message_format16_included: _enums.RPRboolean | int
-    f_message_format17_included: _enums.RPRboolean | int
-    f_message_format18_included: _enums.RPRboolean | int
-    f_message_format19_included: _enums.RPRboolean | int
-    f_message_format20_included: _enums.RPRboolean | int
-    f_message_format21_included: _enums.RPRboolean | int
-    f_message_format22_included: _enums.RPRboolean | int
-    f_message_format23_included: _enums.RPRboolean | int
-    f_message_format24_included: _enums.RPRboolean | int
-    f_message_format25_included: _enums.RPRboolean | int
-    f_message_format26_included: _enums.RPRboolean | int
-    f_message_format27_included: _enums.RPRboolean | int
-    f_message_format28_included: _enums.RPRboolean | int
-    f_message_format29_included: _enums.RPRboolean | int
-    f_message_format30_included: _enums.RPRboolean | int
-    f_message_format31_included: _enums.RPRboolean | int
+    f_message_format0_included: enums.RPRboolean | int
+    f_message_format1_included: enums.RPRboolean | int
+    f_message_format2_included: enums.RPRboolean | int
+    f_message_format3_included: enums.RPRboolean | int
+    f_message_format4_included: enums.RPRboolean | int
+    f_message_format5_included: enums.RPRboolean | int
+    f_message_format6_included: enums.RPRboolean | int
+    f_message_format7_included: enums.RPRboolean | int
+    f_message_format8_included: enums.RPRboolean | int
+    f_message_format9_included: enums.RPRboolean | int
+    f_message_format10_included: enums.RPRboolean | int
+    f_message_format11_included: enums.RPRboolean | int
+    f_message_format12_included: enums.RPRboolean | int
+    f_message_format13_included: enums.RPRboolean | int
+    f_message_format14_included: enums.RPRboolean | int
+    f_message_format15_included: enums.RPRboolean | int
+    f_message_format16_included: enums.RPRboolean | int
+    f_message_format17_included: enums.RPRboolean | int
+    f_message_format18_included: enums.RPRboolean | int
+    f_message_format19_included: enums.RPRboolean | int
+    f_message_format20_included: enums.RPRboolean | int
+    f_message_format21_included: enums.RPRboolean | int
+    f_message_format22_included: enums.RPRboolean | int
+    f_message_format23_included: enums.RPRboolean | int
+    f_message_format24_included: enums.RPRboolean | int
+    f_message_format25_included: enums.RPRboolean | int
+    f_message_format26_included: enums.RPRboolean | int
+    f_message_format27_included: enums.RPRboolean | int
+    f_message_format28_included: enums.RPRboolean | int
+    f_message_format29_included: enums.RPRboolean | int
+    f_message_format30_included: enums.RPRboolean | int
+    f_message_format31_included: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_message_format0_included)
         _WIRE_B.pack_into(wire, 1, self.f_message_format1_included)
@@ -1637,20 +1403,6 @@ class Mode5MessageFormatsStruct:
         _WIRE_B.pack_into(wire, 30, self.f_message_format30_included)
         _WIRE_B.pack_into(wire, 31, self.f_message_format31_included)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 32:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 32
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_message_format0_included)
@@ -1688,71 +1440,61 @@ class Mode5MessageFormatsStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_message_format0_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_message_format1_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_message_format2_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
-            f_message_format3_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
-            f_message_format4_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_message_format5_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
-            f_message_format6_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
-            f_message_format7_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
-            f_message_format8_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 8)[0]),
-            f_message_format9_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 9)[0]),
-            f_message_format10_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 10)[0]),
-            f_message_format11_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 11)[0]),
-            f_message_format12_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 12)[0]),
-            f_message_format13_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 13)[0]),
-            f_message_format14_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 14)[0]),
-            f_message_format15_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 15)[0]),
-            f_message_format16_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 16)[0]),
-            f_message_format17_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 17)[0]),
-            f_message_format18_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 18)[0]),
-            f_message_format19_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 19)[0]),
-            f_message_format20_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 20)[0]),
-            f_message_format21_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 21)[0]),
-            f_message_format22_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 22)[0]),
-            f_message_format23_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 23)[0]),
-            f_message_format24_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 24)[0]),
-            f_message_format25_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 25)[0]),
-            f_message_format26_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 26)[0]),
-            f_message_format27_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 27)[0]),
-            f_message_format28_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 28)[0]),
-            f_message_format29_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 29)[0]),
-            f_message_format30_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 30)[0]),
-            f_message_format31_included=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 31)[0]),
+            f_message_format0_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_message_format1_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_message_format2_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_message_format3_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_message_format4_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_message_format5_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_message_format6_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_message_format7_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
+            f_message_format8_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 8)[0]),
+            f_message_format9_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 9)[0]),
+            f_message_format10_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 10)[0]),
+            f_message_format11_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 11)[0]),
+            f_message_format12_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 12)[0]),
+            f_message_format13_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 13)[0]),
+            f_message_format14_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 14)[0]),
+            f_message_format15_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 15)[0]),
+            f_message_format16_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 16)[0]),
+            f_message_format17_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 17)[0]),
+            f_message_format18_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 18)[0]),
+            f_message_format19_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 19)[0]),
+            f_message_format20_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 20)[0]),
+            f_message_format21_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 21)[0]),
+            f_message_format22_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 22)[0]),
+            f_message_format23_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 23)[0]),
+            f_message_format24_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 24)[0]),
+            f_message_format25_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 25)[0]),
+            f_message_format26_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 26)[0]),
+            f_message_format27_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 27)[0]),
+            f_message_format28_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 28)[0]),
+            f_message_format29_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 29)[0]),
+            f_message_format30_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 30)[0]),
+            f_message_format31_included=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 31)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class ModeCAltitudeStruct:
+class ModeCAltitudeStruct(FixedRecord):
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
-    f_positive_negative_indicator: _enums.ModeCAltitudeIndicatorEnum8 | int
+    f_positive_negative_indicator: enums.ModeCAltitudeIndicatorEnum8 | int
     f_mode_c_altitude: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_positive_negative_indicator)
         _WIRE_H.pack_into(wire, 2, self.f_mode_c_altitude)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_positive_negative_indicator)
@@ -1761,29 +1503,33 @@ class ModeCAltitudeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_positive_negative_indicator=enum_or_int(_enums.ModeCAltitudeIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_positive_negative_indicator=enum_or_int(enums.ModeCAltitudeIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_mode_c_altitude=_WIRE_H.unpack_from(wire, 2)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class ModeSDAPSourceStruct:
+class ModeSDAPSourceStruct(FixedRecord):
+    """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_indicated_air_speed_data_is_present: _enums.RPRboolean | int
-    f_mach_number_data_is_present: _enums.RPRboolean | int
-    f_ground_speed_data_is_present: _enums.RPRboolean | int
-    f_magnetic_heading_data_is_present: _enums.RPRboolean | int
-    f_track_angle_rate_data_is_present: _enums.RPRboolean | int
-    f_true_track_angle_data_is_present: _enums.RPRboolean | int
-    f_true_airspeed_data_is_present: _enums.RPRboolean | int
-    f_vertical_rate_data_is_present: _enums.RPRboolean | int
+    f_indicated_air_speed_data_is_present: enums.RPRboolean | int
+    f_mach_number_data_is_present: enums.RPRboolean | int
+    f_ground_speed_data_is_present: enums.RPRboolean | int
+    f_magnetic_heading_data_is_present: enums.RPRboolean | int
+    f_track_angle_rate_data_is_present: enums.RPRboolean | int
+    f_true_track_angle_data_is_present: enums.RPRboolean | int
+    f_true_airspeed_data_is_present: enums.RPRboolean | int
+    f_vertical_rate_data_is_present: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_indicated_air_speed_data_is_present)
         _WIRE_B.pack_into(wire, 1, self.f_mach_number_data_is_present)
@@ -1794,20 +1540,6 @@ class ModeSDAPSourceStruct:
         _WIRE_B.pack_into(wire, 6, self.f_true_airspeed_data_is_present)
         _WIRE_B.pack_into(wire, 7, self.f_vertical_rate_data_is_present)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_indicated_air_speed_data_is_present)
@@ -1821,32 +1553,36 @@ class ModeSDAPSourceStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_indicated_air_speed_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_mach_number_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_ground_speed_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
-            f_magnetic_heading_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
-            f_track_angle_rate_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_true_track_angle_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
-            f_true_airspeed_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
-            f_vertical_rate_data_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
+            f_indicated_air_speed_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_mach_number_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_ground_speed_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_magnetic_heading_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_track_angle_rate_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_true_track_angle_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_true_airspeed_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_vertical_rate_data_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 7)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class ModeSLevelsPresentStruct:
+class ModeSLevelsPresentStruct(FixedRecord):
+    """Fixed 5-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 5
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_level1_is_present: _enums.RPRboolean | int
-    f_level2_elementary_surveillance_is_present: _enums.RPRboolean | int
-    f_level2_enhanced_surveillance_is_present: _enums.RPRboolean | int
-    f_level3_is_present: _enums.RPRboolean | int
-    f_level4_is_present: _enums.RPRboolean | int
+    f_level1_is_present: enums.RPRboolean | int
+    f_level2_elementary_surveillance_is_present: enums.RPRboolean | int
+    f_level2_enhanced_surveillance_is_present: enums.RPRboolean | int
+    f_level3_is_present: enums.RPRboolean | int
+    f_level4_is_present: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_level1_is_present)
         _WIRE_B.pack_into(wire, 1, self.f_level2_elementary_surveillance_is_present)
@@ -1854,20 +1590,6 @@ class ModeSLevelsPresentStruct:
         _WIRE_B.pack_into(wire, 3, self.f_level3_is_present)
         _WIRE_B.pack_into(wire, 4, self.f_level4_is_present)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 5, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 5:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 5
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_level1_is_present)
@@ -1878,46 +1600,36 @@ class ModeSLevelsPresentStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_level1_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_level2_elementary_surveillance_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_level2_enhanced_surveillance_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
-            f_level3_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
-            f_level4_is_present=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_level1_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_level2_elementary_surveillance_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_level2_enhanced_surveillance_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_level3_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_level4_is_present=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 4)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class NETIDStruct:
+class NETIDStruct(FixedRecord):
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_net_number: int
-    f_frequency_table: _enums.NETIDRecordFrequencyTableEnum8 | int
-    f_mode: _enums.NETIDRecordModeEnum8 | int
+    f_frequency_table: enums.NETIDRecordFrequencyTableEnum8 | int
+    f_mode: enums.NETIDRecordModeEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_net_number)
         _WIRE_B.pack_into(wire, 2, self.f_frequency_table)
         _WIRE_B.pack_into(wire, 3, self.f_mode)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_net_number)
@@ -1926,42 +1638,32 @@ class NETIDStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_net_number=_WIRE_H.unpack_from(wire, 0)[0],
-            f_frequency_table=enum_or_int(_enums.NETIDRecordFrequencyTableEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
-            f_mode=enum_or_int(_enums.NETIDRecordModeEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_frequency_table=enum_or_int(enums.NETIDRecordFrequencyTableEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_mode=enum_or_int(enums.NETIDRecordModeEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class NamedLocationIdentificationStruct:
+class NamedLocationIdentificationStruct(FixedRecord):
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
-    f_station_name: _enums.IsPartOfStationNameEnum16 | int
+    f_station_name: enums.IsPartOfStationNameEnum16 | int
     f_station_number: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_station_name)
         _WIRE_H.pack_into(wire, 2, self.f_station_number)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_station_name)
@@ -1969,204 +1671,168 @@ class NamedLocationIdentificationStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_station_name=enum_or_int(_enums.IsPartOfStationNameEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
+            f_station_name=enum_or_int(enums.IsPartOfStationNameEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
             f_station_number=_WIRE_H.unpack_from(wire, 2)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class PerimeterPointStruct:
+class PerimeterPointStruct(FixedRecord):
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_x: float
     f_y: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_x)
-        _WIRE_f.pack_into(wire, 4, self.f_y)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_x)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_y)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_x)
-        _WIRE_f.pack_into(wire, base + 4, self.f_y)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_y)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_x=_WIRE_f.unpack_from(wire, 0)[0],
-            f_y=_WIRE_f.unpack_from(wire, 4)[0],
+            f_x=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_y=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class PlumeDimensionRateStruct:
+class PlumeDimensionRateStruct(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_length_rate: float
     f_width_rate: float
     f_height_rate: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_length_rate)
-        _WIRE_f.pack_into(wire, 4, self.f_width_rate)
-        _WIRE_f.pack_into(wire, 8, self.f_height_rate)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_length_rate)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_width_rate)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_height_rate)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_length_rate)
-        _WIRE_f.pack_into(wire, base + 4, self.f_width_rate)
-        _WIRE_f.pack_into(wire, base + 8, self.f_height_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_length_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_width_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_height_rate)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_length_rate=_WIRE_f.unpack_from(wire, 0)[0],
-            f_width_rate=_WIRE_f.unpack_from(wire, 4)[0],
-            f_height_rate=_WIRE_f.unpack_from(wire, 8)[0],
+            f_length_rate=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_width_rate=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_height_rate=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class PlumeDimensionStruct:
+class PlumeDimensionStruct(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_length: float
     f_width: float
     f_height: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_length)
-        _WIRE_f.pack_into(wire, 4, self.f_width)
-        _WIRE_f.pack_into(wire, 8, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_height)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_length)
-        _WIRE_f.pack_into(wire, base + 4, self.f_width)
-        _WIRE_f.pack_into(wire, base + 8, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_height)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_length=_WIRE_f.unpack_from(wire, 0)[0],
-            f_width=_WIRE_f.unpack_from(wire, 4)[0],
-            f_height=_WIRE_f.unpack_from(wire, 8)[0],
+            f_length=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_width=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_height=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class PropulsionSystemDataStruct:
+class PropulsionSystemDataStruct(FixedRecord):
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_power_setting: float
     f_engine_rpm: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_power_setting)
-        _WIRE_f.pack_into(wire, 4, self.f_engine_rpm)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_power_setting)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_engine_rpm)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_power_setting)
-        _WIRE_f.pack_into(wire, base + 4, self.f_engine_rpm)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_power_setting)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_engine_rpm)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_power_setting=_WIRE_f.unpack_from(wire, 0)[0],
-            f_engine_rpm=_WIRE_f.unpack_from(wire, 4)[0],
+            f_power_setting=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_engine_rpm=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class RadioTypeStruct:
+class RadioTypeStruct(FixedRecord):
+    """Fixed 8-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
-    f_entity_kind: _enums.EntityKindEnum8 | int
-    f_domain: _enums.PlatformDomainEnum8 | int
-    f_country_code: _enums.CountryEnum16 | int
-    f_category: _enums.RadioCategoryEnum8 | int
-    f_subcategory: _enums.RadioSubcategoryEnum8 | int
+    f_entity_kind: enums.EntityKindEnum8 | int
+    f_domain: enums.PlatformDomainEnum8 | int
+    f_country_code: enums.CountryEnum16 | int
+    f_category: enums.RadioCategoryEnum8 | int
+    f_subcategory: enums.RadioSubcategoryEnum8 | int
     f_specific: int
     f_extra: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_entity_kind)
         _WIRE_B.pack_into(wire, 1, self.f_domain)
@@ -2176,20 +1842,6 @@ class RadioTypeStruct:
         _WIRE_B.pack_into(wire, 6, self.f_specific)
         _WIRE_B.pack_into(wire, 7, self.f_extra)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_entity_kind)
@@ -2202,46 +1854,36 @@ class RadioTypeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_entity_kind=enum_or_int(_enums.EntityKindEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_domain=enum_or_int(_enums.PlatformDomainEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_country_code=enum_or_int(_enums.CountryEnum16, _WIRE_H.unpack_from(wire, 2)[0]),
-            f_category=enum_or_int(_enums.RadioCategoryEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_subcategory=enum_or_int(_enums.RadioSubcategoryEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_entity_kind=enum_or_int(enums.EntityKindEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_domain=enum_or_int(enums.PlatformDomainEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_country_code=enum_or_int(enums.CountryEnum16, _WIRE_H.unpack_from(wire, 2)[0]),
+            f_category=enum_or_int(enums.RadioCategoryEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_subcategory=enum_or_int(enums.RadioSubcategoryEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
             f_specific=_WIRE_B.unpack_from(wire, 6)[0],
             f_extra=_WIRE_B.unpack_from(wire, 7)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class RegularGridAxisStruct:
+class RegularGridAxisStruct(FixedRecord):
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_number_of_points: int
     f_initial_index: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_number_of_points)
         _WIRE_H.pack_into(wire, 2, self.f_initial_index)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 4:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 4
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_number_of_points)
@@ -2249,6 +1891,7 @@ class RegularGridAxisStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2259,77 +1902,56 @@ class RegularGridAxisStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ShaftDataStruct:
+class ShaftDataStruct(FixedRecord):
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_current_shaft_rate: int
     f_ordered_shaft_rate: int
     f_shaft_rate_of_change: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_h.pack_into(wire, 0, self.f_current_shaft_rate)
-        _WIRE_h.pack_into(wire, 2, self.f_ordered_shaft_rate)
-        _WIRE_i.pack_into(wire, 4, self.f_shaft_rate_of_change)
+        _WIRE_INT16.pack_into(wire, 0, self.f_current_shaft_rate)
+        _WIRE_INT16.pack_into(wire, 2, self.f_ordered_shaft_rate)
+        _WIRE_INT32.pack_into(wire, 4, self.f_shaft_rate_of_change)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_h.pack_into(wire, base + 0, self.f_current_shaft_rate)
-        _WIRE_h.pack_into(wire, base + 2, self.f_ordered_shaft_rate)
-        _WIRE_i.pack_into(wire, base + 4, self.f_shaft_rate_of_change)
+        _WIRE_INT16.pack_into(wire, base + 0, self.f_current_shaft_rate)
+        _WIRE_INT16.pack_into(wire, base + 2, self.f_ordered_shaft_rate)
+        _WIRE_INT32.pack_into(wire, base + 4, self.f_shaft_rate_of_change)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_current_shaft_rate=_WIRE_h.unpack_from(wire, 0)[0],
-            f_ordered_shaft_rate=_WIRE_h.unpack_from(wire, 2)[0],
-            f_shaft_rate_of_change=_WIRE_i.unpack_from(wire, 4)[0],
+            f_current_shaft_rate=_WIRE_INT16.unpack_from(wire, 0)[0],
+            f_ordered_shaft_rate=_WIRE_INT16.unpack_from(wire, 2)[0],
+            f_shaft_rate_of_change=_WIRE_INT32.unpack_from(wire, 4)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class SilentAggregateStruct:
+class SilentAggregateStruct(FixedRecord):
+    """Fixed 10-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 10
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_aggregate_type: EntityType
     f_number_of_aggregates_of_this_type: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:8] = self.f_aggregate_type.encode()
         _WIRE_H.pack_into(wire, 8, self.f_number_of_aggregates_of_this_type)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 10, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 10:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 10
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_aggregate_type) is EntityType:
@@ -2340,6 +1962,7 @@ class SilentAggregateStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2350,19 +1973,22 @@ class SilentAggregateStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterAirbornePositionReportIFFDataStruct:
+class SquitterAirbornePositionReportIFFDataStruct(FixedRecord):
+    """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
-    f_format_type: _enums.FormatTypeEnum8 | int
+    f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
+    f_format_type: enums.FormatTypeEnum8 | int
     f_icao_spare: int
-    f_surveillance_status: _enums.SurveillanceStatusEnum8 | int
-    f_turn_rate_source: _enums.TurnRateSourceEnum8 | int
-    f_altitude_source: _enums.IFFDataRecordAvailableEnum8 | int
-    f_time_type_source: _enums.TimeTypeSourceEnum8 | int
-    f_lat_long_source: _enums.IFFDataRecordAvailableEnum8 | int
+    f_surveillance_status: enums.SurveillanceStatusEnum8 | int
+    f_turn_rate_source: enums.TurnRateSourceEnum8 | int
+    f_altitude_source: enums.IFFDataRecordAvailableEnum8 | int
+    f_time_type_source: enums.TimeTypeSourceEnum8 | int
+    f_lat_long_source: enums.IFFDataRecordAvailableEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2373,20 +1999,6 @@ class SquitterAirbornePositionReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 6, self.f_time_type_source)
         _WIRE_B.pack_into(wire, 7, self.f_lat_long_source)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2400,34 +2012,38 @@ class SquitterAirbornePositionReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_aircraft_address_source=enum_or_int(enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_icao_spare=_WIRE_B.unpack_from(wire, 2)[0],
-            f_surveillance_status=enum_or_int(_enums.SurveillanceStatusEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
-            f_turn_rate_source=enum_or_int(_enums.TurnRateSourceEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_altitude_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
-            f_time_type_source=enum_or_int(_enums.TimeTypeSourceEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
-            f_lat_long_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 7)[0]),
+            f_surveillance_status=enum_or_int(enums.SurveillanceStatusEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_turn_rate_source=enum_or_int(enums.TurnRateSourceEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_altitude_source=enum_or_int(enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_time_type_source=enum_or_int(enums.TimeTypeSourceEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_lat_long_source=enum_or_int(enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 7)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterAirborneVelocityReportIFFDataStruct:
+class SquitterAirborneVelocityReportIFFDataStruct(FixedRecord):
+    """Fixed 7-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 7
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
-    f_format_type: _enums.FormatTypeEnum8 | int
+    f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
+    f_format_type: enums.FormatTypeEnum8 | int
     f_subtype: int
-    f_is_synced: _enums.RPRboolean | int
-    f_ground_track_source: _enums.IFFDataRecordAvailableEnum8 | int
-    f_trn_rate_source: _enums.IFFDataRecordAvailableEnum8 | int
-    f_vrt_rate_source: _enums.IFFDataRecordAvailableEnum8 | int
+    f_is_synced: enums.RPRboolean | int
+    f_ground_track_source: enums.IFFDataRecordAvailableEnum8 | int
+    f_trn_rate_source: enums.IFFDataRecordAvailableEnum8 | int
+    f_vrt_rate_source: enums.IFFDataRecordAvailableEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2437,20 +2053,6 @@ class SquitterAirborneVelocityReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 5, self.f_trn_rate_source)
         _WIRE_B.pack_into(wire, 6, self.f_vrt_rate_source)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 7, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 7:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 7
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2463,31 +2065,35 @@ class SquitterAirborneVelocityReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_aircraft_address_source=enum_or_int(enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_subtype=_WIRE_B.unpack_from(wire, 2)[0],
-            f_is_synced=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
-            f_ground_track_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_trn_rate_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
-            f_vrt_rate_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_is_synced=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_ground_track_source=enum_or_int(enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_trn_rate_source=enum_or_int(enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_vrt_rate_source=enum_or_int(enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterIdentificationReportIFFDataStruct:
+class SquitterIdentificationReportIFFDataStruct(FixedRecord):
+    """Fixed 5-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 5
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
-    f_format_type: _enums.FormatTypeEnum8 | int
-    f_aircraft_type_wake: _enums.AircraftTypeWakeEnum8 | int
-    f_aircraft_id_source: _enums.AircraftIDSourceEnum8 | int
+    f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
+    f_format_type: enums.FormatTypeEnum8 | int
+    f_aircraft_type_wake: enums.AircraftTypeWakeEnum8 | int
+    f_aircraft_id_source: enums.AircraftIDSourceEnum8 | int
     f_icao_spare: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2495,20 +2101,6 @@ class SquitterIdentificationReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 3, self.f_aircraft_id_source)
         _WIRE_B.pack_into(wire, 4, self.f_icao_spare)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 5, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 5:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 5
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2519,30 +2111,34 @@ class SquitterIdentificationReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
-            f_aircraft_type_wake=enum_or_int(_enums.AircraftTypeWakeEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
-            f_aircraft_id_source=enum_or_int(_enums.AircraftIDSourceEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_aircraft_address_source=enum_or_int(enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_aircraft_type_wake=enum_or_int(enums.AircraftTypeWakeEnum8, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_aircraft_id_source=enum_or_int(enums.AircraftIDSourceEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
             f_icao_spare=_WIRE_B.unpack_from(wire, 4)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterSurfacePositionReportIFFDataStruct:
+class SquitterSurfacePositionReportIFFDataStruct(FixedRecord):
+    """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
-    f_aircraft_address_source: _enums.AircraftAddressSourceEnum8 | int
-    f_format_type: _enums.FormatTypeEnum8 | int
+    f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
+    f_format_type: enums.FormatTypeEnum8 | int
     f_movement: int
-    f_heading_source: _enums.IFFDataRecordAvailableEnum8 | int
-    f_vrt_rate_source: _enums.IFFDataRecordAvailableEnum8 | int
+    f_heading_source: enums.IFFDataRecordAvailableEnum8 | int
+    f_vrt_rate_source: enums.IFFDataRecordAvailableEnum8 | int
     f_icao_spare: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2551,20 +2147,6 @@ class SquitterSurfacePositionReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 4, self.f_vrt_rate_source)
         _WIRE_3B.pack_into(wire, 5, *self.f_icao_spare)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2576,111 +2158,91 @@ class SquitterSurfacePositionReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_aircraft_address_source=enum_or_int(_enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
-            f_format_type=enum_or_int(_enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
+            f_aircraft_address_source=enum_or_int(enums.AircraftAddressSourceEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_format_type=enum_or_int(enums.FormatTypeEnum8, _WIRE_B.unpack_from(wire, 1)[0]),
             f_movement=_WIRE_B.unpack_from(wire, 2)[0],
-            f_heading_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
-            f_vrt_rate_source=enum_or_int(_enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_heading_source=enum_or_int(enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_vrt_rate_source=enum_or_int(enums.IFFDataRecordAvailableEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
             f_icao_spare=_WIRE_3B.unpack_from(wire, 5),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class StorageFuelReloadStruct:
+class StorageFuelReloadStruct(FixedRecord):
+    """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_standard_quantity: int
     f_maximum_quantity: int
     f_standard_quantity_reload_time: int
     f_maximum_quantity_reload_time: int
-    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
-    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
-    f_fuel_location: _enums.FuelLocationEnum8 | int
+    f_fuel_measurement_units: enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 18, self.f_fuel_location)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 19, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 19:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 19
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, base + 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, base + 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, base + 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, base + 18, self.f_fuel_location)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_standard_quantity=_WIRE_I.unpack_from(wire, 0)[0],
             f_maximum_quantity=_WIRE_I.unpack_from(wire, 4)[0],
-            f_standard_quantity_reload_time=_WIRE_i.unpack_from(wire, 8)[0],
-            f_maximum_quantity_reload_time=_WIRE_i.unpack_from(wire, 12)[0],
-            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
-            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
-            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
+            f_standard_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 8)[0],
+            f_maximum_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 12)[0],
+            f_fuel_measurement_units=enum_or_int(enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
+            f_fuel_type=enum_or_int(enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
+            f_fuel_location=enum_or_int(enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class StorageFuelStruct:
+class StorageFuelStruct(FixedRecord):
+    """Fixed 7-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 7
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
-    f_fuel_measurement_units: _enums.FuelMeasurementUnitsEnum8 | int
-    f_fuel_type: _enums.SupplyFuelTypeEnum8 | int
-    f_fuel_location: _enums.FuelLocationEnum8 | int
+    f_fuel_measurement_units: enums.FuelMeasurementUnitsEnum8 | int
+    f_fuel_type: enums.SupplyFuelTypeEnum8 | int
+    f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_fuel_quantity)
         _WIRE_B.pack_into(wire, 4, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, 5, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 6, self.f_fuel_location)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 7, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 7:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 7
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
@@ -2690,92 +2252,73 @@ class StorageFuelStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_fuel_quantity=_WIRE_I.unpack_from(wire, 0)[0],
-            f_fuel_measurement_units=enum_or_int(_enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_fuel_type=enum_or_int(_enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
-            f_fuel_location=enum_or_int(_enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
+            f_fuel_measurement_units=enum_or_int(enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_fuel_type=enum_or_int(enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 5)[0]),
+            f_fuel_location=enum_or_int(enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class SupplyStruct:
+class SupplyStruct(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_supply_type: EntityType
     f_quantity: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:8] = self.f_supply_type.encode()
-        _WIRE_f.pack_into(wire, 8, self.f_quantity)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_quantity)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_supply_type) is EntityType:
             self.f_supply_type._pack_into(wire, base + 0)
         else:
             wire[base + 0:base + 8] = self.f_supply_type.encode()
-        _WIRE_f.pack_into(wire, base + 8, self.f_quantity)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_quantity)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_supply_type=EntityType.decode(wire[0:8]),
-            f_quantity=_WIRE_f.unpack_from(wire, 8)[0],
+            f_quantity=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class UniformGeomRecStruct:
+class UniformGeomRecStruct(FixedRecord):
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_field1: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_field1)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 1:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 1
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_field1)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2785,77 +2328,56 @@ class UniformGeomRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class VectoringNozzleSystemDataStruct:
+class VectoringNozzleSystemDataStruct(FixedRecord):
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_horizontal_deflection_angle: float
     f_vertical_deflection_angle: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_horizontal_deflection_angle)
-        _WIRE_f.pack_into(wire, 4, self.f_vertical_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_horizontal_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_vertical_deflection_angle)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 8:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 8
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_horizontal_deflection_angle)
-        _WIRE_f.pack_into(wire, base + 4, self.f_vertical_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_horizontal_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_vertical_deflection_angle)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_horizontal_deflection_angle=_WIRE_f.unpack_from(wire, 0)[0],
-            f_vertical_deflection_angle=_WIRE_f.unpack_from(wire, 4)[0],
+            f_horizontal_deflection_angle=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_vertical_deflection_angle=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class AntennaLocationIFFDataStruct:
+class AntennaLocationIFFDataStruct(FixedRecord):
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
-    f_system_name: _enums.IFFSystemNameEnum16 | int
+    f_system_name: enums.IFFSystemNameEnum16 | int
     f_antenna_reference_number: int
-    f_antenna_status: _enums.AntennaStatusEnum8 | int
+    f_antenna_status: enums.AntennaStatusEnum8 | int
     f_relative_antenna_location: RelativePosition
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_system_name)
         _WIRE_B.pack_into(wire, 2, self.f_antenna_reference_number)
         _WIRE_B.pack_into(wire, 3, self.f_antenna_status)
         memoryview(wire)[4:16] = self.f_relative_antenna_location.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 16:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 16
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_system_name)
@@ -2868,47 +2390,37 @@ class AntennaLocationIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_system_name=enum_or_int(_enums.IFFSystemNameEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
+            f_system_name=enum_or_int(enums.IFFSystemNameEnum16, _WIRE_H.unpack_from(wire, 0)[0]),
             f_antenna_reference_number=_WIRE_B.unpack_from(wire, 2)[0],
-            f_antenna_status=enum_or_int(_enums.AntennaStatusEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_antenna_status=enum_or_int(enums.AntennaStatusEnum8, _WIRE_B.unpack_from(wire, 3)[0]),
             f_relative_antenna_location=RelativePosition.decode(wire[4:16]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class AttachedPartVPStruct:
+class AttachedPartVPStruct(FixedRecord):
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
-    f_detached_indicator: _enums.AttachedPartDetachedIndicatorEnum8 | int
+    f_detached_indicator: enums.AttachedPartDetachedIndicatorEnum8 | int
     f_part_attached_to: int
-    f_parameter_type: _enums.AttachedPartsEnum32 | int
+    f_parameter_type: enums.AttachedPartsEnum32 | int
     f_attached_part_type: EntityType
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_detached_indicator)
         _WIRE_H.pack_into(wire, 2, self.f_part_attached_to)
         _WIRE_I.pack_into(wire, 4, self.f_parameter_type)
         memoryview(wire)[8:16] = self.f_attached_part_type.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 16:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 16
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_detached_indicator)
@@ -2922,45 +2434,35 @@ class AttachedPartVPStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_detached_indicator=enum_or_int(_enums.AttachedPartDetachedIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
+            f_detached_indicator=enum_or_int(enums.AttachedPartDetachedIndicatorEnum8, _WIRE_B.unpack_from(wire, 0)[0]),
             f_part_attached_to=_WIRE_H.unpack_from(wire, 2)[0],
-            f_parameter_type=enum_or_int(_enums.AttachedPartsEnum32, _WIRE_I.unpack_from(wire, 4)[0]),
+            f_parameter_type=enum_or_int(enums.AttachedPartsEnum32, _WIRE_I.unpack_from(wire, 4)[0]),
             f_attached_part_type=EntityType.decode(wire[8:16]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class BasicHAVEQUICKModulationStruct:
+class BasicHAVEQUICKModulationStruct(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_netid: NETIDStruct
     f_mwod_index: int
     f_time_of_day: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:4] = self.f_netid.encode()
         _WIRE_H.pack_into(wire, 4, self.f_mwod_index)
         _WIRE_I.pack_into(wire, 8, self.f_time_of_day)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 12:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 12
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
@@ -2973,6 +2475,7 @@ class BasicHAVEQUICKModulationStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2984,74 +2487,66 @@ class BasicHAVEQUICKModulationStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BeamAntennaStruct:
+class BeamAntennaStruct(FixedRecord):
+    """Fixed 36-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 36
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_beam_orientation: Orientation
     f_beam_azimuth_beamwidth: float
     f_beam_elevation_beamwidth: float
-    f_reference_system: _enums.TransmitterAntennaPatternReferenceSystemEnum8 | int
+    f_reference_system: enums.TransmitterAntennaPatternReferenceSystemEnum8 | int
     f_ez: float
     f_ex: float
     f_beam_phase_angle: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:12] = self.f_beam_orientation.encode()
-        _WIRE_f.pack_into(wire, 12, self.f_beam_azimuth_beamwidth)
-        _WIRE_f.pack_into(wire, 16, self.f_beam_elevation_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_beam_azimuth_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, 16, self.f_beam_elevation_beamwidth)
         _WIRE_B.pack_into(wire, 20, self.f_reference_system)
-        _WIRE_f.pack_into(wire, 24, self.f_ez)
-        _WIRE_f.pack_into(wire, 28, self.f_ex)
-        _WIRE_f.pack_into(wire, 32, self.f_beam_phase_angle)
+        _WIRE_FLOAT32.pack_into(wire, 24, self.f_ez)
+        _WIRE_FLOAT32.pack_into(wire, 28, self.f_ex)
+        _WIRE_FLOAT32.pack_into(wire, 32, self.f_beam_phase_angle)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 36, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 36:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 36
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_beam_orientation) is Orientation:
             self.f_beam_orientation._pack_into(wire, base + 0)
         else:
             wire[base + 0:base + 12] = self.f_beam_orientation.encode()
-        _WIRE_f.pack_into(wire, base + 12, self.f_beam_azimuth_beamwidth)
-        _WIRE_f.pack_into(wire, base + 16, self.f_beam_elevation_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_beam_azimuth_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, base + 16, self.f_beam_elevation_beamwidth)
         _WIRE_B.pack_into(wire, base + 20, self.f_reference_system)
         wire[base + 21:base + 24] = b'\x00\x00\x00'
-        _WIRE_f.pack_into(wire, base + 24, self.f_ez)
-        _WIRE_f.pack_into(wire, base + 28, self.f_ex)
-        _WIRE_f.pack_into(wire, base + 32, self.f_beam_phase_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 24, self.f_ez)
+        _WIRE_FLOAT32.pack_into(wire, base + 28, self.f_ex)
+        _WIRE_FLOAT32.pack_into(wire, base + 32, self.f_beam_phase_angle)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_beam_orientation=Orientation.decode(wire[0:12]),
-            f_beam_azimuth_beamwidth=_WIRE_f.unpack_from(wire, 12)[0],
-            f_beam_elevation_beamwidth=_WIRE_f.unpack_from(wire, 16)[0],
-            f_reference_system=enum_or_int(_enums.TransmitterAntennaPatternReferenceSystemEnum8, _WIRE_B.unpack_from(wire, 20)[0]),
-            f_ez=_WIRE_f.unpack_from(wire, 24)[0],
-            f_ex=_WIRE_f.unpack_from(wire, 28)[0],
-            f_beam_phase_angle=_WIRE_f.unpack_from(wire, 32)[0],
+            f_beam_azimuth_beamwidth=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
+            f_beam_elevation_beamwidth=_WIRE_FLOAT32.unpack_from(wire, 16)[0],
+            f_reference_system=enum_or_int(enums.TransmitterAntennaPatternReferenceSystemEnum8, _WIRE_B.unpack_from(wire, 20)[0]),
+            f_ez=_WIRE_FLOAT32.unpack_from(wire, 24)[0],
+            f_ex=_WIRE_FLOAT32.unpack_from(wire, 28)[0],
+            f_beam_phase_angle=_WIRE_FLOAT32.unpack_from(wire, 32)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class COMBICStateRecStruct:
+class COMBICStateRecStruct(FixedRecord):
+    """Fixed 52-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 52
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_time_since_creation: int
     f_munition_source: EntityType
@@ -3065,32 +2560,19 @@ class COMBICStateRecStruct:
     f_detonation_velocity: VelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_time_since_creation)
         memoryview(wire)[4:12] = self.f_munition_source.encode()
-        _WIRE_i.pack_into(wire, 12, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, 12, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, 16, self.f_geometry_index)
         _WIRE_I.pack_into(wire, 20, self.f_source_type)
-        _WIRE_f.pack_into(wire, 24, self.f_barrage_rate)
-        _WIRE_f.pack_into(wire, 28, self.f_barrage_duration)
-        _WIRE_f.pack_into(wire, 32, self.f_barrage_crosswind_length)
-        _WIRE_f.pack_into(wire, 36, self.f_barrage_downwind_length)
+        _WIRE_FLOAT32.pack_into(wire, 24, self.f_barrage_rate)
+        _WIRE_FLOAT32.pack_into(wire, 28, self.f_barrage_duration)
+        _WIRE_FLOAT32.pack_into(wire, 32, self.f_barrage_crosswind_length)
+        _WIRE_FLOAT32.pack_into(wire, 36, self.f_barrage_downwind_length)
         memoryview(wire)[40:52] = self.f_detonation_velocity.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 52, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 52:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 52
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
@@ -3098,14 +2580,14 @@ class COMBICStateRecStruct:
             self.f_munition_source._pack_into(wire, base + 4)
         else:
             wire[base + 4:base + 12] = self.f_munition_source.encode()
-        _WIRE_i.pack_into(wire, base + 12, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, base + 16, self.f_geometry_index)
         wire[base + 18:base + 20] = b'\x00\x00'
         _WIRE_I.pack_into(wire, base + 20, self.f_source_type)
-        _WIRE_f.pack_into(wire, base + 24, self.f_barrage_rate)
-        _WIRE_f.pack_into(wire, base + 28, self.f_barrage_duration)
-        _WIRE_f.pack_into(wire, base + 32, self.f_barrage_crosswind_length)
-        _WIRE_f.pack_into(wire, base + 36, self.f_barrage_downwind_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 24, self.f_barrage_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 28, self.f_barrage_duration)
+        _WIRE_FLOAT32.pack_into(wire, base + 32, self.f_barrage_crosswind_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 36, self.f_barrage_downwind_length)
         if type(self.f_detonation_velocity) is VelocityVector:
             self.f_detonation_velocity._pack_into(wire, base + 40)
         else:
@@ -3113,26 +2595,29 @@ class COMBICStateRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_time_since_creation=_WIRE_I.unpack_from(wire, 0)[0],
             f_munition_source=EntityType.decode(wire[4:12]),
-            f_number_of_sources=_WIRE_i.unpack_from(wire, 12)[0],
+            f_number_of_sources=_WIRE_INT32.unpack_from(wire, 12)[0],
             f_geometry_index=_WIRE_H.unpack_from(wire, 16)[0],
             f_source_type=_WIRE_I.unpack_from(wire, 20)[0],
-            f_barrage_rate=_WIRE_f.unpack_from(wire, 24)[0],
-            f_barrage_duration=_WIRE_f.unpack_from(wire, 28)[0],
-            f_barrage_crosswind_length=_WIRE_f.unpack_from(wire, 32)[0],
-            f_barrage_downwind_length=_WIRE_f.unpack_from(wire, 36)[0],
+            f_barrage_rate=_WIRE_FLOAT32.unpack_from(wire, 24)[0],
+            f_barrage_duration=_WIRE_FLOAT32.unpack_from(wire, 28)[0],
+            f_barrage_crosswind_length=_WIRE_FLOAT32.unpack_from(wire, 32)[0],
+            f_barrage_downwind_length=_WIRE_FLOAT32.unpack_from(wire, 36)[0],
             f_detonation_velocity=VelocityVector.decode(wire[40:52]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class GaussPlumeGeomRecStruct:
+class GaussPlumeGeomRecStruct(FixedRecord):
+    """Fixed 76-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 76
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_source_location: Location
     f_orientation: Orientation
@@ -3142,28 +2627,15 @@ class GaussPlumeGeomRecStruct:
     f_leading_edge_velocity: VelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:24] = self.f_source_location.encode()
         memoryview(wire)[24:36] = self.f_orientation.encode()
         memoryview(wire)[36:48] = self.f_plume_dimension.encode()
         memoryview(wire)[48:60] = self.f_plume_dimension_rate.encode()
-        _WIRE_f.pack_into(wire, 60, self.f_leading_edge)
+        _WIRE_FLOAT32.pack_into(wire, 60, self.f_leading_edge)
         memoryview(wire)[64:76] = self.f_leading_edge_velocity.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 76, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 76:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 76
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_source_location) is Location:
@@ -3182,7 +2654,7 @@ class GaussPlumeGeomRecStruct:
             self.f_plume_dimension_rate._pack_into(wire, base + 48)
         else:
             wire[base + 48:base + 60] = self.f_plume_dimension_rate.encode()
-        _WIRE_f.pack_into(wire, base + 60, self.f_leading_edge)
+        _WIRE_FLOAT32.pack_into(wire, base + 60, self.f_leading_edge)
         if type(self.f_leading_edge_velocity) is VelocityVector:
             self.f_leading_edge_velocity._pack_into(wire, base + 64)
         else:
@@ -3190,6 +2662,7 @@ class GaussPlumeGeomRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3198,14 +2671,16 @@ class GaussPlumeGeomRecStruct:
             f_orientation=Orientation.decode(wire[24:36]),
             f_plume_dimension=PlumeDimensionStruct.decode(wire[36:48]),
             f_plume_dimension_rate=PlumeDimensionRateStruct.decode(wire[48:60]),
-            f_leading_edge=_WIRE_f.unpack_from(wire, 60)[0],
+            f_leading_edge=_WIRE_FLOAT32.unpack_from(wire, 60)[0],
             f_leading_edge_velocity=VelocityVector.decode(wire[64:76]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class GaussPuffGeomRecStruct:
+class GaussPuffGeomRecStruct(FixedRecord):
+    """Fixed 112-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 112
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_puff_location: Location
     f_origination_location: Location
@@ -3217,6 +2692,7 @@ class GaussPuffGeomRecStruct:
     f_centroid_height: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:24] = self.f_puff_location.encode()
         memoryview(wire)[24:48] = self.f_origination_location.encode()
@@ -3225,22 +2701,8 @@ class GaussPuffGeomRecStruct:
         memoryview(wire)[72:84] = self.f_orientation.encode()
         memoryview(wire)[84:96] = self.f_velocity.encode()
         memoryview(wire)[96:108] = self.f_angular_velocity.encode()
-        _WIRE_f.pack_into(wire, 108, self.f_centroid_height)
+        _WIRE_FLOAT32.pack_into(wire, 108, self.f_centroid_height)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 112, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 112:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 112
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_puff_location) is Location:
@@ -3271,10 +2733,11 @@ class GaussPuffGeomRecStruct:
             self.f_angular_velocity._pack_into(wire, base + 96)
         else:
             wire[base + 96:base + 108] = self.f_angular_velocity.encode()
-        _WIRE_f.pack_into(wire, base + 108, self.f_centroid_height)
+        _WIRE_FLOAT32.pack_into(wire, base + 108, self.f_centroid_height)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3286,16 +2749,18 @@ class GaussPuffGeomRecStruct:
             f_orientation=Orientation.decode(wire[72:84]),
             f_velocity=VelocityVector.decode(wire[84:96]),
             f_angular_velocity=AngularVelocityVector.decode(wire[96:108]),
-            f_centroid_height=_WIRE_f.unpack_from(wire, 108)[0],
+            f_centroid_height=_WIRE_FLOAT32.unpack_from(wire, 108)[0],
         )
 
 
 @dataclass(frozen=True, slots=True)
-class HighFidelityHAVEQUICKStruct:
+class HighFidelityHAVEQUICKStruct(FixedRecord):
+    """Fixed 36-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 36
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_netid: NETIDStruct
-    f_tod_transmit_indicator: _enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8 | int
+    f_tod_transmit_indicator: enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8 | int
     f_tod_delta: int
     f_wod1: int
     f_wod2: int
@@ -3305,10 +2770,11 @@ class HighFidelityHAVEQUICKStruct:
     f_wod6: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:4] = self.f_netid.encode()
         _WIRE_B.pack_into(wire, 4, self.f_tod_transmit_indicator)
-        _WIRE_i.pack_into(wire, 8, self.f_tod_delta)
+        _WIRE_INT32.pack_into(wire, 8, self.f_tod_delta)
         _WIRE_I.pack_into(wire, 12, self.f_wod1)
         _WIRE_I.pack_into(wire, 16, self.f_wod2)
         _WIRE_I.pack_into(wire, 20, self.f_wod3)
@@ -3317,20 +2783,6 @@ class HighFidelityHAVEQUICKStruct:
         _WIRE_I.pack_into(wire, 32, self.f_wod6)
         return bytes(wire)
 
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 36, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 36:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 36
-
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
             self.f_netid._pack_into(wire, base + 0)
@@ -3338,7 +2790,7 @@ class HighFidelityHAVEQUICKStruct:
             wire[base + 0:base + 4] = self.f_netid.encode()
         _WIRE_B.pack_into(wire, base + 4, self.f_tod_transmit_indicator)
         wire[base + 5:base + 8] = b'\x00\x00\x00'
-        _WIRE_i.pack_into(wire, base + 8, self.f_tod_delta)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_tod_delta)
         _WIRE_I.pack_into(wire, base + 12, self.f_wod1)
         _WIRE_I.pack_into(wire, base + 16, self.f_wod2)
         _WIRE_I.pack_into(wire, base + 20, self.f_wod3)
@@ -3348,13 +2800,14 @@ class HighFidelityHAVEQUICKStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_netid=NETIDStruct.decode(wire[0:4]),
-            f_tod_transmit_indicator=enum_or_int(_enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_tod_delta=_WIRE_i.unpack_from(wire, 8)[0],
+            f_tod_transmit_indicator=enum_or_int(enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
+            f_tod_delta=_WIRE_INT32.unpack_from(wire, 8)[0],
             f_wod1=_WIRE_I.unpack_from(wire, 12)[0],
             f_wod2=_WIRE_I.unpack_from(wire, 16)[0],
             f_wod3=_WIRE_I.unpack_from(wire, 20)[0],
@@ -3365,29 +2818,18 @@ class HighFidelityHAVEQUICKStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class InteractiveBasicMode5IFFDataStruct:
+class InteractiveBasicMode5IFFDataStruct(FixedRecord):
+    """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_message_formats: Mode5MessageFormatsStruct
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:32] = self.f_message_formats.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 32:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 32
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_message_formats) is Mode5MessageFormatsStruct:
@@ -3397,6 +2839,7 @@ class InteractiveBasicMode5IFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3406,27 +2849,30 @@ class InteractiveBasicMode5IFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class LinearSegmentStruct:
+class LinearSegmentStruct(FixedRecord):
+    """Fixed 66-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 66
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_number: int
     f_percent_complete: int
-    f_is_location_modified: _enums.RPRboolean | int
-    f_is_orientation_modified: _enums.RPRboolean | int
+    f_is_location_modified: enums.RPRboolean | int
+    f_is_orientation_modified: enums.RPRboolean | int
     f_location: Location
     f_orientation: Orientation
     f_length: float
     f_width: float
     f_height: float
     f_depth: float
-    f_damage: _enums.AppearanceObjectGeneralDamageEnum8 | int
-    f_state: _enums.AppearanceEntityOrObjectStateEnum8 | int
-    f_is_flaming: _enums.RPRboolean | int
-    f_predistributed: _enums.AppearanceObjectGeneralPredistributedEnum8 | int
-    f_is_smoking: _enums.RPRboolean | int
-    f_ied_present: _enums.AppearanceObjectGeneralIEDPresentEnum8 | int
+    f_damage: enums.AppearanceObjectGeneralDamageEnum8 | int
+    f_state: enums.AppearanceEntityOrObjectStateEnum8 | int
+    f_is_flaming: enums.RPRboolean | int
+    f_predistributed: enums.AppearanceObjectGeneralPredistributedEnum8 | int
+    f_is_smoking: enums.RPRboolean | int
+    f_ied_present: enums.AppearanceObjectGeneralIEDPresentEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_segment_number)
         _WIRE_B.pack_into(wire, 1, self.f_percent_complete)
@@ -3434,10 +2880,10 @@ class LinearSegmentStruct:
         _WIRE_B.pack_into(wire, 3, self.f_is_orientation_modified)
         memoryview(wire)[8:32] = self.f_location.encode()
         memoryview(wire)[32:44] = self.f_orientation.encode()
-        _WIRE_f.pack_into(wire, 44, self.f_length)
-        _WIRE_f.pack_into(wire, 48, self.f_width)
-        _WIRE_f.pack_into(wire, 52, self.f_height)
-        _WIRE_f.pack_into(wire, 56, self.f_depth)
+        _WIRE_FLOAT32.pack_into(wire, 44, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, 48, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, 52, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, 56, self.f_depth)
         _WIRE_B.pack_into(wire, 60, self.f_damage)
         _WIRE_B.pack_into(wire, 61, self.f_state)
         _WIRE_B.pack_into(wire, 62, self.f_is_flaming)
@@ -3445,20 +2891,6 @@ class LinearSegmentStruct:
         _WIRE_B.pack_into(wire, 64, self.f_is_smoking)
         _WIRE_B.pack_into(wire, 65, self.f_ied_present)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 66, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 66:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 66
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_segment_number)
@@ -3474,10 +2906,10 @@ class LinearSegmentStruct:
             self.f_orientation._pack_into(wire, base + 32)
         else:
             wire[base + 32:base + 44] = self.f_orientation.encode()
-        _WIRE_f.pack_into(wire, base + 44, self.f_length)
-        _WIRE_f.pack_into(wire, base + 48, self.f_width)
-        _WIRE_f.pack_into(wire, base + 52, self.f_height)
-        _WIRE_f.pack_into(wire, base + 56, self.f_depth)
+        _WIRE_FLOAT32.pack_into(wire, base + 44, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 48, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, base + 52, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, base + 56, self.f_depth)
         _WIRE_B.pack_into(wire, base + 60, self.f_damage)
         _WIRE_B.pack_into(wire, base + 61, self.f_state)
         _WIRE_B.pack_into(wire, base + 62, self.f_is_flaming)
@@ -3487,55 +2919,45 @@ class LinearSegmentStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_number=_WIRE_B.unpack_from(wire, 0)[0],
             f_percent_complete=_WIRE_B.unpack_from(wire, 1)[0],
-            f_is_location_modified=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
-            f_is_orientation_modified=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
+            f_is_location_modified=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 2)[0]),
+            f_is_orientation_modified=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
             f_location=Location.decode(wire[8:32]),
             f_orientation=Orientation.decode(wire[32:44]),
-            f_length=_WIRE_f.unpack_from(wire, 44)[0],
-            f_width=_WIRE_f.unpack_from(wire, 48)[0],
-            f_height=_WIRE_f.unpack_from(wire, 52)[0],
-            f_depth=_WIRE_f.unpack_from(wire, 56)[0],
-            f_damage=enum_or_int(_enums.AppearanceObjectGeneralDamageEnum8, _WIRE_B.unpack_from(wire, 60)[0]),
-            f_state=enum_or_int(_enums.AppearanceEntityOrObjectStateEnum8, _WIRE_B.unpack_from(wire, 61)[0]),
-            f_is_flaming=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 62)[0]),
-            f_predistributed=enum_or_int(_enums.AppearanceObjectGeneralPredistributedEnum8, _WIRE_B.unpack_from(wire, 63)[0]),
-            f_is_smoking=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 64)[0]),
-            f_ied_present=enum_or_int(_enums.AppearanceObjectGeneralIEDPresentEnum8, _WIRE_B.unpack_from(wire, 65)[0]),
+            f_length=_WIRE_FLOAT32.unpack_from(wire, 44)[0],
+            f_width=_WIRE_FLOAT32.unpack_from(wire, 48)[0],
+            f_height=_WIRE_FLOAT32.unpack_from(wire, 52)[0],
+            f_depth=_WIRE_FLOAT32.unpack_from(wire, 56)[0],
+            f_damage=enum_or_int(enums.AppearanceObjectGeneralDamageEnum8, _WIRE_B.unpack_from(wire, 60)[0]),
+            f_state=enum_or_int(enums.AppearanceEntityOrObjectStateEnum8, _WIRE_B.unpack_from(wire, 61)[0]),
+            f_is_flaming=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 62)[0]),
+            f_predistributed=enum_or_int(enums.AppearanceObjectGeneralPredistributedEnum8, _WIRE_B.unpack_from(wire, 63)[0]),
+            f_is_smoking=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 64)[0]),
+            f_ied_present=enum_or_int(enums.AppearanceObjectGeneralIEDPresentEnum8, _WIRE_B.unpack_from(wire, 65)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class MinefieldLaneMarkerStruct:
+class MinefieldLaneMarkerStruct(FixedRecord):
+    """Fixed 67-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 67
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
-    f_visible_side: _enums.AppearanceLinearObjectLaneMarkerVisibleEnum8 | int
+    f_visible_side: enums.AppearanceLinearObjectLaneMarkerVisibleEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_visible_side)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 67, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 67:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 67
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3546,18 +2968,21 @@ class MinefieldLaneMarkerStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
-            f_visible_side=enum_or_int(_enums.AppearanceLinearObjectLaneMarkerVisibleEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
+            f_visible_side=enum_or_int(enums.AppearanceLinearObjectLaneMarkerVisibleEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class RectVol2GeomRecStruct:
+class RectVol2GeomRecStruct(FixedRecord):
+    """Fixed 84-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 84
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_corner_location: Location
     f_dimensions: Dimension
@@ -3567,6 +2992,7 @@ class RectVol2GeomRecStruct:
     f_angular_velocity: AngularVelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:24] = self.f_corner_location.encode()
         memoryview(wire)[24:36] = self.f_dimensions.encode()
@@ -3575,20 +3001,6 @@ class RectVol2GeomRecStruct:
         memoryview(wire)[60:72] = self.f_velocity.encode()
         memoryview(wire)[72:84] = self.f_angular_velocity.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 84, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 84:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 84
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_corner_location) is Location:
@@ -3618,6 +3030,7 @@ class RectVol2GeomRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3632,35 +3045,24 @@ class RectVol2GeomRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SpeedBumpStruct:
+class SpeedBumpStruct(FixedRecord):
+    """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
-    f_color: _enums.ColorEnum8 | int
+    f_color: enums.ColorEnum8 | int
     f_contrast: int
-    f_material: _enums.MaterialEnum8 | int
+    f_material: enums.MaterialEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_color)
         _WIRE_B.pack_into(wire, 67, self.f_contrast)
         _WIRE_B.pack_into(wire, 68, self.f_material)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 69, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 69:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 69
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3673,47 +3075,37 @@ class SpeedBumpStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
-            f_color=enum_or_int(_enums.ColorEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
+            f_color=enum_or_int(enums.ColorEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
             f_contrast=_WIRE_B.unpack_from(wire, 67)[0],
-            f_material=enum_or_int(_enums.MaterialEnum8, _WIRE_B.unpack_from(wire, 68)[0]),
+            f_material=enum_or_int(enums.MaterialEnum8, _WIRE_B.unpack_from(wire, 68)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class WireStruct:
+class WireStruct(FixedRecord):
+    """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
-    f_color: _enums.ColorEnum8 | int
+    f_color: enums.ColorEnum8 | int
     f_contrast: int
-    f_is_buried: _enums.RPRboolean | int
+    f_is_buried: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_color)
         _WIRE_B.pack_into(wire, 67, self.f_contrast)
         _WIRE_B.pack_into(wire, 68, self.f_is_buried)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 69, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 69:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 69
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3726,41 +3118,31 @@ class WireStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
-            f_color=enum_or_int(_enums.ColorEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
+            f_color=enum_or_int(enums.ColorEnum8, _WIRE_B.unpack_from(wire, 66)[0]),
             f_contrast=_WIRE_B.unpack_from(wire, 67)[0],
-            f_is_buried=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 68)[0]),
+            f_is_buried=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 68)[0]),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class BreachStruct:
+class BreachStruct(FixedRecord):
+    """Fixed 66-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 66
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 66, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 66:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 66
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3770,6 +3152,7 @@ class BreachStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3779,35 +3162,24 @@ class BreachStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BreachableSegmentStruct:
+class BreachableSegmentStruct(FixedRecord):
+    """Fixed 76-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 76
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_breach_length: int
-    f_breach_state: _enums.AppearanceLinearObjectTankDitchBreachEnum8 | int
-    f_segment_breached: tuple[_enums.RPRboolean | int, ...]
+    f_breach_state: enums.AppearanceLinearObjectTankDitchBreachEnum8 | int
+    f_segment_breached: tuple[enums.RPRboolean | int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_breach_length)
         _WIRE_B.pack_into(wire, 67, self.f_breach_state)
         _WIRE_8B.pack_into(wire, 68, *self.f_segment_breached)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 76, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 76:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 76
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3820,47 +3192,37 @@ class BreachableSegmentStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
             f_breach_length=_WIRE_B.unpack_from(wire, 66)[0],
-            f_breach_state=enum_or_int(_enums.AppearanceLinearObjectTankDitchBreachEnum8, _WIRE_B.unpack_from(wire, 67)[0]),
-            f_segment_breached=tuple(enum_or_int(_enums.RPRboolean, item) for item in _WIRE_8B.unpack_from(wire, 68)),
+            f_breach_state=enum_or_int(enums.AppearanceLinearObjectTankDitchBreachEnum8, _WIRE_B.unpack_from(wire, 67)[0]),
+            f_segment_breached=tuple(enum_or_int(enums.RPRboolean, item) for item in _WIRE_8B.unpack_from(wire, 68)),
         )
 
 
 @dataclass(frozen=True, slots=True)
-class ExhaustSmokeStruct:
+class ExhaustSmokeStruct(FixedRecord):
+    """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_opacity_percent: int
-    f_smoke_is_attached: _enums.RPRboolean | int
-    f_chemical_type: _enums.AppearanceObjectSpecificChemicalTypeEnum8 | int
+    f_smoke_is_attached: enums.RPRboolean | int
+    f_chemical_type: enums.AppearanceObjectSpecificChemicalTypeEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_opacity_percent)
         _WIRE_B.pack_into(wire, 67, self.f_smoke_is_attached)
         _WIRE_B.pack_into(wire, 68, self.f_chemical_type)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 69, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 69:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 69
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3873,18 +3235,19 @@ class ExhaustSmokeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
             f_segment_parameters=LinearSegmentStruct.decode(wire[0:66]),
             f_opacity_percent=_WIRE_B.unpack_from(wire, 66)[0],
-            f_smoke_is_attached=enum_or_int(_enums.RPRboolean, _WIRE_B.unpack_from(wire, 67)[0]),
-            f_chemical_type=enum_or_int(_enums.AppearanceObjectSpecificChemicalTypeEnum8, _WIRE_B.unpack_from(wire, 68)[0]),
+            f_smoke_is_attached=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 67)[0]),
+            f_chemical_type=enum_or_int(enums.AppearanceObjectSpecificChemicalTypeEnum8, _WIRE_B.unpack_from(wire, 68)[0]),
         )
 
 
-CODECS: Final[Mapping[str, type]] = MappingProxyType({
+CODECS: Final = MappingProxyType({
     "fixed_record:AggregateMarkingStruct": AggregateMarkingStruct,
     "fixed_record:AngleDeceptionAngleDataStruct": AngleDeceptionAngleDataStruct,
     "fixed_record:AngleDeceptionStruct": AngleDeceptionStruct,

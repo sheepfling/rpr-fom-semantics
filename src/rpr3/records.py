@@ -8,11 +8,28 @@ from ctypes import Structure, c_float, c_int32, c_uint16, c_uint32
 from dataclasses import dataclass
 from operator import index
 from pathlib import Path
-from struct import Struct, error as StructError
+from struct import Struct
+from struct import error as StructError
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, EncodeBuffer, _as_binary32, _wire_view, _write_into
+from . import DecodeError, FixedRecord, _as_binary32, _wire_view
 from .cabi import CAbi
+
+__all__ = [
+    "AccelerationVector",
+    "AngularVelocityVector",
+    "CAngularVelocityVector",
+    "CDimension",
+    "CVelocityVector",
+    "ClockTime",
+    "Dimension",
+    "LocalEulerAngles",
+    "RecordsCAbi",
+    "RelativePosition",
+    "RelativeRangeBearing",
+    "ScaledWorldOrientationQuaternion",
+    "VelocityVector",
+]
 
 def _integer(value: int, lower: int, upper: int) -> int:
     result = index(value)
@@ -25,35 +42,25 @@ _ACCELERATION_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class AccelerationVector:
+class AccelerationVector(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _ACCELERATION_VECTOR.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_acceleration: float
     y_acceleration: float
     z_acceleration: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _ACCELERATION_VECTOR.pack(self.x_acceleration, self.y_acceleration, self.z_acceleration)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _ACCELERATION_VECTOR.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _ACCELERATION_VECTOR.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _ACCELERATION_VECTOR.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ACCELERATION_VECTOR.pack_into(wire, offset, self.x_acceleration, self.y_acceleration, self.z_acceleration)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -61,6 +68,7 @@ class AccelerationVector:
 
 
 class _CAccelerationVector(Structure):
+    """Native AccelerationVector layout for the record C ABI."""
     _fields_ = [
         ("x_acceleration", c_float),
         ("y_acceleration", c_float),
@@ -72,47 +80,40 @@ _ANGULAR_VELOCITY_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class AngularVelocityVector:
+class AngularVelocityVector(FixedRecord):
     """Rate of orientation change about the body axes, in radians per second.
 
     Annex A field prose says acceleration; the record and type describe angular rate.
     """
 
     wire_size: ClassVar[int] = _ANGULAR_VELOCITY_VECTOR.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_angular_velocity: float
     y_angular_velocity: float
     z_angular_velocity: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _ANGULAR_VELOCITY_VECTOR.pack(self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _ANGULAR_VELOCITY_VECTOR.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _ANGULAR_VELOCITY_VECTOR.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _ANGULAR_VELOCITY_VECTOR.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ANGULAR_VELOCITY_VECTOR.pack_into(wire, offset, self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(*_ANGULAR_VELOCITY_VECTOR.unpack(wire))
 
 
-class _CAngularVelocityVector(Structure):
+class CAngularVelocityVector(Structure):
+    """Native AngularVelocityVector layout for the record C ABI."""
+    x_angular_velocity: float
+    y_angular_velocity: float
+    z_angular_velocity: float
     _fields_ = [
         ("x_angular_velocity", c_float),
         ("y_angular_velocity", c_float),
@@ -124,34 +125,24 @@ _CLOCK_TIME: Final = Struct(">iI")
 
 
 @dataclass(frozen=True, slots=True)
-class ClockTime:
+class ClockTime(FixedRecord):
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _CLOCK_TIME.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     hours: int
     time_past_the_hour: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _CLOCK_TIME.pack(self.hours, self.time_past_the_hour)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _CLOCK_TIME.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _CLOCK_TIME.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _CLOCK_TIME.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _CLOCK_TIME.pack_into(wire, offset, self.hours, self.time_past_the_hour)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -159,6 +150,7 @@ class ClockTime:
 
 
 class _CClockTime(Structure):
+    """Native ClockTime layout for the record C ABI."""
     _fields_ = [
         ("hours", c_int32),
         ("time_past_the_hour", c_uint32),
@@ -169,42 +161,36 @@ _DIMENSION: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class Dimension:
+class Dimension(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _DIMENSION.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_axis_length: float
     y_axis_length: float
     z_axis_length: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _DIMENSION.pack(self.x_axis_length, self.y_axis_length, self.z_axis_length)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _DIMENSION.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _DIMENSION.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _DIMENSION.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _DIMENSION.pack_into(wire, offset, self.x_axis_length, self.y_axis_length, self.z_axis_length)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(*_DIMENSION.unpack(wire))
 
 
-class _CDimension(Structure):
+class CDimension(Structure):
+    """Native Dimension layout for the record C ABI."""
+    x_axis_length: float
+    y_axis_length: float
+    z_axis_length: float
     _fields_ = [
         ("x_axis_length", c_float),
         ("y_axis_length", c_float),
@@ -216,35 +202,25 @@ _LOCAL_EULER_ANGLES: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class LocalEulerAngles:
+class LocalEulerAngles(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _LOCAL_EULER_ANGLES.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     local_yaw: float
     local_pitch: float
     local_roll: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _LOCAL_EULER_ANGLES.pack(self.local_yaw, self.local_pitch, self.local_roll)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _LOCAL_EULER_ANGLES.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _LOCAL_EULER_ANGLES.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _LOCAL_EULER_ANGLES.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _LOCAL_EULER_ANGLES.pack_into(wire, offset, self.local_yaw, self.local_pitch, self.local_roll)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -252,6 +228,7 @@ class LocalEulerAngles:
 
 
 class _CLocalEulerAngles(Structure):
+    """Native LocalEulerAngles layout for the record C ABI."""
     _fields_ = [
         ("local_yaw", c_float),
         ("local_pitch", c_float),
@@ -263,35 +240,25 @@ _RELATIVE_POSITION: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class RelativePosition:
+class RelativePosition(FixedRecord):
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _RELATIVE_POSITION.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     body_x_distance: float
     body_y_distance: float
     body_z_distance: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _RELATIVE_POSITION.pack(self.body_x_distance, self.body_y_distance, self.body_z_distance)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _RELATIVE_POSITION.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _RELATIVE_POSITION.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _RELATIVE_POSITION.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _RELATIVE_POSITION.pack_into(wire, offset, self.body_x_distance, self.body_y_distance, self.body_z_distance)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -299,6 +266,7 @@ class RelativePosition:
 
 
 class _CRelativePosition(Structure):
+    """Native RelativePosition layout for the record C ABI."""
     _fields_ = [
         ("body_x_distance", c_float),
         ("body_y_distance", c_float),
@@ -310,34 +278,24 @@ _RELATIVE_RANGE_BEARING: Final = Struct(">ff")
 
 
 @dataclass(frozen=True, slots=True)
-class RelativeRangeBearing:
+class RelativeRangeBearing(FixedRecord):
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _RELATIVE_RANGE_BEARING.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     range: float
     bearing: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _RELATIVE_RANGE_BEARING.pack(self.range, self.bearing)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _RELATIVE_RANGE_BEARING.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _RELATIVE_RANGE_BEARING.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _RELATIVE_RANGE_BEARING.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _RELATIVE_RANGE_BEARING.pack_into(wire, offset, self.range, self.bearing)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -345,6 +303,7 @@ class RelativeRangeBearing:
 
 
 class _CRelativeRangeBearing(Structure):
+    """Native RelativeRangeBearing layout for the record C ABI."""
     _fields_ = [
         ("range", c_float),
         ("bearing", c_float),
@@ -355,8 +314,10 @@ _SCALED_WORLD_ORIENTATION_QUATERNION: Final = Struct(">Hxxfff")
 
 
 @dataclass(frozen=True, slots=True)
-class ScaledWorldOrientationQuaternion:
+class ScaledWorldOrientationQuaternion(FixedRecord):
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _SCALED_WORLD_ORIENTATION_QUATERNION.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     scaled0: int
     x: float
@@ -364,27 +325,15 @@ class ScaledWorldOrientationQuaternion:
     z: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _SCALED_WORLD_ORIENTATION_QUATERNION.pack(self.scaled0, self.x, self.y, self.z)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _SCALED_WORLD_ORIENTATION_QUATERNION.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _SCALED_WORLD_ORIENTATION_QUATERNION.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _SCALED_WORLD_ORIENTATION_QUATERNION.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _SCALED_WORLD_ORIENTATION_QUATERNION.pack_into(wire, offset, self.scaled0, self.x, self.y, self.z)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -392,6 +341,7 @@ class ScaledWorldOrientationQuaternion:
 
 
 class _CScaledWorldOrientationQuaternion(Structure):
+    """Native ScaledWorldOrientationQuaternion layout for the record C ABI."""
     _fields_ = [
         ("scaled0", c_uint16),
         ("x", c_float),
@@ -404,47 +354,40 @@ _VELOCITY_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class VelocityVector:
+class VelocityVector(FixedRecord):
     """Rate of position change along the three axes, in metres per second.
 
     The containing declaration supplies the coordinate context.
     """
 
     wire_size: ClassVar[int] = _VELOCITY_VECTOR.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_velocity: float
     y_velocity: float
     z_velocity: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _VELOCITY_VECTOR.pack(self.x_velocity, self.y_velocity, self.z_velocity)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _VELOCITY_VECTOR.size, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - _VELOCITY_VECTOR.size:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return _VELOCITY_VECTOR.size
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _VELOCITY_VECTOR.pack_into(wire, offset, self.x_velocity, self.y_velocity, self.z_velocity)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(*_VELOCITY_VECTOR.unpack(wire))
 
 
-class _CVelocityVector(Structure):
+class CVelocityVector(Structure):
+    """Native VelocityVector layout for the record C ABI."""
+    x_velocity: float
+    y_velocity: float
+    z_velocity: float
     _fields_ = [
         ("x_velocity", c_float),
         ("y_velocity", c_float),
@@ -456,18 +399,20 @@ class RecordsCAbi(CAbi):
     """Native access to the generated record profile."""
 
     def __init__(self, library: Path) -> None:
+        """Load the native library at the supplied path and bind the record codecs."""
         super().__init__(library)
         self._bind("acceleration_vector", _CAccelerationVector, "rpr3_acceleration_vector_encode", "rpr3_acceleration_vector_decode")
-        self._bind("angular_velocity_vector", _CAngularVelocityVector, "rpr3_angular_velocity_vector_encode", "rpr3_angular_velocity_vector_decode")
+        self._bind("angular_velocity_vector", CAngularVelocityVector, "rpr3_angular_velocity_vector_encode", "rpr3_angular_velocity_vector_decode")
         self._bind("clock_time", _CClockTime, "rpr3_clock_time_encode", "rpr3_clock_time_decode")
-        self._bind("dimension", _CDimension, "rpr3_dimension_encode", "rpr3_dimension_decode")
+        self._bind("dimension", CDimension, "rpr3_dimension_encode", "rpr3_dimension_decode")
         self._bind("local_euler_angles", _CLocalEulerAngles, "rpr3_local_euler_angles_encode", "rpr3_local_euler_angles_decode")
         self._bind("relative_position", _CRelativePosition, "rpr3_relative_position_encode", "rpr3_relative_position_decode")
         self._bind("relative_range_bearing", _CRelativeRangeBearing, "rpr3_relative_range_bearing_encode", "rpr3_relative_range_bearing_decode")
         self._bind("scaled_world_orientation_quaternion", _CScaledWorldOrientationQuaternion, "rpr3_scaled_world_orientation_quaternion_encode", "rpr3_scaled_world_orientation_quaternion_decode")
-        self._bind("velocity_vector", _CVelocityVector, "rpr3_velocity_vector_encode", "rpr3_velocity_vector_decode")
+        self._bind("velocity_vector", CVelocityVector, "rpr3_velocity_vector_encode", "rpr3_velocity_vector_decode")
 
     def encode_acceleration_vector(self, record: AccelerationVector) -> bytes:
+        """Encode AccelerationVector in wire order using the native library."""
         raw = _CAccelerationVector(
             _as_binary32(record.x_acceleration),
             _as_binary32(record.y_acceleration),
@@ -476,11 +421,13 @@ class RecordsCAbi(CAbi):
         return self._encode("acceleration_vector", raw, AccelerationVector.wire_size)
 
     def decode_acceleration_vector(self, data: Buffer) -> AccelerationVector:
+        """Decode exactly one AccelerationVector using the native library."""
         raw = self._decode("acceleration_vector", data, _CAccelerationVector, AccelerationVector.wire_size)
         return AccelerationVector(raw.x_acceleration, raw.y_acceleration, raw.z_acceleration)
 
     def encode_angular_velocity_vector(self, record: AngularVelocityVector) -> bytes:
-        raw = _CAngularVelocityVector(
+        """Encode AngularVelocityVector in wire order using the native library."""
+        raw = CAngularVelocityVector(
             _as_binary32(record.x_angular_velocity),
             _as_binary32(record.y_angular_velocity),
             _as_binary32(record.z_angular_velocity),
@@ -488,10 +435,12 @@ class RecordsCAbi(CAbi):
         return self._encode("angular_velocity_vector", raw, AngularVelocityVector.wire_size)
 
     def decode_angular_velocity_vector(self, data: Buffer) -> AngularVelocityVector:
-        raw = self._decode("angular_velocity_vector", data, _CAngularVelocityVector, AngularVelocityVector.wire_size)
+        """Decode exactly one AngularVelocityVector using the native library."""
+        raw = self._decode("angular_velocity_vector", data, CAngularVelocityVector, AngularVelocityVector.wire_size)
         return AngularVelocityVector(raw.x_angular_velocity, raw.y_angular_velocity, raw.z_angular_velocity)
 
     def encode_clock_time(self, record: ClockTime) -> bytes:
+        """Encode ClockTime in wire order using the native library."""
         raw = _CClockTime(
             _integer(record.hours, -2147483648, 2147483647),
             _integer(record.time_past_the_hour, 0, 4294967295),
@@ -499,11 +448,13 @@ class RecordsCAbi(CAbi):
         return self._encode("clock_time", raw, ClockTime.wire_size)
 
     def decode_clock_time(self, data: Buffer) -> ClockTime:
+        """Decode exactly one ClockTime using the native library."""
         raw = self._decode("clock_time", data, _CClockTime, ClockTime.wire_size)
         return ClockTime(raw.hours, raw.time_past_the_hour)
 
     def encode_dimension(self, record: Dimension) -> bytes:
-        raw = _CDimension(
+        """Encode Dimension in wire order using the native library."""
+        raw = CDimension(
             _as_binary32(record.x_axis_length),
             _as_binary32(record.y_axis_length),
             _as_binary32(record.z_axis_length),
@@ -511,10 +462,12 @@ class RecordsCAbi(CAbi):
         return self._encode("dimension", raw, Dimension.wire_size)
 
     def decode_dimension(self, data: Buffer) -> Dimension:
-        raw = self._decode("dimension", data, _CDimension, Dimension.wire_size)
+        """Decode exactly one Dimension using the native library."""
+        raw = self._decode("dimension", data, CDimension, Dimension.wire_size)
         return Dimension(raw.x_axis_length, raw.y_axis_length, raw.z_axis_length)
 
     def encode_local_euler_angles(self, record: LocalEulerAngles) -> bytes:
+        """Encode LocalEulerAngles in wire order using the native library."""
         raw = _CLocalEulerAngles(
             _as_binary32(record.local_yaw),
             _as_binary32(record.local_pitch),
@@ -523,10 +476,12 @@ class RecordsCAbi(CAbi):
         return self._encode("local_euler_angles", raw, LocalEulerAngles.wire_size)
 
     def decode_local_euler_angles(self, data: Buffer) -> LocalEulerAngles:
+        """Decode exactly one LocalEulerAngles using the native library."""
         raw = self._decode("local_euler_angles", data, _CLocalEulerAngles, LocalEulerAngles.wire_size)
         return LocalEulerAngles(raw.local_yaw, raw.local_pitch, raw.local_roll)
 
     def encode_relative_position(self, record: RelativePosition) -> bytes:
+        """Encode RelativePosition in wire order using the native library."""
         raw = _CRelativePosition(
             _as_binary32(record.body_x_distance),
             _as_binary32(record.body_y_distance),
@@ -535,10 +490,12 @@ class RecordsCAbi(CAbi):
         return self._encode("relative_position", raw, RelativePosition.wire_size)
 
     def decode_relative_position(self, data: Buffer) -> RelativePosition:
+        """Decode exactly one RelativePosition using the native library."""
         raw = self._decode("relative_position", data, _CRelativePosition, RelativePosition.wire_size)
         return RelativePosition(raw.body_x_distance, raw.body_y_distance, raw.body_z_distance)
 
     def encode_relative_range_bearing(self, record: RelativeRangeBearing) -> bytes:
+        """Encode RelativeRangeBearing in wire order using the native library."""
         raw = _CRelativeRangeBearing(
             _as_binary32(record.range),
             _as_binary32(record.bearing),
@@ -546,10 +503,12 @@ class RecordsCAbi(CAbi):
         return self._encode("relative_range_bearing", raw, RelativeRangeBearing.wire_size)
 
     def decode_relative_range_bearing(self, data: Buffer) -> RelativeRangeBearing:
+        """Decode exactly one RelativeRangeBearing using the native library."""
         raw = self._decode("relative_range_bearing", data, _CRelativeRangeBearing, RelativeRangeBearing.wire_size)
         return RelativeRangeBearing(raw.range, raw.bearing)
 
     def encode_scaled_world_orientation_quaternion(self, record: ScaledWorldOrientationQuaternion) -> bytes:
+        """Encode ScaledWorldOrientationQuaternion in wire order using the native library."""
         raw = _CScaledWorldOrientationQuaternion(
             _integer(record.scaled0, 0, 65535),
             _as_binary32(record.x),
@@ -559,11 +518,13 @@ class RecordsCAbi(CAbi):
         return self._encode("scaled_world_orientation_quaternion", raw, ScaledWorldOrientationQuaternion.wire_size)
 
     def decode_scaled_world_orientation_quaternion(self, data: Buffer) -> ScaledWorldOrientationQuaternion:
+        """Decode exactly one ScaledWorldOrientationQuaternion using the native library."""
         raw = self._decode("scaled_world_orientation_quaternion", data, _CScaledWorldOrientationQuaternion, ScaledWorldOrientationQuaternion.wire_size)
         return ScaledWorldOrientationQuaternion(raw.scaled0, raw.x, raw.y, raw.z)
 
     def encode_velocity_vector(self, record: VelocityVector) -> bytes:
-        raw = _CVelocityVector(
+        """Encode VelocityVector in wire order using the native library."""
+        raw = CVelocityVector(
             _as_binary32(record.x_velocity),
             _as_binary32(record.y_velocity),
             _as_binary32(record.z_velocity),
@@ -571,5 +532,6 @@ class RecordsCAbi(CAbi):
         return self._encode("velocity_vector", raw, VelocityVector.wire_size)
 
     def decode_velocity_vector(self, data: Buffer) -> VelocityVector:
-        raw = self._decode("velocity_vector", data, _CVelocityVector, VelocityVector.wire_size)
+        """Decode exactly one VelocityVector using the native library."""
+        raw = self._decode("velocity_vector", data, CVelocityVector, VelocityVector.wire_size)
         return VelocityVector(raw.x_velocity, raw.y_velocity, raw.z_velocity)

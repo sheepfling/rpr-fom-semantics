@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import argparse
 import json
+from argparse import ArgumentParser
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
 
 from .annex_source import (
@@ -20,7 +21,7 @@ from .generate_registry import load as registry_entries
 
 # Preserve the location and presence of these elements, but don't redistribute
 # prose, contact details, or embedded media in the generated package.
-OMIT_TEXT = frozenset(
+_OMIT_TEXT: Final = frozenset(
     {
         "applicationDomain",
         "description",
@@ -34,21 +35,57 @@ OMIT_TEXT = frozenset(
     }
 )
 
-ABSENT, PRESENT, WITHHELD = range(3)
+_ABSENT: Final = 0
+_PRESENT: Final = 1
+_WITHHELD: Final = 2
 
 
 def local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
+# The field order of these rows is shared by the TSV and C++ writers.
+class NodeRow(NamedTuple):
+    tag: int
+    parent: int
+    first_child: int
+    child_count: int
+    first_attribute: int
+    attribute_count: int
+    text: int
+    state: int
+
+
+class AttributeRow(NamedTuple):
+    name: int
+    value: int
+
+
+class ModuleRow(NamedTuple):
+    name: int
+    root: int
+
+
+class BindingRow(NamedTuple):
+    key: int
+    node: int
+
+
+@dataclass(frozen=True, slots=True)
+class PendingNode:
+    element: ET.Element
+    parent: int
+    owner: str
+
+
 @dataclass(frozen=True)
 class Projection:
     strings: list[str]
-    nodes: list[tuple[int, ...]]
-    attributes: list[tuple[int, int]]
-    modules: list[tuple[int, int]]
+    nodes: list[NodeRow]
+    attributes: list[AttributeRow]
+    modules: list[ModuleRow]
     withheld: Counter[str]
-    bindings: list[tuple[int, int]]
+    bindings: list[BindingRow]
 
 
 def declaration_key(element: ET.Element, parent_key: str) -> str:
@@ -88,56 +125,56 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
             strings.append(raw)
         return pool[raw]
 
-    nodes: list[tuple[int, ...]] = []
-    attrs: list[tuple[int, int]] = []
-    modules: list[tuple[int, int]] = []
-    bindings: list[tuple[str, int]] = []
+    nodes: list[NodeRow] = []
+    attrs: list[AttributeRow] = []
+    modules: list[ModuleRow] = []
+    bindings: dict[str, list[int]] = {}
     # IDs are one-based, with zero reserved for no parent/first child.
-    nodes.append((0,) * 8)
+    nodes.append(NodeRow(0, 0, 0, 0, 0, 0, 0, 0))
     for filename in sorted(archive.namelist()):
         root = ET.fromstring(archive.read(filename))
         module = len(nodes)
-        modules.append((intern(Path(filename).stem), module))
-        queue = [(root, 0, "")]
+        modules.append(ModuleRow(intern(Path(filename).stem), module))
+        queue = [PendingNode(root, 0, "")]
         cursor = 0
         while cursor != len(queue):
-            element, parent, owner_key = queue[cursor]
-            children = list(element)
+            pending = queue[cursor]
+            element, parent = pending.element, pending.parent
             cursor += 1
             node_id = len(nodes)
-            first_child = module + len(queue) if children else 0
+            first_child = module + len(queue) if len(element) else 0
             key = (
-                declaration_key(element, owner_key)
+                declaration_key(element, pending.owner)
                 if parent
                 else f"module:{Path(filename).stem}"
             )
             if key:
-                bindings.append((key, node_id))
-            queue.extend((child, node_id, key) for child in children)
+                bindings.setdefault(key, []).append(node_id)
+            queue.extend(PendingNode(child, node_id, key) for child in element)
             if element.tail and element.tail.strip():
                 raise ValueError(
                     f"unexpected non-whitespace mixed content: {element.tag}"
                 )
             value = element.text or ""
-            state = PRESENT if value.strip() else ABSENT
+            state = _PRESENT if value.strip() else _ABSENT
             if (
-                state == PRESENT
+                state == _PRESENT
                 and not include_source_values
-                and local(element.tag) in OMIT_TEXT
+                and local(element.tag) in _OMIT_TEXT
             ):
                 withheld[local(element.tag)] += 1
-                state = WITHHELD
+                state = _WITHHELD
             attr_start = len(attrs)
-            attrs.extend((intern(k), intern(v)) for k, v in element.attrib.items())
+            attrs.extend(AttributeRow(intern(k), intern(v)) for k, v in element.attrib.items())
             nodes.append(
-                (
+                NodeRow(
                     intern(element.tag),
                     parent,
                     first_child,
-                    len(children),
+                    len(element),
                     attr_start,
                     len(element.attrib),
-                    intern(value) if state == PRESENT else 0,
+                    intern(value) if state == _PRESENT else 0,
                     state,
                 )
             )
@@ -146,18 +183,18 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
         for entry in registry_entries(archive)
         if not entry.key.startswith("external_type:")
     }
-    actual = {key for key, _ in bindings}
+    actual = bindings.keys()
     if wanted != actual:
         raise ValueError(
             f"binding mismatch: missing={sorted(wanted - actual)}, extra={sorted(actual - wanted)}"
         )
-    references = [(intern(key), node) for key, node in sorted(bindings)]
+    references = [BindingRow(intern(key), node) for key in sorted(bindings) for node in bindings[key]]
     return Projection(strings, nodes, attrs, modules, withheld, references)
 
 
 def artifacts(p: Projection) -> dict[str, str]:
     result = {
-        "strings": [(i, s) for i, s in enumerate(p.strings)],
+        "strings": enumerate(p.strings),
         "nodes": p.nodes,
         "attributes": p.attributes,
         "modules": p.modules,
@@ -183,7 +220,7 @@ def artifacts(p: Projection) -> dict[str, str]:
     for key in ("nodes", "attributes", "modules", "bindings"):
         states = ("TextState::absent", "TextState::present", "TextState::withheld")
         rows = (
-            [(*row[:-1], states[row[-1]]) for row in p.nodes]
+            ((*row[:-1], states[row.state]) for row in p.nodes)
             if key == "nodes"
             else result[key]
         )
@@ -202,7 +239,7 @@ def artifacts(p: Projection) -> dict[str, str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument(

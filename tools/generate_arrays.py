@@ -2,17 +2,29 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
 
-PROFILE = {
-    "ClockTimeStructArray": ("ClockTime", "clock_time", False),
-    "OrientationStructArray": ("Orientation", "orientation", True),
-}
+
+@dataclass(frozen=True, slots=True)
+class ArraySpec:
+    element: str
+    key: str
+    legacy: bool
 
 
-def generate(archive, child):
+PROFILE: Final = MappingProxyType({
+    "ClockTimeStructArray": ArraySpec("ClockTime", "clock_time", legacy=False),
+    "OrientationStructArray": ArraySpec("Orientation", "orientation", legacy=True),
+})
+
+
+def generate(archive: Annex, child: Callable[[ET.Element, str], str]) -> dict[str, str]:
     base = ET.fromstring(archive.family("Base"))
     declarations = {
         child(e, "name"): e for e in base.findall("./{*}dataTypes/{*}arrayDataTypes/*")
@@ -67,10 +79,15 @@ def generate(archive, child):
         "from . import DecodeError, Orientation, _wire_view",
         "from .records import ClockTime",
         "",
+        "__all__ = [",
+        *(f'    "{spec.element}Array",' for _, spec in sorted(PROFILE.items())),
+        "]",
+        "",
         '_COUNT: Final = Struct(">i")',
         "",
     ]
-    for symbol, (leaf, key, old) in sorted(PROFILE.items()):
+    for symbol, spec in sorted(PROFILE.items()):
+        leaf, key = spec.element, spec.key
         decl = declarations[symbol]
         if (
             child(decl, "dataType") != leaf + "Struct"
@@ -81,8 +98,8 @@ def generate(archive, child):
         name = leaf + "Array"
         c = f"rpr3_{key}_array"
         cl = f"rpr3_{key}"
-        enc = f"rpr3_encode_{key}" if old else f"rpr3_{key}_encode"
-        dec = f"rpr3_decode_{key}" if old else f"rpr3_{key}_decode"
+        enc = f"rpr3_encode_{key}" if spec.legacy else f"rpr3_{key}_encode"
+        dec = f"rpr3_decode_{key}" if spec.legacy else f"rpr3_{key}_decode"
         cpp.append(f"using {name} = VariableFixedArray<{leaf}, decode_{key}>;")
         h += [
             f"RPR3_API int32_t {c}_encoded_size(size_t count, size_t* bytes);",
@@ -130,18 +147,22 @@ def generate(archive, child):
         py += [
             "@dataclass(frozen=True, slots=True)",
             f"class {name}:",
+            f'    """Ordered {leaf} values with a signed 32-bit count prefix."""',
             "    wire_alignment: ClassVar[int] = 4",
             f"    records: tuple[{leaf}, ...]",
             "",
             "    @property",
             "    def encoded_size(self) -> int:",
+            '        """Return the byte length including the count prefix."""',
             f"        return 4 + len(self.records) * {leaf}.wire_size",
             "",
             "    def encode(self) -> bytes:",
+            '        """Write the count followed by consecutive record encodings."""',
             '        return _COUNT.pack(len(self.records)) + b"".join(record.encode() for record in self.records)',
             "",
             "    @classmethod",
             "    def decode(cls, data: Buffer) -> Self:",
+            '        """Read an exact array, raising DecodeError for an invalid count or length."""',
             "        wire = _wire_view(data)",
             "        if len(wire) < 4:",
             '            raise DecodeError("wrong_size")',

@@ -1,35 +1,52 @@
-import os
-from ctypes import POINTER, byref, c_size_t, c_uint8
-from pathlib import Path
+from ctypes import CDLL, POINTER, Structure, byref, c_int32, c_size_t, c_uint8, c_uint32
+from dataclasses import dataclass
+from typing import Final
 from unittest import TestCase
 
+from _integration import cabi_library
 from rpr3 import DecodeError, Orientation
 from rpr3.array_records import ClockTimeArray, OrientationArray
 from rpr3.cabi import COrientation
-from rpr3.records import ClockTime, RecordsCAbi, _CClockTime
+from rpr3.records import ClockTime
 
-VECTORS = (
-    (
-        "clock_time",
-        _CClockTime,
-        ClockTimeArray((ClockTime(-7, 0xFEDCBA98), ClockTime(0, 1))),
-        "00000002fffffff9fedcba980000000000000001",
+
+class _ClockTime(Structure):
+    """Independent ABI fixture matching the public C header."""
+
+    _fields_ = [("hours", c_int32), ("time_past_the_hour", c_uint32)]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Case:
+    stem: str
+    native: type[_ClockTime] | type[COrientation]
+    value: ClockTimeArray | OrientationArray
+    wire_hex: str
+
+
+_VECTORS: Final = (
+    Case(
+        stem="clock_time",
+        native=_ClockTime,
+        value=ClockTimeArray((ClockTime(-7, 0xFEDCBA98), ClockTime(0, 1))),
+        wire_hex="00000002fffffff9fedcba980000000000000001",
     ),
-    (
-        "orientation",
-        COrientation,
-        OrientationArray((Orientation(-1, 2, -0.0),)),
-        "00000001bf8000004000000080000000",
+    Case(
+        stem="orientation",
+        native=COrientation,
+        value=OrientationArray((Orientation(-1, 2, -0.0),)),
+        wire_hex="00000001bf8000004000000080000000",
     ),
 )
 
 
 class ArrayRecords(TestCase):
     def test_array_wires(self) -> None:
-        for _, _, data, text in VECTORS:
+        for case in _VECTORS:
+            data = case.value
             with self.subTest(kind=type(data).__name__):
                 typ = type(data)
-                wire = bytes.fromhex(text)
+                wire = bytes.fromhex(case.wire_hex)
                 self.assertEqual(wire, data.encode())
                 self.assertEqual(typ.decode(wire), data)
                 self.assertEqual(data.encoded_size, len(wire))
@@ -41,13 +58,13 @@ class ArrayRecords(TestCase):
                     typ.decode(b"\xff\xff\xff\xff")
 
     def test_native_variable_array_buffers(self) -> None:
-        path = os.environ.get("RPR3_CABI_LIBRARY")
-        if not path:
-            self.skipTest("set RPR3_CABI_LIBRARY to run native round trips")
-        dll = RecordsCAbi(Path(path))._dll
-        for stem, native, _, text in VECTORS:
+        path = cabi_library()
+        dll = CDLL(path)
+        for case in _VECTORS:
+            stem = case.stem
+            native = case.native
             with self.subTest(stem=stem):
-                wire = bytes.fromhex(text)
+                wire = bytes.fromhex(case.wire_hex)
                 binary = (c_uint8 * len(wire)).from_buffer_copy(wire)
                 decode = getattr(dll, f"rpr3_{stem}_array_decode")
                 decode.argtypes = [

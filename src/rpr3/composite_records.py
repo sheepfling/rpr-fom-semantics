@@ -6,23 +6,55 @@ from __future__ import annotations
 from collections.abc import Buffer
 from ctypes import Structure, c_float
 from dataclasses import dataclass
-from operator import index
 from pathlib import Path
 from struct import Struct
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, EncodeBuffer, Location, Orientation, _wire_view, _write_into
+from . import DecodeError, FixedRecord, Location, Orientation, _wire_view
 from .cabi import CLocation, COrientation
 from .records import (
-    AngularVelocityVector, Dimension, RecordsCAbi, VelocityVector,
-    _CAngularVelocityVector, _CDimension, _CVelocityVector,
+    AngularVelocityVector,
+    CAngularVelocityVector,
+    CDimension,
+    CVelocityVector,
+    Dimension,
+    RecordsCAbi,
+    VelocityVector,
 )
+
+__all__ = [
+    "CCone1GeomRec",
+    "CCone2GeomRec",
+    "CEllipsoid1GeomRec",
+    "CEllipsoid2GeomRec",
+    "CLine1GeomRec",
+    "CLine2GeomRec",
+    "CPoint2GeomRec",
+    "CRectVol1GeomRec",
+    "CRectVol3GeomRec",
+    "CSphere1GeomRec",
+    "CSphere2GeomRec",
+    "CompositeRecordsCAbi",
+    "Cone1GeomRec",
+    "Cone2GeomRec",
+    "Ellipsoid1GeomRec",
+    "Ellipsoid2GeomRec",
+    "Line1GeomRec",
+    "Line2GeomRec",
+    "Point2GeomRec",
+    "RectVol1GeomRec",
+    "RectVol3GeomRec",
+    "Sphere1GeomRec",
+    "Sphere2GeomRec",
+]
 
 _FLOAT: Final = Struct(">f")
 
 @dataclass(frozen=True, slots=True)
-class Cone1GeomRec:
+class Cone1GeomRec(FixedRecord):
+    """Geometry record with 44 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 44
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     vertex_location: Location
     orientation: Orientation
@@ -30,26 +62,13 @@ class Cone1GeomRec:
     peak_angle: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.vertex_location.encode()
         memoryview(out)[24:36] = self.orientation.encode()
         _FLOAT.pack_into(out, 36, self.height)
         _FLOAT.pack_into(out, 40, self.peak_angle)
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 44, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 44:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 44
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -65,6 +84,7 @@ class Cone1GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -77,6 +97,11 @@ class Cone1GeomRec:
 
 
 class CCone1GeomRec(Structure):
+    """Native Cone1GeomRec layout for the geometry C ABI."""
+    vertex_location: CLocation
+    orientation: COrientation
+    height: float
+    peak_angle: float
     _fields_ = [
         ("vertex_location", CLocation),
         ("orientation", COrientation),
@@ -86,8 +111,10 @@ class CCone1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Cone2GeomRec:
+class Cone2GeomRec(FixedRecord):
+    """Geometry record with 76 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 76
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     vertex_location: Location
     orientation: Orientation
@@ -99,6 +126,7 @@ class Cone2GeomRec:
     peak_angle_rate: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.vertex_location.encode()
         memoryview(out)[24:36] = self.orientation.encode()
@@ -109,20 +137,6 @@ class Cone2GeomRec:
         _FLOAT.pack_into(out, 68, self.peak_angle)
         _FLOAT.pack_into(out, 72, self.peak_angle_rate)
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 76, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 76:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 76
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -148,6 +162,7 @@ class Cone2GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -164,11 +179,20 @@ class Cone2GeomRec:
 
 
 class CCone2GeomRec(Structure):
+    """Native Cone2GeomRec layout for the geometry C ABI."""
+    vertex_location: CLocation
+    orientation: COrientation
+    velocity: CVelocityVector
+    angular_velocity: CAngularVelocityVector
+    height: float
+    height_rate: float
+    peak_angle: float
+    peak_angle_rate: float
     _fields_ = [
         ("vertex_location", CLocation),
         ("orientation", COrientation),
-        ("velocity", _CVelocityVector),
-        ("angular_velocity", _CAngularVelocityVector),
+        ("velocity", CVelocityVector),
+        ("angular_velocity", CAngularVelocityVector),
         ("height", c_float),
         ("height_rate", c_float),
         ("peak_angle", c_float),
@@ -177,33 +201,22 @@ class CCone2GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Ellipsoid1GeomRec:
+class Ellipsoid1GeomRec(FixedRecord):
+    """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     sigma_value: Dimension
     orientation: Orientation
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.centroid_location.encode()
         memoryview(out)[24:36] = self.sigma_value.encode()
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 48:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 48
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -221,6 +234,7 @@ class Ellipsoid1GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -232,16 +246,22 @@ class Ellipsoid1GeomRec:
 
 
 class CEllipsoid1GeomRec(Structure):
+    """Native Ellipsoid1GeomRec layout for the geometry C ABI."""
+    centroid_location: CLocation
+    sigma_value: CDimension
+    orientation: COrientation
     _fields_ = [
         ("centroid_location", CLocation),
-        ("sigma_value", _CDimension),
+        ("sigma_value", CDimension),
         ("orientation", COrientation),
     ]
 
 
 @dataclass(frozen=True, slots=True)
-class Ellipsoid2GeomRec:
+class Ellipsoid2GeomRec(FixedRecord):
+    """Geometry record with 84 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 84
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     sigma_value: Dimension
@@ -251,6 +271,7 @@ class Ellipsoid2GeomRec:
     angular_velocity: AngularVelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.centroid_location.encode()
         memoryview(out)[24:36] = self.sigma_value.encode()
@@ -259,20 +280,6 @@ class Ellipsoid2GeomRec:
         memoryview(out)[60:72] = self.velocity.encode()
         memoryview(out)[72:84] = self.angular_velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 84, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 84:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 84
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -302,6 +309,7 @@ class Ellipsoid2GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -316,42 +324,38 @@ class Ellipsoid2GeomRec:
 
 
 class CEllipsoid2GeomRec(Structure):
+    """Native Ellipsoid2GeomRec layout for the geometry C ABI."""
+    centroid_location: CLocation
+    sigma_value: CDimension
+    sigma_rate: CVelocityVector
+    orientation: COrientation
+    velocity: CVelocityVector
+    angular_velocity: CAngularVelocityVector
     _fields_ = [
         ("centroid_location", CLocation),
-        ("sigma_value", _CDimension),
-        ("sigma_rate", _CVelocityVector),
+        ("sigma_value", CDimension),
+        ("sigma_rate", CVelocityVector),
         ("orientation", COrientation),
-        ("velocity", _CVelocityVector),
-        ("angular_velocity", _CAngularVelocityVector),
+        ("velocity", CVelocityVector),
+        ("angular_velocity", CAngularVelocityVector),
     ]
 
 
 @dataclass(frozen=True, slots=True)
-class Line1GeomRec:
+class Line1GeomRec(FixedRecord):
+    """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     start_point_location: Location
     end_point_location: Location
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.start_point_location.encode()
         memoryview(out)[24:48] = self.end_point_location.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 48:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 48
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
@@ -365,6 +369,7 @@ class Line1GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -375,6 +380,9 @@ class Line1GeomRec:
 
 
 class CLine1GeomRec(Structure):
+    """Native Line1GeomRec layout for the geometry C ABI."""
+    start_point_location: CLocation
+    end_point_location: CLocation
     _fields_ = [
         ("start_point_location", CLocation),
         ("end_point_location", CLocation),
@@ -382,8 +390,10 @@ class CLine1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Line2GeomRec:
+class Line2GeomRec(FixedRecord):
+    """Geometry record with 72 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 72
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     start_point_location: Location
     end_point_location: Location
@@ -391,26 +401,13 @@ class Line2GeomRec:
     end_point_velocity: VelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.start_point_location.encode()
         memoryview(out)[24:48] = self.end_point_location.encode()
         memoryview(out)[48:60] = self.start_point_velocity.encode()
         memoryview(out)[60:72] = self.end_point_velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 72, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 72:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 72
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
@@ -432,6 +429,7 @@ class Line2GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -444,40 +442,34 @@ class Line2GeomRec:
 
 
 class CLine2GeomRec(Structure):
+    """Native Line2GeomRec layout for the geometry C ABI."""
+    start_point_location: CLocation
+    end_point_location: CLocation
+    start_point_velocity: CVelocityVector
+    end_point_velocity: CVelocityVector
     _fields_ = [
         ("start_point_location", CLocation),
         ("end_point_location", CLocation),
-        ("start_point_velocity", _CVelocityVector),
-        ("end_point_velocity", _CVelocityVector),
+        ("start_point_velocity", CVelocityVector),
+        ("end_point_velocity", CVelocityVector),
     ]
 
 
 @dataclass(frozen=True, slots=True)
-class Point2GeomRec:
+class Point2GeomRec(FixedRecord):
+    """Geometry record with 36 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 36
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     location: Location
     velocity: VelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.location.encode()
         memoryview(out)[24:36] = self.velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 36, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 36:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 36
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.location) is Location:
@@ -491,6 +483,7 @@ class Point2GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -501,40 +494,32 @@ class Point2GeomRec:
 
 
 class CPoint2GeomRec(Structure):
+    """Native Point2GeomRec layout for the geometry C ABI."""
+    location: CLocation
+    velocity: CVelocityVector
     _fields_ = [
         ("location", CLocation),
-        ("velocity", _CVelocityVector),
+        ("velocity", CVelocityVector),
     ]
 
 
 @dataclass(frozen=True, slots=True)
-class RectVol1GeomRec:
+class RectVol1GeomRec(FixedRecord):
+    """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     corner_location: Location
     dimensions: Dimension
     orientation: Orientation
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.corner_location.encode()
         memoryview(out)[24:36] = self.dimensions.encode()
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 48:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 48
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.corner_location) is Location:
@@ -552,6 +537,7 @@ class RectVol1GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -563,41 +549,34 @@ class RectVol1GeomRec:
 
 
 class CRectVol1GeomRec(Structure):
+    """Native RectVol1GeomRec layout for the geometry C ABI."""
+    corner_location: CLocation
+    dimensions: CDimension
+    orientation: COrientation
     _fields_ = [
         ("corner_location", CLocation),
-        ("dimensions", _CDimension),
+        ("dimensions", CDimension),
         ("orientation", COrientation),
     ]
 
 
 @dataclass(frozen=True, slots=True)
-class RectVol3GeomRec:
+class RectVol3GeomRec(FixedRecord):
+    """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     center_location: Location
     dimensions: Dimension
     orientation: Orientation
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.center_location.encode()
         memoryview(out)[24:36] = self.dimensions.encode()
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 48:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 48
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.center_location) is Location:
@@ -615,6 +594,7 @@ class RectVol3GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -626,39 +606,32 @@ class RectVol3GeomRec:
 
 
 class CRectVol3GeomRec(Structure):
+    """Native RectVol3GeomRec layout for the geometry C ABI."""
+    center_location: CLocation
+    dimensions: CDimension
+    orientation: COrientation
     _fields_ = [
         ("center_location", CLocation),
-        ("dimensions", _CDimension),
+        ("dimensions", CDimension),
         ("orientation", COrientation),
     ]
 
 
 @dataclass(frozen=True, slots=True)
-class Sphere1GeomRec:
+class Sphere1GeomRec(FixedRecord):
+    """Geometry record with 28 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 28
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     radius: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.centroid_location.encode()
         _FLOAT.pack_into(out, 24, self.radius)
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 28, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 28:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 28
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -669,6 +642,7 @@ class Sphere1GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -679,6 +653,9 @@ class Sphere1GeomRec:
 
 
 class CSphere1GeomRec(Structure):
+    """Native Sphere1GeomRec layout for the geometry C ABI."""
+    centroid_location: CLocation
+    radius: float
     _fields_ = [
         ("centroid_location", CLocation),
         ("radius", c_float),
@@ -686,8 +663,10 @@ class CSphere1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Sphere2GeomRec:
+class Sphere2GeomRec(FixedRecord):
+    """Geometry record with 56 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 56
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     radius: float
@@ -696,6 +675,7 @@ class Sphere2GeomRec:
     angular_velocity: AngularVelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         out = bytearray(self.wire_size)
         memoryview(out)[0:24] = self.centroid_location.encode()
         _FLOAT.pack_into(out, 24, self.radius)
@@ -703,20 +683,6 @@ class Sphere2GeomRec:
         memoryview(out)[32:44] = self.velocity.encode()
         memoryview(out)[44:56] = self.angular_velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 56, self._pack_into)
-
-    def encode_into_prepared(self, buffer: EncodeBuffer, offset: int = 0) -> int:
-        """Write into a prepared buffer without repeating its shape validation."""
-        if type(offset) is not int:
-            offset = index(offset)
-        wire = buffer._wire
-        if offset < 0 or offset > len(wire) - 56:
-            raise ValueError("encode_into record region is outside the buffer")
-        self._pack_into(wire, offset)
-        return 56
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -736,6 +702,7 @@ class Sphere2GeomRec:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -749,18 +716,26 @@ class Sphere2GeomRec:
 
 
 class CSphere2GeomRec(Structure):
+    """Native Sphere2GeomRec layout for the geometry C ABI."""
+    centroid_location: CLocation
+    radius: float
+    radius_rate: float
+    velocity: CVelocityVector
+    angular_velocity: CAngularVelocityVector
     _fields_ = [
         ("centroid_location", CLocation),
         ("radius", c_float),
         ("radius_rate", c_float),
-        ("velocity", _CVelocityVector),
-        ("angular_velocity", _CAngularVelocityVector),
+        ("velocity", CVelocityVector),
+        ("angular_velocity", CAngularVelocityVector),
     ]
 
 
 class CompositeRecordsCAbi(RecordsCAbi):
+    """Native geometry codecs operating directly on ctypes structures."""
 
     def __init__(self, library: Path) -> None:
+        """Load the native library at the supplied path and bind the record codecs."""
         super().__init__(library)
         self._bind("cone1_geom_rec", CCone1GeomRec, "rpr3_cone1_geom_rec_encode", "rpr3_cone1_geom_rec_decode")
         self._bind("cone2_geom_rec", CCone2GeomRec, "rpr3_cone2_geom_rec_encode", "rpr3_cone2_geom_rec_decode")
@@ -775,67 +750,89 @@ class CompositeRecordsCAbi(RecordsCAbi):
         self._bind("sphere2_geom_rec", CSphere2GeomRec, "rpr3_sphere2_geom_rec_encode", "rpr3_sphere2_geom_rec_decode")
 
     def encode_cone1_geom_rec(self, record: CCone1GeomRec) -> bytes:
+        """Encode CCone1GeomRec in wire order using the native library."""
         return self._encode("cone1_geom_rec", record, Cone1GeomRec.wire_size)
 
     def decode_cone1_geom_rec(self, data: Buffer) -> CCone1GeomRec:
+        """Decode exactly one CCone1GeomRec using the native library."""
         return self._decode("cone1_geom_rec", data, CCone1GeomRec, Cone1GeomRec.wire_size)
 
     def encode_cone2_geom_rec(self, record: CCone2GeomRec) -> bytes:
+        """Encode CCone2GeomRec in wire order using the native library."""
         return self._encode("cone2_geom_rec", record, Cone2GeomRec.wire_size)
 
     def decode_cone2_geom_rec(self, data: Buffer) -> CCone2GeomRec:
+        """Decode exactly one CCone2GeomRec using the native library."""
         return self._decode("cone2_geom_rec", data, CCone2GeomRec, Cone2GeomRec.wire_size)
 
     def encode_ellipsoid1_geom_rec(self, record: CEllipsoid1GeomRec) -> bytes:
+        """Encode CEllipsoid1GeomRec in wire order using the native library."""
         return self._encode("ellipsoid1_geom_rec", record, Ellipsoid1GeomRec.wire_size)
 
     def decode_ellipsoid1_geom_rec(self, data: Buffer) -> CEllipsoid1GeomRec:
+        """Decode exactly one CEllipsoid1GeomRec using the native library."""
         return self._decode("ellipsoid1_geom_rec", data, CEllipsoid1GeomRec, Ellipsoid1GeomRec.wire_size)
 
     def encode_ellipsoid2_geom_rec(self, record: CEllipsoid2GeomRec) -> bytes:
+        """Encode CEllipsoid2GeomRec in wire order using the native library."""
         return self._encode("ellipsoid2_geom_rec", record, Ellipsoid2GeomRec.wire_size)
 
     def decode_ellipsoid2_geom_rec(self, data: Buffer) -> CEllipsoid2GeomRec:
+        """Decode exactly one CEllipsoid2GeomRec using the native library."""
         return self._decode("ellipsoid2_geom_rec", data, CEllipsoid2GeomRec, Ellipsoid2GeomRec.wire_size)
 
     def encode_line1_geom_rec(self, record: CLine1GeomRec) -> bytes:
+        """Encode CLine1GeomRec in wire order using the native library."""
         return self._encode("line1_geom_rec", record, Line1GeomRec.wire_size)
 
     def decode_line1_geom_rec(self, data: Buffer) -> CLine1GeomRec:
+        """Decode exactly one CLine1GeomRec using the native library."""
         return self._decode("line1_geom_rec", data, CLine1GeomRec, Line1GeomRec.wire_size)
 
     def encode_line2_geom_rec(self, record: CLine2GeomRec) -> bytes:
+        """Encode CLine2GeomRec in wire order using the native library."""
         return self._encode("line2_geom_rec", record, Line2GeomRec.wire_size)
 
     def decode_line2_geom_rec(self, data: Buffer) -> CLine2GeomRec:
+        """Decode exactly one CLine2GeomRec using the native library."""
         return self._decode("line2_geom_rec", data, CLine2GeomRec, Line2GeomRec.wire_size)
 
     def encode_point2_geom_rec(self, record: CPoint2GeomRec) -> bytes:
+        """Encode CPoint2GeomRec in wire order using the native library."""
         return self._encode("point2_geom_rec", record, Point2GeomRec.wire_size)
 
     def decode_point2_geom_rec(self, data: Buffer) -> CPoint2GeomRec:
+        """Decode exactly one CPoint2GeomRec using the native library."""
         return self._decode("point2_geom_rec", data, CPoint2GeomRec, Point2GeomRec.wire_size)
 
     def encode_rect_vol1_geom_rec(self, record: CRectVol1GeomRec) -> bytes:
+        """Encode CRectVol1GeomRec in wire order using the native library."""
         return self._encode("rect_vol1_geom_rec", record, RectVol1GeomRec.wire_size)
 
     def decode_rect_vol1_geom_rec(self, data: Buffer) -> CRectVol1GeomRec:
+        """Decode exactly one CRectVol1GeomRec using the native library."""
         return self._decode("rect_vol1_geom_rec", data, CRectVol1GeomRec, RectVol1GeomRec.wire_size)
 
     def encode_rect_vol3_geom_rec(self, record: CRectVol3GeomRec) -> bytes:
+        """Encode CRectVol3GeomRec in wire order using the native library."""
         return self._encode("rect_vol3_geom_rec", record, RectVol3GeomRec.wire_size)
 
     def decode_rect_vol3_geom_rec(self, data: Buffer) -> CRectVol3GeomRec:
+        """Decode exactly one CRectVol3GeomRec using the native library."""
         return self._decode("rect_vol3_geom_rec", data, CRectVol3GeomRec, RectVol3GeomRec.wire_size)
 
     def encode_sphere1_geom_rec(self, record: CSphere1GeomRec) -> bytes:
+        """Encode CSphere1GeomRec in wire order using the native library."""
         return self._encode("sphere1_geom_rec", record, Sphere1GeomRec.wire_size)
 
     def decode_sphere1_geom_rec(self, data: Buffer) -> CSphere1GeomRec:
+        """Decode exactly one CSphere1GeomRec using the native library."""
         return self._decode("sphere1_geom_rec", data, CSphere1GeomRec, Sphere1GeomRec.wire_size)
 
     def encode_sphere2_geom_rec(self, record: CSphere2GeomRec) -> bytes:
+        """Encode CSphere2GeomRec in wire order using the native library."""
         return self._encode("sphere2_geom_rec", record, Sphere2GeomRec.wire_size)
 
     def decode_sphere2_geom_rec(self, data: Buffer) -> CSphere2GeomRec:
+        """Decode exactly one CSphere2GeomRec using the native library."""
         return self._decode("sphere2_geom_rec", data, CSphere2GeomRec, Sphere2GeomRec.wire_size)

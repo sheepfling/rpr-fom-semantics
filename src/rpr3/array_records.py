@@ -11,22 +11,31 @@ from typing import ClassVar, Final, Self
 from . import DecodeError, Orientation, _wire_view
 from .records import ClockTime
 
+__all__ = [
+    "ClockTimeArray",
+    "OrientationArray",
+]
+
 _COUNT: Final = Struct(">i")
 
 @dataclass(frozen=True, slots=True)
 class ClockTimeArray:
+    """Ordered ClockTime values with a signed 32-bit count prefix."""
     wire_alignment: ClassVar[int] = 4
     records: tuple[ClockTime, ...]
 
     @property
     def encoded_size(self) -> int:
+        """Return the byte length including the count prefix."""
         return 4 + len(self.records) * ClockTime.wire_size
 
     def encode(self) -> bytes:
+        """Write the count followed by consecutive record encodings."""
         return _COUNT.pack(len(self.records)) + b"".join(record.encode() for record in self.records)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read an exact array, raising DecodeError for an invalid count or length."""
         wire = _wire_view(data)
         if len(wire) < 4:
             raise DecodeError("wrong_size")
@@ -41,18 +50,22 @@ class ClockTimeArray:
 
 @dataclass(frozen=True, slots=True)
 class OrientationArray:
+    """Ordered Orientation values with a signed 32-bit count prefix."""
     wire_alignment: ClassVar[int] = 4
     records: tuple[Orientation, ...]
 
     @property
     def encoded_size(self) -> int:
+        """Return the byte length including the count prefix."""
         return 4 + len(self.records) * Orientation.wire_size
 
     def encode(self) -> bytes:
+        """Write the count followed by consecutive record encodings."""
         return _COUNT.pack(len(self.records)) + b"".join(record.encode() for record in self.records)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read an exact array, raising DecodeError for an invalid count or length."""
         wire = _wire_view(data)
         if len(wire) < 4:
             raise DecodeError("wrong_size")

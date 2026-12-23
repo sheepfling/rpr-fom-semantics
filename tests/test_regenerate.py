@@ -7,16 +7,20 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase, skipUnless
+from typing import Final
+from unittest import TestCase
 from zipfile import ZIP_DEFLATED, ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
+from _integration import annex_a
+from tools.annex_source import check_staging_destinations
+
+_ROOT: Final = Path(__file__).resolve().parents[1]
 
 
 def run(source: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "-m", "tools.regenerate", str(source), *args],
-        cwd=ROOT,
+        cwd=_ROOT,
         check=False,
         text=True,
         capture_output=True,
@@ -25,7 +29,7 @@ def run(source: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 class RegenerateTests(TestCase):
     def test_record_semantics_requires_separate_output_root(self) -> None:
-        result = run(ROOT / "unused.zip", "--include-record-semantics")
+        result = run(_ROOT / "unused.zip", "--include-record-semantics")
         self.assertEqual(result.returncode, 2)
         self.assertIn("outside this checkout", result.stderr)
 
@@ -36,36 +40,31 @@ class RegenerateTests(TestCase):
             for flag in ("--candidate", "--include-record-semantics"):
                 with self.subTest(flag=flag):
                     out = other / "nested" / "staging"
-                    result = run(ROOT / "unused.zip", flag, "--output-root", str(out))
+                    result = run(_ROOT / "unused.zip", flag, "--output-root", str(out))
                     self.assertEqual(result.returncode, 2)
                     self.assertIn("outside any source checkout", result.stderr)
                     self.assertFalse(out.exists())
 
     def test_staging_preflights_nested_checkouts_and_symlinks(self) -> None:
-        from tools.annex_source import check_staging_destinations
-
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             stage = root / "stage"
             nested = stage / "docs"
             (nested / ".git").mkdir(parents=True)
             with self.assertRaisesRegex(ValueError, "outside any source checkout"):
-                check_staging_destinations(["docs/annex-source.json"], stage, ROOT)
+                check_staging_destinations(["docs/annex-source.json"], stage, _ROOT)
             if sys.platform != "win32":
                 (nested / "annex-source.json").symlink_to(stage / "valid.json")
                 with self.assertRaisesRegex(ValueError, "outside any source checkout"):
-                    check_staging_destinations(["docs/annex-source.json"], stage, ROOT)
+                    check_staging_destinations(["docs/annex-source.json"], stage, _ROOT)
                 (stage / "src").symlink_to(root, target_is_directory=True)
                 with self.assertRaisesRegex(ValueError, "escapes output root"):
-                    check_staging_destinations(["src/record_semantics.py"], stage, ROOT)
+                    check_staging_destinations(["src/record_semantics.py"], stage, _ROOT)
 
-    @skipUnless(
-        os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
-    )
     def test_local_record_semantics_keeps_projection_and_wire_data_identical(
         self,
     ) -> None:
-        source = Path(os.environ["RPR3_ANNEX_A"])
+        source = annex_a()
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
             result = run(
@@ -116,20 +115,17 @@ class RegenerateTests(TestCase):
             ):
                 self.assertEqual(
                     (py / "_data" / name).read_bytes(),
-                    (ROOT / "src/rpr3/_data" / name).read_bytes(),
+                    (_ROOT / "src/rpr3/_data" / name).read_bytes(),
                 )
 
-    @skipUnless(
-        os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
-    )
     def test_module_uses_explicit_checkout_from_another_directory(self) -> None:
-        source = Path(os.environ["RPR3_ANNEX_A"]).resolve()
+        source = annex_a().resolve()
         with TemporaryDirectory() as tmp:
             result = subprocess.run(
                 [sys.executable, "-m", "tools.regenerate", str(source),
-                 "--checkout", str(ROOT), "--check"],
+                 "--checkout", str(_ROOT), "--check"],
                 cwd=tmp,
-                env={**os.environ, "PYTHONPATH": str(ROOT)},
+                env={**os.environ, "PYTHONPATH": str(_ROOT)},
                 check=False,
                 text=True,
                 capture_output=True,
@@ -150,11 +146,8 @@ class RegenerateTests(TestCase):
             self.assertIn("unsafe XML path", result.stderr)
             self.assertFalse(out.exists())
 
-    @skipUnless(
-        os.environ.get("RPR3_ANNEX_A"), "requires the caller's pinned Annex A ZIP"
-    )
     def test_repack_directory_staleness_and_candidate(self) -> None:
-        source = Path(os.environ["RPR3_ANNEX_A"])
+        source = annex_a()
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             xml = root / "xml"
@@ -195,7 +188,7 @@ class RegenerateTests(TestCase):
             self.assertEqual(candidate.returncode, 0, candidate.stderr)
             self.assertIn(f"changed: {base.name}", candidate.stdout)
             self.assertNotEqual(
-                (ROOT / "docs" / "annex-source.json").read_bytes(),
+                (_ROOT / "docs" / "annex-source.json").read_bytes(),
                 (out / "docs" / "annex-source.json").read_bytes(),
             )
             result = run(xml, "--candidate", "--output-root", str(out), "--check")

@@ -3,6 +3,7 @@ from unittest import TestCase
 
 from rpr3 import (
     DecodeError,
+    EncodeBuffer,
     EntityIdentifier,
     EntityType,
     FederateIdentifier,
@@ -38,33 +39,25 @@ class GoldenRecords(TestCase):
                             value,
                             EntityIdentifier(FederateIdentifier(site, app), entity),
                         )
-                        self.assertEqual(value.encode(), data)
-                        target = bytearray(b"!" * (len(data) + 2))
-                        self.assertEqual(value.encode_into(target, offset=1), len(data))
-                        self.assertEqual(target, b"!" + data + b"!")
                     case "type":
-                        entity_type = EntityType.decode(data)
-                        self.assertEqual(entity_type, EntityType(*map(int, raw)))
-                        self.assertEqual(entity_type.encode(), data)
-                        target = bytearray(b"!" * (len(data) + 2))
-                        self.assertEqual(entity_type.encode_into(target, offset=1), len(data))
-                        self.assertEqual(target, b"!" + data + b"!")
+                        value = EntityType.decode(data)
+                        self.assertEqual(value, EntityType(*map(int, raw)))
                     case "location":
-                        loc = Location.decode(data)
-                        self.assertEqual(loc, Location(*map(float, raw)))
-                        self.assertEqual(loc.encode(), data)
-                        target = bytearray(b"!" * (len(data) + 2))
-                        self.assertEqual(loc.encode_into(target, offset=1), len(data))
-                        self.assertEqual(target, b"!" + data + b"!")
+                        value = Location.decode(data)
+                        self.assertEqual(value, Location(*map(float, raw)))
                     case "orientation":
-                        orientation = Orientation.decode(data)
-                        self.assertEqual(orientation, Orientation(*map(float, raw)))
-                        self.assertEqual(orientation.encode(), data)
-                        target = bytearray(b"!" * (len(data) + 2))
-                        self.assertEqual(orientation.encode_into(target, offset=1), len(data))
-                        self.assertEqual(target, b"!" + data + b"!")
+                        value = Orientation.decode(data)
+                        self.assertEqual(value, Orientation(*map(float, raw)))
                     case _:
                         self.fail(f"unknown kind: {kind}")
+                self.assertEqual(value.encode(), data)
+                target = bytearray(b"!" * (len(data) + 2))
+                self.assertEqual(value.encode_into(target, offset=1), len(data))
+                self.assertEqual(target, b"!" + data + b"!")
+                target[:] = b"!" * len(target)
+                with EncodeBuffer(target) as writer:
+                    self.assertEqual(writer.write(value, offset=1), len(data))
+                self.assertEqual(target, b"!" + data + b"!")
         self.assertEqual(len(vectors), 8)
 
     def test_invalid_record_lengths(self) -> None:

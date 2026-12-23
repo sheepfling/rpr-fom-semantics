@@ -1,11 +1,39 @@
 """Find the closed subset of HLA fixed records with constant wire sizes."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .scalar_array_profile import bounds
 
-_TAGS = {"basicData": "basic", "simpleData": "simple", "enumeratedData": "enum"}
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Scalar:
+    code: str
+    native: str
+    bits: str
+    ctypes: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Field:
+    name: str
+    offset: int
+    scalar: Scalar
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Record:
+    name: str
+    fields: tuple[Field, ...]
+    fmt: str
+    alignment: int
+    width: int
+
+
+_TAGS: Final = MappingProxyType({"basicData": "basic", "simpleData": "simple", "enumeratedData": "enum"})
 
 
 def _cell(node: ET.Element, tag: str) -> str:
@@ -32,7 +60,7 @@ def fixed_records(roots: Iterable[ET.Element]) -> frozenset[str]:
             _cell(node, "cardinality"),
             element_name=element,
         )
-        if layout is not None and not layout[2]:
+        if layout is not None and not layout.counted:
             static.add(name)
     candidates = {
         name: tuple(_cell(field, "dataType") for field in node.findall("{*}field"))

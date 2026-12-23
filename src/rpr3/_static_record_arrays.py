@@ -2,34 +2,33 @@
 from types import MappingProxyType
 from typing import Final
 
-from .static_record_arrays import RecordArray
-from . import EntityType, Location
-from .static_records import AngleDeceptionStruct, AntennaLocationIFFDataStruct, BeamAntennaStruct, BlankingSectorStruct, BreachStruct, BreachableSegmentStruct, ExhaustSmokeStruct, FalseTargetsStruct, FixedDatumStruct, GroundInitiatedCommBIFFDataStruct, HighFidelityHAVEQUICKStruct, IOEffectStruct, MineFusingStruct, MinefieldDataPaintSchemeStruct, MinefieldLaneMarkerStruct, PerimeterPointStruct, PropulsionSystemDataStruct, ShaftDataStruct, SilentAggregateStruct, SpeedBumpStruct, SupplyStruct, VectoringNozzleSystemDataStruct, WireStruct
+from . import EntityType, Location, static_records
+from ._wire_records import RecordArray
 
 CODECS: Final = MappingProxyType({
-    "array:AngleDeceptionStructArray": RecordArray(AngleDeceptionStruct, 4, 0, 2147483647),
-    "array:AntennaLocationIFFDataStructArray": RecordArray(AntennaLocationIFFDataStruct, 4, 0, 2147483647),
-    "array:BeamAntennaStructArray": RecordArray(BeamAntennaStruct, 4, 0, 2147483647),
-    "array:BlankingSectorStructArray": RecordArray(BlankingSectorStruct, 4, 0, 2147483647),
-    "array:BreachStructArray": RecordArray(BreachStruct, 8, 0, 2147483647),
-    "array:BreachableSegmentStructArray": RecordArray(BreachableSegmentStruct, 8, 0, 2147483647),
+    "array:AngleDeceptionStructArray": RecordArray(static_records.AngleDeceptionStruct, 4, 0, 2147483647),
+    "array:AntennaLocationIFFDataStructArray": RecordArray(static_records.AntennaLocationIFFDataStruct, 4, 0, 2147483647),
+    "array:BeamAntennaStructArray": RecordArray(static_records.BeamAntennaStruct, 4, 0, 2147483647),
+    "array:BlankingSectorStructArray": RecordArray(static_records.BlankingSectorStruct, 4, 0, 2147483647),
+    "array:BreachStructArray": RecordArray(static_records.BreachStruct, 8, 0, 2147483647),
+    "array:BreachableSegmentStructArray": RecordArray(static_records.BreachableSegmentStruct, 8, 0, 2147483647),
     "array:EntityTypeStructArray": RecordArray(EntityType, 2, 0, 2147483647),
-    "array:ExhaustSmokeStructArray": RecordArray(ExhaustSmokeStruct, 8, 0, 2147483647),
-    "array:FalseTargetsStructArray": RecordArray(FalseTargetsStruct, 4, 0, 2147483647),
-    "array:FixedDatumStructArray": RecordArray(FixedDatumStruct, 4, 0, 2147483647),
-    "array:GroundInitiatedCommBIFFDataStructArray": RecordArray(GroundInitiatedCommBIFFDataStruct, 4, 0, 2147483647),
-    "array:HighFidelityHAVEQUICKStructArray": RecordArray(HighFidelityHAVEQUICKStruct, 4, 0, 2147483647),
-    "array:IOEffectStructArray": RecordArray(IOEffectStruct, 2, 0, 2147483647),
+    "array:ExhaustSmokeStructArray": RecordArray(static_records.ExhaustSmokeStruct, 8, 0, 2147483647),
+    "array:FalseTargetsStructArray": RecordArray(static_records.FalseTargetsStruct, 4, 0, 2147483647),
+    "array:FixedDatumStructArray": RecordArray(static_records.FixedDatumStruct, 4, 0, 2147483647),
+    "array:GroundInitiatedCommBIFFDataStructArray": RecordArray(static_records.GroundInitiatedCommBIFFDataStruct, 4, 0, 2147483647),
+    "array:HighFidelityHAVEQUICKStructArray": RecordArray(static_records.HighFidelityHAVEQUICKStruct, 4, 0, 2147483647),
+    "array:IOEffectStructArray": RecordArray(static_records.IOEffectStruct, 2, 0, 2147483647),
     "array:LocationStructArray": RecordArray(Location, 8, 0, 2147483647),
-    "array:MineFusingStructArray": RecordArray(MineFusingStruct, 1, 0, 2147483647),
-    "array:MinefieldDataPaintSchemeStructArray": RecordArray(MinefieldDataPaintSchemeStruct, 1, 0, 2147483647),
-    "array:MinefieldLaneMarkerStructArray": RecordArray(MinefieldLaneMarkerStruct, 8, 0, 2147483647),
-    "array:PerimeterPointStructArray": RecordArray(PerimeterPointStruct, 4, 0, 2147483647),
-    "array:PropulsionSystemDataStructArray": RecordArray(PropulsionSystemDataStruct, 4, 0, 2147483647),
-    "array:ShaftDataStructArray1Plus": RecordArray(ShaftDataStruct, 4, 1, 2147483647),
-    "array:SilentAggregateStructArray": RecordArray(SilentAggregateStruct, 2, 0, 2147483647),
-    "array:SpeedBumpStructArray": RecordArray(SpeedBumpStruct, 8, 0, 2147483647),
-    "array:SupplyStructArray": RecordArray(SupplyStruct, 4, 0, 2147483647),
-    "array:VectoringNozzleSystemDataStructArray": RecordArray(VectoringNozzleSystemDataStruct, 4, 0, 2147483647),
-    "array:WireStructArray": RecordArray(WireStruct, 8, 0, 2147483647),
+    "array:MineFusingStructArray": RecordArray(static_records.MineFusingStruct, 1, 0, 2147483647),
+    "array:MinefieldDataPaintSchemeStructArray": RecordArray(static_records.MinefieldDataPaintSchemeStruct, 1, 0, 2147483647),
+    "array:MinefieldLaneMarkerStructArray": RecordArray(static_records.MinefieldLaneMarkerStruct, 8, 0, 2147483647),
+    "array:PerimeterPointStructArray": RecordArray(static_records.PerimeterPointStruct, 4, 0, 2147483647),
+    "array:PropulsionSystemDataStructArray": RecordArray(static_records.PropulsionSystemDataStruct, 4, 0, 2147483647),
+    "array:ShaftDataStructArray1Plus": RecordArray(static_records.ShaftDataStruct, 4, 1, 2147483647),
+    "array:SilentAggregateStructArray": RecordArray(static_records.SilentAggregateStruct, 2, 0, 2147483647),
+    "array:SpeedBumpStructArray": RecordArray(static_records.SpeedBumpStruct, 8, 0, 2147483647),
+    "array:SupplyStructArray": RecordArray(static_records.SupplyStruct, 4, 0, 2147483647),
+    "array:VectoringNozzleSystemDataStructArray": RecordArray(static_records.VectoringNozzleSystemDataStruct, 4, 0, 2147483647),
+    "array:WireStructArray": RecordArray(static_records.WireStruct, 8, 0, 2147483647),
 })
