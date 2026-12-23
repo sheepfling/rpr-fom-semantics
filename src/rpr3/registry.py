@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from difflib import get_close_matches
 from enum import IntEnum
 from functools import cache
-from typing import ClassVar, NamedTuple, Protocol, Self, TypeGuard
+from typing import ClassVar, NamedTuple, TypeGuard
 
 import rpr3
 
@@ -44,6 +44,7 @@ from ._named import (
     unpack,
 )
 from ._schema import schema
+from ._wire_records import WireRecord
 from .dynamic import Profile, Value, WireSpan, _allows_rpr, _fixed_size, _layouts
 from .scalar_arrays import Array
 from .scalars import Scalar
@@ -183,19 +184,6 @@ def datatype(name: str) -> Datatype:
     raise KeyError(
         f"Unknown Annex A datatype {name!r}.{hint} Try registry.search({name!r})"
     )
-
-
-class WireRecord(Protocol):
-    """A standalone value with a matching wire encoder and decoder."""
-
-    def encode(self) -> bytes:
-        """Pack the complete record, including any array count."""
-        ...
-
-    @classmethod
-    def decode(cls, data: Buffer) -> Self:
-        """Construct a record from its complete wire representation."""
-        ...
 
 
 type TypedValue = Value | WireRecord | tuple[Record, ...]

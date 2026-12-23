@@ -54,6 +54,28 @@ cone = CCone2GeomRec(velocity=CVelocityVector(1, 2, 3))
 assert cone.velocity.y_velocity == 2
 ```
 
+### Public API integrity and type ownership
+
+Each domain concept must have one authoritative definition. Trace a public
+value from its constructor through lookup, decoding and nested fields. Expose
+that same type through a supported import path. If its owner is misplaced,
+move the definition, reorganize dependencies or intentionally re-export it.
+Verify identity with `is` where consumers expect the same class.
+
+Never introduce a duplicate type, wrapper, protocol, compatibility alias or
+conversion layer just to work around visibility. A protocol must describe
+a genuine capability. For example, `registry.WireRecord` describes codecs
+of any width. `static_record_arrays.Record` extends that contract with
+`wire_size` because the array codec needs a fixed stride.
+
+Keep compatibility mechanisms only to preserve established public contracts.
+Document the constraint and revisit it when a breaking change is possible.
+For example, `rpr3.FederateIdentifier` validates `site_id` and `application_id`
+at construction, while the existing generated
+`rpr3.static_records.FederateIdentifierStruct` accepts `f_site_id` and
+`f_application_id` and packs them at encoding. Replacing either with the
+other would break callers. Use the existing type for each API.
+
 ### Import style and symbol references
 
 Prefer direct imports for unambiguous classes, functions, constants, enums,

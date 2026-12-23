@@ -15,7 +15,9 @@ compatibility decisions and verification commands for this repository.
   integration exceptions and verify runtime annotation resolution.
 - Check the API from a caller's perspective. Every package type callers need
   must have a supported import path, including nested native fields. One path
-  suffices. Keep shared implementation helpers internal.
+  suffices. Follow [type ownership](CONTRIBUTING.md#public-api-integrity-and-type-ownership).
+  Expose the existing type and fix its ownership at the source. Keep shared
+  implementation helpers internal.
 - Follow the [named record and ownership rules](CONTRIBUTING.md#named-records-and-collection-semantics).
   Preserve positional protocols and check the isolation of mutable results.
 - Edit generators for generated code, including types, exports and docstrings.

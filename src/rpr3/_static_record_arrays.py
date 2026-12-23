@@ -3,7 +3,7 @@ from types import MappingProxyType
 from typing import Final
 
 from . import EntityType, Location, static_records
-from ._record_array import RecordArray
+from ._wire_records import RecordArray
 
 CODECS: Final = MappingProxyType({
     "array:AngleDeceptionStructArray": RecordArray(static_records.AngleDeceptionStruct, 4, 0, 2147483647),

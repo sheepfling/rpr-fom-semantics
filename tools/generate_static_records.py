@@ -451,7 +451,7 @@ def array_artifacts(
                         wire, start + slot.offset, (i + record) % 113 + 1
                     )
             vectors.append(f'ARRAY_VECTOR({entry.name}, {n}, "{wire.hex()}")\n')
-    imports["_record_array"].add("RecordArray")
+    imports["_wire_records"].add("RecordArray")
     py.extend(_record_imports(imports))
     py += ["", "CODECS: Final = MappingProxyType({", *definitions, "})", ""]
     cpp += ["} // namespace rpr3::static_record_arrays", ""]

@@ -2,8 +2,8 @@
 
 from collections.abc import Mapping
 
-from ._record_array import Record, RecordArray
 from ._static_record_arrays import CODECS
+from ._wire_records import Record, RecordArray
 
 __all__ = [
     "Record",

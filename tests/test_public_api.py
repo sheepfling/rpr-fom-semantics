@@ -12,7 +12,7 @@ from typing import TypeAliasType, get_args, get_origin, get_type_hints
 from unittest import TestCase
 
 import rpr3
-from rpr3 import enums, records, registry
+from rpr3 import enums, records, registry, static_record_arrays
 from rpr3.dynamic import Profile
 from rpr3.registry import Datatype
 
@@ -21,6 +21,12 @@ MODULES = [rpr3] + [
     for info in walk_packages(rpr3.__path__, "rpr3.")
     if "._" not in info.name
 ]
+EXPORTS = {
+    f"{module.__name__}.{name}": getattr(module, name)
+    for module in MODULES
+    for name in module.__all__
+}
+PUBLIC_IDS = {id(value) for value in EXPORTS.values()}
 
 
 def _public_hints(cls: type) -> Iterator[tuple[str, object]]:
@@ -104,19 +110,13 @@ class PublicApiTests(TestCase):
                     self.assertTrue(hasattr(module, export), export)
 
     def test_public_types_have_supported_imports(self) -> None:
-        exports = {
-            f"{module.__name__}.{name}": getattr(module, name)
-            for module in MODULES
-            for name in module.__all__
-        }
-        public_ids = {id(value) for value in exports.values()}
         # Value and NamedValue are recursive aliases.
         seen: set[TypeAliasType] = set()
 
         def check(path: str, hint: object) -> None:
             if isinstance(hint, (type, TypeAliasType)):
                 if (hint.__module__ or "").split(".")[0] == "rpr3":
-                    self.assertTrue(id(hint) in public_ids, f"{path} requires {hint}")
+                    self.assertTrue(id(hint) in PUBLIC_IDS, f"{path} requires {hint}")
                 if isinstance(hint, TypeAliasType) and hint not in seen:
                     seen.add(hint)
                     check(path, hint.__value__)
@@ -138,7 +138,7 @@ class PublicApiTests(TestCase):
             for name, hint in get_annotations(module, eval_str=True).items():
                 if name in module.__all__:
                     check(f"{module.__name__}.{name}", hint)
-        for path, value in exports.items():
+        for path, value in EXPORTS.items():
             if callable(value):
                 value = unwrap(value)
             if isinstance(value, type):
@@ -150,6 +150,27 @@ class PublicApiTests(TestCase):
             else:
                 check(path, value)
                 check(path, value.__class__)
+
+    def test_discovered_types_are_the_exported_classes(self) -> None:
+        for entry in registry.search(""):
+            with self.subTest(key=entry.key):
+                datatype = registry.datatype(entry.key)
+                self.assertIs(datatype.entry, entry)
+                if entry.kind == "enum" or entry.codec in {
+                    "standalone",
+                    "static_record",
+                }:
+                    cls = datatype.python_type
+                    self.assertIsNotNone(cls)
+                    self.assertIn(id(cls), PUBLIC_IDS, f"{cls} has no public import")
+
+        for key, codec in static_record_arrays.codecs().items():
+            with self.subTest(key=key):
+                array = registry.datatype(key)
+                self.assertIs(array.named_codec, codec)
+                element = array.element
+                assert element is not None
+                self.assertIs(codec.element, registry.datatype(element.key).python_type)
 
     def test_dependencies_are_not_reexported(self) -> None:
         self.assertIs(get_type_hints(Datatype.decode)["profile"], Profile)

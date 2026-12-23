@@ -1,4 +1,4 @@
-"""Count-prefixed arrays of constant-width record values."""
+"""Wire record contracts and count-prefixed arrays of fixed-width records."""
 
 from collections.abc import Buffer, Sequence
 from dataclasses import dataclass
@@ -8,19 +8,23 @@ from . import DecodeError, _wire_view
 from .scalar_arrays import _check_counts
 
 
-class Record(Protocol):
-    """Contract for fixed-width elements in count-prefixed record arrays."""
-
-    wire_size: ClassVar[int]
+class WireRecord(Protocol):
+    """A standalone value with a matching wire encoder and decoder."""
 
     def encode(self) -> bytes:
-        """Pack exactly wire_size bytes for this element."""
+        """Pack the complete record, including any array count."""
         ...
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
-        """Construct an element from its complete wire representation."""
+        """Construct a record from its complete wire representation."""
         ...
+
+
+class Record(WireRecord, Protocol):
+    """A wire record whose encoded length is always wire_size bytes."""
+
+    wire_size: ClassVar[int]
 
 
 @dataclass(frozen=True, slots=True)
