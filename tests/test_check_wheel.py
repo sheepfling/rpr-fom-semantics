@@ -28,6 +28,14 @@ class WheelChecks(TestCase):
                     check_wheel(self.wheel)
                 self.assertIn(name, str(error.exception))
 
+    def test_rejects_retired_package_in_metadata(self) -> None:
+        with ZipFile(self.wheel, "w") as archive:
+            archive.writestr(
+                "siso_rpr3-1.0.dist-info/top_level.txt", b"rpr3\nrpr3_semantics\n"
+            )
+        with self.assertRaisesRegex(SystemExit, "only the rpr3 package"):
+            check_wheel(self.wheel)
+
     def test_rejects_duplicate_members(self) -> None:
         with ZipFile(self.wheel, "w") as archive:
             archive.writestr("rpr3/py.typed", b"")

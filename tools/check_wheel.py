@@ -95,6 +95,8 @@ def check_wheel(wheel: Path) -> None:
         for path in source.glob("*.py")
         if path.name != "record_semantics.py"
     )
+    if not wheel.name.startswith("siso_rpr3-"):
+        raise SystemExit(f"Unexpected wheel name: {wheel.name}")
     version = wheel.name.split("-")[1]
     metadata = f"siso_rpr3-{version}.dist-info/"
     with ZipFile(wheel) as archive:
@@ -108,6 +110,9 @@ def check_wheel(wheel: Path) -> None:
             raise SystemExit(
                 f"Wheel contains unexpected files: {', '.join(sorted(unexpected))}"
             )
+        top_level = metadata + "top_level.txt"
+        if top_level in members and archive.read(top_level).splitlines() != [b"rpr3"]:
+            raise SystemExit("Wheel metadata must declare only the rpr3 package")
         if missing := expected - members:
             raise SystemExit(f"Wheel is missing files: {', '.join(sorted(missing))}")
         for name in sorted(RESOURCES):

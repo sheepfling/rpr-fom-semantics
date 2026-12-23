@@ -11,6 +11,7 @@ requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["rpr3", "rpr3.*"]
 
 [tool.setuptools.package-data]
 rpr3 = ["py.typed", "_data/*.tsv", "_data/*.jsonl"]
