@@ -10,9 +10,13 @@ compatibility decisions and verification commands for this repository.
   [import style](CONTRIBUTING.md#import-style-and-symbol-references). Import
   clear names directly and keep qualification where it clarifies meaning.
   Never add underscore aliases just to hide dependencies.
-- Keep [dependencies acyclic](CONTRIBUTING.md#module-architecture-and-imports).
+- Keep [dependencies acyclic](CONTRIBUTING.md#4-module-architecture-and-imports).
   Import eagerly at module scope. Fix cycles at their source. Document
   integration exceptions and verify runtime annotation resolution.
+- [Centralize configuration](CONTRIBUTING.md#environment-variables-and-configuration)
+  and resolve it at boundaries. Protect secrets. Keep
+  [module state](CONTRIBUTING.md#module-level-constants-and-state) private
+  and immutable by default. Justify shared mutable state.
 - Check the API from a caller's perspective. Every package type callers need
   must have a supported import path, including nested native fields. One path
   suffices. Follow [type ownership](CONTRIBUTING.md#public-api-integrity-and-type-ownership).

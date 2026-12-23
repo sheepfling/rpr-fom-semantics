@@ -7,7 +7,7 @@ from argparse import ArgumentParser
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
+from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
 
 from .annex_source import (
@@ -21,7 +21,7 @@ from .generate_registry import load as registry_entries
 
 # Preserve the location and presence of these elements, but don't redistribute
 # prose, contact details, or embedded media in the generated package.
-OMIT_TEXT = frozenset(
+_OMIT_TEXT: Final = frozenset(
     {
         "applicationDomain",
         "description",
@@ -35,7 +35,9 @@ OMIT_TEXT = frozenset(
     }
 )
 
-ABSENT, PRESENT, WITHHELD = range(3)
+_ABSENT: Final = 0
+_PRESENT: Final = 1
+_WITHHELD: Final = 2
 
 
 def local(tag: str) -> str:
@@ -154,14 +156,14 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
                     f"unexpected non-whitespace mixed content: {element.tag}"
                 )
             value = element.text or ""
-            state = PRESENT if value.strip() else ABSENT
+            state = _PRESENT if value.strip() else _ABSENT
             if (
-                state == PRESENT
+                state == _PRESENT
                 and not include_source_values
-                and local(element.tag) in OMIT_TEXT
+                and local(element.tag) in _OMIT_TEXT
             ):
                 withheld[local(element.tag)] += 1
-                state = WITHHELD
+                state = _WITHHELD
             attr_start = len(attrs)
             attrs.extend(AttributeRow(intern(k), intern(v)) for k, v in element.attrib.items())
             nodes.append(
@@ -172,7 +174,7 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
                     len(element),
                     attr_start,
                     len(element.attrib),
-                    intern(value) if state == PRESENT else 0,
+                    intern(value) if state == _PRESENT else 0,
                     state,
                 )
             )

@@ -106,9 +106,9 @@ _WIRE_8B: Final = Struct(">8B")
 _WIRE_B: Final = Struct(">B")
 _WIRE_H: Final = Struct(">H")
 _WIRE_I: Final = Struct(">I")
-_WIRE_f: Final = Struct(">f")
-_WIRE_h: Final = Struct(">h")
-_WIRE_i: Final = Struct(">i")
+_WIRE_FLOAT32: Final = Struct(">f")
+_WIRE_INT16: Final = Struct(">h")
+_WIRE_INT32: Final = Struct(">i")
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,10 +159,10 @@ class AngleDeceptionAngleDataStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_offset)
-        _WIRE_f.pack_into(wire, 4, self.f_width)
-        _WIRE_f.pack_into(wire, 8, self.f_pull_rate)
-        _WIRE_f.pack_into(wire, 12, self.f_pull_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_offset)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_pull_rate)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_pull_acceleration)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -170,10 +170,10 @@ class AngleDeceptionAngleDataStruct:
         return _write_into(buffer, offset, 16, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_offset)
-        _WIRE_f.pack_into(wire, base + 4, self.f_width)
-        _WIRE_f.pack_into(wire, base + 8, self.f_pull_rate)
-        _WIRE_f.pack_into(wire, base + 12, self.f_pull_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_offset)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_pull_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_pull_acceleration)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -182,10 +182,10 @@ class AngleDeceptionAngleDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_offset=_WIRE_f.unpack_from(wire, 0)[0],
-            f_width=_WIRE_f.unpack_from(wire, 4)[0],
-            f_pull_rate=_WIRE_f.unpack_from(wire, 8)[0],
-            f_pull_acceleration=_WIRE_f.unpack_from(wire, 12)[0],
+            f_offset=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_width=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_pull_rate=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
+            f_pull_acceleration=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
         )
 
 
@@ -283,7 +283,7 @@ class ArticulatedPartVPStruct:
         _WIRE_H.pack_into(wire, 2, self.f_part_attached_to)
         _WIRE_I.pack_into(wire, 4, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, 8, self.f_parameter_type_metric)
-        _WIRE_f.pack_into(wire, 12, self.f_value)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_value)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -297,7 +297,7 @@ class ArticulatedPartVPStruct:
         _WIRE_I.pack_into(wire, base + 4, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, base + 8, self.f_parameter_type_metric)
         wire[base + 9:base + 12] = b'\x00\x00\x00'
-        _WIRE_f.pack_into(wire, base + 12, self.f_value)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_value)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -310,7 +310,7 @@ class ArticulatedPartVPStruct:
             f_part_attached_to=_WIRE_H.unpack_from(wire, 2)[0],
             f_parameter_type_class=enum_or_int(enums.ArticulatedPartsTypeClassEnum32, _WIRE_I.unpack_from(wire, 4)[0]),
             f_parameter_type_metric=enum_or_int(enums.ArticulatedPartsTypeMetricEnum8, _WIRE_B.unpack_from(wire, 8)[0]),
-            f_value=_WIRE_f.unpack_from(wire, 12)[0],
+            f_value=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
         )
 
 
@@ -326,9 +326,9 @@ class BeamSpotShapeStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_cross_section_semi_major_axis)
-        _WIRE_f.pack_into(wire, 4, self.f_cross_section_semi_minor_axis)
-        _WIRE_f.pack_into(wire, 8, self.f_cross_section_orientation_angle)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_cross_section_semi_major_axis)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_cross_section_semi_minor_axis)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_cross_section_orientation_angle)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -336,9 +336,9 @@ class BeamSpotShapeStruct:
         return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_cross_section_semi_major_axis)
-        _WIRE_f.pack_into(wire, base + 4, self.f_cross_section_semi_minor_axis)
-        _WIRE_f.pack_into(wire, base + 8, self.f_cross_section_orientation_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_cross_section_semi_major_axis)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_cross_section_semi_minor_axis)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_cross_section_orientation_angle)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -347,9 +347,9 @@ class BeamSpotShapeStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_cross_section_semi_major_axis=_WIRE_f.unpack_from(wire, 0)[0],
-            f_cross_section_semi_minor_axis=_WIRE_f.unpack_from(wire, 4)[0],
-            f_cross_section_orientation_angle=_WIRE_f.unpack_from(wire, 8)[0],
+            f_cross_section_semi_major_axis=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_cross_section_semi_minor_axis=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_cross_section_orientation_angle=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
@@ -367,11 +367,11 @@ class BlankingSectorStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_left_azimuth)
-        _WIRE_f.pack_into(wire, 4, self.f_right_azimuth)
-        _WIRE_f.pack_into(wire, 8, self.f_lower_elevation)
-        _WIRE_f.pack_into(wire, 12, self.f_upper_elevation)
-        _WIRE_f.pack_into(wire, 16, self.f_residual_power)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_left_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_right_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_lower_elevation)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_upper_elevation)
+        _WIRE_FLOAT32.pack_into(wire, 16, self.f_residual_power)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -379,11 +379,11 @@ class BlankingSectorStruct:
         return _write_into(buffer, offset, 20, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_left_azimuth)
-        _WIRE_f.pack_into(wire, base + 4, self.f_right_azimuth)
-        _WIRE_f.pack_into(wire, base + 8, self.f_lower_elevation)
-        _WIRE_f.pack_into(wire, base + 12, self.f_upper_elevation)
-        _WIRE_f.pack_into(wire, base + 16, self.f_residual_power)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_left_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_right_azimuth)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_lower_elevation)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_upper_elevation)
+        _WIRE_FLOAT32.pack_into(wire, base + 16, self.f_residual_power)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -392,11 +392,11 @@ class BlankingSectorStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_left_azimuth=_WIRE_f.unpack_from(wire, 0)[0],
-            f_right_azimuth=_WIRE_f.unpack_from(wire, 4)[0],
-            f_lower_elevation=_WIRE_f.unpack_from(wire, 8)[0],
-            f_upper_elevation=_WIRE_f.unpack_from(wire, 12)[0],
-            f_residual_power=_WIRE_f.unpack_from(wire, 16)[0],
+            f_left_azimuth=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_right_azimuth=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_lower_elevation=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
+            f_upper_elevation=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
+            f_residual_power=_WIRE_FLOAT32.unpack_from(wire, 16)[0],
         )
 
 
@@ -421,7 +421,7 @@ class CCTTSINCGARSModulationStruct:
         _WIRE_H.pack_into(wire, 4, self.f_lockout_set_id)
         _WIRE_B.pack_into(wire, 6, self.f_start_of_message)
         _WIRE_B.pack_into(wire, 7, self.f_clear_channel)
-        _WIRE_i.pack_into(wire, 8, self.f_fh_synchronization_time_offset)
+        _WIRE_INT32.pack_into(wire, 8, self.f_fh_synchronization_time_offset)
         _WIRE_H.pack_into(wire, 12, self.f_transmission_security_key)
         return bytes(wire)
 
@@ -435,7 +435,7 @@ class CCTTSINCGARSModulationStruct:
         _WIRE_H.pack_into(wire, base + 4, self.f_lockout_set_id)
         _WIRE_B.pack_into(wire, base + 6, self.f_start_of_message)
         _WIRE_B.pack_into(wire, base + 7, self.f_clear_channel)
-        _WIRE_i.pack_into(wire, base + 8, self.f_fh_synchronization_time_offset)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_fh_synchronization_time_offset)
         _WIRE_H.pack_into(wire, base + 12, self.f_transmission_security_key)
 
     @classmethod
@@ -450,7 +450,7 @@ class CCTTSINCGARSModulationStruct:
             f_lockout_set_id=_WIRE_H.unpack_from(wire, 4)[0],
             f_start_of_message=enum_or_int(enums.CCTTSINCGARSStartOfMessageEnum8, _WIRE_B.unpack_from(wire, 6)[0]),
             f_clear_channel=enum_or_int(enums.CCTTSINCGARSClearChannelEnum8, _WIRE_B.unpack_from(wire, 7)[0]),
-            f_fh_synchronization_time_offset=_WIRE_i.unpack_from(wire, 8)[0],
+            f_fh_synchronization_time_offset=_WIRE_INT32.unpack_from(wire, 8)[0],
             f_transmission_security_key=_WIRE_H.unpack_from(wire, 12)[0],
         )
 
@@ -572,9 +572,9 @@ class DimensionRateStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_x_rate)
-        _WIRE_f.pack_into(wire, 4, self.f_y_rate)
-        _WIRE_f.pack_into(wire, 8, self.f_z_rate)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_x_rate)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_y_rate)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_z_rate)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -582,9 +582,9 @@ class DimensionRateStruct:
         return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_x_rate)
-        _WIRE_f.pack_into(wire, base + 4, self.f_y_rate)
-        _WIRE_f.pack_into(wire, base + 8, self.f_z_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_y_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_z_rate)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -593,9 +593,9 @@ class DimensionRateStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_x_rate=_WIRE_f.unpack_from(wire, 0)[0],
-            f_y_rate=_WIRE_f.unpack_from(wire, 4)[0],
-            f_z_rate=_WIRE_f.unpack_from(wire, 8)[0],
+            f_x_rate=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_y_rate=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_z_rate=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
@@ -617,8 +617,8 @@ class EngineFuelReloadStruct:
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 18, self.f_fuel_location)
@@ -631,8 +631,8 @@ class EngineFuelReloadStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, base + 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, base + 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, base + 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, base + 18, self.f_fuel_location)
@@ -646,8 +646,8 @@ class EngineFuelReloadStruct:
         return cls(
             f_standard_quantity=_WIRE_I.unpack_from(wire, 0)[0],
             f_maximum_quantity=_WIRE_I.unpack_from(wire, 4)[0],
-            f_standard_quantity_reload_time=_WIRE_i.unpack_from(wire, 8)[0],
-            f_maximum_quantity_reload_time=_WIRE_i.unpack_from(wire, 12)[0],
+            f_standard_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 8)[0],
+            f_maximum_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 12)[0],
             f_fuel_measurement_units=enum_or_int(enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
             f_fuel_type=enum_or_int(enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
             f_fuel_location=enum_or_int(enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
@@ -709,9 +709,9 @@ class EntityCoordinateVectorStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_x_component)
-        _WIRE_f.pack_into(wire, 4, self.f_y_component)
-        _WIRE_f.pack_into(wire, 8, self.f_z_component)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_x_component)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_y_component)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_z_component)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -719,9 +719,9 @@ class EntityCoordinateVectorStruct:
         return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_x_component)
-        _WIRE_f.pack_into(wire, base + 4, self.f_y_component)
-        _WIRE_f.pack_into(wire, base + 8, self.f_z_component)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x_component)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_y_component)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_z_component)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -730,9 +730,9 @@ class EntityCoordinateVectorStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_x_component=_WIRE_f.unpack_from(wire, 0)[0],
-            f_y_component=_WIRE_f.unpack_from(wire, 4)[0],
-            f_z_component=_WIRE_f.unpack_from(wire, 8)[0],
+            f_x_component=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_y_component=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_z_component=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
@@ -835,12 +835,12 @@ class FalseTargetsStruct:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_false_target_count)
-        _WIRE_f.pack_into(wire, 4, self.f_walk_speed)
-        _WIRE_f.pack_into(wire, 8, self.f_walk_acceleration)
-        _WIRE_f.pack_into(wire, 12, self.f_maximum_walk_distance)
-        _WIRE_f.pack_into(wire, 16, self.f_keep_time)
-        _WIRE_f.pack_into(wire, 20, self.f_echo_spacing)
-        _WIRE_f.pack_into(wire, 24, self.f_first_target_offset)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_walk_speed)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_walk_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_maximum_walk_distance)
+        _WIRE_FLOAT32.pack_into(wire, 16, self.f_keep_time)
+        _WIRE_FLOAT32.pack_into(wire, 20, self.f_echo_spacing)
+        _WIRE_FLOAT32.pack_into(wire, 24, self.f_first_target_offset)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -850,12 +850,12 @@ class FalseTargetsStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_false_target_count)
         wire[base + 2:base + 4] = b'\x00\x00'
-        _WIRE_f.pack_into(wire, base + 4, self.f_walk_speed)
-        _WIRE_f.pack_into(wire, base + 8, self.f_walk_acceleration)
-        _WIRE_f.pack_into(wire, base + 12, self.f_maximum_walk_distance)
-        _WIRE_f.pack_into(wire, base + 16, self.f_keep_time)
-        _WIRE_f.pack_into(wire, base + 20, self.f_echo_spacing)
-        _WIRE_f.pack_into(wire, base + 24, self.f_first_target_offset)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_walk_speed)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_walk_acceleration)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_maximum_walk_distance)
+        _WIRE_FLOAT32.pack_into(wire, base + 16, self.f_keep_time)
+        _WIRE_FLOAT32.pack_into(wire, base + 20, self.f_echo_spacing)
+        _WIRE_FLOAT32.pack_into(wire, base + 24, self.f_first_target_offset)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -865,12 +865,12 @@ class FalseTargetsStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_false_target_count=_WIRE_H.unpack_from(wire, 0)[0],
-            f_walk_speed=_WIRE_f.unpack_from(wire, 4)[0],
-            f_walk_acceleration=_WIRE_f.unpack_from(wire, 8)[0],
-            f_maximum_walk_distance=_WIRE_f.unpack_from(wire, 12)[0],
-            f_keep_time=_WIRE_f.unpack_from(wire, 16)[0],
-            f_echo_spacing=_WIRE_f.unpack_from(wire, 20)[0],
-            f_first_target_offset=_WIRE_f.unpack_from(wire, 24)[0],
+            f_walk_speed=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_walk_acceleration=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
+            f_maximum_walk_distance=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
+            f_keep_time=_WIRE_FLOAT32.unpack_from(wire, 16)[0],
+            f_echo_spacing=_WIRE_FLOAT32.unpack_from(wire, 20)[0],
+            f_first_target_offset=_WIRE_FLOAT32.unpack_from(wire, 24)[0],
         )
 
 
@@ -960,8 +960,8 @@ class FlareStateRecStruct:
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_time_since_creation)
         memoryview(wire)[4:12] = self.f_source.encode()
-        _WIRE_i.pack_into(wire, 12, self.f_number_intensity)
-        _WIRE_i.pack_into(wire, 16, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, 12, self.f_number_intensity)
+        _WIRE_INT32.pack_into(wire, 16, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, 20, self.f_geometry_index)
         return bytes(wire)
 
@@ -975,8 +975,8 @@ class FlareStateRecStruct:
             self.f_source._pack_into(wire, base + 4)
         else:
             wire[base + 4:base + 12] = self.f_source.encode()
-        _WIRE_i.pack_into(wire, base + 12, self.f_number_intensity)
-        _WIRE_i.pack_into(wire, base + 16, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_number_intensity)
+        _WIRE_INT32.pack_into(wire, base + 16, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, base + 20, self.f_geometry_index)
 
     @classmethod
@@ -988,8 +988,8 @@ class FlareStateRecStruct:
         return cls(
             f_time_since_creation=_WIRE_I.unpack_from(wire, 0)[0],
             f_source=EntityType.decode(wire[4:12]),
-            f_number_intensity=_WIRE_i.unpack_from(wire, 12)[0],
-            f_number_of_sources=_WIRE_i.unpack_from(wire, 16)[0],
+            f_number_intensity=_WIRE_INT32.unpack_from(wire, 12)[0],
+            f_number_of_sources=_WIRE_INT32.unpack_from(wire, 16)[0],
             f_geometry_index=_WIRE_H.unpack_from(wire, 20)[0],
         )
 
@@ -1803,8 +1803,8 @@ class PerimeterPointStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_x)
-        _WIRE_f.pack_into(wire, 4, self.f_y)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_x)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_y)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -1812,8 +1812,8 @@ class PerimeterPointStruct:
         return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_x)
-        _WIRE_f.pack_into(wire, base + 4, self.f_y)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_y)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -1822,8 +1822,8 @@ class PerimeterPointStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_x=_WIRE_f.unpack_from(wire, 0)[0],
-            f_y=_WIRE_f.unpack_from(wire, 4)[0],
+            f_x=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_y=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
         )
 
 
@@ -1839,9 +1839,9 @@ class PlumeDimensionRateStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_length_rate)
-        _WIRE_f.pack_into(wire, 4, self.f_width_rate)
-        _WIRE_f.pack_into(wire, 8, self.f_height_rate)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_length_rate)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_width_rate)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_height_rate)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -1849,9 +1849,9 @@ class PlumeDimensionRateStruct:
         return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_length_rate)
-        _WIRE_f.pack_into(wire, base + 4, self.f_width_rate)
-        _WIRE_f.pack_into(wire, base + 8, self.f_height_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_length_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_width_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_height_rate)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -1860,9 +1860,9 @@ class PlumeDimensionRateStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_length_rate=_WIRE_f.unpack_from(wire, 0)[0],
-            f_width_rate=_WIRE_f.unpack_from(wire, 4)[0],
-            f_height_rate=_WIRE_f.unpack_from(wire, 8)[0],
+            f_length_rate=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_width_rate=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_height_rate=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
@@ -1878,9 +1878,9 @@ class PlumeDimensionStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_length)
-        _WIRE_f.pack_into(wire, 4, self.f_width)
-        _WIRE_f.pack_into(wire, 8, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_height)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -1888,9 +1888,9 @@ class PlumeDimensionStruct:
         return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_length)
-        _WIRE_f.pack_into(wire, base + 4, self.f_width)
-        _WIRE_f.pack_into(wire, base + 8, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_height)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -1899,9 +1899,9 @@ class PlumeDimensionStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_length=_WIRE_f.unpack_from(wire, 0)[0],
-            f_width=_WIRE_f.unpack_from(wire, 4)[0],
-            f_height=_WIRE_f.unpack_from(wire, 8)[0],
+            f_length=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_width=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
+            f_height=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
@@ -1916,8 +1916,8 @@ class PropulsionSystemDataStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_power_setting)
-        _WIRE_f.pack_into(wire, 4, self.f_engine_rpm)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_power_setting)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_engine_rpm)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -1925,8 +1925,8 @@ class PropulsionSystemDataStruct:
         return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_power_setting)
-        _WIRE_f.pack_into(wire, base + 4, self.f_engine_rpm)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_power_setting)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_engine_rpm)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -1935,8 +1935,8 @@ class PropulsionSystemDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_power_setting=_WIRE_f.unpack_from(wire, 0)[0],
-            f_engine_rpm=_WIRE_f.unpack_from(wire, 4)[0],
+            f_power_setting=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_engine_rpm=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
         )
 
 
@@ -2042,9 +2042,9 @@ class ShaftDataStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_h.pack_into(wire, 0, self.f_current_shaft_rate)
-        _WIRE_h.pack_into(wire, 2, self.f_ordered_shaft_rate)
-        _WIRE_i.pack_into(wire, 4, self.f_shaft_rate_of_change)
+        _WIRE_INT16.pack_into(wire, 0, self.f_current_shaft_rate)
+        _WIRE_INT16.pack_into(wire, 2, self.f_ordered_shaft_rate)
+        _WIRE_INT32.pack_into(wire, 4, self.f_shaft_rate_of_change)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -2052,9 +2052,9 @@ class ShaftDataStruct:
         return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_h.pack_into(wire, base + 0, self.f_current_shaft_rate)
-        _WIRE_h.pack_into(wire, base + 2, self.f_ordered_shaft_rate)
-        _WIRE_i.pack_into(wire, base + 4, self.f_shaft_rate_of_change)
+        _WIRE_INT16.pack_into(wire, base + 0, self.f_current_shaft_rate)
+        _WIRE_INT16.pack_into(wire, base + 2, self.f_ordered_shaft_rate)
+        _WIRE_INT32.pack_into(wire, base + 4, self.f_shaft_rate_of_change)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -2063,9 +2063,9 @@ class ShaftDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_current_shaft_rate=_WIRE_h.unpack_from(wire, 0)[0],
-            f_ordered_shaft_rate=_WIRE_h.unpack_from(wire, 2)[0],
-            f_shaft_rate_of_change=_WIRE_i.unpack_from(wire, 4)[0],
+            f_current_shaft_rate=_WIRE_INT16.unpack_from(wire, 0)[0],
+            f_ordered_shaft_rate=_WIRE_INT16.unpack_from(wire, 2)[0],
+            f_shaft_rate_of_change=_WIRE_INT32.unpack_from(wire, 4)[0],
         )
 
 
@@ -2337,8 +2337,8 @@ class StorageFuelReloadStruct:
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 18, self.f_fuel_location)
@@ -2351,8 +2351,8 @@ class StorageFuelReloadStruct:
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, base + 4, self.f_maximum_quantity)
-        _WIRE_i.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
-        _WIRE_i.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_standard_quantity_reload_time)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_maximum_quantity_reload_time)
         _WIRE_B.pack_into(wire, base + 16, self.f_fuel_measurement_units)
         _WIRE_B.pack_into(wire, base + 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, base + 18, self.f_fuel_location)
@@ -2366,8 +2366,8 @@ class StorageFuelReloadStruct:
         return cls(
             f_standard_quantity=_WIRE_I.unpack_from(wire, 0)[0],
             f_maximum_quantity=_WIRE_I.unpack_from(wire, 4)[0],
-            f_standard_quantity_reload_time=_WIRE_i.unpack_from(wire, 8)[0],
-            f_maximum_quantity_reload_time=_WIRE_i.unpack_from(wire, 12)[0],
+            f_standard_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 8)[0],
+            f_maximum_quantity_reload_time=_WIRE_INT32.unpack_from(wire, 12)[0],
             f_fuel_measurement_units=enum_or_int(enums.FuelMeasurementUnitsEnum8, _WIRE_B.unpack_from(wire, 16)[0]),
             f_fuel_type=enum_or_int(enums.SupplyFuelTypeEnum8, _WIRE_B.unpack_from(wire, 17)[0]),
             f_fuel_location=enum_or_int(enums.FuelLocationEnum8, _WIRE_B.unpack_from(wire, 18)[0]),
@@ -2429,7 +2429,7 @@ class SupplyStruct:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:8] = self.f_supply_type.encode()
-        _WIRE_f.pack_into(wire, 8, self.f_quantity)
+        _WIRE_FLOAT32.pack_into(wire, 8, self.f_quantity)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -2441,7 +2441,7 @@ class SupplyStruct:
             self.f_supply_type._pack_into(wire, base + 0)
         else:
             wire[base + 0:base + 8] = self.f_supply_type.encode()
-        _WIRE_f.pack_into(wire, base + 8, self.f_quantity)
+        _WIRE_FLOAT32.pack_into(wire, base + 8, self.f_quantity)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -2451,7 +2451,7 @@ class SupplyStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_supply_type=EntityType.decode(wire[0:8]),
-            f_quantity=_WIRE_f.unpack_from(wire, 8)[0],
+            f_quantity=_WIRE_FLOAT32.unpack_from(wire, 8)[0],
         )
 
 
@@ -2497,8 +2497,8 @@ class VectoringNozzleSystemDataStruct:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
-        _WIRE_f.pack_into(wire, 0, self.f_horizontal_deflection_angle)
-        _WIRE_f.pack_into(wire, 4, self.f_vertical_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, 0, self.f_horizontal_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, 4, self.f_vertical_deflection_angle)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -2506,8 +2506,8 @@ class VectoringNozzleSystemDataStruct:
         return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
-        _WIRE_f.pack_into(wire, base + 0, self.f_horizontal_deflection_angle)
-        _WIRE_f.pack_into(wire, base + 4, self.f_vertical_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_horizontal_deflection_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 4, self.f_vertical_deflection_angle)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -2516,8 +2516,8 @@ class VectoringNozzleSystemDataStruct:
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
         return cls(
-            f_horizontal_deflection_angle=_WIRE_f.unpack_from(wire, 0)[0],
-            f_vertical_deflection_angle=_WIRE_f.unpack_from(wire, 4)[0],
+            f_horizontal_deflection_angle=_WIRE_FLOAT32.unpack_from(wire, 0)[0],
+            f_vertical_deflection_angle=_WIRE_FLOAT32.unpack_from(wire, 4)[0],
         )
 
 
@@ -2674,12 +2674,12 @@ class BeamAntennaStruct:
         """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:12] = self.f_beam_orientation.encode()
-        _WIRE_f.pack_into(wire, 12, self.f_beam_azimuth_beamwidth)
-        _WIRE_f.pack_into(wire, 16, self.f_beam_elevation_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, 12, self.f_beam_azimuth_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, 16, self.f_beam_elevation_beamwidth)
         _WIRE_B.pack_into(wire, 20, self.f_reference_system)
-        _WIRE_f.pack_into(wire, 24, self.f_ez)
-        _WIRE_f.pack_into(wire, 28, self.f_ex)
-        _WIRE_f.pack_into(wire, 32, self.f_beam_phase_angle)
+        _WIRE_FLOAT32.pack_into(wire, 24, self.f_ez)
+        _WIRE_FLOAT32.pack_into(wire, 28, self.f_ex)
+        _WIRE_FLOAT32.pack_into(wire, 32, self.f_beam_phase_angle)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -2691,13 +2691,13 @@ class BeamAntennaStruct:
             self.f_beam_orientation._pack_into(wire, base + 0)
         else:
             wire[base + 0:base + 12] = self.f_beam_orientation.encode()
-        _WIRE_f.pack_into(wire, base + 12, self.f_beam_azimuth_beamwidth)
-        _WIRE_f.pack_into(wire, base + 16, self.f_beam_elevation_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, base + 12, self.f_beam_azimuth_beamwidth)
+        _WIRE_FLOAT32.pack_into(wire, base + 16, self.f_beam_elevation_beamwidth)
         _WIRE_B.pack_into(wire, base + 20, self.f_reference_system)
         wire[base + 21:base + 24] = b'\x00\x00\x00'
-        _WIRE_f.pack_into(wire, base + 24, self.f_ez)
-        _WIRE_f.pack_into(wire, base + 28, self.f_ex)
-        _WIRE_f.pack_into(wire, base + 32, self.f_beam_phase_angle)
+        _WIRE_FLOAT32.pack_into(wire, base + 24, self.f_ez)
+        _WIRE_FLOAT32.pack_into(wire, base + 28, self.f_ex)
+        _WIRE_FLOAT32.pack_into(wire, base + 32, self.f_beam_phase_angle)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -2707,12 +2707,12 @@ class BeamAntennaStruct:
             raise DecodeError("wrong_size")
         return cls(
             f_beam_orientation=Orientation.decode(wire[0:12]),
-            f_beam_azimuth_beamwidth=_WIRE_f.unpack_from(wire, 12)[0],
-            f_beam_elevation_beamwidth=_WIRE_f.unpack_from(wire, 16)[0],
+            f_beam_azimuth_beamwidth=_WIRE_FLOAT32.unpack_from(wire, 12)[0],
+            f_beam_elevation_beamwidth=_WIRE_FLOAT32.unpack_from(wire, 16)[0],
             f_reference_system=enum_or_int(enums.TransmitterAntennaPatternReferenceSystemEnum8, _WIRE_B.unpack_from(wire, 20)[0]),
-            f_ez=_WIRE_f.unpack_from(wire, 24)[0],
-            f_ex=_WIRE_f.unpack_from(wire, 28)[0],
-            f_beam_phase_angle=_WIRE_f.unpack_from(wire, 32)[0],
+            f_ez=_WIRE_FLOAT32.unpack_from(wire, 24)[0],
+            f_ex=_WIRE_FLOAT32.unpack_from(wire, 28)[0],
+            f_beam_phase_angle=_WIRE_FLOAT32.unpack_from(wire, 32)[0],
         )
 
 
@@ -2737,13 +2737,13 @@ class COMBICStateRecStruct:
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_time_since_creation)
         memoryview(wire)[4:12] = self.f_munition_source.encode()
-        _WIRE_i.pack_into(wire, 12, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, 12, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, 16, self.f_geometry_index)
         _WIRE_I.pack_into(wire, 20, self.f_source_type)
-        _WIRE_f.pack_into(wire, 24, self.f_barrage_rate)
-        _WIRE_f.pack_into(wire, 28, self.f_barrage_duration)
-        _WIRE_f.pack_into(wire, 32, self.f_barrage_crosswind_length)
-        _WIRE_f.pack_into(wire, 36, self.f_barrage_downwind_length)
+        _WIRE_FLOAT32.pack_into(wire, 24, self.f_barrage_rate)
+        _WIRE_FLOAT32.pack_into(wire, 28, self.f_barrage_duration)
+        _WIRE_FLOAT32.pack_into(wire, 32, self.f_barrage_crosswind_length)
+        _WIRE_FLOAT32.pack_into(wire, 36, self.f_barrage_downwind_length)
         memoryview(wire)[40:52] = self.f_detonation_velocity.encode()
         return bytes(wire)
 
@@ -2757,14 +2757,14 @@ class COMBICStateRecStruct:
             self.f_munition_source._pack_into(wire, base + 4)
         else:
             wire[base + 4:base + 12] = self.f_munition_source.encode()
-        _WIRE_i.pack_into(wire, base + 12, self.f_number_of_sources)
+        _WIRE_INT32.pack_into(wire, base + 12, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, base + 16, self.f_geometry_index)
         wire[base + 18:base + 20] = b'\x00\x00'
         _WIRE_I.pack_into(wire, base + 20, self.f_source_type)
-        _WIRE_f.pack_into(wire, base + 24, self.f_barrage_rate)
-        _WIRE_f.pack_into(wire, base + 28, self.f_barrage_duration)
-        _WIRE_f.pack_into(wire, base + 32, self.f_barrage_crosswind_length)
-        _WIRE_f.pack_into(wire, base + 36, self.f_barrage_downwind_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 24, self.f_barrage_rate)
+        _WIRE_FLOAT32.pack_into(wire, base + 28, self.f_barrage_duration)
+        _WIRE_FLOAT32.pack_into(wire, base + 32, self.f_barrage_crosswind_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 36, self.f_barrage_downwind_length)
         if type(self.f_detonation_velocity) is VelocityVector:
             self.f_detonation_velocity._pack_into(wire, base + 40)
         else:
@@ -2779,13 +2779,13 @@ class COMBICStateRecStruct:
         return cls(
             f_time_since_creation=_WIRE_I.unpack_from(wire, 0)[0],
             f_munition_source=EntityType.decode(wire[4:12]),
-            f_number_of_sources=_WIRE_i.unpack_from(wire, 12)[0],
+            f_number_of_sources=_WIRE_INT32.unpack_from(wire, 12)[0],
             f_geometry_index=_WIRE_H.unpack_from(wire, 16)[0],
             f_source_type=_WIRE_I.unpack_from(wire, 20)[0],
-            f_barrage_rate=_WIRE_f.unpack_from(wire, 24)[0],
-            f_barrage_duration=_WIRE_f.unpack_from(wire, 28)[0],
-            f_barrage_crosswind_length=_WIRE_f.unpack_from(wire, 32)[0],
-            f_barrage_downwind_length=_WIRE_f.unpack_from(wire, 36)[0],
+            f_barrage_rate=_WIRE_FLOAT32.unpack_from(wire, 24)[0],
+            f_barrage_duration=_WIRE_FLOAT32.unpack_from(wire, 28)[0],
+            f_barrage_crosswind_length=_WIRE_FLOAT32.unpack_from(wire, 32)[0],
+            f_barrage_downwind_length=_WIRE_FLOAT32.unpack_from(wire, 36)[0],
             f_detonation_velocity=VelocityVector.decode(wire[40:52]),
         )
 
@@ -2809,7 +2809,7 @@ class GaussPlumeGeomRecStruct:
         memoryview(wire)[24:36] = self.f_orientation.encode()
         memoryview(wire)[36:48] = self.f_plume_dimension.encode()
         memoryview(wire)[48:60] = self.f_plume_dimension_rate.encode()
-        _WIRE_f.pack_into(wire, 60, self.f_leading_edge)
+        _WIRE_FLOAT32.pack_into(wire, 60, self.f_leading_edge)
         memoryview(wire)[64:76] = self.f_leading_edge_velocity.encode()
         return bytes(wire)
 
@@ -2834,7 +2834,7 @@ class GaussPlumeGeomRecStruct:
             self.f_plume_dimension_rate._pack_into(wire, base + 48)
         else:
             wire[base + 48:base + 60] = self.f_plume_dimension_rate.encode()
-        _WIRE_f.pack_into(wire, base + 60, self.f_leading_edge)
+        _WIRE_FLOAT32.pack_into(wire, base + 60, self.f_leading_edge)
         if type(self.f_leading_edge_velocity) is VelocityVector:
             self.f_leading_edge_velocity._pack_into(wire, base + 64)
         else:
@@ -2851,7 +2851,7 @@ class GaussPlumeGeomRecStruct:
             f_orientation=Orientation.decode(wire[24:36]),
             f_plume_dimension=PlumeDimensionStruct.decode(wire[36:48]),
             f_plume_dimension_rate=PlumeDimensionRateStruct.decode(wire[48:60]),
-            f_leading_edge=_WIRE_f.unpack_from(wire, 60)[0],
+            f_leading_edge=_WIRE_FLOAT32.unpack_from(wire, 60)[0],
             f_leading_edge_velocity=VelocityVector.decode(wire[64:76]),
         )
 
@@ -2880,7 +2880,7 @@ class GaussPuffGeomRecStruct:
         memoryview(wire)[72:84] = self.f_orientation.encode()
         memoryview(wire)[84:96] = self.f_velocity.encode()
         memoryview(wire)[96:108] = self.f_angular_velocity.encode()
-        _WIRE_f.pack_into(wire, 108, self.f_centroid_height)
+        _WIRE_FLOAT32.pack_into(wire, 108, self.f_centroid_height)
         return bytes(wire)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -2916,7 +2916,7 @@ class GaussPuffGeomRecStruct:
             self.f_angular_velocity._pack_into(wire, base + 96)
         else:
             wire[base + 96:base + 108] = self.f_angular_velocity.encode()
-        _WIRE_f.pack_into(wire, base + 108, self.f_centroid_height)
+        _WIRE_FLOAT32.pack_into(wire, base + 108, self.f_centroid_height)
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
@@ -2932,7 +2932,7 @@ class GaussPuffGeomRecStruct:
             f_orientation=Orientation.decode(wire[72:84]),
             f_velocity=VelocityVector.decode(wire[84:96]),
             f_angular_velocity=AngularVelocityVector.decode(wire[96:108]),
-            f_centroid_height=_WIRE_f.unpack_from(wire, 108)[0],
+            f_centroid_height=_WIRE_FLOAT32.unpack_from(wire, 108)[0],
         )
 
 
@@ -2956,7 +2956,7 @@ class HighFidelityHAVEQUICKStruct:
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:4] = self.f_netid.encode()
         _WIRE_B.pack_into(wire, 4, self.f_tod_transmit_indicator)
-        _WIRE_i.pack_into(wire, 8, self.f_tod_delta)
+        _WIRE_INT32.pack_into(wire, 8, self.f_tod_delta)
         _WIRE_I.pack_into(wire, 12, self.f_wod1)
         _WIRE_I.pack_into(wire, 16, self.f_wod2)
         _WIRE_I.pack_into(wire, 20, self.f_wod3)
@@ -2976,7 +2976,7 @@ class HighFidelityHAVEQUICKStruct:
             wire[base + 0:base + 4] = self.f_netid.encode()
         _WIRE_B.pack_into(wire, base + 4, self.f_tod_transmit_indicator)
         wire[base + 5:base + 8] = b'\x00\x00\x00'
-        _WIRE_i.pack_into(wire, base + 8, self.f_tod_delta)
+        _WIRE_INT32.pack_into(wire, base + 8, self.f_tod_delta)
         _WIRE_I.pack_into(wire, base + 12, self.f_wod1)
         _WIRE_I.pack_into(wire, base + 16, self.f_wod2)
         _WIRE_I.pack_into(wire, base + 20, self.f_wod3)
@@ -2993,7 +2993,7 @@ class HighFidelityHAVEQUICKStruct:
         return cls(
             f_netid=NETIDStruct.decode(wire[0:4]),
             f_tod_transmit_indicator=enum_or_int(enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8, _WIRE_B.unpack_from(wire, 4)[0]),
-            f_tod_delta=_WIRE_i.unpack_from(wire, 8)[0],
+            f_tod_delta=_WIRE_INT32.unpack_from(wire, 8)[0],
             f_wod1=_WIRE_I.unpack_from(wire, 12)[0],
             f_wod2=_WIRE_I.unpack_from(wire, 16)[0],
             f_wod3=_WIRE_I.unpack_from(wire, 20)[0],
@@ -3068,10 +3068,10 @@ class LinearSegmentStruct:
         _WIRE_B.pack_into(wire, 3, self.f_is_orientation_modified)
         memoryview(wire)[8:32] = self.f_location.encode()
         memoryview(wire)[32:44] = self.f_orientation.encode()
-        _WIRE_f.pack_into(wire, 44, self.f_length)
-        _WIRE_f.pack_into(wire, 48, self.f_width)
-        _WIRE_f.pack_into(wire, 52, self.f_height)
-        _WIRE_f.pack_into(wire, 56, self.f_depth)
+        _WIRE_FLOAT32.pack_into(wire, 44, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, 48, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, 52, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, 56, self.f_depth)
         _WIRE_B.pack_into(wire, 60, self.f_damage)
         _WIRE_B.pack_into(wire, 61, self.f_state)
         _WIRE_B.pack_into(wire, 62, self.f_is_flaming)
@@ -3098,10 +3098,10 @@ class LinearSegmentStruct:
             self.f_orientation._pack_into(wire, base + 32)
         else:
             wire[base + 32:base + 44] = self.f_orientation.encode()
-        _WIRE_f.pack_into(wire, base + 44, self.f_length)
-        _WIRE_f.pack_into(wire, base + 48, self.f_width)
-        _WIRE_f.pack_into(wire, base + 52, self.f_height)
-        _WIRE_f.pack_into(wire, base + 56, self.f_depth)
+        _WIRE_FLOAT32.pack_into(wire, base + 44, self.f_length)
+        _WIRE_FLOAT32.pack_into(wire, base + 48, self.f_width)
+        _WIRE_FLOAT32.pack_into(wire, base + 52, self.f_height)
+        _WIRE_FLOAT32.pack_into(wire, base + 56, self.f_depth)
         _WIRE_B.pack_into(wire, base + 60, self.f_damage)
         _WIRE_B.pack_into(wire, base + 61, self.f_state)
         _WIRE_B.pack_into(wire, base + 62, self.f_is_flaming)
@@ -3122,10 +3122,10 @@ class LinearSegmentStruct:
             f_is_orientation_modified=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 3)[0]),
             f_location=Location.decode(wire[8:32]),
             f_orientation=Orientation.decode(wire[32:44]),
-            f_length=_WIRE_f.unpack_from(wire, 44)[0],
-            f_width=_WIRE_f.unpack_from(wire, 48)[0],
-            f_height=_WIRE_f.unpack_from(wire, 52)[0],
-            f_depth=_WIRE_f.unpack_from(wire, 56)[0],
+            f_length=_WIRE_FLOAT32.unpack_from(wire, 44)[0],
+            f_width=_WIRE_FLOAT32.unpack_from(wire, 48)[0],
+            f_height=_WIRE_FLOAT32.unpack_from(wire, 52)[0],
+            f_depth=_WIRE_FLOAT32.unpack_from(wire, 56)[0],
             f_damage=enum_or_int(enums.AppearanceObjectGeneralDamageEnum8, _WIRE_B.unpack_from(wire, 60)[0]),
             f_state=enum_or_int(enums.AppearanceEntityOrObjectStateEnum8, _WIRE_B.unpack_from(wire, 61)[0]),
             f_is_flaming=enum_or_int(enums.RPRboolean, _WIRE_B.unpack_from(wire, 62)[0]),

@@ -19,6 +19,7 @@ from ctypes import (
 from pathlib import Path
 from struct import Struct
 from struct import error as StructError
+from types import MappingProxyType
 from typing import Final
 
 from . import DecodeError, _wire_view
@@ -36,16 +37,18 @@ _FLOAT64: Final = 3
 _SEQUENCE: Final = 4
 _OPAQUE: Final = 5
 _NEED: Final = 11
-_STATUS: Final = {
-    1: "null_argument",
-    2: "wrong_size",
-    10: "count_out_of_range",
-    11: "insufficient_capacity",
-    20: "unsupported",
-    21: "invalid_value",
-    22: "limit",
-    23: "allocation_failure",
-}
+_STATUS: Final = MappingProxyType(
+    {
+        1: "null_argument",
+        2: "wrong_size",
+        10: "count_out_of_range",
+        11: "insufficient_capacity",
+        20: "unsupported",
+        21: "invalid_value",
+        22: "limit",
+        23: "allocation_failure",
+    }
+)
 
 
 class _Type(Structure):

@@ -18,6 +18,7 @@ from ctypes import (
 )
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Final
 
 from . import (
@@ -108,10 +109,12 @@ _NATIVE_LAYOUTS: Final = (
     _NativeLayout(name="location", record=CLocation, size=24),
     _NativeLayout(name="orientation", record=COrientation, size=12),
 )
-_STATUS: Final = {
-    1: "null_argument",
-    2: "wrong_size",
-}
+_STATUS: Final = MappingProxyType(
+    {
+        1: "null_argument",
+        2: "wrong_size",
+    }
+)
 
 
 class CAbi:

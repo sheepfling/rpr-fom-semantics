@@ -2,6 +2,8 @@
 
 ## Python engineering policy
 
+### 1. Scope and principles
+
 Apply these rules when writing or reviewing Python, including generated
 Python. The supported library is `src/rpr3`. Repository tools, tests and
 examples follow the same engineering practices without becoming library APIs.
@@ -9,7 +11,7 @@ examples follow the same engineering practices without becoming library APIs.
 reason justifies a different choice. Document exceptions beside the affected
 code or configuration with the reason and the condition for revisiting them.
 
-### Compatibility comes first
+### 2. Python baseline and tooling
 
 The minimum in [pyproject.toml](pyproject.toml) is intentional. Keep syntax,
 runtime imports, Ruff and Pyright compatible with that minimum even when
@@ -17,15 +19,10 @@ developing on a newer interpreter. A tooling upgrade alone is no reason to
 raise it. An intentional support change must update metadata, tooling,
 installation guidance and minimum-version tests together.
 
-Treat removing supported imports, narrowing valid inputs, weakening return
-guarantees or changing validation, exceptions, defaults, schemas or wire
-representations as breaking changes. Identify the affected callers and a
-migration path before making an intentional break. Preserve positional
-construction and field order where supported. Dictionary keys, requiredness,
-nullability and defaults are also contractual. Internal code can change freely within these
-constraints.
+Run Ruff and strict Pyright as described in [Python checks](#python-checks).
+Fix legitimate findings and explain any narrowly scoped suppressions.
 
-### Declare what callers can use
+### 3. Public API and visibility
 
 - Public modules must define a literal, alphabetically ordered `__all__`
   immediately after imports. Use Ruff's `RUF022` ordering. Include intentional
@@ -54,7 +51,7 @@ cone = CCone2GeomRec(velocity=CVelocityVector(1, 2, 3))
 assert cone.velocity.y_velocity == 2
 ```
 
-### Public API integrity and type ownership
+#### Public API integrity and type ownership
 
 Each domain concept must have one authoritative definition. Trace a public
 value from its constructor through lookup, decoding and nested fields. Expose
@@ -76,27 +73,7 @@ at construction, while the existing generated
 `f_application_id` and packs them at encoding. Replacing either with the
 other would break callers. Use the existing type for each API.
 
-### Import style and symbol references
-
-Prefer direct imports for unambiguous classes, functions, constants, enums,
-protocols and type aliases. Keep annotations concise. For example, import
-`Profile` from `rpr3.dynamic` and annotate a parameter as `profile: Profile`.
-Use supported public paths. Within a package, direct imports from its own
-internal modules are fine. Preserve public paths for types callers need.
-Avoid adding re-exports, intermediate modules or cycles for import style.
-
-Keep a namespace when it clarifies meaning, groups related operations or
-distinguishes names such as `grim.lookup` and `registry.lookup`. Preserve
-conventional aliases such as `numpy as np`. Use descriptive aliases for
-collisions, as in `from struct import error as StructError`. Never use
-wildcard imports. Never add underscore aliases or private qualification to
-hide dependencies. Only `__all__` declares the supported exports.
-
-Group standard library, third-party and first-party imports in that order.
-Run `ruff check --select I --fix` to sort imports. Review symbol choices
-for clarity and edit the generator for any affected generated files.
-
-### Module architecture and imports
+### 4. Module architecture and imports
 
 Imports must form a directional, acyclic graph. Keep related responsibilities
 together and move shared contracts below their consumers. For example,
@@ -124,7 +101,64 @@ future imports and before ordinary imports. Test eager and deferred behavior,
 including initialization and failure handling. Prefer native lazy imports
 once the minimum reaches 3.15. Avoid custom hooks and proxies.
 
-### Match types to behavior
+#### Import style and symbol references
+
+Prefer direct imports for unambiguous classes, functions, constants, enums,
+protocols and type aliases. Keep annotations concise. For example, import
+`Profile` from `rpr3.dynamic` and annotate a parameter as `profile: Profile`.
+Use supported public paths. Within a package, direct imports from its own
+internal modules are fine. Preserve public paths for types callers need.
+Avoid adding re-exports, intermediate modules or cycles for import style.
+
+Keep a namespace when it clarifies meaning, groups related operations or
+distinguishes names such as `grim.lookup` and `registry.lookup`. Preserve
+conventional aliases such as `numpy as np`. Use descriptive aliases for
+collisions, as in `from struct import error as StructError`. Never use
+wildcard imports. Never add underscore aliases or private qualification to
+hide dependencies. Only `__all__` declares the supported exports.
+
+Group standard library, third-party and first-party imports in that order.
+Run `ruff check --select I --fix` to sort imports. Review symbol choices
+for clarity and edit the generator for any affected generated files.
+
+#### Environment variables and configuration
+
+Declare each environment setting once in a discoverable schema. Use typed
+public constants for names that callers need. A Pydantic Settings model
+can own names, aliases, defaults and parsing directly. Do not duplicate
+its declarations in constants or a parallel schema.
+
+Resolve values at application or integration boundaries. Parse them into
+typed configuration and pass only the necessary values to consumers.
+Define precedence, defaults and behavior for absent, empty or invalid
+inputs. Keep environment reads out of domain code and import-time state.
+
+Treat resolved secrets as sensitive throughout their lifetime. Limit access
+and avoid exposing values in logs, exceptions, representations, serialized
+settings or test fixtures. Identify invalid settings by name. Test redaction
+with synthetic values whenever secrets are supported.
+
+The installed library requires no environment settings. The test boundary
+in [tests/_integration.py](tests/_integration.py) owns the three optional
+integration inputs. Missing or empty values skip dependent checks. An
+explicit but unusable input must fail the relevant check.
+
+#### Module-level constants and state
+
+Default to private `_UPPER_CASE` constants. Reserve `UPPER_CASE` for names
+intended for other modules. Include public library constants in `__all__`.
+Use `Final` with a meaningful type, inferred when clear. It prevents static
+reassignment only. Use tuples, frozensets or read-only mappings over
+unshared storage when values must stay stable. Check nested values too.
+
+Justify mutable globals, caches, registries and singletons. Specify who
+owns the state, its lifetime and how it stays valid. Here, process-local
+caches avoid reparsing the pinned tables and rebuilding indexes on each
+lookup. Their keys come from the finite catalog. Restart after replacing
+installed data. Keep cached results immutable and editable results separate.
+Never retain credentials or arbitrary caller inputs in global caches.
+
+### 5. Static typing
 
 - Fully annotate parameters, returns, fields and public attributes. Omit
   conventional `self` and `cls` annotations. Prefer inference for clear locals.
@@ -150,7 +184,7 @@ once the minimum reaches 3.15. Avoid custom hooks and proxies.
   and named alternatives for distinct input formats. Avoid manual argument
   binding and divergent `TYPE_CHECKING` signatures.
 
-### Own invariants and preserve meaning
+### 6. Domain modeling and validation
 
 Parse external values once at the boundary that understands them. Carry
 the resulting domain types through processing. Use `Literal` for small fixed
@@ -165,22 +199,13 @@ preserve representable unknown enum numbers for forwarding. Keep scalar
 width checks, profile rules and opt-in GRIM defaults with their respective
 owners. Never silently apply simulation policy in a wire codec.
 
-Prefer immutable, slotted dataclasses for values. For new designs, use
-keyword-only fields and named construction by default. Enforce
-cross-field invariants in `__post_init__`, use factories for mutable defaults
-and protect nested data when immutability matters. Use explicit variants for
-mutually exclusive states. Reserve `TypedDict` for intentional dictionary
+Use explicit variants for mutually exclusive states. Reserve `TypedDict` for intentional dictionary
 contracts such as serialized keys or `Unpack` forwarding. Distinguish
 `Required` and `NotRequired` keys from nullable values. A `TypedDict` provides
 no runtime validation. Prefer explicit keywords for owned signatures.
 Reserve open mappings for dynamic keys. Serialize at the boundary.
 
-Keep domain metadata and dispatch together. Derive diagnostics, schemas and
-behavior from the same definitions. Prefer a table for repeated identifier
-dispatch and ordinary conditionals for simple or ordered decisions. Avoid
-frameworks and abstractions that duplicate language features.
-
-### Named records and collection semantics
+#### Named records and collection semantics
 
 Values with different roles must have named fields, even inside collections
 and multiple return values. Prefer keyword-only dataclasses and direct
@@ -208,7 +233,7 @@ snapshot, normalization, hashability or protocol compatibility. A read-only
 interface does not guarantee ownership or immutability. Changing supported
 collection representations or named fields can break consumers.
 
-### Copying, identity and reconstruction
+#### Copying, identity and reconstruction
 
 Reuse stable immutable values. Share registry declarations and validated
 metadata. Keep editable templates independent and protect cached mappings
@@ -224,7 +249,19 @@ Deep copying is for recursive isolation. Serialization helpers such as
 `asdict` and `model_dump` are unsuitable for general copying. Avoid
 reconstructing and revalidating unchanged values through mappings.
 
-### Models, diagnostics and documentation
+### 7. Implementation and domain behavior
+
+Keep domain metadata and dispatch together. Derive diagnostics, schemas and
+behavior from the same definitions. Prefer a table for repeated identifier
+dispatch and ordinary conditionals for simple or ordered decisions. Avoid
+frameworks and abstractions that duplicate language features.
+
+### 8. Dataclasses and Pydantic v2
+
+Prefer immutable, slotted dataclasses for values. For new designs, use
+keyword-only fields and named construction by default. Enforce
+cross-field invariants in `__post_init__`, use factories for mutable defaults
+and protect nested data when immutability matters.
 
 The shipped codecs use the standard library. If a feature uses Pydantic,
 use v2 native constructors and `ConfigDict`. Validate defaults unless a
@@ -239,6 +276,8 @@ then typed field or model validators. Use `model_validate`,
 `model_json_schema` at the corresponding boundaries. Preserve aliases and
 serialization contracts.
 
+### 9. Exceptions
+
 Public exceptions must expose documented diagnostics where callers need
 them. Keep diagnostic attributes logically immutable while preserving
 tracebacks, chaining and notes. For example, callers can inspect
@@ -246,11 +285,36 @@ tracebacks, chaining and notes. For example, callers can inspect
 `ValidationError.errors` for existing consumers. Preserve causes
 when translating errors. Avoid wrappers that only change an exception's name.
 
+### 10. Documentation and compatibility
+
 Public packages, modules, classes, functions, methods and properties must
 have Google-style docstrings. Document construction on the class or
 constructor. Unchanged overrides may inherit documentation. Explain units,
 constraints, failures and side effects where relevant. A single useful
 sentence often suffices. Avoid restating annotations.
+
+Treat removing supported imports, narrowing valid inputs, weakening return
+guarantees or changing validation, exceptions, defaults, schemas or wire
+representations as breaking changes. Identify the affected callers and a
+migration path before making an intentional break. Preserve positional
+construction and field order where supported. Dictionary keys, requiredness,
+nullability and defaults are also contractual. Internal code can change
+freely within these constraints.
+
+Changes to supported environment names, aliases, precedence, defaults,
+parsing, requiredness or secret handling can also break users. Document
+configuration changes and migrations with the affected entry point.
+
+### 11. Review checklist
+
+- Can callers import and use the authoritative types? Are dependencies acyclic?
+- Do input and output types preserve domain invariants and supported behavior?
+- Does one declaration own each setting? Are parsing, missing values, invalid
+  values, compatibility and secret protection covered at the boundary?
+- Are constants private and immutable where appropriate? Is each shared
+  cache or mutable object justified, bounded and safe across calls?
+- Are copying, reflection, collection choices and compatibility exceptions
+  necessary? Do tests exercise the affected caller and failure cases?
 
 ## Python checks
 

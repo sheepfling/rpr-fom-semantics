@@ -1,6 +1,6 @@
 """Decode RPR bytes and optionally label their entity classification."""
 
-from typing import NamedTuple
+from typing import Final, NamedTuple
 
 from siso_ref010 import EntityType as Ref010EntityType
 from siso_ref010 import SisoRef010API
@@ -8,8 +8,8 @@ from siso_ref010 import SisoRef010API
 from rpr3 import EntityType
 
 # RPR FOM 3.0's enumerated datatypes were based on REF-010 edition 35.
-RPR3_REFERENCE_EDITION = 35
-CESSNA_172_WIRE = bytes.fromhex("01 02 00 e1 28 01 00 00")
+RPR3_REFERENCE_EDITION: Final = 35
+CESSNA_172_WIRE: Final = bytes.fromhex("01 02 00 e1 28 01 00 00")
 
 
 class LabeledEntityType(NamedTuple):

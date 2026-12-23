@@ -6,14 +6,15 @@ whether a member is required. No codec applies these rules implicitly.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal
+from types import MappingProxyType
+from typing import Final, Literal
 
 from . import keys, registry
 from .registry import NamedValue, effective_members, find_class_member
 
 __all__ = ["Rule", "default", "lookup", "with_defaults"]
 
-_SOURCE = (
+_SOURCE: Final = (
     "https://cdn.ymaws.com/www.sisostandards.org/resource/resmgr/"
     "standards_products/siso-std-001-2025_grim_rpr_f.pdf"
 )
@@ -82,7 +83,7 @@ def _catalog() -> dict[str, Rule]:
     return rules
 
 
-_RULES = _catalog()
+_RULES: Final = MappingProxyType(_catalog())
 
 
 def lookup(class_key: str, member: str) -> Rule | None:

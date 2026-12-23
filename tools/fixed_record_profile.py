@@ -2,6 +2,8 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .scalar_array_profile import bounds
@@ -31,7 +33,7 @@ class Record:
     width: int
 
 
-_TAGS = {"basicData": "basic", "simpleData": "simple", "enumeratedData": "enum"}
+_TAGS: Final = MappingProxyType({"basicData": "basic", "simpleData": "simple", "enumeratedData": "enum"})
 
 
 def _cell(node: ET.Element, tag: str) -> str:

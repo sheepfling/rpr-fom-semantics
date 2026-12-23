@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from functools import cache
 from math import isfinite
 from struct import error as StructError
+from types import MappingProxyType
 from typing import Final, Literal
 
 from ._declarations import children, variant_arms
@@ -76,8 +77,8 @@ class _UnsupportedProfile(ValueError):
 
 
 @cache
-def _labels(key: str) -> dict[int, str]:
-    return {int(item.literal): item.name for item in children(key)}
+def _labels(key: str) -> Mapping[int, str]:
+    return MappingProxyType({int(item.literal): item.name for item in children(key)})
 
 
 def unpack(key: str, value: Value, *, labels: bool, json_safe: bool) -> NamedValue:

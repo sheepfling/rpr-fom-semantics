@@ -1,4 +1,3 @@
-import os
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -6,6 +5,7 @@ from unittest import TestCase
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from _integration import annex_a, projection_command
 from rpr3 import projection, registry
 from rpr3.projection import TextState, lookup_module, occurrences
 
@@ -55,9 +55,7 @@ class ProjectionTests(TestCase):
             self.assertEqual(child.text, expected)
 
     def test_against_original_zip_if_available(self) -> None:
-        source = os.environ.get("RPR3_ANNEX_A")
-        if not source:
-            self.skipTest("set RPR3_ANNEX_A to compare every element to the original")
+        source = annex_a()
         with ZipFile(source) as archive:
             for filename in archive.namelist():
                 module = lookup_module(Path(filename).stem)
@@ -97,11 +95,7 @@ class ProjectionTests(TestCase):
                     stack.extend(zip(xml, actual.children(), strict=True))
 
     def test_cpp_python_logical_parity(self) -> None:
-        command = os.environ.get("RPR3_PROJECTION_TEST")
-        if not command:
-            self.skipTest(
-                "set RPR3_PROJECTION_TEST to the native projection test binary"
-            )
+        command = projection_command()
         digest = 14695981039346656037
 
         def push(value: str | int) -> None:

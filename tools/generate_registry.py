@@ -7,6 +7,7 @@ from argparse import ArgumentParser
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex, load_locked
@@ -14,7 +15,7 @@ from .fixed_record_profile import fixed_records
 from .generate_catalog import CLASS_FAMILIES, KINDS, codec_status
 
 # References seen in the pinned Annex A, whose declarations belong to HLA.
-EXTERNAL = frozenset(
+_EXTERNAL: Final = frozenset(
     {
         "HLAASCIIchar",
         "HLAbyte",
@@ -77,7 +78,7 @@ def load(annex: Annex) -> list[Entry]:
         for filename in source.namelist()
     }
     static = fixed_records(roots.values())
-    types: dict[str, str] = {name: f"external_type:{name}" for name in EXTERNAL}
+    types: dict[str, str] = {name: f"external_type:{name}" for name in _EXTERNAL}
     for root in roots.values():
         for entry in root.findall("./{*}dataTypes/*/*"):
             name = required(entry, "name")
@@ -134,7 +135,7 @@ def load(annex: Annex) -> list[Entry]:
         for child in node.findall(f"{{*}}{tag}"):
             add_class(child, module, tag, kind, member_tag, key)
 
-    for name in sorted(EXTERNAL):
+    for name in sorted(_EXTERNAL):
         add(Entry(types[name], name, ""))
     for module, root in roots.items():
         add(Entry(f"module:{module}", module, module))

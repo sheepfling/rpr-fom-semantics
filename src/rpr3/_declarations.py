@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
+from types import MappingProxyType
 
 from . import keys
 from ._resources import open_table
@@ -31,7 +32,7 @@ class Entry:
 
 
 @cache
-def _index() -> dict[str, Entry]:
+def _index() -> Mapping[str, Entry]:
     out: dict[str, Entry] = {}
     with open_table("registry.tsv") as stream:
         for line in stream:
@@ -61,19 +62,21 @@ def _index() -> dict[str, Entry]:
                 codec=codec,
                 ordinal=int(ordinal),
             )
-    return out
+    return MappingProxyType(out)
 
 
 @cache
-def _children() -> dict[str, tuple[Entry, ...]]:
+def _children() -> Mapping[str, tuple[Entry, ...]]:
     grouped: dict[str, list[Entry]] = {}
     for entry in _index().values():
         if entry.owner:
             grouped.setdefault(entry.owner, []).append(entry)
-    return {
-        owner: tuple(sorted(items, key=lambda item: (item.ordinal, item.key)))
-        for owner, items in grouped.items()
-    }
+    return MappingProxyType(
+        {
+            owner: tuple(sorted(items, key=lambda item: (item.ordinal, item.key)))
+            for owner, items in grouped.items()
+        }
+    )
 
 
 @cache
@@ -125,8 +128,10 @@ def find_class_member(class_key: str, local_name: str) -> Entry | None:
 
 @cache
 def variant_arms(key: str) -> Mapping[int, Entry]:
-    return {
-        int(_index()[selector].literal): arm
-        for arm in children(key)
-        for selector in arm.selectors
-    }
+    return MappingProxyType(
+        {
+            int(_index()[selector].literal): arm
+            for arm in children(key)
+            for selector in arm.selectors
+        }
+    )

@@ -1,5 +1,6 @@
 """Optional integration tests against an installed REF-010 package."""
 
+from typing import Final
 from unittest import SkipTest, TestCase
 from unittest.mock import patch
 
@@ -21,8 +22,8 @@ except ModuleNotFoundError as exc:
 
 
 # Annex A associates EntityKindEnum8 with REF-010 table UID 7.
-ENTITY_KIND_UID = 7
-RPR_PLATFORM_KEY = "enumerator:EntityKindEnum8.Platform"
+_ENTITY_KIND_UID: Final = 7
+_RPR_PLATFORM_KEY: Final = "enumerator:EntityKindEnum8.Platform"
 
 
 class Ref010ExampleTest(TestCase):
@@ -53,10 +54,10 @@ class Ref010ExampleTest(TestCase):
         self.assertEqual(result.value.encode(), wire)
 
     def test_entity_kind_platform_matches_ref010_by_uid(self) -> None:
-        platform = registry.lookup(RPR_PLATFORM_KEY)
+        platform = registry.lookup(_RPR_PLATFORM_KEY)
         assert platform is not None
         match = self.catalog.resolve_enumeration_value(
-            ENTITY_KIND_UID, int(platform.literal)
+            _ENTITY_KIND_UID, int(platform.literal)
         )
         self.assertEqual(match.status.value, "exact")
         self.assertEqual([row.description for row in match.matches], ["Platform"])

@@ -7,14 +7,14 @@ import io
 from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
-from typing import NamedTuple
+from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex, load_locked
 from .fixed_record_profile import fixed_records
 from .generate_catalog import KINDS, NEUTRAL_RECORDS, datatype_kinds, xml_codec_status
 
-RECORD_KINDS = {"fixed_record", "variant_record"}
+_RECORD_KINDS: Final = frozenset({"fixed_record", "variant_record"})
 
 
 class DatatypeRow(NamedTuple):
@@ -61,7 +61,7 @@ def audit(source: Annex) -> dict[str, str]:
                 disposition = "cpp_python_static_record"
             elif codec == "standalone":
                 disposition = "cpp_python_cabi"
-            elif kind in RECORD_KINDS and name in NEUTRAL_RECORDS:
+            elif kind in _RECORD_KINDS and name in NEUTRAL_RECORDS:
                 disposition = "member_names"
             else:
                 disposition = "declaration_only"

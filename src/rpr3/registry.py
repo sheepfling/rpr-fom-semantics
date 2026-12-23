@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from difflib import get_close_matches
 from enum import IntEnum
 from functools import cache
+from types import MappingProxyType
 from typing import ClassVar, NamedTuple, TypeGuard
 
 import rpr3
@@ -76,9 +77,11 @@ __all__ = [
 
 
 @cache
-def _datatypes() -> dict[str, Entry]:
+def _datatypes() -> Mapping[str, Entry]:
     kinds = {"basic", "simple", "enum", "array", "fixed_record", "variant_record"}
-    return {entry.key: entry for entry in entries() if entry.kind in kinds}
+    return MappingProxyType(
+        {entry.key: entry for entry in entries() if entry.kind in kinds}
+    )
 
 
 def search(query: str, *, kind: str | None = None) -> tuple[Entry, ...]:

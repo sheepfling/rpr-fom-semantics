@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
@@ -11,9 +13,9 @@ from .fixed_record_profile import Record
 from .generate_record_semantics import Note, cpp_comments, python_docstring
 
 # Flat records whose native types are fields of public composite structures.
-NESTED_RECORDS = ("AngularVelocityVector", "Dimension", "VelocityVector")
+NESTED_RECORDS: Final = ("AngularVelocityVector", "Dimension", "VelocityVector")
 
-PROFILE = frozenset(
+PROFILE: Final = frozenset(
     {
         "Cone1GeomRecStruct",
         "Cone2GeomRecStruct",
@@ -39,10 +41,10 @@ class Existing:
     original: bool = False
 
 
-EXISTING = {
+_EXISTING: Final = MappingProxyType({
     "LocationStruct": Existing("Location", "location", 24, 8, True),
     "OrientationStruct": Existing("Orientation", "orientation", 12, 4, True),
-}
+})
 
 
 def generate(
@@ -54,7 +56,7 @@ def generate(
     notes: Mapping[str, tuple[Note, ...]] | None = None,
 ) -> dict[str, str]:
     """The archive has already been pinned by the parent generator."""
-    known = dict(EXISTING)
+    known = dict(_EXISTING)
     for record in flat_records:
         known[record.name + "Struct"] = Existing(
             record.name,

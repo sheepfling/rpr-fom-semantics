@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from enum import IntEnum
 from functools import cache
+from types import MappingProxyType
 
 from ._resources import open_table
 
@@ -81,7 +82,7 @@ class _Projection:
     nodes: tuple[Node, ...]
     attributes: tuple[Attribute, ...]
     modules: tuple[Module, ...]
-    bindings: dict[str, tuple[Node, ...]]
+    bindings: Mapping[str, tuple[Node, ...]]
 
 
 def _rows(name: str) -> Iterator[list[str]]:
@@ -123,7 +124,7 @@ def _load() -> _Projection:
         tuple(nodes),
         attributes,
         modules,
-        {key: tuple(items) for key, items in bindings.items()},
+        MappingProxyType({key: tuple(items) for key, items in bindings.items()}),
     )
 
 

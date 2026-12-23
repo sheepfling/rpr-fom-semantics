@@ -60,9 +60,9 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
         edges=(Edge(datatype="external_type:HLAunicodeChar"),),
     )
     declared = {e.name for e in entries if e.encoding == "RPRextendedVariantRecord"}
-    if declared != EXTENDED_LAYOUTS.keys():
+    if drift := declared ^ EXTENDED_LAYOUTS.keys():
         raise ValueError(
-            f"Annex B extended framing table drift: {sorted(declared ^ EXTENDED_LAYOUTS.keys())}"
+            f"Annex B extended framing table drift: {sorted(drift)}"
         )
     pending = {
         item.key: item

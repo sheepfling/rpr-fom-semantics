@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
@@ -16,10 +18,10 @@ class ArraySpec:
     legacy: bool
 
 
-PROFILE = {
+PROFILE: Final = MappingProxyType({
     "ClockTimeStructArray": ArraySpec("ClockTime", "clock_time", legacy=False),
     "OrientationStructArray": ArraySpec("Orientation", "orientation", legacy=True),
-}
+})
 
 
 def generate(archive: Annex, child: Callable[[ET.Element, str], str]) -> dict[str, str]:

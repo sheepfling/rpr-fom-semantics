@@ -6,13 +6,14 @@ import json
 import sys
 from argparse import ArgumentParser
 from pathlib import Path
+from typing import Final
 
 from rpr3 import dynamic, registry
 from rpr3.catalog_cabi import CatalogCAbi
 from rpr3.dynamic import Profile, Value, supported_keys
 
-PROFILE = Profile.RPR_3_0
-REQUIRED = frozenset({"narrow-known-selector", "extended-before-sibling"})
+_PROFILE: Final = Profile.RPR_3_0
+REQUIRED: Final = frozenset({"narrow-known-selector", "extended-before-sibling"})
 
 
 type JsonValue = (
@@ -74,7 +75,7 @@ def verify(path: Path, *, library: Path | None = None) -> set[str]:
     native = CatalogCAbi(library) if library is not None else None
     seen: set[str] = set()
     coverage: set[str] = set()
-    extended = set(supported_keys(PROFILE)) - set(
+    extended = set(supported_keys(_PROFILE)) - set(
         supported_keys(Profile.STRICT_HLA)
     )
     for row in bundle["vectors"]:
@@ -88,16 +89,16 @@ def verify(path: Path, *, library: Path | None = None) -> set[str]:
             raise ValueError(f"{name}: not an RPR-profile datatype")
         value = semantic(row["expected"])
         wire = bytes.fromhex(row["wire_hex"])
-        if dynamic.decode(key, wire, profile=PROFILE) != value:
+        if dynamic.decode(key, wire, profile=_PROFILE) != value:
             raise ValueError(f"{name}: supplied semantics do not match Python decode")
-        if dynamic.encode(key, value, profile=PROFILE) != wire:
+        if dynamic.encode(key, value, profile=_PROFILE) != wire:
             raise ValueError(f"{name}: Python encoded bytes do not match the witness")
         if native is not None:
-            if native.decode(key, wire, profile=PROFILE) != value:
+            if native.decode(key, wire, profile=_PROFILE) != value:
                 raise ValueError(
                     f"{name}: supplied semantics do not match native decode"
                 )
-            if native.encode(key, value, profile=PROFILE) != wire:
+            if native.encode(key, value, profile=_PROFILE) != wire:
                 raise ValueError(
                     f"{name}: native encoded bytes do not match the witness"
                 )

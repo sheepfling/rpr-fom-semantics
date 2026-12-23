@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 import textwrap
 from dataclasses import dataclass
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
 
 # Only correct the known bad prose, not the source declaration or wire type.
-ANGULAR_KEY = "fixed_record:AngularVelocityVectorStruct"
-ANGULAR_TYPE = "AngularVelocityRadianPerSecondFloat32"
+_ANGULAR_KEY: Final = "fixed_record:AngularVelocityVectorStruct"
+_ANGULAR_TYPE: Final = "AngularVelocityRadianPerSecondFloat32"
 
 
 @dataclass(frozen=True)
@@ -53,10 +54,10 @@ def read(source: Annex) -> dict[str, tuple[Note, ...]]:
                         raise ValueError(f"unnamed record member: {key}")
                     prose = _text(member, "semantics")
                     corrected = (
-                        key == ANGULAR_KEY
+                        key == _ANGULAR_KEY
                         and field
                         in {"XAngularVelocity", "YAngularVelocity", "ZAngularVelocity"}
-                        and _text(member, "dataType") == ANGULAR_TYPE
+                        and _text(member, "dataType") == _ANGULAR_TYPE
                         and prose
                         == f"Acceleration component about the {field[0]} axis."
                     )

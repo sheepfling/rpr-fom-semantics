@@ -1,10 +1,10 @@
 """Independent byte vectors for the neutral Annex A geometry profile."""
 
-import os
 from dataclasses import dataclass
-from pathlib import Path
+from typing import Final
 from unittest import TestCase
 
+from _integration import optional_cabi_library
 from rpr3 import DecodeError, Location, Orientation
 from rpr3 import composite_records as cr
 from rpr3.records import (
@@ -30,14 +30,14 @@ class Component:
     wire_hex: str
 
 
-P = Component(
+_P: Final = Component(
     value=Location(1, 2, 3), wire_hex="3ff000000000000040000000000000004008000000000000"
 )
-V = Component(value=VelocityVector(1, 2, 3), wire_hex="3f8000004000000040400000")
-W = Component(value=AngularVelocityVector(1, 2, 3), wire_hex=V.wire_hex)
-O = Component(value=Orientation(1, 2, 3), wire_hex=V.wire_hex)
-D = Component(value=Dimension(1, 2, 3), wire_hex=V.wire_hex)
-F = Component(value=1.0, wire_hex="3f800000")
+_V: Final = Component(value=VelocityVector(1, 2, 3), wire_hex="3f8000004000000040400000")
+_W: Final = Component(value=AngularVelocityVector(1, 2, 3), wire_hex=_V.wire_hex)
+_O: Final = Component(value=Orientation(1, 2, 3), wire_hex=_V.wire_hex)
+_D: Final = Component(value=Dimension(1, 2, 3), wire_hex=_V.wire_hex)
+_F: Final = Component(value=1.0, wire_hex="3f800000")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -47,26 +47,26 @@ class Case:
     fields: tuple[Component, ...]
 
 
-CASES = (
-    Case(class_name="Cone1GeomRec", stem="cone1_geom_rec", fields=(P, O, F, F)),
+CASES: Final = (
+    Case(class_name="Cone1GeomRec", stem="cone1_geom_rec", fields=(_P, _O, _F, _F)),
     Case(
         class_name="Cone2GeomRec",
         stem="cone2_geom_rec",
-        fields=(P, O, V, W, F, F, F, F),
+        fields=(_P, _O, _V, _W, _F, _F, _F, _F),
     ),
-    Case(class_name="Ellipsoid1GeomRec", stem="ellipsoid1_geom_rec", fields=(P, D, O)),
+    Case(class_name="Ellipsoid1GeomRec", stem="ellipsoid1_geom_rec", fields=(_P, _D, _O)),
     Case(
         class_name="Ellipsoid2GeomRec",
         stem="ellipsoid2_geom_rec",
-        fields=(P, D, V, O, V, W),
+        fields=(_P, _D, _V, _O, _V, _W),
     ),
-    Case(class_name="Line1GeomRec", stem="line1_geom_rec", fields=(P, P)),
-    Case(class_name="Line2GeomRec", stem="line2_geom_rec", fields=(P, P, V, V)),
-    Case(class_name="Point2GeomRec", stem="point2_geom_rec", fields=(P, V)),
-    Case(class_name="RectVol1GeomRec", stem="rect_vol1_geom_rec", fields=(P, D, O)),
-    Case(class_name="RectVol3GeomRec", stem="rect_vol3_geom_rec", fields=(P, D, O)),
-    Case(class_name="Sphere1GeomRec", stem="sphere1_geom_rec", fields=(P, F)),
-    Case(class_name="Sphere2GeomRec", stem="sphere2_geom_rec", fields=(P, F, F, V, W)),
+    Case(class_name="Line1GeomRec", stem="line1_geom_rec", fields=(_P, _P)),
+    Case(class_name="Line2GeomRec", stem="line2_geom_rec", fields=(_P, _P, _V, _V)),
+    Case(class_name="Point2GeomRec", stem="point2_geom_rec", fields=(_P, _V)),
+    Case(class_name="RectVol1GeomRec", stem="rect_vol1_geom_rec", fields=(_P, _D, _O)),
+    Case(class_name="RectVol3GeomRec", stem="rect_vol3_geom_rec", fields=(_P, _D, _O)),
+    Case(class_name="Sphere1GeomRec", stem="sphere1_geom_rec", fields=(_P, _F)),
+    Case(class_name="Sphere2GeomRec", stem="sphere2_geom_rec", fields=(_P, _F, _F, _V, _W)),
 )
 
 
@@ -82,8 +82,8 @@ class CompositeRecords(TestCase):
         self.assertEqual(value.angular_velocity.z_angular_velocity, 9)
 
     def test_every_nested_record(self) -> None:
-        path = os.environ.get("RPR3_CABI_LIBRARY")
-        abi = cr.CompositeRecordsCAbi(Path(path)) if path else None
+        path = optional_cabi_library()
+        abi = cr.CompositeRecordsCAbi(path) if path else None
         for case in CASES:
             with self.subTest(record=case.class_name):
                 typ = getattr(cr, case.class_name)

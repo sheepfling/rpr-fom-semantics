@@ -63,6 +63,15 @@ def field_name(source: str) -> str:
     return "f_" + snake(source.replace("_", ""))
 
 
+def _wire_name(fmt: str) -> str:
+    # Struct codes are case-sensitive (e.g. h and H are different wire types).
+    code = fmt[-1]
+    if code.isupper():
+        return "_WIRE_" + fmt[1:]
+    kind = "FLOAT" if code in "fd" else "INT"
+    return f"_WIRE_{fmt[1:-1]}{kind}{8 * Struct('>' + code).size}"
+
+
 def _record_module(name: str) -> str:
     if name in {"EntityIdentifier", "EntityType", "Location", "Orientation"}:
         return ""
@@ -217,7 +226,7 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "]",
         "",
         "",
-        *(f'_WIRE_{fmt[1:]}: Final = Struct("{fmt}")' for fmt in sorted(formats)),
+        *(f'{_wire_name(fmt)}: Final = Struct("{fmt}")' for fmt in sorted(formats)),
         "",
         "",
     ]
@@ -335,7 +344,7 @@ def render(
             layout_str = f">{layout.count}{layout.scalar}"
             args, suffix = f"*self.{field}", ""
         formats.add(layout_str)
-        fmt_name = "_WIRE_" + layout_str[1:]
+        fmt_name = _wire_name(layout_str)
         py.append(f"        {fmt_name}.pack_into(wire, {offset}, {args})")
         direct.append(f"        {fmt_name}.pack_into(wire, base + {offset}, {args})")
         decoded = f"{fmt_name}.unpack_from(wire, {offset})"

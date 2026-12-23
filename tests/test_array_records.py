@@ -1,8 +1,9 @@
-import os
 from ctypes import CDLL, POINTER, Structure, byref, c_int32, c_size_t, c_uint8, c_uint32
 from dataclasses import dataclass
+from typing import Final
 from unittest import TestCase
 
+from _integration import cabi_library
 from rpr3 import DecodeError, Orientation
 from rpr3.array_records import ClockTimeArray, OrientationArray
 from rpr3.cabi import COrientation
@@ -23,7 +24,7 @@ class Case:
     wire_hex: str
 
 
-VECTORS = (
+_VECTORS: Final = (
     Case(
         stem="clock_time",
         native=_ClockTime,
@@ -41,7 +42,7 @@ VECTORS = (
 
 class ArrayRecords(TestCase):
     def test_array_wires(self) -> None:
-        for case in VECTORS:
+        for case in _VECTORS:
             data = case.value
             with self.subTest(kind=type(data).__name__):
                 typ = type(data)
@@ -57,11 +58,9 @@ class ArrayRecords(TestCase):
                     typ.decode(b"\xff\xff\xff\xff")
 
     def test_native_variable_array_buffers(self) -> None:
-        path = os.environ.get("RPR3_CABI_LIBRARY")
-        if not path:
-            self.skipTest("set RPR3_CABI_LIBRARY to run native round trips")
+        path = cabi_library()
         dll = CDLL(path)
-        for case in VECTORS:
+        for case in _VECTORS:
             stem = case.stem
             native = case.native
             with self.subTest(stem=stem):

@@ -1,12 +1,11 @@
 """Exercise the buffer protocol in every decoder family."""
 
-import os
 from array import array
 from collections.abc import Buffer, Callable, Iterable
-from pathlib import Path
 from typing import get_type_hints
-from unittest import TestCase, skipUnless
+from unittest import TestCase
 
+from _integration import cabi_library
 from rpr3 import (
     DecodeError,
     EntityIdentifier,
@@ -87,9 +86,8 @@ class BufferDecoderTests(TestCase):
             wire = codec.encode([17] * max(2, codec.minimum_count))
             self.check_wire(codec.decode, codec.encode, wire)
 
-    @skipUnless(os.environ.get("RPR3_CABI_LIBRARY"), "requires built C ABI")
     def test_native_wrappers(self) -> None:
-        lib = Path(os.environ["RPR3_CABI_LIBRARY"])
+        lib = cabi_library()
         abi = cabi.CAbi(lib)
         for name, typ in (
             ("entity_identifier", EntityIdentifier),

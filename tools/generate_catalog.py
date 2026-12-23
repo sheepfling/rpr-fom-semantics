@@ -8,7 +8,8 @@ from argparse import ArgumentParser
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
+from types import MappingProxyType
+from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex, load_locked
@@ -19,23 +20,23 @@ from .generate_composites import PROFILE as COMPOSITE_PROFILE
 from .generate_records import PROFILE
 from .scalar_array_profile import SCALAR_KINDS, bounds
 
-KINDS = {
+KINDS: Final = MappingProxyType({
     "basicData": "basic",
     "simpleData": "simple",
     "enumeratedData": "enum",
     "arrayData": "array",
     "fixedRecordData": "fixed_record",
     "variantRecordData": "variant_record",
-}
-NEUTRAL_RECORDS = {
+})
+NEUTRAL_RECORDS: Final = frozenset({
     *RECORDS,
     "OrientationStruct",
     "VelocityVectorStruct",
     "AccelerationVectorStruct",
     "AngularVelocityVectorStruct",
-}
-NEUTRAL_ENUMS = {"CountryEnum16", "DeadReckoningAlgorithmEnum8"}
-CODECS = {
+})
+_NEUTRAL_ENUMS: Final = frozenset({"CountryEnum16", "DeadReckoningAlgorithmEnum8"})
+CODECS: Final = frozenset({
     *PROFILE,
     *COMPOSITE_PROFILE,
     *ARRAY_PROFILE,
@@ -43,8 +44,8 @@ CODECS = {
     "EntityTypeStruct",
     "LocationStruct",
     "OrientationStruct",
-}
-NEUTRAL_ATTRIBUTES = {"EntityType", "EntityIdentifier", "Spatial"}
+})
+_NEUTRAL_ATTRIBUTES: Final = frozenset({"EntityType", "EntityIdentifier", "Spatial"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +56,7 @@ class ClassFamily:
     member: str
 
 
-CLASS_FAMILIES = (
+CLASS_FAMILIES: Final = (
     ClassFamily("objects", "objectClass", "object_class", "attribute"),
     ClassFamily("interactions", "interactionClass", "interaction_class", "parameter"),
 )
@@ -118,7 +119,7 @@ def _class_rows(
     if kind == "object_class" and name == "HLAobjectRoot.BaseEntity":
         for node in entry.findall("{*}attribute"):
             attribute = _value(node, "name")
-            if attribute in NEUTRAL_ATTRIBUTES:
+            if attribute in _NEUTRAL_ATTRIBUTES:
                 yield Row(
                     f"attribute:{name}.{attribute}",
                     module,
@@ -200,7 +201,7 @@ def rows(archive: Annex) -> list[Row]:
                                     "",
                                 )
                             )
-                    if kind == "enum" and name in NEUTRAL_ENUMS:
+                    if kind == "enum" and name in _NEUTRAL_ENUMS:
                         for entry in node.findall("{*}enumerator"):
                             symbol = _value(entry, "name")
                             add(

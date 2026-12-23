@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 
-SCALAR_KINDS = frozenset({"basic", "simple", "enum"})
-MAX_COUNT = 0x7FFFFFFF
+SCALAR_KINDS: Final = frozenset({"basic", "simple", "enum"})
+MAX_COUNT: Final = 0x7FFFFFFF
 
 # IEEE 1516.2-2010 Table 28: character/code-unit and byte representations.
 # These are decoded as numbers, not as locale text or normalized Unicode.
-HLA_ARRAY_SCALARS = {"HLAASCIIchar": "B", "HLAbyte": "B", "HLAunicodeChar": "H"}
+HLA_ARRAY_SCALARS: Final = MappingProxyType({"HLAASCIIchar": "B", "HLAbyte": "B", "HLAunicodeChar": "H"})
 
 
 @dataclass(frozen=True, slots=True)

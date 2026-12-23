@@ -36,7 +36,7 @@ extend-select = ["ANN", "D", "I", "UP", "RUF022", "PLC0415"]
 "!src/rpr3/**" = ["D"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["examples", "rpr3", "test_*", "tools"]
+known-first-party = ["_integration", "examples", "rpr3", "test_*", "tools"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

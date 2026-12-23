@@ -3,6 +3,8 @@
 from argparse import ArgumentParser
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree
 
 from .annex_source import Annex, load_locked
@@ -22,7 +24,7 @@ class Primitive:
     representation: str
 
 
-RECORDS = {
+RECORDS: Final = MappingProxyType({
     "FederateIdentifierStruct": (
         Field("SiteID", "UnsignedInteger16"),
         Field("ApplicationID", "UnsignedInteger16"),
@@ -44,7 +46,7 @@ RECORDS = {
         Field(axis, "AngleRadianFloat32") for axis in ("Psi", "Theta", "Phi")
     ),
     "LocationStruct": tuple(Field(axis, "MeterFloat64") for axis in "XYZ"),
-}
+})
 
 
 def check(annex: Annex) -> None:

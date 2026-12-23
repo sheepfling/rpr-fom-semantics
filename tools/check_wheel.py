@@ -12,7 +12,7 @@ from zipfile import ZipFile
 MAX_WHEEL_BYTES: Final = 1024 * 1024
 
 # Explicit contract: don't derive this list from the wheel or package globs.
-RESOURCES: Final = frozenset(
+_RESOURCES: Final = frozenset(
     {
         "py.typed",
         "_data/catalog.tsv",
@@ -28,7 +28,7 @@ RESOURCES: Final = frozenset(
     },
 )
 
-SMOKE = """\
+_SMOKE: Final = """\
 import sys
 from importlib.metadata import distribution
 from pathlib import Path
@@ -89,7 +89,7 @@ def check_wheel(wheel: Path) -> None:
     if size > MAX_WHEEL_BYTES:
         raise SystemExit(f"Wheel exceeds 1 MiB budget ({size:,} bytes)")
     source = Path(__file__).resolve().parents[1] / "src" / "rpr3"
-    expected = {f"rpr3/{name}" for name in RESOURCES}
+    expected = {f"rpr3/{name}" for name in _RESOURCES}
     expected.update(
         f"rpr3/{path.name}"
         for path in source.glob("*.py")
@@ -115,7 +115,7 @@ def check_wheel(wheel: Path) -> None:
             raise SystemExit("Wheel metadata must declare only the rpr3 package")
         if missing := expected - members:
             raise SystemExit(f"Wheel is missing files: {', '.join(sorted(missing))}")
-        for name in sorted(RESOURCES):
+        for name in sorted(_RESOURCES):
             if name.endswith(".gz") and not decompress(archive.read(f"rpr3/{name}")):
                 raise SystemExit(f"Wheel contains an empty table: {name}")
     print(f"Wheel size {size:,} bytes (1 MiB budget)")
@@ -141,7 +141,7 @@ def check_wheel(wheel: Path) -> None:
             cwd=scratch,
             check=True,
         )
-        run([python, "-I", "-c", SMOKE], cwd=scratch, check=True)
+        run([python, "-I", "-c", _SMOKE], cwd=scratch, check=True)
         run(
             [
                 python,

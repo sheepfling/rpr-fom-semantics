@@ -1,7 +1,7 @@
 """Registry-keyed, recursive HLA wire codecs for heterogeneous values."""
 
 import json
-from collections.abc import Buffer
+from collections.abc import Buffer, Mapping
 from dataclasses import dataclass
 from enum import Enum
 from functools import cache
@@ -9,6 +9,7 @@ from importlib.resources import files
 from itertools import islice
 from struct import Struct
 from struct import error as StructError
+from types import MappingProxyType
 from typing import Literal
 
 from . import DecodeError, _wire_view
@@ -68,7 +69,7 @@ class _Layout:
 
 
 @cache
-def _layouts() -> dict[str, _Layout]:
+def _layouts() -> Mapping[str, _Layout]:
     layouts: dict[str, _Layout] = {}
     source = files("rpr3").joinpath("_data").joinpath("dynamic_layouts.jsonl")
     for line in source.read_text(encoding="utf-8").splitlines():
@@ -82,7 +83,7 @@ def _layouts() -> dict[str, _Layout]:
             edges=tuple(_Edge(datatype=name, selector=tag) for name, tag in edges),
             requires_rpr=requires_rpr,
         )
-    return layouts
+    return MappingProxyType(layouts)
 
 
 @cache

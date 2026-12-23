@@ -10,15 +10,16 @@ from pathlib import Path
 from subprocess import PIPE, run
 from tarfile import open as open_tar
 from tempfile import TemporaryDirectory
+from typing import Final
 from zipfile import ZipFile
 
 # These versions are test inputs and expected outputs for a disposable clone.
 # Deliberately use a different number from the actual release. Never read the
 # expected result from setuptools-scm or CMake: that would test a tool against itself.
-FIXTURE_VERSION = "9.8.7"
-FIXTURE_ALPHA = f"{FIXTURE_VERSION}a1"
-FIXTURE_DISTRIBUTION = "siso-rpr3"
-VERSION_WITHOUT_GIT_OR_METADATA = "0.0.0.dev0"
+_FIXTURE_VERSION: Final = "9.8.7"
+_FIXTURE_ALPHA: Final = f"{_FIXTURE_VERSION}a1"
+_FIXTURE_DISTRIBUTION: Final = "siso-rpr3"
+_VERSION_WITHOUT_GIT_OR_METADATA: Final = "0.0.0.dev0"
 
 
 def tag(version: str) -> str:
@@ -84,7 +85,7 @@ int main(void) {
 """,
         encoding="utf-8",
     )
-    exact_request = f"-DREQUEST={FIXTURE_VERSION};EXACT"
+    exact_request = f"-DREQUEST={_FIXTURE_VERSION};EXACT"
     build_dir = root / ("consumer-alpha" if prerelease else "consumer-final")
     args = [
         "cmake",
@@ -147,18 +148,18 @@ def main() -> None:
         output(fixture, "git", "archive", "--output", str(archive), "HEAD")
         with open_tar(archive) as tf:
             tf.extractall(untagged, filter="data")
-        check(untagged, root / "untagged-archive", VERSION_WITHOUT_GIT_OR_METADATA)
-        output(fixture, "git", "tag", tag(FIXTURE_ALPHA))
-        check(fixture, root / "tagged", FIXTURE_ALPHA)
-        check_consumer(root, root / "tagged", FIXTURE_ALPHA, prerelease=True)
+        check(untagged, root / "untagged-archive", _VERSION_WITHOUT_GIT_OR_METADATA)
+        output(fixture, "git", "tag", tag(_FIXTURE_ALPHA))
+        check(fixture, root / "tagged", _FIXTURE_ALPHA)
+        check_consumer(root, root / "tagged", _FIXTURE_ALPHA, prerelease=True)
 
         archive = root / "tagged.tar"
-        output(fixture, "git", "archive", "--output", str(archive), tag(FIXTURE_ALPHA))
+        output(fixture, "git", "archive", "--output", str(archive), tag(_FIXTURE_ALPHA))
         extracted = root / "tagged-source"
         extracted.mkdir()
         with open_tar(archive) as tf:
             tf.extractall(extracted, filter="data")
-        check(extracted, root / "git-archive", FIXTURE_ALPHA)
+        check(extracted, root / "git-archive", _FIXTURE_ALPHA)
 
         dist = root / "dist"
         build_args = ["--no-isolation"] if args.no_isolation else []
@@ -177,15 +178,15 @@ def main() -> None:
                     "private Annex input or local prose in source distribution"
                 )
             tf.extractall(sdist_dir, filter="data")
-        check(next(sdist_dir.iterdir()), root / "sdist", FIXTURE_ALPHA)
+        check(next(sdist_dir.iterdir()), root / "sdist", _FIXTURE_ALPHA)
         wheel = next(dist.glob("*.whl"))
         with ZipFile(wheel) as zf:
             meta = next(
                 name for name in zf.namelist() if name.endswith(".dist-info/METADATA")
             )
             metadata = BytesParser().parsebytes(zf.read(meta))
-            assert metadata["Name"] == FIXTURE_DISTRIBUTION
-            assert metadata["Version"] == FIXTURE_ALPHA
+            assert metadata["Name"] == _FIXTURE_DISTRIBUTION
+            assert metadata["Version"] == _FIXTURE_ALPHA
         print(output(fixture, sys.executable, "-m", "tools.check_wheel", str(wheel)))
 
         output(
@@ -200,10 +201,10 @@ def main() -> None:
             "-m",
             "Development fixture",
         )
-        check(fixture, root / "past-tag", f"{FIXTURE_ALPHA}.post1.dev1")
-        output(fixture, "git", "tag", tag(FIXTURE_VERSION))
-        check(fixture, root / "final-tag", FIXTURE_VERSION)
-        check_consumer(root, root / "final-tag", FIXTURE_VERSION, prerelease=False)
+        check(fixture, root / "past-tag", f"{_FIXTURE_ALPHA}.post1.dev1")
+        output(fixture, "git", "tag", tag(_FIXTURE_VERSION))
+        check(fixture, root / "final-tag", _FIXTURE_VERSION)
+        check_consumer(root, root / "final-tag", _FIXTURE_VERSION, prerelease=False)
 
 
 if __name__ == "__main__":

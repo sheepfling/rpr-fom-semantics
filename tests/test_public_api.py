@@ -8,7 +8,8 @@ from importlib import import_module
 from inspect import get_annotations, getsource, isfunction, ismethod, unwrap
 from pathlib import Path
 from pkgutil import walk_packages
-from typing import TypeAliasType, get_args, get_origin, get_type_hints
+from types import MappingProxyType
+from typing import Final, TypeAliasType, get_args, get_origin, get_type_hints
 from unittest import TestCase
 
 import rpr3
@@ -16,17 +17,22 @@ from rpr3 import enums, records, registry, static_record_arrays
 from rpr3.dynamic import Profile
 from rpr3.registry import Datatype
 
-MODULES = [rpr3] + [
-    import_module(info.name)
-    for info in walk_packages(rpr3.__path__, "rpr3.")
-    if "._" not in info.name
-]
-EXPORTS = {
-    f"{module.__name__}.{name}": getattr(module, name)
-    for module in MODULES
-    for name in module.__all__
-}
-PUBLIC_IDS = {id(value) for value in EXPORTS.values()}
+_MODULES: Final = (
+    rpr3,
+    *(
+        import_module(info.name)
+        for info in walk_packages(rpr3.__path__, "rpr3.")
+        if "._" not in info.name
+    ),
+)
+_EXPORTS: Final = MappingProxyType(
+    {
+        f"{module.__name__}.{name}": getattr(module, name)
+        for module in _MODULES
+        for name in module.__all__
+    }
+)
+_PUBLIC_IDS: Final = frozenset(id(value) for value in _EXPORTS.values())
 
 
 def _public_hints(cls: type) -> Iterator[tuple[str, object]]:
@@ -81,7 +87,7 @@ class PublicApiTests(TestCase):
         )
 
     def test_static_exports_follow_imports(self) -> None:
-        for module in MODULES:
+        for module in _MODULES:
             with self.subTest(module=module.__name__):
                 tree = ast.parse(getsource(module))
                 self.assertIsNotNone(ast.get_docstring(tree))
@@ -100,8 +106,33 @@ class PublicApiTests(TestCase):
                     case _:
                         self.fail("Expected a static __all__ immediately after imports")
 
+    def test_module_constants_are_final_and_immutable(self) -> None:
+        for module in _MODULES:
+            hints = get_annotations(module, eval_str=True)
+            for node in ast.parse(getsource(module)).body:
+                if isinstance(node, ast.Assign):
+                    targets = node.targets
+                elif isinstance(node, ast.AnnAssign):
+                    targets = [node.target]
+                else:
+                    continue
+                for target in targets:
+                    if not isinstance(target, ast.Name) or target.id == "__all__":
+                        continue
+                    name = target.id
+                    with self.subTest(module=module.__name__, name=name):
+                        self.assertTrue(name.isupper())
+                        self.assertEqual(
+                            name.startswith("_"), name not in module.__all__
+                        )
+                        hint = hints.get(name)
+                        self.assertTrue(hint is Final or get_origin(hint) is Final)
+                        self.assertNotIsInstance(
+                            getattr(module, name), (dict, list, set)
+                        )
+
     def test_declared_exports_are_unique_and_available(self) -> None:
-        for module in MODULES:
+        for module in _MODULES:
             with self.subTest(module=module.__name__):
                 self.assertTrue(module.__all__)
                 self.assertEqual(len(module.__all__), len(set(module.__all__)))
@@ -116,7 +147,7 @@ class PublicApiTests(TestCase):
         def check(path: str, hint: object) -> None:
             if isinstance(hint, (type, TypeAliasType)):
                 if (hint.__module__ or "").split(".")[0] == "rpr3":
-                    self.assertTrue(id(hint) in PUBLIC_IDS, f"{path} requires {hint}")
+                    self.assertTrue(id(hint) in _PUBLIC_IDS, f"{path} requires {hint}")
                 if isinstance(hint, TypeAliasType) and hint not in seen:
                     seen.add(hint)
                     check(path, hint.__value__)
@@ -134,11 +165,11 @@ class PublicApiTests(TestCase):
             for arg in args:
                 check(path, arg)
 
-        for module in MODULES:
+        for module in _MODULES:
             for name, hint in get_annotations(module, eval_str=True).items():
                 if name in module.__all__:
                     check(f"{module.__name__}.{name}", hint)
-        for path, value in EXPORTS.items():
+        for path, value in _EXPORTS.items():
             if callable(value):
                 value = unwrap(value)
             if isinstance(value, type):
@@ -162,7 +193,7 @@ class PublicApiTests(TestCase):
                 }:
                     cls = datatype.python_type
                     self.assertIsNotNone(cls)
-                    self.assertIn(id(cls), PUBLIC_IDS, f"{cls} has no public import")
+                    self.assertIn(id(cls), _PUBLIC_IDS, f"{cls} has no public import")
 
         for key, codec in static_record_arrays.codecs().items():
             with self.subTest(key=key):
