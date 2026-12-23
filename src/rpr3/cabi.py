@@ -95,7 +95,7 @@ class COrientation(Structure):
     _fields_ = [("psi_rad", c_float), ("theta_rad", c_float), ("phi_rad", c_float)]
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _NativeLayout:
     name: str
     record: type[Structure]
@@ -103,10 +103,10 @@ class _NativeLayout:
 
 
 _NATIVE_LAYOUTS: Final = (
-    _NativeLayout("entity_identifier", CEntityIdentifier, 6),
-    _NativeLayout("entity_type", CEntityType, 8),
-    _NativeLayout("location", CLocation, 24),
-    _NativeLayout("orientation", COrientation, 12),
+    _NativeLayout(name="entity_identifier", record=CEntityIdentifier, size=6),
+    _NativeLayout(name="entity_type", record=CEntityType, size=8),
+    _NativeLayout(name="location", record=CLocation, size=24),
+    _NativeLayout(name="orientation", record=COrientation, size=12),
 )
 _STATUS: Final = {
     1: "null_argument",

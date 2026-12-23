@@ -63,17 +63,17 @@ class BufferDecoderTests(TestCase):
             self.check_wire(
                 typ.decode, lambda item: item.encode(), bytes(typ.wire_size)
             )
-        for record, _, hex_wire in RECORD_CASES:
-            typ = type(record)
+        for case in RECORD_CASES:
+            typ = type(case.value)
             self.check_wire(
-                typ.decode, lambda item: item.encode(), bytes.fromhex(hex_wire)
+                typ.decode, lambda item: item.encode(), bytes.fromhex(case.wire_hex)
             )
-        for name, _, fields in COMPOSITE_CASES:
-            typ = getattr(composite_records, name)
+        for case in COMPOSITE_CASES:
+            typ = getattr(composite_records, case.class_name)
             self.check_wire(
                 typ.decode,
                 lambda item: item.encode(),
-                bytes.fromhex("".join(x[2] for x in fields)),
+                bytes.fromhex("".join(field.wire_hex for field in case.fields)),
             )
         for value in (
             array_records.ClockTimeArray((records.ClockTime(-7, 19),)),
@@ -102,15 +102,17 @@ class BufferDecoderTests(TestCase):
                 getattr(abi, f"decode_{name}"), abi.encode, bytes(typ.wire_size)
             )
         generated = records.RecordsCAbi(lib)
-        for _, name, wire in RECORD_CASES:
+        for case in RECORD_CASES:
+            name = case.stem
             self.check_wire(
                 getattr(generated, f"decode_{name}"),
                 getattr(generated, f"encode_{name}"),
-                bytes.fromhex(wire),
+                bytes.fromhex(case.wire_hex),
             )
         nested = composite_records.CompositeRecordsCAbi(lib)
-        for _, name, fields in COMPOSITE_CASES:
-            wire = bytes.fromhex("".join(x[2] for x in fields))
+        for case in COMPOSITE_CASES:
+            name = case.stem
+            wire = bytes.fromhex("".join(field.wire_hex for field in case.fields))
             self.check_wire(
                 getattr(nested, f"decode_{name}"),
                 getattr(nested, f"encode_{name}"),

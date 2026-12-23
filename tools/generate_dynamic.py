@@ -57,7 +57,7 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
         4,
         low=0,
         high=MAX_COUNT,
-        edges=(Edge("external_type:HLAunicodeChar"),),
+        edges=(Edge(datatype="external_type:HLAunicodeChar"),),
     )
     declared = {e.name for e in entries if e.encoding == "RPRextendedVariantRecord"}
     if declared != EXTENDED_LAYOUTS.keys():
@@ -90,7 +90,7 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                         RECORD_ALIGNMENTS.get(item.name, 1),
                         *(shapes[m.datatype].align for m in members),
                     ),
-                    edges=tuple(Edge(m.datatype) for m in members),
+                    edges=tuple(Edge(datatype=m.datatype) for m in members),
                 )
             elif item.encoding in {"HLAvariantRecord", "RPRextendedVariantRecord"}:
                 arms = [x for x in children[key] if x.key.startswith("variant_arm:")]
@@ -118,8 +118,8 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                     framing.alignment if framing else max(disc.align, align),
                     low=framing.padding if framing else align,
                     edges=(
-                        Edge(item.datatype),
-                        *(Edge(ty, tag) for tag, ty in sorted(selectors.items())),
+                        Edge(datatype=item.datatype),
+                        *(Edge(datatype=ty, selector=tag) for tag, ty in sorted(selectors.items())),
                     ),
                 )
             else:
@@ -134,7 +134,7 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                     max(align, 4) if cardinality.counted else align,
                     low=cardinality.minimum,
                     high=cardinality.maximum,
-                    edges=(Edge(item.datatype),),
+                    edges=(Edge(datatype=item.datatype),),
                 )
             del pending[key]
             requires_rpr = shape.kind == "extended" or any(
@@ -172,16 +172,16 @@ def samples(key: str, shapes: dict[str, Layout], turn: int = 0) -> list[bytes]:
 
             return [
                 *[
-                    framed(tag, samples(child, shapes, turn)[0])
-                    for child, tag in layout.edges[1:]
+                    framed(edge.selector, samples(edge.datatype, shapes, turn)[0])
+                    for edge in layout.edges[1:]
                 ],
                 framed(unknown, b"\x12\x34"),
                 framed(unknown, b""),
             ]
         out = [
-            prefix.pack(tag).ljust(align_up(prefix.size, layout.low), b"\x00")
-            + samples(child, shapes, turn)[0]
-            for child, tag in layout.edges[1:]
+            prefix.pack(edge.selector).ljust(align_up(prefix.size, layout.low), b"\x00")
+            + samples(edge.datatype, shapes, turn)[0]
+            for edge in layout.edges[1:]
         ]
         out.append(prefix.pack(unknown))
         return out
@@ -215,7 +215,7 @@ def artifacts(entries: list[Entry], scalar_table: str) -> dict[str, str]:
             f"{shape.low}, {shape.high}, {len(edge_rows)}, {len(shape.edges)}, "
             f"{str(shape.requires_rpr).lower()}}},"
         )
-        edge_rows.extend(f"    {{{indices[ref]}, {tag}}}," for ref, tag in shape.edges)
+        edge_rows.extend(f"    {{{indices[edge.datatype]}, {edge.selector}}}," for edge in shape.edges)
         table.append(
             json.dumps(
                 [

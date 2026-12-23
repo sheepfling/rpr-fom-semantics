@@ -1,9 +1,9 @@
 """Independent wire vectors for each generated record."""
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
 from struct import error as StructError
-from typing import NamedTuple
 from unittest import TestCase
 
 from rpr3 import DecodeError, records
@@ -12,7 +12,8 @@ FLT = "3f800000c00000003f000000"  # 1, -2, 0.5
 THREE = (1.0, -2.0, 0.5)
 
 
-class Case(NamedTuple):
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Case:
     value: (
         records.AccelerationVector
         | records.AngularVelocityVector
@@ -29,19 +30,39 @@ class Case(NamedTuple):
 
 
 CASES = (
-    Case(records.AccelerationVector(*THREE), "acceleration_vector", FLT),
-    Case(records.AngularVelocityVector(*THREE), "angular_velocity_vector", FLT),
-    Case(records.ClockTime(-7, 0xFEDCBA98), "clock_time", "fffffff9fedcba98"),
-    Case(records.Dimension(*THREE), "dimension", FLT),
-    Case(records.LocalEulerAngles(*THREE), "local_euler_angles", FLT),
-    Case(records.RelativePosition(*THREE), "relative_position", FLT),
-    Case(records.RelativeRangeBearing(1.0, -2.0), "relative_range_bearing", FLT[:16]),
     Case(
-        records.ScaledWorldOrientationQuaternion(0xABCD, *THREE),
-        "scaled_world_orientation_quaternion",
-        "abcd0000" + FLT,
+        value=records.AccelerationVector(*THREE),
+        stem="acceleration_vector",
+        wire_hex=FLT,
     ),
-    Case(records.VelocityVector(*THREE), "velocity_vector", FLT),
+    Case(
+        value=records.AngularVelocityVector(*THREE),
+        stem="angular_velocity_vector",
+        wire_hex=FLT,
+    ),
+    Case(
+        value=records.ClockTime(-7, 0xFEDCBA98),
+        stem="clock_time",
+        wire_hex="fffffff9fedcba98",
+    ),
+    Case(value=records.Dimension(*THREE), stem="dimension", wire_hex=FLT),
+    Case(
+        value=records.LocalEulerAngles(*THREE), stem="local_euler_angles", wire_hex=FLT
+    ),
+    Case(
+        value=records.RelativePosition(*THREE), stem="relative_position", wire_hex=FLT
+    ),
+    Case(
+        value=records.RelativeRangeBearing(1.0, -2.0),
+        stem="relative_range_bearing",
+        wire_hex=FLT[:16],
+    ),
+    Case(
+        value=records.ScaledWorldOrientationQuaternion(0xABCD, *THREE),
+        stem="scaled_world_orientation_quaternion",
+        wire_hex="abcd0000" + FLT,
+    ),
+    Case(value=records.VelocityVector(*THREE), stem="velocity_vector", wire_hex=FLT),
 )
 
 
@@ -49,10 +70,11 @@ class GeneratedRecords(TestCase):
     def test_generated_profile(self) -> None:
         lib = os.environ.get("RPR3_CABI_LIBRARY")
         abi = records.RecordsCAbi(Path(lib)) if lib else None
-        for value, name, expected in CASES:
+        for case in CASES:
+            value = case.value
             typ = type(value)
             with self.subTest(record=typ.__name__):
-                wire = bytes.fromhex(expected)
+                wire = bytes.fromhex(case.wire_hex)
                 self.assertEqual(typ.wire_size, len(wire))
                 self.assertEqual(typ.wire_alignment, 4)
                 self.assertEqual(value.encode(), wire)
@@ -63,8 +85,8 @@ class GeneratedRecords(TestCase):
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):
                     typ.decode(wire[:-1])
                 if abi is not None:
-                    self.assertEqual(getattr(abi, f"encode_{name}")(value), wire)
-                    decode = getattr(abi, f"decode_{name}")
+                    self.assertEqual(getattr(abi, f"encode_{case.stem}")(value), wire)
+                    decode = getattr(abi, f"decode_{case.stem}")
                     self.assertEqual(decode(wire), value)
                     with self.assertRaisesRegex(DecodeError, "wrong_size"):
                         decode(wire + b"\0")

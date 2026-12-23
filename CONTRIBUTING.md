@@ -21,7 +21,8 @@ Treat removing supported imports, narrowing valid inputs, weakening return
 guarantees or changing validation, exceptions, defaults, schemas or wire
 representations as breaking changes. Identify the affected callers and a
 migration path before making an intentional break. Preserve positional
-construction where supported. Internal code can change freely within these
+construction and field order where supported. Dictionary keys, requiredness,
+nullability and defaults are also contractual. Internal code can change freely within these
 constraints.
 
 ### Declare what callers can use
@@ -57,17 +58,51 @@ cone = CCone2GeomRec(velocity=CVelocityVector(1, 2, 3))
 assert cone.velocity.y_velocity == 2
 ```
 
+### Module architecture and imports
+
+Imports must form a directional, acyclic graph. Keep related responsibilities
+together and move shared contracts below their consumers. For example,
+`_declarations` owns Annex A lookup. The dynamic codec and schema builder
+can read declarations without importing the higher-level `registry` that
+uses them. The registry provides the supported public paths.
+
+Import eagerly and unconditionally at module scope. A local import needs a
+documented integration or runtime requirement. Keep optional dependency
+selection at entry points or integration boundaries and pass selected
+implementations through typed contracts. Report unavailable features clearly.
+Propagate missing required dependencies, including transitive failures.
+Reserve dynamic imports for runtime selection such as plugin discovery.
+
+Review every `TYPE_CHECKING` guard. Only justified optional dependencies,
+third-party constraints or specialized typing integrations qualify. Annotation
+use alone is insufficient. Avoid blanket Ruff `TC` fixes. Forward references,
+guards and deferred loading must preserve runtime type hints, validation
+and schema generation. Never use them to work around cycles.
+
+Only defer imports for a demonstrated operational benefit. While supporting
+Python before 3.15, follow [PEP 810](https://peps.python.org/pep-0810/) with
+a static, alphabetized `__lazy_modules__` list of fully qualified names after
+future imports and before ordinary imports. Test eager and deferred behavior,
+including initialization and failure handling. Prefer native lazy imports
+once the minimum reaches 3.15. Avoid custom hooks and proxies.
+
 ### Match types to behavior
 
 - Fully annotate parameters, returns, fields and public attributes. Omit
   conventional `self` and `cls` annotations. Prefer inference for clear locals.
   Reserve `object` for arbitrary objects. Avoid `Any`, casts, artificial type
   guards and suppressions that conceal a mismatch.
+- Use built-in generics, unions with `|` and interfaces from `collections.abc`.
+  Use `Self` when returning the receiver's dynamic type, including compatible
+  `cls(...)` constructors. Use a concrete type for a fixed result type.
 - Accept the weakest interface the operation needs. Use `Iterable` for a
-  single pass, `Sequence` for ordered indexing, `Mapping` for lookup and
-  `Buffer` for buffer inputs. Require mutation only when intended. Test a
+  single pass, `Container` for membership, `Sized` for length, `Collection`
+  for all three, `Set` for set operations, `Sequence` for ordered indexing,
+  `Mapping` for lookup and `Buffer` for buffer inputs. Require mutation only
+  when intended. Test a
   generator when promising iterable support. Guarantee the most precise
-  supported return type, including domain types.
+  supported return type, including domain types. Return `Iterator` for lazy
+  single-pass results unless callers need generator-specific operations.
 - Use native generic parameters and `type PascalCase = ...` for meaningful
   aliases. A private alias starts with `_`. Never construct, subclass or
   perform runtime checks against a modern type alias. Use a protocol for a
@@ -83,6 +118,9 @@ Parse external values once at the boundary that understands them. Carry
 the resulting domain types through processing. Use `Literal` for small fixed
 choices, enums for shared closed sets and validated identifiers when the
 domain is extensible. Reject unknown identifiers where membership is required.
+For a direct literal alias, derive runtime choices with
+`get_args(Alias.__value__)` when needed. Validate inputs separately. Static
+analysis does not verify the introspection result.
 
 Here, registry lookup requires a known declaration. Wire decoding must
 preserve representable unknown enum numbers for forwarding. Keep scalar
@@ -90,10 +128,13 @@ width checks, profile rules and opt-in GRIM defaults with their respective
 owners. Never silently apply simulation policy in a wire codec.
 
 Prefer immutable, slotted dataclasses for values. For new designs, use
-keyword-only fields where positional arguments are ambiguous. Enforce
+keyword-only fields and named construction by default. Enforce
 cross-field invariants in `__post_init__`, use factories for mutable defaults
 and protect nested data when immutability matters. Use explicit variants for
-mutually exclusive states and `TypedDict` for known dictionary shapes.
+mutually exclusive states. Reserve `TypedDict` for intentional dictionary
+contracts such as serialized keys or `Unpack` forwarding. Distinguish
+`Required` and `NotRequired` keys from nullable values. A `TypedDict` provides
+no runtime validation. Prefer explicit keywords for owned signatures.
 Reserve open mappings for dynamic keys. Serialize at the boundary.
 
 Keep domain metadata and dispatch together. Derive diagnostics, schemas and
@@ -104,11 +145,17 @@ frameworks and abstractions that duplicate language features.
 ### Named records and collection semantics
 
 Values with different roles must have named fields, even inside collections
-and multiple return values. Prefer a dataclass for a domain record. Use
+and multiple return values. Prefer keyword-only dataclasses and direct
+attribute access. Reserve reflection for generic operations such as resolving
+a codec from the generated catalog. Use
 `NamedTuple` when consumers rely on unpacking, indexing or positional
 interoperability. For example, `registry.CountBounds` exposes `minimum` and
 `maximum` while preserving existing tuple operations. Use Pydantic when
 model validation and serialization require it.
+
+Prefer generated value equality. Ensure hashing, equality across types,
+indexing, iteration, length and truthiness have domain meaning. Avoid adding
+sequence or mapping behavior for serialization alone.
 
 Use `tuple[T, ...]` for immutable collections whose members serve the same
 role. Two integers can mean different things. Never hide a fixed record in
@@ -179,7 +226,9 @@ PYTHONPATH=src python3.12 -m unittest discover -s tests -v
 ```
 
 Ruff checks annotations across the repository and public docstrings in the
-shipped package. Strict Pyright covers the package, build script, generators,
+shipped package. Ruff `PLC0415` flags local imports. Pyright
+`reportImportCycles` rejects cycles, including guarded dependencies.
+Strict Pyright covers the package, build script, generators,
 tools and tests. For the [optional REF-010 examples](docs/ref010-interop.md),
 install the example dependency and run `pyright examples` and the example tests.
 Within the package, Pyright permits private helper access.

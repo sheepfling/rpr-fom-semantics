@@ -10,6 +10,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from tools.annex_source import check_staging_destinations
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -42,8 +44,6 @@ class RegenerateTests(TestCase):
                     self.assertFalse(out.exists())
 
     def test_staging_preflights_nested_checkouts_and_symlinks(self) -> None:
-        from tools.annex_source import check_staging_destinations
-
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             stage = root / "stage"

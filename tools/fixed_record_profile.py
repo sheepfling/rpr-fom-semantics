@@ -1,9 +1,35 @@
 """Find the closed subset of HLA fixed records with constant wire sizes."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from xml.etree import ElementTree as ET
 
 from .scalar_array_profile import bounds
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Scalar:
+    code: str
+    native: str
+    bits: str
+    ctypes: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Field:
+    name: str
+    offset: int
+    scalar: Scalar
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Record:
+    name: str
+    fields: tuple[Field, ...]
+    fmt: str
+    alignment: int
+    width: int
+
 
 _TAGS = {"basicData": "basic", "simpleData": "simple", "enumeratedData": "enum"}
 

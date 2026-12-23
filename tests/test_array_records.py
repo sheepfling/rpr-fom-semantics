@@ -1,6 +1,6 @@
 import os
 from ctypes import CDLL, POINTER, Structure, byref, c_int32, c_size_t, c_uint8, c_uint32
-from typing import NamedTuple
+from dataclasses import dataclass
 from unittest import TestCase
 
 from rpr3 import DecodeError, Orientation
@@ -15,7 +15,8 @@ class _ClockTime(Structure):
     _fields_ = [("hours", c_int32), ("time_past_the_hour", c_uint32)]
 
 
-class Case(NamedTuple):
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Case:
     stem: str
     native: type[_ClockTime] | type[COrientation]
     value: ClockTimeArray | OrientationArray
@@ -24,26 +25,27 @@ class Case(NamedTuple):
 
 VECTORS = (
     Case(
-        "clock_time",
-        _ClockTime,
-        ClockTimeArray((ClockTime(-7, 0xFEDCBA98), ClockTime(0, 1))),
-        "00000002fffffff9fedcba980000000000000001",
+        stem="clock_time",
+        native=_ClockTime,
+        value=ClockTimeArray((ClockTime(-7, 0xFEDCBA98), ClockTime(0, 1))),
+        wire_hex="00000002fffffff9fedcba980000000000000001",
     ),
     Case(
-        "orientation",
-        COrientation,
-        OrientationArray((Orientation(-1, 2, -0.0),)),
-        "00000001bf8000004000000080000000",
+        stem="orientation",
+        native=COrientation,
+        value=OrientationArray((Orientation(-1, 2, -0.0),)),
+        wire_hex="00000001bf8000004000000080000000",
     ),
 )
 
 
 class ArrayRecords(TestCase):
     def test_array_wires(self) -> None:
-        for _, _, data, text in VECTORS:
+        for case in VECTORS:
+            data = case.value
             with self.subTest(kind=type(data).__name__):
                 typ = type(data)
-                wire = bytes.fromhex(text)
+                wire = bytes.fromhex(case.wire_hex)
                 self.assertEqual(wire, data.encode())
                 self.assertEqual(typ.decode(wire), data)
                 self.assertEqual(data.encoded_size, len(wire))
@@ -59,9 +61,11 @@ class ArrayRecords(TestCase):
         if not path:
             self.skipTest("set RPR3_CABI_LIBRARY to run native round trips")
         dll = CDLL(path)
-        for stem, native, _, text in VECTORS:
+        for case in VECTORS:
+            stem = case.stem
+            native = case.native
             with self.subTest(stem=stem):
-                wire = bytes.fromhex(text)
+                wire = bytes.fromhex(case.wire_hex)
                 binary = (c_uint8 * len(wire)).from_buffer_copy(wire)
                 decode = getattr(dll, f"rpr3_{stem}_array_decode")
                 decode.argtypes = [

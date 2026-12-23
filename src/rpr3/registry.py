@@ -7,11 +7,43 @@ from dataclasses import dataclass, replace
 from difflib import get_close_matches
 from enum import IntEnum
 from functools import cache
-from typing import ClassVar, Final, Literal, NamedTuple, Protocol, Self, TypeGuard
+from typing import ClassVar, NamedTuple, Protocol, Self, TypeGuard
 
-from . import dynamic, keys, scalar_arrays, scalars, static_record_arrays
+import rpr3
+
+from . import (
+    array_records,
+    composite_records,
+    dynamic,
+    enums,
+    records,
+    scalar_arrays,
+    scalars,
+    static_record_arrays,
+    static_records,
+)
+from ._declarations import (
+    Entry,
+    _index,
+    children,
+    effective_members,
+    entries,
+    find_class_member,
+    lookup,
+    variant_arms,
+)
 from ._enum_values import enum_or_int
-from ._resources import open_table
+from ._named import (
+    NamedValue,
+    ValidationError,
+    ValidationIssue,
+    _NodeLimit,
+    _UnsupportedProfile,
+    pack,
+    template,
+    unpack,
+)
+from ._schema import schema
 
 __all__ = [
     "CountBounds",
@@ -36,121 +68,6 @@ __all__ = [
     "search",
     "search_catalog",
 ]
-
-
-@dataclass(frozen=True, slots=True)
-class Entry:
-    """One Annex A declaration with its source modules and wire metadata."""
-
-    key: str
-    name: str
-    modules: tuple[str, ...]
-    owner: str
-    datatype: str
-    selectors: tuple[str, ...]
-    literal: str
-    encoding: str
-    cardinality: str
-    codec: str
-    ordinal: int
-
-    @property
-    def kind(self) -> str:
-        """Return the declaration category preceding the registry key separator."""
-        return self.key.partition(":")[0]
-
-
-@cache
-def _index() -> dict[str, Entry]:
-    out: dict[str, Entry] = {}
-    with open_table("registry.tsv") as stream:
-        for line in stream:
-            (
-                key,
-                name,
-                mods,
-                owner,
-                datatype,
-                selectors,
-                literal,
-                encoding,
-                cardinality,
-                codec,
-                ordinal,
-            ) = line.rstrip("\n").split("\t")
-            out[key] = Entry(
-                key,
-                name,
-                tuple(mods.split(",")) if mods else (),
-                owner,
-                datatype,
-                tuple(selectors.split(",")) if selectors else (),
-                literal,
-                encoding,
-                cardinality,
-                codec,
-                int(ordinal),
-            )
-    return out
-
-
-@cache
-def _children() -> dict[str, tuple[Entry, ...]]:
-    grouped: dict[str, list[Entry]] = {}
-    for entry in _index().values():
-        if entry.owner:
-            grouped.setdefault(entry.owner, []).append(entry)
-    return {
-        owner: tuple(sorted(items, key=lambda item: (item.ordinal, item.key)))
-        for owner, items in grouped.items()
-    }
-
-
-@cache
-def entries() -> tuple[Entry, ...]:
-    """All declaration keys, in stable key order."""
-    return tuple(_index().values())
-
-
-def lookup(key: str) -> Entry | None:
-    """An exact declaration key, such as fixed_record:LocationStruct."""
-    return _index().get(key)
-
-
-def children(owner: str) -> tuple[Entry, ...]:
-    """Direct children in declaration order, with classes first by key."""
-    return _children().get(owner, ())
-
-
-def effective_members(class_key: str) -> tuple[Entry, ...]:
-    """Declared then inherited members; nearest class wins on duplicate names."""
-    if isinstance(class_key, (keys.ObjectClass, keys.InteractionClass)):
-        class_key = class_key.registry_key
-    scope = lookup(class_key)
-    if scope is None or scope.kind not in {"object_class", "interaction_class"}:
-        return ()
-    return _effective_members(scope)
-
-
-@cache
-def _effective_members(scope: Entry) -> tuple[Entry, ...]:
-    kind = "attribute" if scope.kind == "object_class" else "parameter"
-    members: dict[str, Entry] = {}
-    while True:
-        for entry in children(scope.key):
-            if entry.kind == kind:
-                members.setdefault(entry.name, entry)
-        if not scope.owner:
-            break
-        scope = _index()[scope.owner]
-    return tuple(members.values())
-
-
-def find_class_member(class_key: str, local_name: str) -> Entry | None:
-    """Look up an effective attribute or parameter without copying its declaration."""
-    return next(
-        (item for item in effective_members(class_key) if item.name == local_name), None
-    )
 
 
 @cache
@@ -264,59 +181,6 @@ def datatype(name: str) -> Datatype:
     )
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ValidationIssue:
-    """One diagnostic with a datatype path and optional enclosing member.
-
-    The path starts at the registry key and uses XML field names and array
-    indices. It is empty for failures outside a datatype. The message matches
-    the corresponding entry in ValidationError.errors.
-    """
-
-    code: Literal[
-        "missing_field",
-        "unexpected_field",
-        "count_out_of_range",
-        "invalid_type",
-        "invalid_value",
-        "unknown_member",
-        "limit",
-        "unsupported",
-    ]
-    message: str
-    path: str = ""
-    member: str | None = None
-
-
-class ValidationError(ValueError):
-    """Independent problems found while validating a named value or member set."""
-
-    errors: Final[tuple[str, ...]]
-    issues: Final[tuple[ValidationIssue, ...]]
-
-    def __init__(self, errors: Iterable[str | ValidationIssue]) -> None:
-        """Keep ordered issues and their text in errors, including plain strings."""
-        self.issues = tuple(
-            item
-            if isinstance(item, ValidationIssue)
-            else ValidationIssue(code="invalid_value", message=item)
-            for item in errors
-        )
-        self.errors = tuple(issue.message for issue in self.issues)
-        noun = "error" if len(self.errors) == 1 else "errors"
-        super().__init__(
-            f"{len(self.errors)} validation {noun}\n" + "\n".join(self.errors)
-        )
-
-
-class _NodeLimit(ValueError):
-    pass
-
-
-class _UnsupportedProfile(ValueError):
-    pass
-
-
 class WireRecord(Protocol):
     """A standalone value with a matching wire encoder and decoder."""
 
@@ -347,22 +211,7 @@ def _record_array(
     return isinstance(value, tuple) and bool(value) and isinstance(value[0], element)
 
 
-type NamedValue = (
-    int
-    | float
-    | bytes
-    | str
-    | tuple[NamedValue, ...]
-    | list[NamedValue]
-    | dict[str, NamedValue]
-)
-
-
 def _standalone_type(name: str) -> type[WireRecord]:
-    import rpr3
-
-    from . import array_records, composite_records, records
-
     # The typed APIs omit the XML Struct suffix, including before Array.
     class_name = name.removesuffix("Struct").replace("StructArray", "Array")
     for module in (rpr3, records, composite_records, array_records):
@@ -433,7 +282,7 @@ class Datatype:
         layout = dynamic._layouts()[self.key]
         if layout.kind not in ("fixed", "counted"):
             return None
-        return CountBounds(layout.low, layout.high)
+        return CountBounds(minimum=layout.low, maximum=layout.high)
 
     @property
     def enum_values(self) -> dict[str, int]:
@@ -452,7 +301,7 @@ class Datatype:
         """Return a fresh selector map sharing immutable arm declarations."""
         if self.entry.kind != "variant_record":
             return {}
-        return dict(_arms(self.key))
+        return dict(variant_arms(self.key))
 
     @property
     def named_codec(
@@ -469,9 +318,7 @@ class Datatype:
             case "standalone":
                 return _standalone_type(self.entry.name)
             case "static_record":
-                from .static_records import CODECS
-
-                return CODECS[self.key]
+                return static_records.CODECS[self.key]
             case "scalar":
                 return scalars.codecs()[self.key]
             case "scalar_array":
@@ -485,8 +332,6 @@ class Datatype:
     def python_type(self) -> type[IntEnum | WireRecord] | None:
         """Named record, array wrapper or enum class, when available."""
         if self.entry.kind == "enum":
-            from . import enums
-
             return getattr(enums, self.entry.name)
         codec = self.named_codec
         return codec if isinstance(codec, type) else None
@@ -546,8 +391,6 @@ class Datatype:
             )
         value = self.decode(data, node_limit=node_limit, profile=profile)
         if self.entry.kind == "enum" and isinstance(value, int):
-            from . import enums
-
             return enum_or_int(getattr(enums, self.entry.name), value)
         if isinstance(codec, (scalars.Scalar, scalar_arrays.Array)):
             return value
@@ -555,8 +398,6 @@ class Datatype:
 
     def new(self, *, selector: int | None = None) -> NamedValue:
         """Build an editable structural example. No GRIM member defaults are applied."""
-        from ._named import template
-
         value = template(self.key, selector)
         if selector is not None:
             self.validate(value)
@@ -570,8 +411,6 @@ class Datatype:
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> None:
         """Check named shape and wire representability without building a message."""
-        from ._named import pack
-
         pack(self.key, value, node_limit, profile, validate=True)
 
     def explain(
@@ -586,8 +425,6 @@ class Datatype:
 
     def json_schema(self) -> dict[str, object]:
         """JSON Schema for named inputs, including numeric and labelled enums."""
-        from ._schema import schema
-
         return schema(self.key)
 
     def decode_named(
@@ -600,8 +437,6 @@ class Datatype:
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> NamedValue:
         """Use XML names for fixed-record fields and selected variant arms."""
-        from ._named import unpack
-
         return unpack(
             self.key,
             self.decode(data, node_limit=node_limit, profile=profile),
@@ -617,23 +452,12 @@ class Datatype:
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> bytes:
         """Encode a named tree with exactly the declared fields."""
-        from ._named import pack
-
         return dynamic.encode(
             self.key,
             pack(self.key, value, node_limit, profile),
             node_limit=node_limit,
             profile=profile,
         )
-
-
-@cache
-def _arms(key: str) -> Mapping[int, Entry]:
-    return {
-        int(_index()[selector].literal): arm
-        for arm in children(key)
-        for selector in arm.selectors
-    }
 
 
 def _class(name: str, kind: str) -> Entry:
@@ -671,8 +495,6 @@ class _Class:
 
     def json_schema(self) -> dict[str, object]:
         """Schema for a partial set of effective members."""
-        from ._schema import schema
-
         return schema(self.entry.key)
 
     def _new(self, names: Iterable[str] | None) -> dict[str, NamedValue]:

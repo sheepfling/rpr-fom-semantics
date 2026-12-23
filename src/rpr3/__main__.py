@@ -9,7 +9,7 @@ from itertools import chain
 from pathlib import Path
 from typing import NamedTuple
 
-from . import dynamic, registry
+from . import dynamic, grim, registry
 
 
 def _describe(t: registry.Datatype) -> Iterator[str]:
@@ -134,8 +134,6 @@ def _show(name: str) -> None:
         print(*_class_details(entry), sep="\n")
         return
     if entry.kind in ("attribute", "parameter"):
-        from . import grim
-
         print(entry.key)
         rule = grim.lookup(entry.owner, entry.name)
         if rule:
@@ -157,14 +155,18 @@ class _SpanRow(NamedTuple):
 
 
 def _explain(spans: tuple[dynamic.WireSpan, ...]) -> None:
-    rows = [_SpanRow("Offset", "Size", "Bytes", "Field", "Value")]
+    rows = [
+        _SpanRow(
+            offset="Offset", size="Size", data="Bytes", field="Field", value="Value"
+        )
+    ]
     rows.extend(
         _SpanRow(
-            f"0x{s.offset:04x}",
-            str(len(s.data)),
-            s.data.hex(),
-            s.path,
-            "" if s.value is None else str(s.value),
+            offset=f"0x{s.offset:04x}",
+            size=str(len(s.data)),
+            data=s.data.hex(),
+            field=s.path,
+            value="" if s.value is None else str(s.value),
         )
         for s in spans
     )

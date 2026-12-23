@@ -4,14 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
+from .fixed_record_profile import Record
 from .generate_record_semantics import Note, cpp_comments, python_docstring
-
-if TYPE_CHECKING:
-    from .generate_records import Record
 
 # Flat records whose native types are fields of public composite structures.
 NESTED_RECORDS = ("AngularVelocityVector", "Dimension", "VelocityVector")

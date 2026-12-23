@@ -28,7 +28,7 @@ describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match",
 target-version = "py312"
 
 [tool.ruff.lint]
-extend-select = ["ANN", "D", "UP", "RUF022"]
+extend-select = ["ANN", "D", "UP", "RUF022", "PLC0415"]
 
 # Public docstrings apply to the installed library. Check signatures everywhere.
 [tool.ruff.lint.per-file-ignores]
@@ -41,6 +41,7 @@ convention = "google"
 include = ["src/rpr3", "tests", "tools", "setup.py"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
+reportImportCycles = "error"
 
 # Modules within rpr3 share private helpers. Public paths are checked by
 # tests/test_public_api.py. Keep private-use diagnostics for external callers.

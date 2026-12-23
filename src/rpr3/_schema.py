@@ -1,7 +1,7 @@
 """Draft 2020-12 schemas for the named JSON representation."""
 
 from . import dynamic
-from .registry import _arms, children, effective_members
+from ._declarations import children, effective_members, variant_arms
 
 type _Schema = dict[str, object]
 
@@ -74,7 +74,7 @@ def schema(key: str) -> _Schema:
 
         tag = fields[0]
         selector = ref(tag.datatype)
-        arms = _arms(name)
+        arms = variant_arms(name)
         choices: list[_Schema] = []
         for discriminator, arm in arms.items():
             choices.append(

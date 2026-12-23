@@ -40,7 +40,9 @@ def _catalog() -> dict[str, Rule]:
 
     def add_areal(owner: str, *, table: int, page: int) -> None:
         points = f"{owner}.PointsData"
-        rules[points] = Rule(points, "required", table, page)
+        rules[points] = Rule(
+            member_key=points, requirement="required", table=table, page=page
+        )
         for name in (
             "PercentComplete",
             "Damage",
@@ -52,7 +54,11 @@ def _catalog() -> dict[str, Rule]:
         ):
             key = f"{owner}.{name}"
             rules[key] = Rule(
-                key, "optional", table, page, 100 if name == "PercentComplete" else 0
+                member_key=key,
+                requirement="optional",
+                table=table,
+                page=page,
+                fallback=100 if name == "PercentComplete" else 0,
             )
 
     add_areal(
@@ -64,7 +70,14 @@ def _catalog() -> dict[str, Rule]:
         page=95,
     )
     key = "attribute:HLAobjectRoot.EmbeddedSystem.MinefieldData.WireVertices"
-    rules[key] = Rule(key, "conditional", 59, 107, (), "sum(NumberWireVertices) > 0")
+    rules[key] = Rule(
+        member_key=key,
+        requirement="conditional",
+        table=59,
+        page=107,
+        fallback=(),
+        required_when="sum(NumberWireVertices) > 0",
+    )
     return rules
 
 

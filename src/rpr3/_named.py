@@ -1,21 +1,78 @@
 """Convert named values at the boundary of the dynamic wire codec."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from collections.abc import Set as AbstractSet
+from dataclasses import dataclass
 from functools import cache
 from math import isfinite
 from struct import error as StructError
+from typing import Final, Literal
 
 from . import dynamic
-from .registry import (
-    NamedValue,
-    ValidationError,
-    ValidationIssue,
-    _arms,
-    _NodeLimit,
-    _UnsupportedProfile,
-    children,
+from ._declarations import children, variant_arms
+
+type NamedValue = (
+    int
+    | float
+    | bytes
+    | str
+    | tuple[NamedValue, ...]
+    | list[NamedValue]
+    | dict[str, NamedValue]
 )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ValidationIssue:
+    """One diagnostic with a datatype path and optional enclosing member.
+
+    The path starts at the registry key and uses XML field names and array
+    indices. It is empty for failures outside a datatype. The message matches
+    the corresponding entry in ValidationError.errors.
+    """
+
+    code: Literal[
+        "missing_field",
+        "unexpected_field",
+        "count_out_of_range",
+        "invalid_type",
+        "invalid_value",
+        "unknown_member",
+        "limit",
+        "unsupported",
+    ]
+    message: str
+    path: str = ""
+    member: str | None = None
+
+
+class ValidationError(ValueError):
+    """Independent problems found while validating a named value or member set."""
+
+    errors: Final[tuple[str, ...]]
+    issues: Final[tuple[ValidationIssue, ...]]
+
+    def __init__(self, errors: Iterable[str | ValidationIssue]) -> None:
+        """Keep ordered issues and their text in errors, including plain strings."""
+        self.issues = tuple(
+            item
+            if isinstance(item, ValidationIssue)
+            else ValidationIssue(code="invalid_value", message=item)
+            for item in errors
+        )
+        self.errors = tuple(issue.message for issue in self.issues)
+        noun = "error" if len(self.errors) == 1 else "errors"
+        super().__init__(
+            f"{len(self.errors)} validation {noun}\n" + "\n".join(self.errors)
+        )
+
+
+class _NodeLimit(ValueError):
+    pass
+
+
+class _UnsupportedProfile(ValueError):
+    pass
 
 
 @cache
@@ -48,7 +105,7 @@ def unpack(
         assert isinstance(tag, int)
         field = children(key)[0]
         result = {field.name: visit(field.datatype, tag)}
-        arm = _arms(key).get(tag)
+        arm = variant_arms(key).get(tag)
         if arm:
             result[arm.name] = visit(arm.datatype, value[1])
         elif len(value) == 2:
@@ -208,7 +265,7 @@ def pack(
         tag = convert(field.datatype, value[name], f"{path}.{name}")
         if not isinstance(tag, int):
             raise TypeError(f"{path}.{name} expected an integer discriminant")
-        arm = _arms(key).get(tag)
+        arm = variant_arms(key).get(tag)
         if arm:
             _check_fields(path, value, {name, arm.name})
             return tag, visit(arm.datatype, value[arm.name], f"{path}.{arm.name}")
@@ -249,7 +306,7 @@ def template(key: str, selector: int | None = None) -> NamedValue:
         return [template(layout.edges[0].datatype) for _ in range(layout.low)]
     if layout.kind == "record":
         return {field.name: template(field.datatype) for field in children(key)}
-    arms = _arms(key)
+    arms = variant_arms(key)
     tag = next(iter(arms), 0) if selector is None else selector
     result: dict[str, NamedValue] = {children(key)[0].name: tag}
     if arm := arms.get(tag):

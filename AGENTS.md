@@ -8,6 +8,9 @@ compatibility decisions and verification commands for this repository.
   when the task explicitly calls for a support change.
 - Declare the public surface with a static `__all__`. Use conventional imports.
   Never add underscore aliases just to hide dependencies.
+- Keep [dependencies acyclic](CONTRIBUTING.md#module-architecture-and-imports).
+  Import eagerly at module scope. Fix cycles at their source. Document
+  integration exceptions and verify runtime annotation resolution.
 - Check the API from a caller's perspective. Every package type callers need
   must have a supported import path, including nested native fields. One path
   suffices. Keep shared implementation helpers internal.

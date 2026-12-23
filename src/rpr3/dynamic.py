@@ -12,6 +12,7 @@ from struct import error as StructError
 from typing import Literal
 
 from . import DecodeError, _wire_view
+from ._declarations import children, variant_arms
 
 __all__ = [
     "Profile",
@@ -33,19 +34,19 @@ class Profile(Enum):
     RPR_3_0 = "rpr-3.0"
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _Edge:
     datatype: str
     selector: int
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _IntegerBounds:
     minimum: int
     maximum: int
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _Layout:
     kind: Literal["scalar", "record", "fixed", "counted", "variant", "extended"]
     align: int
@@ -61,9 +62,9 @@ class _Layout:
             return None
         width = 8 * self.scalar.size
         if self.scalar.format[-1].isupper():
-            return _IntegerBounds(0, (1 << width) - 1)
+            return _IntegerBounds(minimum=0, maximum=(1 << width) - 1)
         limit = 1 << (width - 1)
-        return _IntegerBounds(-limit, limit - 1)
+        return _IntegerBounds(minimum=-limit, maximum=limit - 1)
 
 
 @cache
@@ -73,13 +74,13 @@ def _layouts() -> dict[str, _Layout]:
     for line in source.read_text(encoding="utf-8").splitlines():
         key, kind, align, code, low, high, edges, requires_rpr = json.loads(line)
         layouts[key] = _Layout(
-            kind,
-            align,
-            Struct(">" + code) if code else None,
-            low,
-            high,
-            tuple(_Edge(name, tag) for name, tag in edges),
-            requires_rpr,
+            kind=kind,
+            align=align,
+            scalar=Struct(">" + code) if code else None,
+            low=low,
+            high=high,
+            edges=tuple(_Edge(datatype=name, selector=tag) for name, tag in edges),
+            requires_rpr=requires_rpr,
         )
     return layouts
 
@@ -144,8 +145,6 @@ def _alt(shape: _Layout, discriminant: Value) -> str | None:
 def _segment(key: str, index: int) -> str:
     # Only traces and failures need the registry field names.
     if _layouts()[key].kind == "record":
-        from .registry import children
-
         return "." + children(key)[index].name
     return f"[{index}]"
 
@@ -197,10 +196,10 @@ class _Reader:
         if self.trace is not None and self.pos > start:
             self.trace.append(
                 WireSpan(
-                    self.base + start,
-                    path.lstrip("."),
-                    bytes(self.wire[start : self.pos]),
-                    value,
+                    offset=self.base + start,
+                    path=path.lstrip("."),
+                    data=bytes(self.wire[start : self.pos]),
+                    value=value,
                 )
             )
 
@@ -225,17 +224,13 @@ class _Reader:
         if shape.kind in ("extended", "variant"):
             tag_path = ""
             if self.trace is not None:
-                from .registry import children
-
                 tag_path = path + "." + children(key)[0].name
             tag = self.next(shape.edges[0].datatype, tag_path)
             selected = _alt(shape, tag)
             payload_path = ""
             if self.trace is not None:
-                from .registry import _arms
-
                 assert isinstance(tag, int)
-                arm = _arms(key).get(tag)
+                arm = variant_arms(key).get(tag)
                 payload_path = path + "." + (arm.name if arm else "_payload")
             if shape.kind == "variant":
                 if not selected:
@@ -389,8 +384,6 @@ class _Writer:
             return
         if shape.kind == "record":
             if len(value) != len(shape.edges):
-                from .registry import children
-
                 fields = ", ".join(field.name for field in children(key))
                 error = ValueError("invalid_value")
                 error.add_note(

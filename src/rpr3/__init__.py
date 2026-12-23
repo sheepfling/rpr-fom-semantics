@@ -168,8 +168,12 @@ class EntityType:
 
     def __post_init__(self) -> None:
         """Check field widths and resolve recognized country codes to enum members."""
-        for field in ("kind", "domain", "category", "subcategory", "specific", "extra"):
-            _uint(getattr(self, field), 8, field)
+        _uint(self.kind, 8, "kind")
+        _uint(self.domain, 8, "domain")
+        _uint(self.category, 8, "category")
+        _uint(self.subcategory, 8, "subcategory")
+        _uint(self.specific, 8, "specific")
+        _uint(self.extra, 8, "extra")
         country = self.country_code
         raw_country = int(country) if isinstance(country, CountryEnum16) else country
         _uint(raw_country, 16, "country_code")
@@ -253,9 +257,9 @@ class Orientation:
 
     def __post_init__(self) -> None:
         """Round each angle to its binary32 wire precision."""
-        for name in ("psi_rad", "theta_rad", "phi_rad"):
-            value = getattr(self, name)
-            object.__setattr__(self, name, _as_binary32(value))
+        object.__setattr__(self, "psi_rad", _as_binary32(self.psi_rad))
+        object.__setattr__(self, "theta_rad", _as_binary32(self.theta_rad))
+        object.__setattr__(self, "phi_rad", _as_binary32(self.phi_rad))
 
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
