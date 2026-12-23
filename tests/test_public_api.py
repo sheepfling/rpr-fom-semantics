@@ -78,9 +78,11 @@ class PublicApiTests(TestCase):
             rpr3.__all__,
             [
                 "DecodeError",
+                "EncodeBuffer",
                 "EntityIdentifier",
                 "EntityType",
                 "FederateIdentifier",
+                "FixedRecord",
                 "Location",
                 "Orientation",
             ],

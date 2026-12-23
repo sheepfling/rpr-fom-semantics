@@ -47,6 +47,11 @@ location = registry.datatype("LocationStruct")
 assert location.python_type is rpr3.Location
 assert location.decode(location.encode((1, 2, 3))) == (1, 2, 3)
 point = rpr3.Location(1, 2, 3)
+storage = bytearray(point.wire_size)
+with rpr3.EncodeBuffer(storage) as writer:
+    assert writer.write(point) == len(storage)
+assert storage == point.encode()
+storage.append(0)
 assert location.decode_typed(location.encode(point)) == point
 identity = registry.object_class("Aircraft").attribute("EntityIdentifier")
 assert identity.decode_named(bytes(6))["EntityNumber"] == 0

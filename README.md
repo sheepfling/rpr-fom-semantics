@@ -253,6 +253,26 @@ An inherited `encode_into()` writes the schema's declared fields; overriding
 `encode()` does not override it. Nested adapter values still use their
 width-checked `encode()` output.
 
+For a batch, use one `EncodeBuffer` to check the buffer once. Each write
+checks its own bounds and returns a byte count. The offset defaults to zero
+on every call, so advance it explicitly.
+
+```python
+from rpr3 import EncodeBuffer, Location, Orientation
+
+point = Location(1, 2, 3)
+angles = Orientation(0, 0.5, 1)
+storage = bytearray(point.wire_size + angles.wire_size)
+with EncodeBuffer(storage) as writer:
+    offset = writer.write(point)
+    writer.write(angles, offset=offset)
+assert storage == point.encode() + angles.encode()
+```
+
+The writer holds a view that can prevent resizing until context exit or
+`close()`. For single writes, prefer `encode_into()`. See the
+[batch measurements](docs/encode-buffer-experiment.md) for the trade-offs.
+
 ## Typed codec details
 
 Use `rpr3::Location::wire_size` (C++), `Location.wire_size` (Python),

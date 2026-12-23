@@ -6,7 +6,7 @@ from typing import Final
 from unittest import TestCase
 
 from _integration import cabi_library, optional_cabi_library
-from rpr3 import DecodeError
+from rpr3 import DecodeError, EncodeBuffer
 from rpr3.records import (
     AccelerationVector,
     AngularVelocityVector,
@@ -88,6 +88,10 @@ class GeneratedRecords(TestCase):
                 self.assertEqual(value.encode(), wire)
                 target = bytearray(b"!" * (len(wire) + 2))
                 self.assertEqual(value.encode_into(target, offset=1), len(wire))
+                self.assertEqual(target, b"!" + wire + b"!")
+                target[:] = b"!" * len(target)
+                with EncodeBuffer(target) as writer:
+                    self.assertEqual(writer.write(value, offset=1), len(wire))
                 self.assertEqual(target, b"!" + wire + b"!")
                 self.assertEqual(typ.decode(wire), value)
                 with self.assertRaisesRegex(DecodeError, "wrong_size"):

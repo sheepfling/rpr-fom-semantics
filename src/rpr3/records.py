@@ -12,7 +12,7 @@ from struct import Struct
 from struct import error as StructError
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, _as_binary32, _wire_view, _write_into
+from . import DecodeError, FixedRecord, _as_binary32, _wire_view
 from .cabi import CAbi
 
 __all__ = [
@@ -42,9 +42,10 @@ _ACCELERATION_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class AccelerationVector:
+class AccelerationVector(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _ACCELERATION_VECTOR.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_acceleration: float
     y_acceleration: float
@@ -53,10 +54,6 @@ class AccelerationVector:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _ACCELERATION_VECTOR.pack(self.x_acceleration, self.y_acceleration, self.z_acceleration)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _ACCELERATION_VECTOR.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ACCELERATION_VECTOR.pack_into(wire, offset, self.x_acceleration, self.y_acceleration, self.z_acceleration)
@@ -83,13 +80,14 @@ _ANGULAR_VELOCITY_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class AngularVelocityVector:
+class AngularVelocityVector(FixedRecord):
     """Rate of orientation change about the body axes, in radians per second.
 
     Annex A field prose says acceleration; the record and type describe angular rate.
     """
 
     wire_size: ClassVar[int] = _ANGULAR_VELOCITY_VECTOR.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_angular_velocity: float
     y_angular_velocity: float
@@ -98,10 +96,6 @@ class AngularVelocityVector:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _ANGULAR_VELOCITY_VECTOR.pack(self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _ANGULAR_VELOCITY_VECTOR.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _ANGULAR_VELOCITY_VECTOR.pack_into(wire, offset, self.x_angular_velocity, self.y_angular_velocity, self.z_angular_velocity)
@@ -131,9 +125,10 @@ _CLOCK_TIME: Final = Struct(">iI")
 
 
 @dataclass(frozen=True, slots=True)
-class ClockTime:
+class ClockTime(FixedRecord):
     """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _CLOCK_TIME.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     hours: int
     time_past_the_hour: int
@@ -141,10 +136,6 @@ class ClockTime:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _CLOCK_TIME.pack(self.hours, self.time_past_the_hour)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _CLOCK_TIME.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _CLOCK_TIME.pack_into(wire, offset, self.hours, self.time_past_the_hour)
@@ -170,9 +161,10 @@ _DIMENSION: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class Dimension:
+class Dimension(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _DIMENSION.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_axis_length: float
     y_axis_length: float
@@ -181,10 +173,6 @@ class Dimension:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _DIMENSION.pack(self.x_axis_length, self.y_axis_length, self.z_axis_length)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _DIMENSION.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _DIMENSION.pack_into(wire, offset, self.x_axis_length, self.y_axis_length, self.z_axis_length)
@@ -214,9 +202,10 @@ _LOCAL_EULER_ANGLES: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class LocalEulerAngles:
+class LocalEulerAngles(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _LOCAL_EULER_ANGLES.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     local_yaw: float
     local_pitch: float
@@ -225,10 +214,6 @@ class LocalEulerAngles:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _LOCAL_EULER_ANGLES.pack(self.local_yaw, self.local_pitch, self.local_roll)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _LOCAL_EULER_ANGLES.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _LOCAL_EULER_ANGLES.pack_into(wire, offset, self.local_yaw, self.local_pitch, self.local_roll)
@@ -255,9 +240,10 @@ _RELATIVE_POSITION: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class RelativePosition:
+class RelativePosition(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _RELATIVE_POSITION.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     body_x_distance: float
     body_y_distance: float
@@ -266,10 +252,6 @@ class RelativePosition:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _RELATIVE_POSITION.pack(self.body_x_distance, self.body_y_distance, self.body_z_distance)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _RELATIVE_POSITION.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _RELATIVE_POSITION.pack_into(wire, offset, self.body_x_distance, self.body_y_distance, self.body_z_distance)
@@ -296,9 +278,10 @@ _RELATIVE_RANGE_BEARING: Final = Struct(">ff")
 
 
 @dataclass(frozen=True, slots=True)
-class RelativeRangeBearing:
+class RelativeRangeBearing(FixedRecord):
     """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _RELATIVE_RANGE_BEARING.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     range: float
     bearing: float
@@ -306,10 +289,6 @@ class RelativeRangeBearing:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _RELATIVE_RANGE_BEARING.pack(self.range, self.bearing)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _RELATIVE_RANGE_BEARING.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _RELATIVE_RANGE_BEARING.pack_into(wire, offset, self.range, self.bearing)
@@ -335,9 +314,10 @@ _SCALED_WORLD_ORIENTATION_QUATERNION: Final = Struct(">Hxxfff")
 
 
 @dataclass(frozen=True, slots=True)
-class ScaledWorldOrientationQuaternion:
+class ScaledWorldOrientationQuaternion(FixedRecord):
     """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = _SCALED_WORLD_ORIENTATION_QUATERNION.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     scaled0: int
     x: float
@@ -347,10 +327,6 @@ class ScaledWorldOrientationQuaternion:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _SCALED_WORLD_ORIENTATION_QUATERNION.pack(self.scaled0, self.x, self.y, self.z)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _SCALED_WORLD_ORIENTATION_QUATERNION.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _SCALED_WORLD_ORIENTATION_QUATERNION.pack_into(wire, offset, self.scaled0, self.x, self.y, self.z)
@@ -378,13 +354,14 @@ _VELOCITY_VECTOR: Final = Struct(">fff")
 
 
 @dataclass(frozen=True, slots=True)
-class VelocityVector:
+class VelocityVector(FixedRecord):
     """Rate of position change along the three axes, in metres per second.
 
     The containing declaration supplies the coordinate context.
     """
 
     wire_size: ClassVar[int] = _VELOCITY_VECTOR.size
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     x_velocity: float
     y_velocity: float
@@ -393,10 +370,6 @@ class VelocityVector:
     def encode(self) -> bytes:
         """Pack the record in big-endian wire order."""
         return _VELOCITY_VECTOR.pack(self.x_velocity, self.y_velocity, self.z_velocity)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, _VELOCITY_VECTOR.size, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         _VELOCITY_VECTOR.pack_into(wire, offset, self.x_velocity, self.y_velocity, self.z_velocity)

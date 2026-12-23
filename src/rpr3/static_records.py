@@ -12,10 +12,10 @@ from typing import ClassVar, Final, Self
 from . import (
     DecodeError,
     EntityType,
+    FixedRecord,
     Location,
     Orientation,
     _wire_view,
-    _write_into,
     enums,
 )
 from ._enum_values import enum_or_int
@@ -112,9 +112,10 @@ _WIRE_INT32: Final = Struct(">i")
 
 
 @dataclass(frozen=True, slots=True)
-class AggregateMarkingStruct:
+class AggregateMarkingStruct(FixedRecord):
     """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_marking_encoding_type: enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
@@ -125,10 +126,6 @@ class AggregateMarkingStruct:
         _WIRE_B.pack_into(wire, 0, self.f_marking_encoding_type)
         _WIRE_31B.pack_into(wire, 1, *self.f_marking_data)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
@@ -147,9 +144,10 @@ class AggregateMarkingStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class AngleDeceptionAngleDataStruct:
+class AngleDeceptionAngleDataStruct(FixedRecord):
     """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_offset: float
     f_width: float
@@ -164,10 +162,6 @@ class AngleDeceptionAngleDataStruct:
         _WIRE_FLOAT32.pack_into(wire, 8, self.f_pull_rate)
         _WIRE_FLOAT32.pack_into(wire, 12, self.f_pull_acceleration)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_offset)
@@ -190,9 +184,10 @@ class AngleDeceptionAngleDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class AngleDeceptionStruct:
+class AngleDeceptionStruct(FixedRecord):
     """Fixed 32-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_azimuth_angle_data: AngleDeceptionAngleDataStruct
     f_elevation_angle_data: AngleDeceptionAngleDataStruct
@@ -203,10 +198,6 @@ class AngleDeceptionStruct:
         memoryview(wire)[0:16] = self.f_azimuth_angle_data.encode()
         memoryview(wire)[16:32] = self.f_elevation_angle_data.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_azimuth_angle_data) is AngleDeceptionAngleDataStruct:
@@ -231,9 +222,10 @@ class AngleDeceptionStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ArticulatedPartParameterTypeStruct:
+class ArticulatedPartParameterTypeStruct(FixedRecord):
     """Fixed 5-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 5
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_parameter_type_class: enums.ArticulatedPartsTypeClassEnum32 | int
     f_parameter_type_metric: enums.ArticulatedPartsTypeMetricEnum8 | int
@@ -244,10 +236,6 @@ class ArticulatedPartParameterTypeStruct:
         _WIRE_I.pack_into(wire, 0, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, 4, self.f_parameter_type_metric)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 5, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_parameter_type_class)
@@ -266,9 +254,10 @@ class ArticulatedPartParameterTypeStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ArticulatedPartVPStruct:
+class ArticulatedPartVPStruct(FixedRecord):
     """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_change_indicator: int
     f_part_attached_to: int
@@ -285,10 +274,6 @@ class ArticulatedPartVPStruct:
         _WIRE_B.pack_into(wire, 8, self.f_parameter_type_metric)
         _WIRE_FLOAT32.pack_into(wire, 12, self.f_value)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -315,9 +300,10 @@ class ArticulatedPartVPStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BeamSpotShapeStruct:
+class BeamSpotShapeStruct(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_cross_section_semi_major_axis: float
     f_cross_section_semi_minor_axis: float
@@ -330,10 +316,6 @@ class BeamSpotShapeStruct:
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_cross_section_semi_minor_axis)
         _WIRE_FLOAT32.pack_into(wire, 8, self.f_cross_section_orientation_angle)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_cross_section_semi_major_axis)
@@ -354,9 +336,10 @@ class BeamSpotShapeStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BlankingSectorStruct:
+class BlankingSectorStruct(FixedRecord):
     """Fixed 20-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 20
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_left_azimuth: float
     f_right_azimuth: float
@@ -373,10 +356,6 @@ class BlankingSectorStruct:
         _WIRE_FLOAT32.pack_into(wire, 12, self.f_upper_elevation)
         _WIRE_FLOAT32.pack_into(wire, 16, self.f_residual_power)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 20, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_left_azimuth)
@@ -401,9 +380,10 @@ class BlankingSectorStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class CCTTSINCGARSModulationStruct:
+class CCTTSINCGARSModulationStruct(FixedRecord):
     """Fixed 14-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 14
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_fh_net_id: int
     f_hop_set_id: int
@@ -424,10 +404,6 @@ class CCTTSINCGARSModulationStruct:
         _WIRE_INT32.pack_into(wire, 8, self.f_fh_synchronization_time_offset)
         _WIRE_H.pack_into(wire, 12, self.f_transmission_security_key)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 14, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_fh_net_id)
@@ -456,9 +432,10 @@ class CCTTSINCGARSModulationStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ConstituentPartRelationshipStruct:
+class ConstituentPartRelationshipStruct(FixedRecord):
     """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_nature: enums.IsPartOfNatureEnum16 | int
     f_position: enums.IsPartOfPositionEnum16 | int
@@ -469,10 +446,6 @@ class ConstituentPartRelationshipStruct:
         _WIRE_H.pack_into(wire, 0, self.f_nature)
         _WIRE_H.pack_into(wire, 2, self.f_position)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_nature)
@@ -491,9 +464,10 @@ class ConstituentPartRelationshipStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
+class DEDamageDescriptionComponentVisualDamageStatusDataStruct(FixedRecord):
     """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_is_fire_present: enums.RPRboolean | int
     f_smoke: enums.ComponentVisualDamageStatusSmokeEnum8 | int
@@ -506,10 +480,6 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
         _WIRE_B.pack_into(wire, 1, self.f_smoke)
         _WIRE_B.pack_into(wire, 2, self.f_surface_damage)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 3, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_is_fire_present)
@@ -530,9 +500,10 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class DEFireFlagsDataStruct:
+class DEFireFlagsDataStruct(FixedRecord):
     """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_weapon_on: enums.RPRboolean | int
 
@@ -541,10 +512,6 @@ class DEFireFlagsDataStruct:
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_weapon_on)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_weapon_on)
@@ -561,9 +528,10 @@ class DEFireFlagsDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class DimensionRateStruct:
+class DimensionRateStruct(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_x_rate: float
     f_y_rate: float
@@ -576,10 +544,6 @@ class DimensionRateStruct:
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_y_rate)
         _WIRE_FLOAT32.pack_into(wire, 8, self.f_z_rate)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x_rate)
@@ -600,9 +564,10 @@ class DimensionRateStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class EngineFuelReloadStruct:
+class EngineFuelReloadStruct(FixedRecord):
     """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_standard_quantity: int
     f_maximum_quantity: int
@@ -623,10 +588,6 @@ class EngineFuelReloadStruct:
         _WIRE_B.pack_into(wire, 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 18, self.f_fuel_location)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 19, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
@@ -655,9 +616,10 @@ class EngineFuelReloadStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class EngineFuelStruct:
+class EngineFuelStruct(FixedRecord):
     """Fixed 7-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 7
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
     f_fuel_measurement_units: enums.FuelMeasurementUnitsEnum8 | int
@@ -672,10 +634,6 @@ class EngineFuelStruct:
         _WIRE_B.pack_into(wire, 5, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 6, self.f_fuel_location)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 7, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
@@ -698,9 +656,10 @@ class EngineFuelStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class EntityCoordinateVectorStruct:
+class EntityCoordinateVectorStruct(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_x_component: float
     f_y_component: float
@@ -713,10 +672,6 @@ class EntityCoordinateVectorStruct:
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_y_component)
         _WIRE_FLOAT32.pack_into(wire, 8, self.f_z_component)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x_component)
@@ -737,9 +692,10 @@ class EntityCoordinateVectorStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class EntityTypeVPStruct:
+class EntityTypeVPStruct(FixedRecord):
     """Fixed 10-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 10
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_change_indicator: enums.EntityVPRecordChangeIndicatorEnum8 | int
     f_entity_type: EntityType
@@ -750,10 +706,6 @@ class EntityTypeVPStruct:
         _WIRE_B.pack_into(wire, 0, self.f_change_indicator)
         memoryview(wire)[2:10] = self.f_entity_type.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 10, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_change_indicator)
@@ -776,9 +728,10 @@ class EntityTypeVPStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class EnvironmentObjectTypeStruct:
+class EnvironmentObjectTypeStruct(FixedRecord):
     """Fixed 4-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_domain: enums.PlatformDomainEnum8 | int
     f_kind: enums.ObjectKindEnum8 | int
@@ -793,10 +746,6 @@ class EnvironmentObjectTypeStruct:
         _WIRE_B.pack_into(wire, 2, self.f_category)
         _WIRE_B.pack_into(wire, 3, self.f_subcategory)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_domain)
@@ -819,9 +768,10 @@ class EnvironmentObjectTypeStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class FalseTargetsStruct:
+class FalseTargetsStruct(FixedRecord):
     """Fixed 28-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 28
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_false_target_count: int
     f_walk_speed: float
@@ -842,10 +792,6 @@ class FalseTargetsStruct:
         _WIRE_FLOAT32.pack_into(wire, 20, self.f_echo_spacing)
         _WIRE_FLOAT32.pack_into(wire, 24, self.f_first_target_offset)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 28, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_false_target_count)
@@ -875,9 +821,10 @@ class FalseTargetsStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class FederateIdentifierStruct:
+class FederateIdentifierStruct(FixedRecord):
     """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_site_id: int
     f_application_id: int
@@ -888,10 +835,6 @@ class FederateIdentifierStruct:
         _WIRE_H.pack_into(wire, 0, self.f_site_id)
         _WIRE_H.pack_into(wire, 2, self.f_application_id)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_site_id)
@@ -910,9 +853,10 @@ class FederateIdentifierStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class FixedDatumStruct:
+class FixedDatumStruct(FixedRecord):
     """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_fixed_datum_identifier: enums.VariableRecordTypesEnum32 | int
     f_fixed_datum_value: tuple[int, ...]
@@ -923,10 +867,6 @@ class FixedDatumStruct:
         _WIRE_I.pack_into(wire, 0, self.f_fixed_datum_identifier)
         _WIRE_4B.pack_into(wire, 4, *self.f_fixed_datum_value)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fixed_datum_identifier)
@@ -945,9 +885,10 @@ class FixedDatumStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class FlareStateRecStruct:
+class FlareStateRecStruct(FixedRecord):
     """Fixed 22-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 22
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_time_since_creation: int
     f_source: EntityType
@@ -964,10 +905,6 @@ class FlareStateRecStruct:
         _WIRE_INT32.pack_into(wire, 16, self.f_number_of_sources)
         _WIRE_H.pack_into(wire, 20, self.f_geometry_index)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 22, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
@@ -995,9 +932,10 @@ class FlareStateRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class GroundInitiatedCommBIFFDataStruct:
+class GroundInitiatedCommBIFFDataStruct(FixedRecord):
     """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_ti_link_type: enums.TILinkTypeEnum16 | int
     f_message_designator: int
@@ -1018,10 +956,6 @@ class GroundInitiatedCommBIFFDataStruct:
         _WIRE_I.pack_into(wire, 8, self.f_register)
         _WIRE_7B.pack_into(wire, 12, *self.f_message)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 19, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_ti_link_type)
@@ -1051,9 +985,10 @@ class GroundInitiatedCommBIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class IOEffectStruct:
+class IOEffectStruct(FixedRecord):
     """Fixed 8-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_status: enums.IOEffectsRecordIOStatusEnum8 | int
     f_link_type: enums.IOEffectsRecordIOLinkTypeEnum8 | int
@@ -1072,10 +1007,6 @@ class IOEffectStruct:
         _WIRE_H.pack_into(wire, 4, self.f_effect_duration)
         _WIRE_H.pack_into(wire, 6, self.f_process)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_status)
@@ -1102,9 +1033,10 @@ class IOEffectStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class InteractiveMode4ReplyIFFDataStruct:
+class InteractiveMode4ReplyIFFDataStruct(FixedRecord):
     """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_reply: enums.IFFAlternateMode4ChallengeReplyEnum8 | int
 
@@ -1113,10 +1045,6 @@ class InteractiveMode4ReplyIFFDataStruct:
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_reply)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
@@ -1133,9 +1061,10 @@ class InteractiveMode4ReplyIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class InteractiveMode5ReplyIFFDataStruct:
+class InteractiveMode5ReplyIFFDataStruct(FixedRecord):
     """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_reply: enums.Mode5ReplyEnum8 | int
 
@@ -1144,10 +1073,6 @@ class InteractiveMode5ReplyIFFDataStruct:
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_reply)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_reply)
@@ -1164,9 +1089,10 @@ class InteractiveMode5ReplyIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class InterrogatedModesStruct:
+class InterrogatedModesStruct(FixedRecord):
     """Fixed 10-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 10
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_mode1_included: enums.RPRboolean | int
     f_mode2_included: enums.RPRboolean | int
@@ -1193,10 +1119,6 @@ class InterrogatedModesStruct:
         _WIRE_B.pack_into(wire, 8, self.f_special_ip_included)
         _WIRE_B.pack_into(wire, 9, self.f_squitter_included)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 10, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_mode1_included)
@@ -1231,9 +1153,10 @@ class InterrogatedModesStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class InterrogatorSideLobeSuppressionStruct:
+class InterrogatorSideLobeSuppressionStruct(FixedRecord):
     """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_antenna_type: enums.ISLSAntennaTypeEnum8 | int
     f_pulse_rise_time: int
@@ -1246,10 +1169,6 @@ class InterrogatorSideLobeSuppressionStruct:
         _WIRE_B.pack_into(wire, 1, self.f_pulse_rise_time)
         _WIRE_B.pack_into(wire, 2, self.f_pulse_fall_time)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 3, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_antenna_type)
@@ -1270,9 +1189,10 @@ class InterrogatorSideLobeSuppressionStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class JammingTechniqueStruct:
+class JammingTechniqueStruct(FixedRecord):
     """Fixed 4-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_kind: int
     f_category: int
@@ -1287,10 +1207,6 @@ class JammingTechniqueStruct:
         _WIRE_B.pack_into(wire, 2, self.f_subcategory)
         _WIRE_B.pack_into(wire, 3, self.f_specific)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_kind)
@@ -1313,9 +1229,10 @@ class JammingTechniqueStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class MarkingStruct:
+class MarkingStruct(FixedRecord):
     """Fixed 12-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_marking_encoding_type: enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
@@ -1326,10 +1243,6 @@ class MarkingStruct:
         _WIRE_B.pack_into(wire, 0, self.f_marking_encoding_type)
         _WIRE_11B.pack_into(wire, 1, *self.f_marking_data)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_marking_encoding_type)
@@ -1348,9 +1261,10 @@ class MarkingStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class MineFusingStruct:
+class MineFusingStruct(FixedRecord):
     """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_primary: enums.MinefieldFusingFuseTypeEnum8 | int
     f_secondary: enums.MinefieldFusingFuseTypeEnum8 | int
@@ -1363,10 +1277,6 @@ class MineFusingStruct:
         _WIRE_B.pack_into(wire, 1, self.f_secondary)
         _WIRE_B.pack_into(wire, 2, self.f_has_anti_handling_device)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 3, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_primary)
@@ -1387,9 +1297,10 @@ class MineFusingStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class MinefieldDataPaintSchemeStruct:
+class MinefieldDataPaintSchemeStruct(FixedRecord):
     """Fixed 2-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 2
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_algae: enums.MinefieldPaintSchemeAlgaeEnum8 | int
     f_paint_scheme: enums.MinefieldPaintSchemePaintSchemeEnum8 | int
@@ -1400,10 +1311,6 @@ class MinefieldDataPaintSchemeStruct:
         _WIRE_B.pack_into(wire, 0, self.f_algae)
         _WIRE_B.pack_into(wire, 1, self.f_paint_scheme)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 2, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_algae)
@@ -1422,9 +1329,10 @@ class MinefieldDataPaintSchemeStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class Mode5MessageFormatsStruct:
+class Mode5MessageFormatsStruct(FixedRecord):
     """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_message_format0_included: enums.RPRboolean | int
     f_message_format1_included: enums.RPRboolean | int
@@ -1495,10 +1403,6 @@ class Mode5MessageFormatsStruct:
         _WIRE_B.pack_into(wire, 30, self.f_message_format30_included)
         _WIRE_B.pack_into(wire, 31, self.f_message_format31_included)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_message_format0_included)
@@ -1577,9 +1481,10 @@ class Mode5MessageFormatsStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ModeCAltitudeStruct:
+class ModeCAltitudeStruct(FixedRecord):
     """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_positive_negative_indicator: enums.ModeCAltitudeIndicatorEnum8 | int
     f_mode_c_altitude: int
@@ -1590,10 +1495,6 @@ class ModeCAltitudeStruct:
         _WIRE_B.pack_into(wire, 0, self.f_positive_negative_indicator)
         _WIRE_H.pack_into(wire, 2, self.f_mode_c_altitude)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_positive_negative_indicator)
@@ -1613,9 +1514,10 @@ class ModeCAltitudeStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ModeSDAPSourceStruct:
+class ModeSDAPSourceStruct(FixedRecord):
     """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_indicated_air_speed_data_is_present: enums.RPRboolean | int
     f_mach_number_data_is_present: enums.RPRboolean | int
@@ -1638,10 +1540,6 @@ class ModeSDAPSourceStruct:
         _WIRE_B.pack_into(wire, 6, self.f_true_airspeed_data_is_present)
         _WIRE_B.pack_into(wire, 7, self.f_vertical_rate_data_is_present)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_indicated_air_speed_data_is_present)
@@ -1672,9 +1570,10 @@ class ModeSDAPSourceStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ModeSLevelsPresentStruct:
+class ModeSLevelsPresentStruct(FixedRecord):
     """Fixed 5-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 5
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_level1_is_present: enums.RPRboolean | int
     f_level2_elementary_surveillance_is_present: enums.RPRboolean | int
@@ -1691,10 +1590,6 @@ class ModeSLevelsPresentStruct:
         _WIRE_B.pack_into(wire, 3, self.f_level3_is_present)
         _WIRE_B.pack_into(wire, 4, self.f_level4_is_present)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 5, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_level1_is_present)
@@ -1719,9 +1614,10 @@ class ModeSLevelsPresentStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class NETIDStruct:
+class NETIDStruct(FixedRecord):
     """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_net_number: int
     f_frequency_table: enums.NETIDRecordFrequencyTableEnum8 | int
@@ -1734,10 +1630,6 @@ class NETIDStruct:
         _WIRE_B.pack_into(wire, 2, self.f_frequency_table)
         _WIRE_B.pack_into(wire, 3, self.f_mode)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_net_number)
@@ -1758,9 +1650,10 @@ class NETIDStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class NamedLocationIdentificationStruct:
+class NamedLocationIdentificationStruct(FixedRecord):
     """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_station_name: enums.IsPartOfStationNameEnum16 | int
     f_station_number: int
@@ -1771,10 +1664,6 @@ class NamedLocationIdentificationStruct:
         _WIRE_H.pack_into(wire, 0, self.f_station_name)
         _WIRE_H.pack_into(wire, 2, self.f_station_number)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_station_name)
@@ -1793,9 +1682,10 @@ class NamedLocationIdentificationStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class PerimeterPointStruct:
+class PerimeterPointStruct(FixedRecord):
     """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_x: float
     f_y: float
@@ -1806,10 +1696,6 @@ class PerimeterPointStruct:
         _WIRE_FLOAT32.pack_into(wire, 0, self.f_x)
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_y)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_x)
@@ -1828,9 +1714,10 @@ class PerimeterPointStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class PlumeDimensionRateStruct:
+class PlumeDimensionRateStruct(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_length_rate: float
     f_width_rate: float
@@ -1843,10 +1730,6 @@ class PlumeDimensionRateStruct:
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_width_rate)
         _WIRE_FLOAT32.pack_into(wire, 8, self.f_height_rate)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_length_rate)
@@ -1867,9 +1750,10 @@ class PlumeDimensionRateStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class PlumeDimensionStruct:
+class PlumeDimensionStruct(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_length: float
     f_width: float
@@ -1882,10 +1766,6 @@ class PlumeDimensionStruct:
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_width)
         _WIRE_FLOAT32.pack_into(wire, 8, self.f_height)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_length)
@@ -1906,9 +1786,10 @@ class PlumeDimensionStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class PropulsionSystemDataStruct:
+class PropulsionSystemDataStruct(FixedRecord):
     """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_power_setting: float
     f_engine_rpm: float
@@ -1919,10 +1800,6 @@ class PropulsionSystemDataStruct:
         _WIRE_FLOAT32.pack_into(wire, 0, self.f_power_setting)
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_engine_rpm)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_power_setting)
@@ -1941,9 +1818,10 @@ class PropulsionSystemDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class RadioTypeStruct:
+class RadioTypeStruct(FixedRecord):
     """Fixed 8-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_entity_kind: enums.EntityKindEnum8 | int
     f_domain: enums.PlatformDomainEnum8 | int
@@ -1964,10 +1842,6 @@ class RadioTypeStruct:
         _WIRE_B.pack_into(wire, 6, self.f_specific)
         _WIRE_B.pack_into(wire, 7, self.f_extra)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_entity_kind)
@@ -1996,9 +1870,10 @@ class RadioTypeStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class RegularGridAxisStruct:
+class RegularGridAxisStruct(FixedRecord):
     """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_number_of_points: int
     f_initial_index: int
@@ -2009,10 +1884,6 @@ class RegularGridAxisStruct:
         _WIRE_H.pack_into(wire, 0, self.f_number_of_points)
         _WIRE_H.pack_into(wire, 2, self.f_initial_index)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 4, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_number_of_points)
@@ -2031,9 +1902,10 @@ class RegularGridAxisStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ShaftDataStruct:
+class ShaftDataStruct(FixedRecord):
     """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_current_shaft_rate: int
     f_ordered_shaft_rate: int
@@ -2046,10 +1918,6 @@ class ShaftDataStruct:
         _WIRE_INT16.pack_into(wire, 2, self.f_ordered_shaft_rate)
         _WIRE_INT32.pack_into(wire, 4, self.f_shaft_rate_of_change)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_INT16.pack_into(wire, base + 0, self.f_current_shaft_rate)
@@ -2070,9 +1938,10 @@ class ShaftDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SilentAggregateStruct:
+class SilentAggregateStruct(FixedRecord):
     """Fixed 10-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 10
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 2
     f_aggregate_type: EntityType
     f_number_of_aggregates_of_this_type: int
@@ -2083,10 +1952,6 @@ class SilentAggregateStruct:
         memoryview(wire)[0:8] = self.f_aggregate_type.encode()
         _WIRE_H.pack_into(wire, 8, self.f_number_of_aggregates_of_this_type)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 10, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_aggregate_type) is EntityType:
@@ -2108,9 +1973,10 @@ class SilentAggregateStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterAirbornePositionReportIFFDataStruct:
+class SquitterAirbornePositionReportIFFDataStruct(FixedRecord):
     """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
     f_format_type: enums.FormatTypeEnum8 | int
@@ -2133,10 +1999,6 @@ class SquitterAirbornePositionReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 6, self.f_time_type_source)
         _WIRE_B.pack_into(wire, 7, self.f_lat_long_source)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2167,9 +2029,10 @@ class SquitterAirbornePositionReportIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterAirborneVelocityReportIFFDataStruct:
+class SquitterAirborneVelocityReportIFFDataStruct(FixedRecord):
     """Fixed 7-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 7
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
     f_format_type: enums.FormatTypeEnum8 | int
@@ -2190,10 +2053,6 @@ class SquitterAirborneVelocityReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 5, self.f_trn_rate_source)
         _WIRE_B.pack_into(wire, 6, self.f_vrt_rate_source)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 7, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2222,9 +2081,10 @@ class SquitterAirborneVelocityReportIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterIdentificationReportIFFDataStruct:
+class SquitterIdentificationReportIFFDataStruct(FixedRecord):
     """Fixed 5-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 5
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
     f_format_type: enums.FormatTypeEnum8 | int
@@ -2241,10 +2101,6 @@ class SquitterIdentificationReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 3, self.f_aircraft_id_source)
         _WIRE_B.pack_into(wire, 4, self.f_icao_spare)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 5, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2269,9 +2125,10 @@ class SquitterIdentificationReportIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SquitterSurfacePositionReportIFFDataStruct:
+class SquitterSurfacePositionReportIFFDataStruct(FixedRecord):
     """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
     f_format_type: enums.FormatTypeEnum8 | int
@@ -2290,10 +2147,6 @@ class SquitterSurfacePositionReportIFFDataStruct:
         _WIRE_B.pack_into(wire, 4, self.f_vrt_rate_source)
         _WIRE_3B.pack_into(wire, 5, *self.f_icao_spare)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_aircraft_address_source)
@@ -2320,9 +2173,10 @@ class SquitterSurfacePositionReportIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class StorageFuelReloadStruct:
+class StorageFuelReloadStruct(FixedRecord):
     """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_standard_quantity: int
     f_maximum_quantity: int
@@ -2343,10 +2197,6 @@ class StorageFuelReloadStruct:
         _WIRE_B.pack_into(wire, 17, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 18, self.f_fuel_location)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 19, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_standard_quantity)
@@ -2375,9 +2225,10 @@ class StorageFuelReloadStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class StorageFuelStruct:
+class StorageFuelStruct(FixedRecord):
     """Fixed 7-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 7
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
     f_fuel_measurement_units: enums.FuelMeasurementUnitsEnum8 | int
@@ -2392,10 +2243,6 @@ class StorageFuelStruct:
         _WIRE_B.pack_into(wire, 5, self.f_fuel_type)
         _WIRE_B.pack_into(wire, 6, self.f_fuel_location)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 7, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_fuel_quantity)
@@ -2418,9 +2265,10 @@ class StorageFuelStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SupplyStruct:
+class SupplyStruct(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_supply_type: EntityType
     f_quantity: float
@@ -2431,10 +2279,6 @@ class SupplyStruct:
         memoryview(wire)[0:8] = self.f_supply_type.encode()
         _WIRE_FLOAT32.pack_into(wire, 8, self.f_quantity)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_supply_type) is EntityType:
@@ -2456,9 +2300,10 @@ class SupplyStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class UniformGeomRecStruct:
+class UniformGeomRecStruct(FixedRecord):
     """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_field1: int
 
@@ -2467,10 +2312,6 @@ class UniformGeomRecStruct:
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_field1)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 1, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_field1)
@@ -2487,9 +2328,10 @@ class UniformGeomRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class VectoringNozzleSystemDataStruct:
+class VectoringNozzleSystemDataStruct(FixedRecord):
     """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_horizontal_deflection_angle: float
     f_vertical_deflection_angle: float
@@ -2500,10 +2342,6 @@ class VectoringNozzleSystemDataStruct:
         _WIRE_FLOAT32.pack_into(wire, 0, self.f_horizontal_deflection_angle)
         _WIRE_FLOAT32.pack_into(wire, 4, self.f_vertical_deflection_angle)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 8, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_FLOAT32.pack_into(wire, base + 0, self.f_horizontal_deflection_angle)
@@ -2522,9 +2360,10 @@ class VectoringNozzleSystemDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class AntennaLocationIFFDataStruct:
+class AntennaLocationIFFDataStruct(FixedRecord):
     """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_system_name: enums.IFFSystemNameEnum16 | int
     f_antenna_reference_number: int
@@ -2539,10 +2378,6 @@ class AntennaLocationIFFDataStruct:
         _WIRE_B.pack_into(wire, 3, self.f_antenna_status)
         memoryview(wire)[4:16] = self.f_relative_antenna_location.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_H.pack_into(wire, base + 0, self.f_system_name)
@@ -2568,9 +2403,10 @@ class AntennaLocationIFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class AttachedPartVPStruct:
+class AttachedPartVPStruct(FixedRecord):
     """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_detached_indicator: enums.AttachedPartDetachedIndicatorEnum8 | int
     f_part_attached_to: int
@@ -2585,10 +2421,6 @@ class AttachedPartVPStruct:
         _WIRE_I.pack_into(wire, 4, self.f_parameter_type)
         memoryview(wire)[8:16] = self.f_attached_part_type.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 16, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_detached_indicator)
@@ -2615,9 +2447,10 @@ class AttachedPartVPStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BasicHAVEQUICKModulationStruct:
+class BasicHAVEQUICKModulationStruct(FixedRecord):
     """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_netid: NETIDStruct
     f_mwod_index: int
@@ -2630,10 +2463,6 @@ class BasicHAVEQUICKModulationStruct:
         _WIRE_H.pack_into(wire, 4, self.f_mwod_index)
         _WIRE_I.pack_into(wire, 8, self.f_time_of_day)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 12, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
@@ -2658,9 +2487,10 @@ class BasicHAVEQUICKModulationStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BeamAntennaStruct:
+class BeamAntennaStruct(FixedRecord):
     """Fixed 36-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 36
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_beam_orientation: Orientation
     f_beam_azimuth_beamwidth: float
@@ -2681,10 +2511,6 @@ class BeamAntennaStruct:
         _WIRE_FLOAT32.pack_into(wire, 28, self.f_ex)
         _WIRE_FLOAT32.pack_into(wire, 32, self.f_beam_phase_angle)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 36, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_beam_orientation) is Orientation:
@@ -2717,9 +2543,10 @@ class BeamAntennaStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class COMBICStateRecStruct:
+class COMBICStateRecStruct(FixedRecord):
     """Fixed 52-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 52
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_time_since_creation: int
     f_munition_source: EntityType
@@ -2746,10 +2573,6 @@ class COMBICStateRecStruct:
         _WIRE_FLOAT32.pack_into(wire, 36, self.f_barrage_downwind_length)
         memoryview(wire)[40:52] = self.f_detonation_velocity.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 52, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_I.pack_into(wire, base + 0, self.f_time_since_creation)
@@ -2791,9 +2614,10 @@ class COMBICStateRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class GaussPlumeGeomRecStruct:
+class GaussPlumeGeomRecStruct(FixedRecord):
     """Fixed 76-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 76
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_source_location: Location
     f_orientation: Orientation
@@ -2812,10 +2636,6 @@ class GaussPlumeGeomRecStruct:
         _WIRE_FLOAT32.pack_into(wire, 60, self.f_leading_edge)
         memoryview(wire)[64:76] = self.f_leading_edge_velocity.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 76, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_source_location) is Location:
@@ -2857,9 +2677,10 @@ class GaussPlumeGeomRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class GaussPuffGeomRecStruct:
+class GaussPuffGeomRecStruct(FixedRecord):
     """Fixed 112-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 112
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_puff_location: Location
     f_origination_location: Location
@@ -2882,10 +2703,6 @@ class GaussPuffGeomRecStruct:
         memoryview(wire)[96:108] = self.f_angular_velocity.encode()
         _WIRE_FLOAT32.pack_into(wire, 108, self.f_centroid_height)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 112, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_puff_location) is Location:
@@ -2937,9 +2754,10 @@ class GaussPuffGeomRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class HighFidelityHAVEQUICKStruct:
+class HighFidelityHAVEQUICKStruct(FixedRecord):
     """Fixed 36-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 36
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 4
     f_netid: NETIDStruct
     f_tod_transmit_indicator: enums.HighFidelityHAVEQUICKTODTransmitIndicatorEnum8 | int
@@ -2964,10 +2782,6 @@ class HighFidelityHAVEQUICKStruct:
         _WIRE_I.pack_into(wire, 28, self.f_wod5)
         _WIRE_I.pack_into(wire, 32, self.f_wod6)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 36, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_netid) is NETIDStruct:
@@ -3004,9 +2818,10 @@ class HighFidelityHAVEQUICKStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class InteractiveBasicMode5IFFDataStruct:
+class InteractiveBasicMode5IFFDataStruct(FixedRecord):
     """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 1
     f_message_formats: Mode5MessageFormatsStruct
 
@@ -3015,10 +2830,6 @@ class InteractiveBasicMode5IFFDataStruct:
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:32] = self.f_message_formats.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 32, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_message_formats) is Mode5MessageFormatsStruct:
@@ -3038,9 +2849,10 @@ class InteractiveBasicMode5IFFDataStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class LinearSegmentStruct:
+class LinearSegmentStruct(FixedRecord):
     """Fixed 66-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 66
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_number: int
     f_percent_complete: int
@@ -3079,10 +2891,6 @@ class LinearSegmentStruct:
         _WIRE_B.pack_into(wire, 64, self.f_is_smoking)
         _WIRE_B.pack_into(wire, 65, self.f_ied_present)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 66, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         _WIRE_B.pack_into(wire, base + 0, self.f_segment_number)
@@ -3136,9 +2944,10 @@ class LinearSegmentStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class MinefieldLaneMarkerStruct:
+class MinefieldLaneMarkerStruct(FixedRecord):
     """Fixed 67-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 67
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_visible_side: enums.AppearanceLinearObjectLaneMarkerVisibleEnum8 | int
@@ -3149,10 +2958,6 @@ class MinefieldLaneMarkerStruct:
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_visible_side)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 67, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3174,9 +2979,10 @@ class MinefieldLaneMarkerStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class RectVol2GeomRecStruct:
+class RectVol2GeomRecStruct(FixedRecord):
     """Fixed 84-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 84
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_corner_location: Location
     f_dimensions: Dimension
@@ -3195,10 +3001,6 @@ class RectVol2GeomRecStruct:
         memoryview(wire)[60:72] = self.f_velocity.encode()
         memoryview(wire)[72:84] = self.f_angular_velocity.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 84, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_corner_location) is Location:
@@ -3243,9 +3045,10 @@ class RectVol2GeomRecStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class SpeedBumpStruct:
+class SpeedBumpStruct(FixedRecord):
     """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_color: enums.ColorEnum8 | int
@@ -3260,10 +3063,6 @@ class SpeedBumpStruct:
         _WIRE_B.pack_into(wire, 67, self.f_contrast)
         _WIRE_B.pack_into(wire, 68, self.f_material)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 69, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3289,9 +3088,10 @@ class SpeedBumpStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class WireStruct:
+class WireStruct(FixedRecord):
     """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_color: enums.ColorEnum8 | int
@@ -3306,10 +3106,6 @@ class WireStruct:
         _WIRE_B.pack_into(wire, 67, self.f_contrast)
         _WIRE_B.pack_into(wire, 68, self.f_is_buried)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 69, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3335,9 +3131,10 @@ class WireStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BreachStruct:
+class BreachStruct(FixedRecord):
     """Fixed 66-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 66
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
 
@@ -3346,10 +3143,6 @@ class BreachStruct:
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 66, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3369,9 +3162,10 @@ class BreachStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class BreachableSegmentStruct:
+class BreachableSegmentStruct(FixedRecord):
     """Fixed 76-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 76
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_breach_length: int
@@ -3386,10 +3180,6 @@ class BreachableSegmentStruct:
         _WIRE_B.pack_into(wire, 67, self.f_breach_state)
         _WIRE_8B.pack_into(wire, 68, *self.f_segment_breached)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 76, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:
@@ -3415,9 +3205,10 @@ class BreachableSegmentStruct:
 
 
 @dataclass(frozen=True, slots=True)
-class ExhaustSmokeStruct:
+class ExhaustSmokeStruct(FixedRecord):
     """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_opacity_percent: int
@@ -3432,10 +3223,6 @@ class ExhaustSmokeStruct:
         _WIRE_B.pack_into(wire, 67, self.f_smoke_is_attached)
         _WIRE_B.pack_into(wire, 68, self.f_chemical_type)
         return bytes(wire)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 69, self._pack_into)
 
     def _pack_into(self, wire: memoryview, base: int) -> None:
         if type(self.f_segment_parameters) is LinearSegmentStruct:

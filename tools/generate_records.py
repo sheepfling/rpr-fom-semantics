@@ -170,7 +170,7 @@ def artifacts(
         "from struct import error as StructError",
         "from typing import ClassVar, Final, Self",
         "",
-        "from . import DecodeError, _as_binary32, _wire_view, _write_into",
+        "from . import DecodeError, FixedRecord, _as_binary32, _wire_view",
         "from .cabi import CAbi",
         "",
         "__all__ = [",
@@ -286,7 +286,7 @@ def artifacts(
             "",
             "",
             "@dataclass(frozen=True, slots=True)",
-            f"class {name}:",
+            f"class {name}(FixedRecord):",
         ]
         if xml_notes:
             py += python_docstring(xml_notes) + [""]
@@ -302,6 +302,7 @@ def artifacts(
             py.append(f'    """Fixed {r.width}-byte record with {r.alignment}-byte wire alignment."""')
         py += [
             f"    wire_size: ClassVar[int] = {layout}.size",
+            "    _wire_size = wire_size",
             f"    wire_alignment: ClassVar[int] = {r.alignment}",
         ]
         native = f"C{name}" if name in NESTED_RECORDS else f"_C{name}"
@@ -313,10 +314,6 @@ def artifacts(
             '        """Pack the record in big-endian wire order."""',
             f"        return {layout}.pack({', '.join('self.' + f.name for f in r.fields)})",
             "",
-            '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
-            '        """Write into a reusable buffer and return the number of bytes written."""',
-            f"        return _write_into(buffer, offset, {layout}.size, self._pack_into)",
-            '',
             '    def _pack_into(self, wire: memoryview, offset: int) -> None:',
             f"        {layout}.pack_into(wire, offset, {', '.join('self.' + f.name for f in r.fields)})",
             "",

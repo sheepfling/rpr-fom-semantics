@@ -213,9 +213,8 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
     py[header_end:header_end] = [
         "from . import (",
         "    DecodeError,",
-        *(f"    {name}," for name in sorted(imports.pop("", set()))),
+        *(f"    {name}," for name in sorted(imports.pop("", set()) | {"FixedRecord"})),
         "    _wire_view,",
-        "    _write_into,",
         "    enums,",
         ")",
         "from ._enum_values import enum_or_int",
@@ -270,9 +269,10 @@ def render(
     py.extend(
         [
             "@dataclass(frozen=True, slots=True)",
-            f"class {name}:",
+            f"class {name}(FixedRecord):",
             *(python_docstring(notes) if notes else [f'    """Fixed {size}-byte record with {align}-byte wire alignment."""']),
             f"    wire_size: ClassVar[int] = {size}",
+            "    _wire_size = wire_size",
             f"    wire_alignment: ClassVar[int] = {align}",
             *(f"    {f.name}: {f.layout.py}" for f in fields),
             "",
@@ -372,10 +372,6 @@ def render(
     py += [
         "        return bytes(wire)",
         "",
-        '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
-        '        """Write into a reusable buffer and return the number of bytes written."""',
-        f"        return _write_into(buffer, offset, {size}, self._pack_into)",
-        '',
         '    def _pack_into(self, wire: memoryview, base: int) -> None:',
         *direct,
         "",

@@ -10,7 +10,7 @@ from pathlib import Path
 from struct import Struct
 from typing import ClassVar, Final, Self
 
-from . import DecodeError, Location, Orientation, _wire_view, _write_into
+from . import DecodeError, FixedRecord, Location, Orientation, _wire_view
 from .cabi import CLocation, COrientation
 from .records import (
     AngularVelocityVector,
@@ -51,9 +51,10 @@ __all__ = [
 _FLOAT: Final = Struct(">f")
 
 @dataclass(frozen=True, slots=True)
-class Cone1GeomRec:
+class Cone1GeomRec(FixedRecord):
     """Geometry record with 44 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 44
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     vertex_location: Location
     orientation: Orientation
@@ -68,10 +69,6 @@ class Cone1GeomRec:
         _FLOAT.pack_into(out, 36, self.height)
         _FLOAT.pack_into(out, 40, self.peak_angle)
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 44, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -114,9 +111,10 @@ class CCone1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Cone2GeomRec:
+class Cone2GeomRec(FixedRecord):
     """Geometry record with 76 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 76
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     vertex_location: Location
     orientation: Orientation
@@ -139,10 +137,6 @@ class Cone2GeomRec:
         _FLOAT.pack_into(out, 68, self.peak_angle)
         _FLOAT.pack_into(out, 72, self.peak_angle_rate)
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 76, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.vertex_location) is Location:
@@ -207,9 +201,10 @@ class CCone2GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Ellipsoid1GeomRec:
+class Ellipsoid1GeomRec(FixedRecord):
     """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     sigma_value: Dimension
@@ -222,10 +217,6 @@ class Ellipsoid1GeomRec:
         memoryview(out)[24:36] = self.sigma_value.encode()
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -267,9 +258,10 @@ class CEllipsoid1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Ellipsoid2GeomRec:
+class Ellipsoid2GeomRec(FixedRecord):
     """Geometry record with 84 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 84
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     sigma_value: Dimension
@@ -288,10 +280,6 @@ class Ellipsoid2GeomRec:
         memoryview(out)[60:72] = self.velocity.encode()
         memoryview(out)[72:84] = self.angular_velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 84, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -354,9 +342,10 @@ class CEllipsoid2GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Line1GeomRec:
+class Line1GeomRec(FixedRecord):
     """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     start_point_location: Location
     end_point_location: Location
@@ -367,10 +356,6 @@ class Line1GeomRec:
         memoryview(out)[0:24] = self.start_point_location.encode()
         memoryview(out)[24:48] = self.end_point_location.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
@@ -405,9 +390,10 @@ class CLine1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Line2GeomRec:
+class Line2GeomRec(FixedRecord):
     """Geometry record with 72 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 72
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     start_point_location: Location
     end_point_location: Location
@@ -422,10 +408,6 @@ class Line2GeomRec:
         memoryview(out)[48:60] = self.start_point_velocity.encode()
         memoryview(out)[60:72] = self.end_point_velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 72, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.start_point_location) is Location:
@@ -474,9 +456,10 @@ class CLine2GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Point2GeomRec:
+class Point2GeomRec(FixedRecord):
     """Geometry record with 36 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 36
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     location: Location
     velocity: VelocityVector
@@ -487,10 +470,6 @@ class Point2GeomRec:
         memoryview(out)[0:24] = self.location.encode()
         memoryview(out)[24:36] = self.velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 36, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.location) is Location:
@@ -525,9 +504,10 @@ class CPoint2GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class RectVol1GeomRec:
+class RectVol1GeomRec(FixedRecord):
     """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     corner_location: Location
     dimensions: Dimension
@@ -540,10 +520,6 @@ class RectVol1GeomRec:
         memoryview(out)[24:36] = self.dimensions.encode()
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.corner_location) is Location:
@@ -585,9 +561,10 @@ class CRectVol1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class RectVol3GeomRec:
+class RectVol3GeomRec(FixedRecord):
     """Geometry record with 48 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 48
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     center_location: Location
     dimensions: Dimension
@@ -600,10 +577,6 @@ class RectVol3GeomRec:
         memoryview(out)[24:36] = self.dimensions.encode()
         memoryview(out)[36:48] = self.orientation.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 48, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.center_location) is Location:
@@ -645,9 +618,10 @@ class CRectVol3GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Sphere1GeomRec:
+class Sphere1GeomRec(FixedRecord):
     """Geometry record with 28 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 28
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     radius: float
@@ -658,10 +632,6 @@ class Sphere1GeomRec:
         memoryview(out)[0:24] = self.centroid_location.encode()
         _FLOAT.pack_into(out, 24, self.radius)
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 28, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
@@ -693,9 +663,10 @@ class CSphere1GeomRec(Structure):
 
 
 @dataclass(frozen=True, slots=True)
-class Sphere2GeomRec:
+class Sphere2GeomRec(FixedRecord):
     """Geometry record with 56 wire bytes and 8-byte alignment."""
     wire_size: ClassVar[int] = 56
+    _wire_size = wire_size
     wire_alignment: ClassVar[int] = 8
     centroid_location: Location
     radius: float
@@ -712,10 +683,6 @@ class Sphere2GeomRec:
         memoryview(out)[32:44] = self.velocity.encode()
         memoryview(out)[44:56] = self.angular_velocity.encode()
         return bytes(out)
-
-    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
-        """Write into a reusable buffer and return the number of bytes written."""
-        return _write_into(buffer, offset, 56, self._pack_into)
 
     def _pack_into(self, wire: memoryview, offset: int) -> None:
         if type(self.centroid_location) is Location:
