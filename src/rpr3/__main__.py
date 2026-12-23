@@ -1,18 +1,28 @@
 """Inspect the installed RPR FOM catalog without an Annex A archive."""
 
-import argparse
 import json
 import sys
+from argparse import ArgumentParser, Namespace
 from collections.abc import Iterable, Iterator
 from html import escape
 from itertools import chain
 from pathlib import Path
 from typing import NamedTuple
 
-from . import dynamic, grim, registry
+from . import grim, registry
+from .dynamic import Profile, WireSpan
+from .registry import (
+    Datatype,
+    Entry,
+    InteractionClass,
+    NamedValue,
+    ObjectClass,
+    effective_members,
+    search_catalog,
+)
 
 
-def _describe(t: registry.Datatype) -> Iterator[str]:
+def _describe(t: Datatype) -> Iterator[str]:
     yield t.key
     yield f"Source: {', '.join(t.entry.modules)}"
     yield f"Size: {t.wire_size if t.wire_size is not None else 'variable'} bytes"
@@ -39,9 +49,9 @@ def _describe(t: registry.Datatype) -> Iterator[str]:
         yield f"  {number}  {name}"
 
 
-def _class_details(entry: registry.Entry) -> Iterator[str]:
+def _class_details(entry: Entry) -> Iterator[str]:
     yield entry.key
-    for member in registry.effective_members(entry.key):
+    for member in effective_members(entry.key):
         origin = (
             ""
             if member.owner == entry.key
@@ -104,9 +114,9 @@ filter();
 
 
 def _unique_fields(
-    pairs: Iterable[tuple[str, registry.NamedValue]],
-) -> dict[str, registry.NamedValue]:
-    result: dict[str, registry.NamedValue] = {}
+    pairs: Iterable[tuple[str, NamedValue]],
+) -> dict[str, NamedValue]:
+    result: dict[str, NamedValue] = {}
     for name, value in pairs:
         if name in result:
             raise ValueError(f"Duplicate JSON field {name!r}")
@@ -118,14 +128,14 @@ def _invalid_constant(token: str) -> None:
     raise ValueError(f"Invalid JSON number {token!r}")
 
 
-def _target(entry: registry.Entry) -> registry.Datatype:
+def _target(entry: Entry) -> Datatype:
     if entry.kind in ("object_class", "interaction_class"):
         raise ValueError(f"Choose a member of {entry.name}, e.g. use show {entry.key}")
     if entry.kind in ("attribute", "parameter"):
         target = registry.lookup(entry.datatype)
         assert target is not None
-        return registry.Datatype(target)
-    return registry.Datatype(entry)
+        return Datatype(target)
+    return Datatype(entry)
 
 
 def _show(name: str) -> None:
@@ -154,7 +164,7 @@ class _SpanRow(NamedTuple):
     value: str
 
 
-def _explain(spans: tuple[dynamic.WireSpan, ...]) -> None:
+def _explain(spans: tuple[WireSpan, ...]) -> None:
     rows = [
         _SpanRow(
             offset="Offset", size="Size", data="Bytes", field="Field", value="Value"
@@ -180,20 +190,20 @@ def _explain(spans: tuple[dynamic.WireSpan, ...]) -> None:
         )
 
 
-def _command(args: argparse.Namespace) -> None:
+def _command(args: Namespace) -> None:
     entry = registry.resolve(args.datatype)
-    profile = dynamic.Profile.STRICT_HLA if args.strict_hla else dynamic.Profile.RPR_3_0
+    profile = Profile.STRICT_HLA if args.strict_hla else Profile.RPR_3_0
     if entry.kind == "object_class":
-        target = registry.ObjectClass(entry)
+        target = ObjectClass(entry)
     elif entry.kind == "interaction_class":
-        target = registry.InteractionClass(entry)
+        target = InteractionClass(entry)
     else:
         target = _target(entry)
     if args.command == "schema":
         print(json.dumps(target.json_schema(), indent=2))
         return
     if args.command in ("decode", "explain"):
-        if not isinstance(target, registry.Datatype):
+        if not isinstance(target, Datatype):
             raise ValueError("Choose a single attribute or parameter to decode")
         data = bytes.fromhex(args.hex)
         if args.command == "explain":
@@ -205,7 +215,7 @@ def _command(args: argparse.Namespace) -> None:
             print(json.dumps(value, indent=2, allow_nan=False))
         return
     if args.command == "template":
-        if isinstance(target, registry.Datatype):
+        if isinstance(target, Datatype):
             if args.member:
                 raise ValueError("--member requires a class")
             value = target.new(selector=args.selector)
@@ -229,12 +239,12 @@ def _command(args: argparse.Namespace) -> None:
     if args.command == "validate":
         target.validate(values, profile=profile)
         print(f"Valid for {entry.key} (wire checks only)")
-    elif isinstance(target, registry.Datatype):
+    elif isinstance(target, Datatype):
         print(target.encode_named(values, profile=profile).hex())
     else:
         parts = (
             target.encode_attributes(values, profile=profile)
-            if isinstance(target, registry.ObjectClass)
+            if isinstance(target, ObjectClass)
             else target.encode_parameters(values, profile=profile)
         )
         print(json.dumps({name: wire.hex() for name, wire in parts.items()}, indent=2))
@@ -242,13 +252,11 @@ def _command(args: argparse.Namespace) -> None:
 
 def main() -> None:
     """Parse command-line arguments and run the selected FOM inspection command."""
-    parser = argparse.ArgumentParser(prog="python -m rpr3", description=__doc__)
+    parser = ArgumentParser(prog="python -m rpr3", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     search = commands.add_parser("search", help="Find types, classes and members")
     search.add_argument("query", nargs="?", default="")
-    search.add_argument(
-        "--kind", choices=sorted({e.kind for e in registry.search_catalog("")})
-    )
+    search.add_argument("--kind", choices=sorted({e.kind for e in search_catalog("")}))
     show = commands.add_parser("show", help="Inspect a type, class or member")
     show.add_argument("name")
     members = commands.add_parser("members", help="List effective class members")
@@ -300,7 +308,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if args.command == "search":
-            for entry in registry.search_catalog(args.query, kind=args.kind):
+            for entry in search_catalog(args.query, kind=args.kind):
                 print(entry.key)
         elif args.command == "reference":
             _reference()

@@ -44,6 +44,10 @@ from ._named import (
     unpack,
 )
 from ._schema import schema
+from .dynamic import Profile, Value, WireSpan, _allows_rpr, _fixed_size, _layouts
+from .scalar_arrays import Array
+from .scalars import Scalar
+from .static_record_arrays import Record, RecordArray
 
 __all__ = [
     "CountBounds",
@@ -194,10 +198,10 @@ class WireRecord(Protocol):
         ...
 
 
-type TypedValue = dynamic.Value | WireRecord | tuple[static_record_arrays.Record, ...]
+type TypedValue = Value | WireRecord | tuple[Record, ...]
 
 
-def _dynamic_value(value: TypedValue) -> TypeGuard[dynamic.Value]:
+def _dynamic_value(value: TypedValue) -> TypeGuard[Value]:
     # A nonempty record array is distinguished by its first element. The
     # selected encoder validates every element against the actual layout.
     if isinstance(value, tuple):
@@ -206,8 +210,8 @@ def _dynamic_value(value: TypedValue) -> TypeGuard[dynamic.Value]:
 
 
 def _record_array(
-    value: TypedValue, element: type[static_record_arrays.Record]
-) -> TypeGuard[tuple[static_record_arrays.Record, ...]]:
+    value: TypedValue, element: type[Record]
+) -> TypeGuard[tuple[Record, ...]]:
     return isinstance(value, tuple) and bool(value) and isinstance(value[0], element)
 
 
@@ -235,10 +239,7 @@ class Datatype:
 
     def __post_init__(self) -> None:
         """Accept FOM datatypes and referenced external HLA primitives."""
-        if (
-            self.entry.key not in dynamic._layouts()
-            or lookup(self.entry.key) != self.entry
-        ):
+        if self.entry.key not in _layouts() or lookup(self.entry.key) != self.entry:
             raise ValueError(f"Expected a known datatype, received {self.entry.key}")
 
     @property
@@ -254,22 +255,22 @@ class Datatype:
     @property
     def wire_size(self) -> int | None:
         """Constant encoded size in bytes, or None for a variable layout."""
-        return dynamic._fixed_size(self.key)
+        return _fixed_size(self.key)
 
     @property
     def wire_alignment(self) -> int:
         """Required alignment in bytes within a containing value."""
-        return dynamic._layouts()[self.key].align
+        return _layouts()[self.key].align
 
     @property
     def requires_rpr(self) -> bool:
         """Indicate whether this layout requires the RPR profile."""
-        return dynamic._layouts()[self.key].requires_rpr
+        return _layouts()[self.key].requires_rpr
 
     @property
     def element(self) -> Entry | None:
         """Array element declaration, including external HLA primitives."""
-        layout = dynamic._layouts()[self.key]
+        layout = _layouts()[self.key]
         return (
             lookup(layout.edges[0].datatype)
             if layout.kind in ("fixed", "counted")
@@ -279,7 +280,7 @@ class Datatype:
     @property
     def count_bounds(self) -> CountBounds | None:
         """Return inclusive element counts, or None for a non-array."""
-        layout = dynamic._layouts()[self.key]
+        layout = _layouts()[self.key]
         if layout.kind not in ("fixed", "counted"):
             return None
         return CountBounds(minimum=layout.low, maximum=layout.high)
@@ -306,13 +307,7 @@ class Datatype:
     @property
     def named_codec(
         self,
-    ) -> (
-        type[WireRecord]
-        | scalars.Scalar
-        | scalar_arrays.Array
-        | static_record_arrays.RecordArray
-        | None
-    ):
+    ) -> type[WireRecord] | Scalar | Array | RecordArray | None:
         """Dedicated record class or codec object, if one exists."""
         match self.entry.codec:
             case "standalone":
@@ -341,7 +336,7 @@ class Datatype:
         value: TypedValue,
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> bytes:
         """Encode a dynamic value or the corresponding named Python record."""
         if _dynamic_value(value):
@@ -371,8 +366,8 @@ class Datatype:
         data: Buffer,
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
-    ) -> dynamic.Value:
+        profile: Profile = Profile.RPR_3_0,
+    ) -> Value:
         """Decode to the same representation as dynamic.decode."""
         return dynamic.decode(self.key, data, node_limit=node_limit, profile=profile)
 
@@ -381,7 +376,7 @@ class Datatype:
         data: Buffer,
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> TypedValue:
         """Return a dedicated Python value. Raise LookupError when unavailable."""
         codec = self.named_codec
@@ -392,7 +387,7 @@ class Datatype:
         value = self.decode(data, node_limit=node_limit, profile=profile)
         if self.entry.kind == "enum" and isinstance(value, int):
             return enum_or_int(getattr(enums, self.entry.name), value)
-        if isinstance(codec, (scalars.Scalar, scalar_arrays.Array)):
+        if isinstance(codec, (Scalar, Array)):
             return value
         return codec.decode(data)
 
@@ -408,7 +403,7 @@ class Datatype:
         value: NamedValue,
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> None:
         """Check named shape and wire representability without building a message."""
         pack(self.key, value, node_limit, profile, validate=True)
@@ -418,8 +413,8 @@ class Datatype:
         data: Buffer,
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
-    ) -> tuple[dynamic.WireSpan, ...]:
+        profile: Profile = Profile.RPR_3_0,
+    ) -> tuple[WireSpan, ...]:
         """Return contiguous wire spans with offsets and field names."""
         return dynamic.explain(self.key, data, node_limit=node_limit, profile=profile)
 
@@ -434,7 +429,7 @@ class Datatype:
         labels: bool = False,
         json_safe: bool = False,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> NamedValue:
         """Use XML names for fixed-record fields and selected variant arms."""
         return unpack(
@@ -449,7 +444,7 @@ class Datatype:
         value: NamedValue,
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> bytes:
         """Encode a named tree with exactly the declared fields."""
         return dynamic.encode(
@@ -514,10 +509,10 @@ class _Class:
         values: Mapping[str, NamedValue],
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> None:
         """Check supplied members independently. The node limit applies per value."""
-        dynamic._allows_rpr(profile)
+        _allows_rpr(profile)
         match values:
             case Mapping():
                 items = values.items()
@@ -558,7 +553,7 @@ class _Class:
         self,
         values: Mapping[str, NamedValue],
         node_limit: int,
-        profile: dynamic.Profile,
+        profile: Profile,
     ) -> dict[str, bytes]:
         self.validate(values, node_limit=node_limit, profile=profile)
         return {
@@ -584,7 +579,7 @@ class ObjectClass(_Class):
         values: Mapping[str, NamedValue],
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> dict[str, bytes]:
         """Encode each supplied attribute as an independent wire value."""
         return self._encode(values, node_limit, profile)
@@ -619,7 +614,7 @@ class InteractionClass(_Class):
         values: Mapping[str, NamedValue],
         *,
         node_limit: int = 1_000_000,
-        profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
+        profile: Profile = Profile.RPR_3_0,
     ) -> dict[str, bytes]:
         """Encode each supplied parameter as an independent wire value."""
         return self._encode(values, node_limit, profile)

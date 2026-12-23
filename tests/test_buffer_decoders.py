@@ -7,9 +7,6 @@ from pathlib import Path
 from typing import get_type_hints
 from unittest import TestCase, skipUnless
 
-from test_composite_records import CASES as COMPOSITE_CASES
-from test_records import CASES as RECORD_CASES
-
 from rpr3 import (
     DecodeError,
     EntityIdentifier,
@@ -23,6 +20,8 @@ from rpr3 import (
     scalar_arrays,
     scalars,
 )
+from test_composite_records import CASES as COMPOSITE_CASES
+from test_records import CASES as RECORD_CASES
 
 
 def buffers(wire: bytes) -> Iterable[Buffer]:

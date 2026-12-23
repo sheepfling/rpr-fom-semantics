@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
-import argparse
 import re
+from argparse import ArgumentParser
 from dataclasses import dataclass
 from hashlib import file_digest, sha256
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from rpr3 import dynamic, registry
+from rpr3 import dynamic
 from rpr3.catalog_cabi import CatalogCAbi
+from rpr3.dynamic import Profile
+from rpr3.registry import children
 
 from .rpr_3_0_framing import ANNEX_B_OMT_SHA256, ANNEX_B_SHA256, EXTENDED_LAYOUTS
 
@@ -61,7 +63,7 @@ def components(omt: str) -> dict[str, list[Component]]:
 def normative_variants() -> dict[str, Signature]:
     result: dict[str, Signature] = {}
     for name in EXTENDED_LAYOUTS:
-        members = registry.children("variant_record:" + name)
+        members = children("variant_record:" + name)
         (disc,) = [item for item in members if item.kind == "discriminant"]
         result[name] = Signature(
             disc.name,
@@ -158,7 +160,7 @@ def check(archive: Path, *, library: Path | None = None) -> None:
     # Verify two independent layouts: compute expected bytes from the OMT
     # component ordering and counts without using implementation layout data.
     # The semantic sample values are synthetic, not a vendor capture.
-    profile = dynamic.Profile.RPR_3_0
+    profile = Profile.RPR_3_0
     narrow = "AttachedOrArticulatedPartParameterTypeVariantStruct"
     expected = (
         b"\x01"
@@ -212,7 +214,7 @@ def check(archive: Path, *, library: Path | None = None) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("annex_b", type=Path)
     parser.add_argument(
         "--library", type=Path, help="also compare the built native C ABI"

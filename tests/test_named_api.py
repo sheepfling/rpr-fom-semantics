@@ -10,11 +10,12 @@ from rpr3 import (
     EntityIdentifier,
     FederateIdentifier,
     Location,
-    dynamic,
     registry,
 )
+from rpr3.dynamic import Profile
 from rpr3.enums import CountryEnum16
 from rpr3.keys import InteractionClass, ObjectClass
+from rpr3.registry import CountBounds, NamedValue
 
 
 class NamedValues(TestCase):
@@ -29,7 +30,7 @@ class NamedValues(TestCase):
         identifier = aircraft.attribute("EntityIdentifier")
         wire = bytes.fromhex("000100020003")
         self.assertEqual(identifier.decode(wire), ((1, 2), 3))
-        named: registry.NamedValue = {
+        named: NamedValue = {
             "EntityNumber": 3,
             "FederateIdentifier": {"ApplicationID": 2, "SiteID": 1},
         }
@@ -67,7 +68,7 @@ class NamedValues(TestCase):
         self.assertEqual(array.element, registry.lookup("fixed_record:LocationStruct"))
         self.assertEqual(array.wire_alignment, 8)
         bounds = array.count_bounds
-        assert isinstance(bounds, registry.CountBounds)
+        assert isinstance(bounds, CountBounds)
         self.assertEqual(bounds.minimum, 0)
         self.assertEqual(bounds.maximum, 2147483647)
         self.assertEqual(bounds, (0, 2147483647))
@@ -113,9 +114,9 @@ class NamedValues(TestCase):
         self.assertEqual(value, {"Type": 0xFFFFFFFF, "_payload": b"\x01\x02"})
         self.assertEqual(extended.encode_named(value), wire)
         with self.assertRaisesRegex(ValueError, "unsupported"):
-            extended.encode_named(value, profile=dynamic.Profile.STRICT_HLA)
+            extended.encode_named(value, profile=Profile.STRICT_HLA)
         with self.assertRaisesRegex(DecodeError, "unsupported"):
-            extended.decode_named(wire, profile=dynamic.Profile.STRICT_HLA)
+            extended.decode_named(wire, profile=Profile.STRICT_HLA)
 
     def test_strict_field_sets_and_budget(self) -> None:
         target = registry.datatype("LocationStruct")

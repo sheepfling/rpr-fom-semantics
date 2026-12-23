@@ -8,6 +8,7 @@ from struct import Struct
 from types import MappingProxyType
 
 from . import DecodeError, _wire_view, scalars
+from .scalars import Scalar
 
 __all__ = [
     "Array",
@@ -28,7 +29,7 @@ def _check_counts(low: int, high: int, *, counted: bool) -> None:
 class Array:
     """A scalar element codec with count bounds and an optional count prefix."""
 
-    element: scalars.Scalar
+    element: Scalar
     minimum_count: int
     maximum_count: int
     counted: bool
@@ -91,7 +92,7 @@ def codecs() -> Mapping[str, Array]:
         scalar = (
             elements[element]
             if element in elements
-            else scalars.Scalar(Struct(">" + code))
+            else Scalar(Struct(">" + code))
         )
         layouts[key] = Array(scalar, int(low), int(high), counted == "1")
     return MappingProxyType(layouts)

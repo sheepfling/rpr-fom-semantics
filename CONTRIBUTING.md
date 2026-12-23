@@ -30,10 +30,6 @@ constraints.
 - Public modules must define a literal, alphabetically ordered `__all__`
   immediately after imports. Use Ruff's `RUF022` ordering. Include intentional
   re-exports. Names outside that list carry no public guarantee.
-- Keep standard aliases and direct imports. For example, use
-  `from collections.abc import Buffer` even when `Buffer` is absent from
-  `__all__`. Never rename imports solely to hide them. Use the supported APIs
-  of dependencies.
 - Prefix internal modules and packages with `_`. Mark private definitions
   where useful. Internal modules need no export list. Empty initializers are
   fine. A package initializer offering an API must declare its exports.
@@ -57,6 +53,26 @@ from rpr3.records import CVelocityVector
 cone = CCone2GeomRec(velocity=CVelocityVector(1, 2, 3))
 assert cone.velocity.y_velocity == 2
 ```
+
+### Import style and symbol references
+
+Prefer direct imports for unambiguous classes, functions, constants, enums,
+protocols and type aliases. Keep annotations concise. For example, import
+`Profile` from `rpr3.dynamic` and annotate a parameter as `profile: Profile`.
+Use supported public paths. Within a package, direct imports from its own
+internal modules are fine. Preserve public paths for types callers need.
+Avoid adding re-exports, intermediate modules or cycles for import style.
+
+Keep a namespace when it clarifies meaning, groups related operations or
+distinguishes names such as `grim.lookup` and `registry.lookup`. Preserve
+conventional aliases such as `numpy as np`. Use descriptive aliases for
+collisions, as in `from struct import error as StructError`. Never use
+wildcard imports. Never add underscore aliases or private qualification to
+hide dependencies. Only `__all__` declares the supported exports.
+
+Group standard library, third-party and first-party imports in that order.
+Run `ruff check --select I --fix` to sort imports. Review symbol choices
+for clarity and edit the generator for any affected generated files.
 
 ### Module architecture and imports
 
@@ -226,7 +242,8 @@ PYTHONPATH=src python3.12 -m unittest discover -s tests -v
 ```
 
 Ruff checks annotations across the repository and public docstrings in the
-shipped package. Ruff `PLC0415` flags local imports. Pyright
+shipped package. Ruff checks import order with `I` and flags local imports
+with `PLC0415`. Pyright
 `reportImportCycles` rejects cycles, including guarded dependencies.
 Strict Pyright covers the package, build script, generators,
 tools and tests. For the [optional REF-010 examples](docs/ref010-interop.md),

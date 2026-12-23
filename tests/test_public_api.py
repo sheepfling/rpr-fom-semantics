@@ -12,7 +12,9 @@ from typing import TypeAliasType, get_args, get_origin, get_type_hints
 from unittest import TestCase
 
 import rpr3
-from rpr3 import enums, records
+from rpr3 import enums, records, registry
+from rpr3.dynamic import Profile
+from rpr3.registry import Datatype
 
 MODULES = [rpr3] + [
     import_module(info.name)
@@ -150,6 +152,8 @@ class PublicApiTests(TestCase):
                 check(path, value.__class__)
 
     def test_dependencies_are_not_reexported(self) -> None:
+        self.assertIs(get_type_hints(Datatype.decode)["profile"], Profile)
+        self.assertNotIn("Profile", registry.__all__)
         self.assertNotIn("IntEnum", enums.__all__)
         self.assertNotIn("dataclass", records.__all__)
         self.assertNotIn("Buffer", records.__all__)

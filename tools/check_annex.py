@@ -1,6 +1,6 @@
 """Check the source fingerprints and field layout of the selected records."""
 
-import argparse
+from argparse import ArgumentParser
 from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree
@@ -96,7 +96,7 @@ def check(annex: Annex) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("annex_a", type=Path)
     parser.add_argument("--checkout", type=Path, default=Path("."))
     args = parser.parse_args()

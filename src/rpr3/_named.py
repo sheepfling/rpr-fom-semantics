@@ -8,8 +8,8 @@ from math import isfinite
 from struct import error as StructError
 from typing import Final, Literal
 
-from . import dynamic
 from ._declarations import children, variant_arms
+from .dynamic import Profile, Value, _layouts, _supported, _unsupported
 
 type NamedValue = (
     int
@@ -80,10 +80,8 @@ def _labels(key: str) -> dict[int, str]:
     return {int(item.literal): item.name for item in children(key)}
 
 
-def unpack(
-    key: str, value: dynamic.Value, *, labels: bool, json_safe: bool
-) -> NamedValue:
-    def visit(key: str, value: dynamic.Value) -> NamedValue:
+def unpack(key: str, value: Value, *, labels: bool, json_safe: bool) -> NamedValue:
+    def visit(key: str, value: Value) -> NamedValue:
         if not isinstance(value, tuple):
             if labels and key.startswith("enum:") and isinstance(value, int):
                 label = _labels(key).get(value)
@@ -92,7 +90,7 @@ def unpack(
             if json_safe and isinstance(value, float) and not isfinite(value):
                 return str(value)
             return value
-        layout = dynamic._layouts()[key]
+        layout = _layouts()[key]
         if layout.kind == "record":
             return {
                 field.name: visit(field.datatype, item)
@@ -130,14 +128,14 @@ def pack(
     key: str,
     value: NamedValue,
     node_limit: int,
-    profile: dynamic.Profile,
+    profile: Profile,
     *,
     validate: bool = False,
-) -> dynamic.Value:
+) -> Value:
     """Bound conversion and use the wire codec's scalar checks for validation."""
-    if not dynamic._supported(key, profile):
+    if not _supported(key, profile):
         error = _UnsupportedProfile("unsupported")
-        error.add_note(dynamic._unsupported(key))
+        error.add_note(_unsupported(key))
         raise error
     # Reuse a single scalar slot for range checks, regardless of message size.
     scratch = bytearray(8) if validate else None
@@ -150,7 +148,7 @@ def pack(
             raise _NodeLimit("limit")
         node_limit -= 1
 
-    def visit(key: str, value: NamedValue, path: str) -> dynamic.Value:
+    def visit(key: str, value: NamedValue, path: str) -> Value:
         if not validate:
             return convert(key, value, path)
         try:
@@ -170,9 +168,9 @@ def pack(
             # Salvage sibling checks. Invalid trees are never returned to a caller.
             return 0
 
-    def convert(key: str, value: NamedValue, path: str) -> dynamic.Value:
+    def convert(key: str, value: NamedValue, path: str) -> Value:
         consume()
-        layout = dynamic._layouts()[key]
+        layout = _layouts()[key]
         if layout.scalar:
             if key.startswith("enum:") and isinstance(value, dict):
                 _check_fields(path, value, {"value", "label"})
@@ -294,7 +292,7 @@ def pack(
 
 def template(key: str, selector: int | None = None) -> NamedValue:
     """Make independent JSON-ready placeholders at minimum cardinality."""
-    layout = dynamic._layouts()[key]
+    layout = _layouts()[key]
     if selector is not None and layout.kind not in ("variant", "extended"):
         raise ValueError("A selector requires a variant record")
     if layout.scalar:

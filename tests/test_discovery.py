@@ -5,7 +5,9 @@ from pathlib import Path
 from unittest import TestCase
 
 from rpr3 import DecodeError, Location, dynamic, registry, scalar_arrays, scalars
+from rpr3.dynamic import Profile
 from rpr3.enums import CountryEnum16
+from rpr3.registry import TypedValue, ValidationError, WireRecord
 
 
 class DiscoveryTests(TestCase):
@@ -36,7 +38,7 @@ class DiscoveryTests(TestCase):
         self.assertIsNone(variant.python_type)
         self.assertIsNone(variant.wire_size)
         with self.assertRaises(DecodeError) as caught:
-            variant.decode(b"", profile=dynamic.Profile.STRICT_HLA)
+            variant.decode(b"", profile=Profile.STRICT_HLA)
         self.assertEqual(caught.exception.code, "unsupported")
         self.assertIn("Profile.RPR_3_0", " ".join(caught.exception.__notes__))
         with self.assertRaisesRegex(ValueError, "limit"):
@@ -48,20 +50,20 @@ class DiscoveryTests(TestCase):
         self.assertEqual(tuple(aircraft.new(iter(names))), names)
         with self.assertRaisesRegex(ValueError, "distinct"):
             aircraft.new(iter(names + names))
-        error = registry.ValidationError(iter(names))
+        error = ValidationError(iter(names))
         error.add_note("context")
         self.assertEqual(error.errors, names)
         self.assertEqual(error.__notes__, ["context"])
 
     def test_typed_record_and_array_inputs(self) -> None:
         value = Location(1, 2, 3)
-        record: registry.WireRecord = value
+        record: WireRecord = value
         self.assertEqual(
             registry.datatype("LocationStruct").encode(record), value.encode()
         )
         array = registry.datatype("LocationStructArray")
         wire = array.encode((value,))
-        decoded: registry.TypedValue = array.decode_typed(wire)
+        decoded: TypedValue = array.decode_typed(wire)
         self.assertEqual(decoded, (value,))
         self.assertEqual(array.encode(decoded), wire)
         self.assertEqual(array.encode(((1, 2, 3),)), wire)

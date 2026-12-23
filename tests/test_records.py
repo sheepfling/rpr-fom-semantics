@@ -6,7 +6,19 @@ from pathlib import Path
 from struct import error as StructError
 from unittest import TestCase
 
-from rpr3 import DecodeError, records
+from rpr3 import DecodeError
+from rpr3.records import (
+    AccelerationVector,
+    AngularVelocityVector,
+    ClockTime,
+    Dimension,
+    LocalEulerAngles,
+    RecordsCAbi,
+    RelativePosition,
+    RelativeRangeBearing,
+    ScaledWorldOrientationQuaternion,
+    VelocityVector,
+)
 
 FLT = "3f800000c00000003f000000"  # 1, -2, 0.5
 THREE = (1.0, -2.0, 0.5)
@@ -15,15 +27,15 @@ THREE = (1.0, -2.0, 0.5)
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Case:
     value: (
-        records.AccelerationVector
-        | records.AngularVelocityVector
-        | records.ClockTime
-        | records.Dimension
-        | records.LocalEulerAngles
-        | records.RelativePosition
-        | records.RelativeRangeBearing
-        | records.ScaledWorldOrientationQuaternion
-        | records.VelocityVector
+        AccelerationVector
+        | AngularVelocityVector
+        | ClockTime
+        | Dimension
+        | LocalEulerAngles
+        | RelativePosition
+        | RelativeRangeBearing
+        | ScaledWorldOrientationQuaternion
+        | VelocityVector
     )
     stem: str
     wire_hex: str
@@ -31,45 +43,41 @@ class Case:
 
 CASES = (
     Case(
-        value=records.AccelerationVector(*THREE),
+        value=AccelerationVector(*THREE),
         stem="acceleration_vector",
         wire_hex=FLT,
     ),
     Case(
-        value=records.AngularVelocityVector(*THREE),
+        value=AngularVelocityVector(*THREE),
         stem="angular_velocity_vector",
         wire_hex=FLT,
     ),
     Case(
-        value=records.ClockTime(-7, 0xFEDCBA98),
+        value=ClockTime(-7, 0xFEDCBA98),
         stem="clock_time",
         wire_hex="fffffff9fedcba98",
     ),
-    Case(value=records.Dimension(*THREE), stem="dimension", wire_hex=FLT),
+    Case(value=Dimension(*THREE), stem="dimension", wire_hex=FLT),
+    Case(value=LocalEulerAngles(*THREE), stem="local_euler_angles", wire_hex=FLT),
+    Case(value=RelativePosition(*THREE), stem="relative_position", wire_hex=FLT),
     Case(
-        value=records.LocalEulerAngles(*THREE), stem="local_euler_angles", wire_hex=FLT
-    ),
-    Case(
-        value=records.RelativePosition(*THREE), stem="relative_position", wire_hex=FLT
-    ),
-    Case(
-        value=records.RelativeRangeBearing(1.0, -2.0),
+        value=RelativeRangeBearing(1.0, -2.0),
         stem="relative_range_bearing",
         wire_hex=FLT[:16],
     ),
     Case(
-        value=records.ScaledWorldOrientationQuaternion(0xABCD, *THREE),
+        value=ScaledWorldOrientationQuaternion(0xABCD, *THREE),
         stem="scaled_world_orientation_quaternion",
         wire_hex="abcd0000" + FLT,
     ),
-    Case(value=records.VelocityVector(*THREE), stem="velocity_vector", wire_hex=FLT),
+    Case(value=VelocityVector(*THREE), stem="velocity_vector", wire_hex=FLT),
 )
 
 
 class GeneratedRecords(TestCase):
     def test_generated_profile(self) -> None:
         lib = os.environ.get("RPR3_CABI_LIBRARY")
-        abi = records.RecordsCAbi(Path(lib)) if lib else None
+        abi = RecordsCAbi(Path(lib)) if lib else None
         for case in CASES:
             value = case.value
             typ = type(value)
@@ -95,20 +103,20 @@ class GeneratedRecords(TestCase):
         lib = os.environ.get("RPR3_CABI_LIBRARY")
         if not lib:
             self.skipTest("set RPR3_CABI_LIBRARY to run native round trips")
-        abi = records.RecordsCAbi(Path(lib))
+        abi = RecordsCAbi(Path(lib))
         with self.assertRaises(StructError):
-            abi.encode_clock_time(records.ClockTime(-7, 2**32))
+            abi.encode_clock_time(ClockTime(-7, 2**32))
         with self.assertRaises(OverflowError):
-            abi.encode_velocity_vector(records.VelocityVector(1e100, 0, 0))
+            abi.encode_velocity_vector(VelocityVector(1e100, 0, 0))
 
     def test_native_float_special_values_are_wire_values(self) -> None:
         lib = os.environ.get("RPR3_CABI_LIBRARY")
         if not lib:
             self.skipTest("set RPR3_CABI_LIBRARY to run native round trips")
-        abi = records.RecordsCAbi(Path(lib))
+        abi = RecordsCAbi(Path(lib))
         wire = bytes.fromhex("7fc012347f80000080000000")
         for parsed in (
-            records.VelocityVector.decode(wire),
+            VelocityVector.decode(wire),
             abi.decode_velocity_vector(wire),
         ):
             self.assertEqual(parsed.encode(), wire)

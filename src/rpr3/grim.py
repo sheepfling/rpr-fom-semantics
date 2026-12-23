@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from . import keys, registry
+from .registry import NamedValue, effective_members, find_class_member
 
 __all__ = ["Rule", "default", "lookup", "with_defaults"]
 
@@ -86,7 +87,7 @@ _RULES = _catalog()
 
 def lookup(class_key: str, member: str) -> Rule | None:
     """Resolve an effective member to its declaring rule, including inheritance."""
-    entry = registry.find_class_member(class_key, member)
+    entry = find_class_member(class_key, member)
     return _RULES.get(entry.key) if entry else None
 
 
@@ -102,10 +103,10 @@ def default(class_key: str, member: str) -> int | tuple[()]:
 
 def with_defaults(
     class_key: str,
-    supplied: Mapping[str, registry.NamedValue],
+    supplied: Mapping[str, NamedValue],
     *,
-    previous: Mapping[str, registry.NamedValue] | None = None,
-) -> dict[str, registry.NamedValue]:
+    previous: Mapping[str, NamedValue] | None = None,
+) -> dict[str, NamedValue]:
     """Fill reviewed optional members on initial receipt only.
 
     Supply previous object state for a later update. An omitted member then
@@ -123,7 +124,7 @@ def with_defaults(
             raise ValueError("Interactions cannot have previous object state")
         return {**previous, **supplied}
     result = dict(supplied)
-    for entry in registry.effective_members(class_key):
+    for entry in effective_members(class_key):
         rule = _RULES.get(entry.key)
         if rule and rule.requirement == "optional" and rule.fallback is not None:
             result.setdefault(entry.name, rule.fallback)

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import os
 import sys
-import tempfile
+from argparse import ArgumentParser
 from collections.abc import Mapping
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
@@ -92,7 +92,7 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
     # Finish every generator before writing. Replace individual files atomically.
     for destination, data in destinations.items():
         destination.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
+        with NamedTemporaryFile(
             dir=destination.parent, delete=False
         ) as stream:
             path = Path(stream.name)
@@ -106,7 +106,7 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument(
         "source", type=Path, help="Annex A ZIP or extracted XML directory"
     )

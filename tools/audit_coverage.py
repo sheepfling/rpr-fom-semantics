@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import argparse
 import csv
 import io
+from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
@@ -139,7 +139,7 @@ def audit(source: Annex) -> dict[str, str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--checkout", type=Path, default=Path("."))

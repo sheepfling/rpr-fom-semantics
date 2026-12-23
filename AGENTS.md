@@ -6,7 +6,9 @@ compatibility decisions and verification commands for this repository.
 
 - Keep the Python floor in `pyproject.toml`. It is intentional. Only change it
   when the task explicitly calls for a support change.
-- Declare the public surface with a static `__all__`. Use conventional imports.
+- Declare the public surface with a static `__all__`. Follow the
+  [import style](CONTRIBUTING.md#import-style-and-symbol-references). Import
+  clear names directly and keep qualification where it clarifies meaning.
   Never add underscore aliases just to hide dependencies.
 - Keep [dependencies acyclic](CONTRIBUTING.md#module-architecture-and-imports).
   Import eagerly at module scope. Fix cycles at their source. Document

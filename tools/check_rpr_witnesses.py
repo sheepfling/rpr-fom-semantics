@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import sys
+from argparse import ArgumentParser
 from pathlib import Path
 
 from rpr3 import dynamic, registry
 from rpr3.catalog_cabi import CatalogCAbi
+from rpr3.dynamic import Profile, Value, supported_keys
 
-PROFILE = dynamic.Profile.RPR_3_0
+PROFILE = Profile.RPR_3_0
 REQUIRED = frozenset({"narrow-known-selector", "extended-before-sibling"})
 
 
@@ -19,7 +20,7 @@ type JsonValue = (
 )
 
 
-def semantic(obj: JsonValue) -> dynamic.Value:
+def semantic(obj: JsonValue) -> Value:
     if isinstance(obj, list):
         return tuple(semantic(value) for value in obj)
     if isinstance(obj, dict) and obj.keys() == {"opaque_hex"}:
@@ -34,7 +35,7 @@ def semantic(obj: JsonValue) -> dynamic.Value:
 
 
 def cases_for(
-    key: str, value: dynamic.Value, *, has_later_sibling: bool = False
+    key: str, value: Value, *, has_later_sibling: bool = False
 ) -> set[str]:
     found: set[str] = set()
     if not isinstance(value, tuple):
@@ -73,8 +74,8 @@ def verify(path: Path, *, library: Path | None = None) -> set[str]:
     native = CatalogCAbi(library) if library is not None else None
     seen: set[str] = set()
     coverage: set[str] = set()
-    extended = set(dynamic.supported_keys(PROFILE)) - set(
-        dynamic.supported_keys(dynamic.Profile.STRICT_HLA)
+    extended = set(supported_keys(PROFILE)) - set(
+        supported_keys(Profile.STRICT_HLA)
     )
     for row in bundle["vectors"]:
         name, key, source = row["id"], row["key"], row["source"]
@@ -105,7 +106,7 @@ def verify(path: Path, *, library: Path | None = None) -> set[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
     parser.add_argument(
         "--library", type=Path, help="also compare the built native C ABI"

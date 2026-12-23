@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import argparse
 import re
+from argparse import ArgumentParser
 from pathlib import Path
 from struct import calcsize
 from xml.etree import ElementTree as ET
@@ -379,7 +379,7 @@ def outputs_for(source: Annex, *, notes: dict[str, tuple[Note, ...]] | None = No
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--checkout", type=Path, default=Path("."))

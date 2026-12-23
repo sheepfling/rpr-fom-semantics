@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import argparse
 import re
 import sys
+from argparse import ArgumentParser
 from email.parser import BytesParser
 from pathlib import Path
 from subprocess import PIPE, run
@@ -113,7 +113,7 @@ int main(void) {
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, default=Path("."), help="Git checkout to rehearse")
     parser.add_argument("--no-isolation", action="store_true", help="use installed build dependencies")
     args = parser.parse_args()

@@ -7,7 +7,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from rpr3 import dynamic, grim, registry
+from rpr3 import grim, registry
+from rpr3.dynamic import Profile
+from rpr3.registry import NamedValue
 
 
 class ValueWorkflow(TestCase):
@@ -64,7 +66,7 @@ class ValueWorkflow(TestCase):
             entity.validate(entity.new(), node_limit=7)
         with self.assertRaisesRegex(ValueError, "unsupported"):
             registry.datatype("EnvironmentRecVariantStruct").validate(
-                {}, profile=dynamic.Profile.STRICT_HLA
+                {}, profile=Profile.STRICT_HLA
             )
 
     def test_labels_preserve_unknowns_and_reject_stale_names(self) -> None:
@@ -85,7 +87,7 @@ class ValueWorkflow(TestCase):
 
     def test_nonfinite_floats_use_explicit_json_strings(self) -> None:
         target = registry.datatype("LocationStruct")
-        value: registry.NamedValue = {"X": "inf", "Y": "-inf", "Z": "nan"}
+        value: NamedValue = {"X": "inf", "Y": "-inf", "Z": "nan"}
         wire = target.encode_named(value)
         self.assertEqual(target.decode_named(wire, json_safe=True), value)
 
@@ -128,11 +130,11 @@ class Defaults(TestCase):
         scope = registry.object_class("ArealObject").entry.key
         self.assertEqual(grim.with_defaults(scope, {})["PercentComplete"], 100)
         self.assertNotIn("PointsData", grim.with_defaults(scope, {}))
-        explicit: dict[str, registry.NamedValue] = {"PercentComplete": 0}
+        explicit: dict[str, NamedValue] = {"PercentComplete": 0}
         self.assertEqual(grim.with_defaults(scope, explicit)["PercentComplete"], 0)
         self.assertEqual(explicit, {"PercentComplete": 0})
-        points: list[registry.NamedValue] = []
-        supplied: dict[str, registry.NamedValue] = {"PointsData": points}
+        points: list[NamedValue] = []
+        supplied: dict[str, NamedValue] = {"PointsData": points}
         snapshot = grim.with_defaults(scope, supplied)
         self.assertIs(snapshot["PointsData"], points)
         snapshot.clear()

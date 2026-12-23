@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import argparse
 import json
+from argparse import ArgumentParser
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -243,7 +243,7 @@ def artifacts(entries: list[Entry]) -> dict[str, str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--checkout", type=Path, default=Path("."))

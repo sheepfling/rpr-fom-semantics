@@ -6,43 +6,43 @@ from unittest import TestCase
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from rpr3 import projection as p
-from rpr3 import registry
+from rpr3 import projection, registry
+from rpr3.projection import TextState, lookup_module, occurrences
 
 
 class ProjectionTests(TestCase):
     def test_all_modules_and_nodes(self) -> None:
-        modules = p.modules()
+        modules = projection.modules()
         self.assertEqual(len(modules), 15)
         seen: set[int] = set()
-        states: Counter[p.TextState] = Counter()
+        states: Counter[TextState] = Counter()
         attributes = 0
         for module in modules:
             self.assertIsNone(module.root.parent)
             self.assertEqual(module.root.local_name, "objectModel")
-            self.assertIs(p.lookup_module(module.name), module)
+            self.assertIs(lookup_module(module.name), module)
             stack = [module.root]
             while stack:
                 node = stack.pop()
                 self.assertNotIn(node.id, seen)
                 seen.add(node.id)
-                self.assertIs(p.get(node.id), node)
+                self.assertIs(projection.get(node.id), node)
                 self.assertTrue(all(c.parent == node.id for c in node.children()))
                 stack.extend(node.children())
                 states[node.text_state] += 1
                 attributes += len(node.attributes())
         self.assertEqual(seen, set(range(1, 49983)))
         self.assertEqual(attributes, 2091)
-        self.assertEqual(states[p.TextState.WITHHELD], 2996)
+        self.assertEqual(states[TextState.WITHHELD], 2996)
 
     def test_every_annex_declaration_links_back_to_source(self) -> None:
         count = 0
         for entry in registry.entries():
-            nodes = p.occurrences(entry.key)
+            nodes = occurrences(entry.key)
             self.assertEqual(bool(nodes), entry.kind != "external_type", entry.key)
             count += len(nodes)
         self.assertEqual(count, 13886)
-        (attribute,) = p.occurrences(
+        (attribute,) = occurrences(
             "attribute:HLAobjectRoot.BaseEntity.EntityIdentifier"
         )
         for name, expected in (
@@ -60,7 +60,7 @@ class ProjectionTests(TestCase):
             self.skipTest("set RPR3_ANNEX_A to compare every element to the original")
         with ZipFile(source) as archive:
             for filename in archive.namelist():
-                module = p.lookup_module(Path(filename).stem)
+                module = lookup_module(Path(filename).stem)
                 self.assertIsNotNone(module)
                 assert module is not None
                 expected = ET.fromstring(archive.read(filename))
@@ -72,7 +72,7 @@ class ProjectionTests(TestCase):
                         tuple(xml.attrib.items()),
                         tuple((item.name, item.value) for item in actual.attributes()),
                     )
-                    if actual.text_state is p.TextState.WITHHELD:
+                    if actual.text_state is TextState.WITHHELD:
                         self.assertIn(
                             actual.local_name,
                             {
@@ -109,11 +109,11 @@ class ProjectionTests(TestCase):
             for octet in str(value).encode("utf-8") + b"\xff":
                 digest = (digest ^ octet) * 1099511628211 & 0xFFFFFFFFFFFFFFFF
 
-        for module in p.modules():
+        for module in projection.modules():
             push(module.name)
             push(module.root.id)
         for i in range(1, 49983):
-            node = p.get(i)
+            node = projection.get(i)
             assert node is not None
             for field in (
                 node.tag,
