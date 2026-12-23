@@ -212,17 +212,9 @@ has a supported import path. For example, construct the `velocity` field of
 A public re-export can provide that path even when the definition is internal.
 Incompatible changes to these paths or type contracts are breaking changes.
 
-Modules and names beginning with `_` are internal. These conventions describe
-the supported API without restricting runtime access. Use conventional imports
-and aliases for dependencies. Include imported names in `__all__` only when
-you intend to re-export them.
-For generated modules, change the generator and regenerate the files.
-
-Declare a literal `__all__` immediately after imports, in Ruff's
-`RUF022` order. Run `ruff check` and `pyright` from the repository root.
-Both target Python 3.12. Strict type checking covers the installed package
-and the discovery tests as a consumer. Package modules may share private
-helpers. The public API tests check that consumers have public import paths.
+Names outside `__all__` and modules beginning with `_` are internal.
+For contributor rules, see the [Python engineering policy](CONTRIBUTING.md#python-engineering-policy)
+and [verification commands](CONTRIBUTING.md#python-checks).
 
 `rpr3.registry.TypedValue` describes the values that can round-trip through
 `Datatype.decode_typed()` and `Datatype.encode()`. A `WireRecord` provides

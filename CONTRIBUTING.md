@@ -1,0 +1,161 @@
+# Contributing to rpr-fom-semantics
+
+## Python engineering policy
+
+Apply these rules when writing or reviewing Python, including generated
+Python. The supported library is `src/rpr3`. Repository tools, tests and
+examples follow the same engineering practices without becoming library APIs.
+“Must” marks a requirement. “Should” describes the default when no concrete
+reason justifies a different choice. Document exceptions beside the affected
+code or configuration with the reason and the condition for revisiting them.
+
+### Compatibility comes first
+
+The minimum in [pyproject.toml](pyproject.toml) is intentional. Keep syntax,
+runtime imports, Ruff and Pyright compatible with that minimum even when
+developing on a newer interpreter. A tooling upgrade alone is no reason to
+raise it. An intentional support change must update metadata, tooling,
+installation guidance and minimum-version tests together.
+
+Treat removing supported imports, narrowing valid inputs, weakening return
+guarantees or changing validation, exceptions, defaults, schemas or wire
+representations as breaking changes. Identify the affected callers and a
+migration path before making an intentional break. Preserve positional
+construction where supported. Internal code can change freely within these
+constraints.
+
+### Declare what callers can use
+
+- Public modules must define a literal, alphabetically ordered `__all__`
+  immediately after imports. Use Ruff's `RUF022` ordering. Include intentional
+  re-exports. Names outside that list carry no public guarantee.
+- Keep standard aliases and direct imports. For example, use
+  `from collections.abc import Buffer` even when `Buffer` is absent from
+  `__all__`. Never rename imports solely to hide them. Use the supported APIs
+  of dependencies.
+- Prefix internal modules and packages with `_`. Mark private definitions
+  where useful. Internal modules need no export list. Empty initializers are
+  fine. A package initializer offering an API must declare its exports.
+- Follow each public signature through constructors, inherited methods,
+  attributes, properties, aliases, protocols and nested `ctypes` fields.
+  Package types callers need to name, construct or implement must be
+  importable through a public module's `__all__`. An intentional re-export
+  can expose a private implementation. Prefer that supported path in
+  annotations when practical. Avoid repeated re-exports and root aliases.
+- Standard library and third-party public types already have import paths.
+  Internal code may share private helpers. These conventions describe
+  support without restricting runtime access.
+
+For example, a caller constructing a geometry record can use these imports.
+The geometry module need only export its own record.
+
+```python
+from rpr3.composite_records import CCone2GeomRec
+from rpr3.records import CVelocityVector
+
+cone = CCone2GeomRec(velocity=CVelocityVector(1, 2, 3))
+assert cone.velocity.y_velocity == 2
+```
+
+### Match types to behavior
+
+- Fully annotate parameters, returns, fields and public attributes. Omit
+  conventional `self` and `cls` annotations. Prefer inference for clear locals.
+  Reserve `object` for arbitrary objects. Avoid `Any`, casts, artificial type
+  guards and suppressions that conceal a mismatch.
+- Accept the weakest interface the operation needs. Use `Iterable` for a
+  single pass, `Sequence` for ordered indexing, `Mapping` for lookup and
+  `Buffer` for buffer inputs. Require mutation only when intended. Test a
+  generator when promising iterable support. Guarantee the most precise
+  supported return type, including domain types.
+- Use native generic parameters and `type PascalCase = ...` for meaningful
+  aliases. A private alias starts with `_`. Never construct, subclass or
+  perform runtime checks against a modern type alias. Use a protocol for a
+  genuine behavioral contract, `NewType` for static distinctions and a
+  validated value object for runtime invariants.
+- Keep a single real constructor signature. Prefer generated constructors
+  and named alternatives for distinct input formats. Avoid manual argument
+  binding and divergent `TYPE_CHECKING` signatures.
+
+### Own invariants and preserve meaning
+
+Parse external values once at the boundary that understands them. Carry
+the resulting domain types through processing. Use `Literal` for small fixed
+choices, enums for shared closed sets and validated identifiers when the
+domain is extensible. Reject unknown identifiers where membership is required.
+
+Here, registry lookup requires a known declaration. Wire decoding must
+preserve representable unknown enum numbers for forwarding. Keep scalar
+width checks, profile rules and opt-in GRIM defaults with their respective
+owners. Never silently apply simulation policy in a wire codec.
+
+Prefer immutable, slotted dataclasses for values. For new designs, use
+keyword-only fields where positional arguments are ambiguous. Enforce
+cross-field invariants in `__post_init__`, use factories for mutable defaults
+and protect nested data when immutability matters. Use explicit variants for
+mutually exclusive states and `TypedDict` for known dictionary shapes.
+Reserve open mappings for dynamic keys. Serialize at the boundary.
+
+Keep domain metadata and dispatch together. Derive diagnostics, schemas and
+behavior from the same definitions. Prefer a table for repeated identifier
+dispatch and ordinary conditionals for simple or ordered decisions. Avoid
+frameworks and abstractions that duplicate language features.
+
+### Models, diagnostics and documentation
+
+The shipped codecs use the standard library. If a feature uses Pydantic,
+use v2 native constructors and `ConfigDict`. Validate defaults unless a
+documented constraint prevents it. Describe public fields with
+`Annotated[T, Field(description=...)]`. Omit assignments for required
+fields, including required nullable fields. Use ordinary assignments for
+static defaults and assignment-form `Field` for constructor-affecting
+options. Choose strictness, extra-field handling, freezing and assignment
+validation for the model's responsibilities. Prefer declarative constraints,
+then typed field or model validators. Use `model_validate`,
+`model_validate_json`, `model_dump`, `model_dump_json` and
+`model_json_schema` at the corresponding boundaries. Preserve aliases and
+serialization contracts.
+
+Public exceptions must expose documented diagnostics where callers need
+them. Keep diagnostic attributes logically immutable while preserving
+tracebacks, chaining and notes. For example, callers can inspect
+`DecodeError.code` and `ValidationError.errors` directly. Preserve causes
+when translating errors. Avoid wrappers that only change an exception's name.
+
+Public packages, modules, classes, functions, methods and properties must
+have Google-style docstrings. Document construction on the class or
+constructor. Unchanged overrides may inherit documentation. Explain units,
+constraints, failures and side effects where relevant. A single useful
+sentence often suffices. Avoid restating annotations.
+
+## Python checks
+
+From the checkout root, use an environment with Ruff, Pyright and a supported
+Python interpreter. Include the minimum interpreter in compatibility checks.
+
+```sh
+ruff check
+pyright
+PYTHONPATH=src python3.12 -m unittest discover -s tests -v
+```
+
+Ruff checks documentation and annotations in the shipped package. Strict
+Pyright covers the package and `tests/test_discovery.py` as a consumer.
+Within the package, Pyright permits private helper access.
+`tests/test_public_api.py` checks export declarations and public type paths.
+Review the contract itself as well. A passing type check cannot tell whether
+a caller should need a given type or whether a wire rule changed.
+
+- For generated changes, edit the owning `tools/generate_*.py` file, then
+  [regenerate and verify](README.md#regenerate-everything) using the locked
+  Annex A input. Review the generated diff. Keep local source archives and
+  restricted prose out of commits.
+- Set `RPR3_ANNEX_A`, `RPR3_CABI_LIBRARY` and `RPR3_PROJECTION_TEST` to
+  the local archive, native library and projection executable respectively
+  for the corresponding integration checks. Report unavailable coverage.
+- For packaging or public import changes, [verify the built wheel](README.md#verify-the-python-wheel).
+  Follow the [release guide](docs/releasing.md) for release rehearsals.
+
+In review, show how a consumer imports and uses the change, what happens
+on invalid input, and which checks exercised those cases. For a bug fix,
+add a regression test at the boundary where the failure was observable.

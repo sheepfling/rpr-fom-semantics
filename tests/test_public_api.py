@@ -1,10 +1,12 @@
 """Check the supported Python namespace, including generated modules."""
 
 import ast
+import tomllib
 from collections.abc import Iterator
 from ctypes import Structure
 from importlib import import_module
 from inspect import get_annotations, getsource, isfunction, unwrap
+from pathlib import Path
 from pkgutil import walk_packages
 from typing import TypeAliasType, get_args, get_origin, get_type_hints
 from unittest import TestCase
@@ -45,6 +47,17 @@ def _public_hints(cls: type) -> Iterator[tuple[str, object]]:
 
 
 class PublicApiTests(TestCase):
+    def test_tooling_targets_declared_python_floor(self) -> None:
+        project = Path(__file__).resolve().parents[1] / "pyproject.toml"
+        with project.open("rb") as stream:
+            config = tomllib.load(stream)
+        minimum = config["project"]["requires-python"].removeprefix(">=")
+        tools = config["tool"]
+        self.assertEqual(tools["pyright"]["pythonVersion"], minimum)
+        self.assertEqual(
+            tools["ruff"]["target-version"], "py" + minimum.replace(".", "")
+        )
+
     def test_package_exports(self) -> None:
         self.assertCountEqual(
             rpr3.__all__,

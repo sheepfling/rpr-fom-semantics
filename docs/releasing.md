@@ -21,6 +21,9 @@ a manual edit at release time.
 
 ## Install and verify without publishing
 
+Run the [Python checks](../CONTRIBUTING.md#python-checks) on the minimum
+supported interpreter before verifying distribution artifacts.
+
 ```sh
 python -m build
 python -m twine check --strict dist/*

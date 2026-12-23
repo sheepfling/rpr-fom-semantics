@@ -1,0 +1,20 @@
+# Working in this repository
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing or reviewing Python,
+including generators, examples and tests. It contains the engineering policy,
+compatibility decisions and verification commands for this repository.
+
+- Keep the Python floor in `pyproject.toml`. It is intentional. Only change it
+  when the task explicitly calls for a support change.
+- Declare the public surface with a static `__all__`. Use conventional imports.
+  Never add underscore aliases just to hide dependencies.
+- Check the API from a caller's perspective. Every package type callers need
+  must have a supported import path, including nested native fields. One path
+  suffices. Keep shared implementation helpers internal.
+- Edit generators for generated code, including types, exports and docstrings.
+  Preserve wire behavior, supported imports and diagnostics.
+- Run the [Python checks](CONTRIBUTING.md#python-checks) and report what ran,
+  what was skipped and any compatibility impact. Fix findings at their source.
+
+Keep lasting policy changes in the contributor guide. Link to it from other
+entry points so they stay consistent.
