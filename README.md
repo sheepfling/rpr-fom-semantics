@@ -528,7 +528,10 @@ python -m tools.check_wheel "dist/REPLACE_WITH_THE_BUILT_WHEEL.whl"
 ```
 
 Replace the last argument with the actual wheel path printed by the build.
-The check verifies the generated resources in the archive and installs the
+Wheel builds use a fresh staging directory so old files in `build/lib`
+cannot enter the package. The check enforces a 1 MiB download budget,
+checks Python modules and generated resources, and rejects unexpected
+packages or duplicate entries. It then installs the
 wheel into a clean temporary environment outside the checkout. It imports
 `rpr3` in isolated mode and exercises the installed catalogs and codecs.
 The native C ABI is built and installed separately by CMake.

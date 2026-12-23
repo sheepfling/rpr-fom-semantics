@@ -9,6 +9,8 @@ from typing import Final
 from venv import EnvBuilder
 from zipfile import ZipFile
 
+MAX_WHEEL_BYTES: Final = 1024 * 1024
+
 # Explicit contract: don't derive this list from the wheel or package globs.
 RESOURCES: Final = frozenset(
     {
@@ -83,25 +85,35 @@ print("Installed rpr3 resources and default RPR codec verified.")
 
 def check_wheel(wheel: Path) -> None:
     wheel = wheel.resolve(strict=True)
+    size = wheel.stat().st_size
+    if size > MAX_WHEEL_BYTES:
+        raise SystemExit(f"Wheel exceeds 1 MiB budget ({size:,} bytes)")
+    source = Path(__file__).resolve().parents[1] / "src" / "rpr3"
+    expected = {f"rpr3/{name}" for name in RESOURCES}
+    expected.update(
+        f"rpr3/{path.name}"
+        for path in source.glob("*.py")
+        if path.name != "record_semantics.py"
+    )
+    version = wheel.name.split("-")[1]
+    metadata = f"siso_rpr3-{version}.dist-info/"
     with ZipFile(wheel) as archive:
         members = set(archive.namelist())
-        expected = {f"rpr3/{name}" for name in RESOURCES}
-        missing = expected - members
+        if len(members) != len(archive.infolist()):
+            raise SystemExit("Wheel contains duplicate entries")
         unexpected = {
-            name for name in members - expected
-            if name.startswith("rpr3/") and name.endswith((".tsv", ".tsv.gz", ".jsonl"))
+            name for name in members - expected if not name.startswith(metadata)
         }
         if unexpected:
-            raise SystemExit(f"Wheel contains unexpected tables: {', '.join(sorted(unexpected))}")
+            raise SystemExit(
+                f"Wheel contains unexpected files: {', '.join(sorted(unexpected))}"
+            )
+        if missing := expected - members:
+            raise SystemExit(f"Wheel is missing files: {', '.join(sorted(missing))}")
         for name in sorted(RESOURCES):
-            if (
-                name.endswith(".gz")
-                and f"rpr3/{name}" in members
-                and not decompress(archive.read(f"rpr3/{name}"))
-            ):
+            if name.endswith(".gz") and not decompress(archive.read(f"rpr3/{name}")):
                 raise SystemExit(f"Wheel contains an empty table: {name}")
-    if missing:
-        raise SystemExit(f"Wheel is missing resources: {', '.join(sorted(missing))}")
+    print(f"Wheel size {size:,} bytes (1 MiB budget)")
 
     with TemporaryDirectory(prefix="rpr3-wheel-check-") as directory:
         scratch = Path(directory)
@@ -126,7 +138,15 @@ def check_wheel(wheel: Path) -> None:
         )
         run([python, "-I", "-c", SMOKE], cwd=scratch, check=True)
         run(
-            [python, "-I", "-m", "rpr3", "decode", "EntityIdentifierStruct", "000100020003"],
+            [
+                python,
+                "-I",
+                "-m",
+                "rpr3",
+                "decode",
+                "EntityIdentifierStruct",
+                "000100020003",
+            ],
             cwd=scratch,
             check=True,
         )
