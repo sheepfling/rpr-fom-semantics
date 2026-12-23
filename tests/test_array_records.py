@@ -1,17 +1,23 @@
 import os
-from ctypes import POINTER, byref, c_size_t, c_uint8
-from pathlib import Path
+from ctypes import CDLL, POINTER, Structure, byref, c_int32, c_size_t, c_uint8, c_uint32
 from unittest import TestCase
 
 from rpr3 import DecodeError, Orientation
 from rpr3.array_records import ClockTimeArray, OrientationArray
 from rpr3.cabi import COrientation
-from rpr3.records import ClockTime, RecordsCAbi, _CClockTime
+from rpr3.records import ClockTime
+
+
+class _ClockTime(Structure):
+    """Independent ABI fixture matching the public C header."""
+
+    _fields_ = [("hours", c_int32), ("time_past_the_hour", c_uint32)]
+
 
 VECTORS = (
     (
         "clock_time",
-        _CClockTime,
+        _ClockTime,
         ClockTimeArray((ClockTime(-7, 0xFEDCBA98), ClockTime(0, 1))),
         "00000002fffffff9fedcba980000000000000001",
     ),
@@ -44,7 +50,7 @@ class ArrayRecords(TestCase):
         path = os.environ.get("RPR3_CABI_LIBRARY")
         if not path:
             self.skipTest("set RPR3_CABI_LIBRARY to run native round trips")
-        dll = RecordsCAbi(Path(path))._dll
+        dll = CDLL(path)
         for stem, native, _, text in VECTORS:
             with self.subTest(stem=stem):
                 wire = bytes.fromhex(text)

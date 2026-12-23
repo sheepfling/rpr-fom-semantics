@@ -26,7 +26,7 @@ def _text(node: ET.Element, name: str) -> str:
 
 
 def read(source: Annex) -> dict[str, tuple[Note, ...]]:
-    result = {}
+    result: dict[str, tuple[Note, ...]] = {}
     for filename in sorted(source.namelist()):
         root = ET.fromstring(source.read(filename))
         for xml_tag, kind, xml_member, member_kind in (

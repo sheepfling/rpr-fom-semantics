@@ -72,8 +72,8 @@ def render(source: Annex, *, include_record_semantics: bool = False, include_enu
 
 def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
     root = root.resolve()
-    differing = []
-    destinations = []
+    differing: list[str] = []
+    destinations: list[tuple[Path, bytes]] = []
     for key, text in outputs.items():
         destination = root / key
         if not destination.resolve().is_relative_to(root):

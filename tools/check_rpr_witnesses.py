@@ -6,24 +6,28 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import cast
 
-from rpr3 import dynamic
+from rpr3 import dynamic, registry
 from rpr3.catalog_cabi import CatalogCAbi
 
 PROFILE = dynamic.Profile.RPR_3_0
 REQUIRED = frozenset({"narrow-known-selector", "extended-before-sibling"})
 
 
-def semantic(obj: object) -> dynamic.Value:
+type JsonValue = (
+    None | bool | float | int | str | list[JsonValue] | dict[str, JsonValue]
+)
+
+
+def semantic(obj: JsonValue) -> dynamic.Value:
     if isinstance(obj, list):
         return tuple(semantic(value) for value in obj)
     if isinstance(obj, dict) and obj.keys() == {"opaque_hex"}:
         wire = obj["opaque_hex"]
         if isinstance(wire, str):
             return bytes.fromhex(wire)
-    if type(obj) in {int, float}:
-        return cast(int | float, obj)
+    if type(obj) is int or type(obj) is float:
+        return obj
     raise ValueError(
         "expected numeric values, ordered arrays, or {'opaque_hex': '...'}"
     )
@@ -32,23 +36,30 @@ def semantic(obj: object) -> dynamic.Value:
 def cases_for(
     key: str, value: dynamic.Value, *, has_later_sibling: bool = False
 ) -> set[str]:
-    shape = dynamic._layouts()[key]
     found: set[str] = set()
     if not isinstance(value, tuple):
         return found
-    if shape.kind in {"variant", "extended"}:
-        branch = dynamic._alt(shape, value[0])
+    datatype = registry.datatype(key)
+    if disc := datatype.discriminant:
+        tag = value[0]
+        if not isinstance(tag, int):
+            raise ValueError(f"{key}: expected integer selector")
+        branch = datatype.alternatives.get(tag)
         if branch is None:
             return found
-        disc = dynamic._layouts()[shape.edges[0][0]].scalar
-        if shape.kind == "extended":
-            if disc is not None and disc.size < 4:
+        if datatype.entry.encoding == "RPRextendedVariantRecord":
+            size = registry.datatype(disc.datatype).wire_size
+            if size is not None and size < 4:
                 found.add("narrow-known-selector")
             if has_later_sibling:
                 found.add("extended-before-sibling")
-        return found | cases_for(branch, value[1], has_later_sibling=has_later_sibling)
+        return found | cases_for(
+            branch.datatype, value[1], has_later_sibling=has_later_sibling
+        )
+    element = datatype.element
+    fields = datatype.fields
     for i, child in enumerate(value):
-        target = shape.edges[i if shape.kind == "record" else 0][0]
+        target = element.key if element else fields[i].datatype
         found |= cases_for(
             target, child, has_later_sibling=has_later_sibling or i + 1 < len(value)
         )
@@ -62,6 +73,9 @@ def verify(path: Path, *, library: Path | None = None) -> set[str]:
     native = CatalogCAbi(library) if library is not None else None
     seen: set[str] = set()
     coverage: set[str] = set()
+    extended = set(dynamic.supported_keys(PROFILE)) - set(
+        dynamic.supported_keys(dynamic.Profile.STRICT_HLA)
+    )
     for row in bundle["vectors"]:
         name, key, source = row["id"], row["key"], row["source"]
         if not all(isinstance(x, str) and x.strip() for x in (name, key, source)):
@@ -69,9 +83,7 @@ def verify(path: Path, *, library: Path | None = None) -> set[str]:
         if name in seen:
             raise ValueError(f"duplicate witness id: {name}")
         seen.add(name)
-        if dynamic._supported(
-            key, dynamic.Profile.STRICT_HLA
-        ) or not dynamic._supported(key, PROFILE):
+        if key not in extended:
             raise ValueError(f"{name}: not an RPR-profile datatype")
         value = semantic(row["expected"])
         wire = bytes.fromhex(row["wire_hex"])

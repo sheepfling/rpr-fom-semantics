@@ -23,7 +23,7 @@ class DynamicTests(TestCase):
         )
         self.assertEqual(set(blocked[1:]), metadata.keys() - coverage)
 
-        seen = set()
+        seen: set[str] = set()
         paths = (root / "dynamic_vectors.tsv").read_text().splitlines()
         for line in paths:
             key, hex_wire = line.split("\t")
@@ -94,7 +94,7 @@ class DynamicTests(TestCase):
         }
         self.assertEqual(len(expected), 710)
         self.assertLessEqual(expected, set(dynamic.supported_keys()))
-        seen = set()
+        seen: set[str] = set()
         vectors = (root / "rpr_extended_vectors.tsv").read_text().splitlines()
         self.assertEqual(len(vectors), 111)
         for line in vectors:

@@ -15,13 +15,27 @@ __all__ = [
 ]
 
 
+def _check_counts(low: int, high: int, *, counted: bool) -> None:
+    if type(low) is not int or type(high) is not int or not 0 <= low <= high:
+        raise ValueError("expected nonnegative, ordered integer count bounds")
+    if counted and high > 0xFFFFFFFF:
+        raise ValueError("count exceeds the four-byte prefix")
+    if not counted and low != high:
+        raise ValueError("an array without a count prefix requires a fixed count")
+
+
 @dataclass(frozen=True, slots=True)
 class Array:
     """A scalar element codec with count bounds and an optional count prefix."""
+
     element: scalars.Scalar
     minimum_count: int
     maximum_count: int
     counted: bool
+
+    def __post_init__(self) -> None:
+        """Require a fixed size when the wire carries no element count."""
+        _check_counts(self.minimum_count, self.maximum_count, counted=self.counted)
 
     @property
     def wire_alignment(self) -> int:
@@ -65,7 +79,8 @@ class Array:
 def codecs() -> Mapping[str, Array]:
     """Fixed and count-prefixed arrays with Annex A scalar elements."""
     table = (
-        files("rpr3").joinpath("_data")
+        files("rpr3")
+        .joinpath("_data")
         .joinpath("scalar_arrays.tsv")
         .read_text(encoding="utf-8")
     )

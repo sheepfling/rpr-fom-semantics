@@ -4,7 +4,7 @@ import os
 from array import array
 from collections.abc import Buffer, Callable, Iterable
 from pathlib import Path
-from typing import TypeVar, get_type_hints
+from typing import get_type_hints
 from unittest import TestCase, skipUnless
 
 from test_composite_records import CASES as COMPOSITE_CASES
@@ -24,8 +24,6 @@ from rpr3 import (
     scalars,
 )
 
-_Decoded = TypeVar("_Decoded")
-
 
 def buffers(wire: bytes) -> Iterable[Buffer]:
     yield wire
@@ -42,10 +40,10 @@ def buffers(wire: bytes) -> Iterable[Buffer]:
 
 
 class BufferDecoderTests(TestCase):
-    def check_wire(
+    def check_wire[Decoded](
         self,
-        decode: Callable[[Buffer], _Decoded],
-        encode: Callable[[_Decoded], bytes],
+        decode: Callable[[Buffer], Decoded],
+        encode: Callable[[Decoded], bytes],
         wire: bytes,
     ) -> None:
         annotations = get_type_hints(decode)
@@ -62,20 +60,27 @@ class BufferDecoderTests(TestCase):
 
     def test_pure_python_decoders(self) -> None:
         for typ in (EntityIdentifier, EntityType, Location, Orientation):
-            self.check_wire(typ.decode, typ.encode, bytes(typ.wire_size))
-        for typ, _, _, hex_wire in RECORD_CASES:
-            self.check_wire(typ.decode, typ.encode, bytes.fromhex(hex_wire))
+            self.check_wire(
+                typ.decode, lambda item: item.encode(), bytes(typ.wire_size)
+            )
+        for record, _, hex_wire in RECORD_CASES:
+            typ = type(record)
+            self.check_wire(
+                typ.decode, lambda item: item.encode(), bytes.fromhex(hex_wire)
+            )
         for name, _, fields in COMPOSITE_CASES:
             typ = getattr(composite_records, name)
             self.check_wire(
-                typ.decode, typ.encode, bytes.fromhex("".join(x[2] for x in fields))
+                typ.decode,
+                lambda item: item.encode(),
+                bytes.fromhex("".join(x[2] for x in fields)),
             )
         for value in (
             array_records.ClockTimeArray((records.ClockTime(-7, 19),)),
             array_records.OrientationArray((Orientation(1, 2, -3),)),
         ):
             typ = type(value)
-            self.check_wire(typ.decode, typ.encode, value.encode())
+            self.check_wire(typ.decode, lambda item: item.encode(), value.encode())
         scalar = scalars.codecs()["basic:RPRunsignedInteger64BE"]
         self.check_wire(scalar.decode, scalar.encode, bytes.fromhex("fedcba9876543210"))
         for name in ("OpaqueDatum32", "UnsignedInteger16Array1Plus"):
@@ -97,7 +102,7 @@ class BufferDecoderTests(TestCase):
                 getattr(abi, f"decode_{name}"), abi.encode, bytes(typ.wire_size)
             )
         generated = records.RecordsCAbi(lib)
-        for _, name, _, wire in RECORD_CASES:
+        for _, name, wire in RECORD_CASES:
             self.check_wire(
                 getattr(generated, f"decode_{name}"),
                 getattr(generated, f"encode_{name}"),

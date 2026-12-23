@@ -66,14 +66,6 @@ class _Node(Structure):
     ]
 
 
-def _profile(profile: dynamic.Profile) -> int:
-    if profile is dynamic.Profile.STRICT_HLA:
-        return 0
-    if profile is dynamic.Profile.RPR_3_0:
-        return 1
-    raise TypeError("expected dynamic.Profile")
-
-
 def _buffer(data: Buffer) -> Array[c_uint8]:
     view = _wire_view(data)
     return (c_uint8 * len(view)).from_buffer_copy(view)
@@ -205,7 +197,7 @@ class CatalogCAbi:
         name = key.encode("utf-8")
         kind = _Type(name, len(name))
         wire = _buffer(data)
-        mode = _profile(profile)
+        mode = int(dynamic._allows_rpr(profile))
         nodes_needed, opaque_needed = c_size_t(), c_size_t()
         status = self._decode(
             kind,
@@ -247,7 +239,7 @@ class CatalogCAbi:
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> bytes:
         """Encode a structured value under the selected profile using its registry key."""
-        mode = _profile(profile)
+        mode = int(dynamic._allows_rpr(profile))
         if not dynamic._supported(key, profile):
             raise DecodeError("unsupported")
         name = key.encode("utf-8")

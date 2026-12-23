@@ -93,7 +93,7 @@ def read_profile(archive: Annex) -> list[Record]:
         if name in definitions:
             raise ValueError(f"duplicate datatype: {name}")
         definitions[name] = node
-    out = []
+    out: list[Record] = []
     for symbol in sorted(PROFILE):
         decl = definitions[symbol]
         if not decl.tag.endswith("}fixedRecordData"):
@@ -198,7 +198,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             "",
         )
     )
-    index = []
+    index: list[tuple[str, str, str, tuple[Field, ...]]] = []
     for r in records:
         name, width = r.name, r.width
         key = snake(name)

@@ -198,9 +198,18 @@ try:
     entity.validate(value)
 except registry.ValidationError as exc:
     assert len(exc.errors) == 2
-    for issue in exc.errors:
-        print(issue)
+    for issue in exc.issues:
+        print(issue.member, issue.path, issue.code, issue.message)
+    assert tuple(issue.message for issue in exc.issues) == exc.errors
 ```
+
+Each immutable `ValidationIssue` carries the member name for class updates
+and a datatype path such as `fixed_record:EntityTypeStruct.Domain` for field
+errors. An unknown member has an empty datatype path. Use `code` to branch
+on the failure, such as `missing_field`, `unexpected_field`, `invalid_type`,
+`invalid_value`, `count_out_of_range` or `unknown_member`. Member checks can
+also report `limit` and `unsupported`. The ordered `errors` strings and CLI
+output remain available for display.
 
 ### Connect a JSON editor
 

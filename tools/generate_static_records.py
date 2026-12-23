@@ -57,7 +57,7 @@ def _record_module(name: str) -> str:
 
 
 def _record_imports(imports: dict[str, set[str]]) -> list[str]:
-    lines = []
+    lines: list[str] = []
     for path, names in sorted(imports.items()):
         lines.append(f"from .{path} import {', '.join(sorted(names))}")
     return lines
@@ -119,7 +119,7 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "",
         "from __future__ import annotations",
         "",
-        "from collections.abc import Buffer, Mapping",
+        "from collections.abc import Buffer",
         "from dataclasses import dataclass",
         "from struct import Struct",
         "from types import MappingProxyType",
@@ -207,7 +207,7 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
         "",
         "",
     ]
-    py += ["CODECS: Final[Mapping[str, type]] = MappingProxyType({"]
+    py += ["CODECS: Final = MappingProxyType({"]
     py += [f"    {json.dumps(key)}: {name}," for key, name in sorted(index.items())]
     py += ["})", ""]
     headers += ["", "} // namespace rpr3::static_records", ""]

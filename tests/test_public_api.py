@@ -2,10 +2,10 @@
 
 import ast
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from ctypes import Structure
 from importlib import import_module
-from inspect import get_annotations, getsource, isfunction, unwrap
+from inspect import get_annotations, getsource, isfunction, ismethod, unwrap
 from pathlib import Path
 from pkgutil import walk_packages
 from typing import TypeAliasType, get_args, get_origin, get_type_hints
@@ -35,13 +35,13 @@ def _public_hints(cls: type) -> Iterator[tuple[str, object]]:
             if name.startswith("_") and name not in ("__init__", "__new__"):
                 continue
             if isinstance(method, (staticmethod, classmethod)):
-                method = method.__func__
+                method = getattr(base, name)
             if isinstance(method, property):
                 method = method.fget
             if not callable(method):
                 continue
             method = unwrap(method)
-            if isfunction(method):
+            if isfunction(method) or ismethod(method):
                 for param, hint in get_type_hints(method).items():
                     yield f"{name}.{param}", hint
 
@@ -86,7 +86,7 @@ class PublicApiTests(TestCase):
                         ast.Assign(targets=[ast.Name(id="__all__")], value=value)
                         | ast.AnnAssign(target=ast.Name(id="__all__"), value=value)
                     ):
-                        self.assertIsInstance(value, (ast.Tuple, ast.List))
+                        assert isinstance(value, (ast.Tuple, ast.List))
                         self.assertEqual(ast.literal_eval(value), module.__all__)
                     case _:
                         self.fail("Expected a static __all__ immediately after imports")
@@ -117,9 +117,14 @@ class PublicApiTests(TestCase):
                 if isinstance(hint, TypeAliasType) and hint not in seen:
                     seen.add(hint)
                     check(path, hint.__value__)
-            if origin := get_origin(hint):
+            origin = get_origin(hint)
+            if origin is not None:
                 check(path, origin)
-            for arg in hint if isinstance(hint, list) else get_args(hint):
+            args = get_args(hint)
+            # Callable[[A, B], C] groups its parameter annotations in a list.
+            if origin is Callable and args and args[0].__class__ is list:
+                args = (*args[0], *args[1:])
+            for arg in args:
                 check(path, arg)
 
         for module in MODULES:
@@ -137,7 +142,7 @@ class PublicApiTests(TestCase):
                     check(f"{path}.{param}", hint)
             else:
                 check(path, value)
-                check(path, type(value))
+                check(path, value.__class__)
 
     def test_dependencies_are_not_reexported(self) -> None:
         from rpr3 import enums, records

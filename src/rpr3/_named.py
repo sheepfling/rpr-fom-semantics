@@ -7,7 +7,15 @@ from math import isfinite
 from struct import error as StructError
 
 from . import dynamic
-from .registry import NamedValue, ValidationError, _arms, children
+from .registry import (
+    NamedValue,
+    ValidationError,
+    ValidationIssue,
+    _arms,
+    _NodeLimit,
+    _UnsupportedProfile,
+    children,
+)
 
 
 @cache
@@ -52,7 +60,9 @@ def unpack(
     return visit(key, value)
 
 
-def _check_fields(path: str, value: Mapping[str, NamedValue], names: AbstractSet[str]) -> None:
+def _check_fields(
+    path: str, value: Mapping[str, NamedValue], names: AbstractSet[str]
+) -> None:
     if names != value.keys():
         missing = sorted(names - value.keys())
         extra = sorted(value.keys() - names)
@@ -69,18 +79,18 @@ def pack(
 ) -> dynamic.Value:
     """Bound conversion and use the wire codec's scalar checks for validation."""
     if not dynamic._supported(key, profile):
-        error = ValueError("unsupported")
+        error = _UnsupportedProfile("unsupported")
         error.add_note(dynamic._unsupported(key))
         raise error
     # Reuse a single scalar slot for range checks, regardless of message size.
     scratch = bytearray(8) if validate else None
 
-    errors: list[str] = []
+    errors: list[ValidationIssue] = []
 
     def consume() -> None:
         nonlocal node_limit
         if node_limit <= 0:
-            raise ValueError("limit")
+            raise _NodeLimit("limit")
         node_limit -= 1
 
     def visit(key: str, value: NamedValue, path: str) -> dynamic.Value:
@@ -88,10 +98,18 @@ def pack(
             return convert(key, value, path)
         try:
             return convert(key, value, path)
+        except _NodeLimit:
+            raise
         except (TypeError, ValueError) as exc:
-            if str(exc) == "limit":
-                raise
-            errors.append(" ".join([str(exc), *getattr(exc, "__notes__", ())]))
+            errors.append(
+                ValidationIssue(
+                    path=path,
+                    code="invalid_type"
+                    if isinstance(exc, TypeError)
+                    else "invalid_value",
+                    message=" ".join([str(exc), *getattr(exc, "__notes__", ())]),
+                )
+            )
             # Salvage sibling checks. Invalid trees are never returned to a caller.
             return 0
 
@@ -139,9 +157,15 @@ def pack(
                 )
                 if not validate:
                     raise error
-                errors.append(f"count_out_of_range {error.__notes__[0]}")
+                errors.append(
+                    ValidationIssue(
+                        path=path,
+                        code="count_out_of_range",
+                        message=f"count_out_of_range {error.__notes__[0]}",
+                    )
+                )
             if len(value) > node_limit:
-                raise ValueError("limit")
+                raise _NodeLimit("limit")
             return tuple(
                 visit(layout.edges[0][0], item, f"{path}[{i}]")
                 for i, item in enumerate(value)
@@ -153,11 +177,19 @@ def pack(
             names = {field.name for field in fields}
             if validate:
                 errors.extend(
-                    f"{path}.{name} missing field"
+                    ValidationIssue(
+                        path=f"{path}.{name}",
+                        code="missing_field",
+                        message=f"{path}.{name} missing field",
+                    )
                     for name in sorted(names - value.keys())
                 )
                 errors.extend(
-                    f"{path}.{name} unexpected field"
+                    ValidationIssue(
+                        path=f"{path}.{name}",
+                        code="unexpected_field",
+                        message=f"{path}.{name} unexpected field",
+                    )
                     for name in sorted(value.keys() - names)
                 )
             else:

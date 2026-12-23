@@ -16,12 +16,12 @@ from .rpr_3_0_framing import ANNEX_B_OMT_SHA256, ANNEX_B_SHA256, EXTENDED_LAYOUT
 
 
 def components(omt: str) -> dict[str, list[tuple[str, str, str]]]:
-    records = {}
+    records: dict[str, list[tuple[str, str, str]]] = {}
     for match in re.finditer(
         r'(?ms)^    \(ComplexDataType \(Name "([^"]+)"[^\n]*\n(.*?)^    \)',
         omt,
     ):
-        fields = []
+        fields: list[tuple[str, str, str]] = []
         for field in re.finditer(
             r'(?ms)^        \(ComplexComponent \(FieldName "([^"]+)"\).*?^        \)',
             match[2],
@@ -41,7 +41,7 @@ type Signature = tuple[str, str, dict[str, tuple[tuple[str, ...], str]]]
 
 
 def normative_variants() -> dict[str, Signature]:
-    result = {}
+    result: dict[str, Signature] = {}
     for name in EXTENDED_LAYOUTS:
         members = registry.children("variant_record:" + name)
         (disc,) = [item for item in members if item.kind == "discriminant"]
@@ -70,7 +70,7 @@ def informative_variants(xml: bytes) -> dict[str, Signature]:
             **dict(node.attrib),
         }
 
-    out = {}
+    out: dict[str, Signature] = {}
     for node in ET.fromstring(xml).iter():
         if node.tag.rsplit("}", 1)[-1] != "variantRecordData":
             continue
@@ -122,7 +122,7 @@ def check(archive: Path, *, library: Path | None = None) -> None:
     if sha256(omt).hexdigest() != ANNEX_B_OMT_SHA256:
         raise ValueError("Annex B OMT content hash mismatch")
     records = components(omt.decode("utf-8-sig").replace("\r\n", "\n"))
-    observed = {}
+    observed: dict[str, int] = {}
     for name, (pad, _) in EXTENDED_LAYOUTS.items():
         fields = records[name]
         # The OMT explicitly places the length second, *before* padding.

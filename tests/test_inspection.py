@@ -32,6 +32,18 @@ class InspectionTests(TestCase):
                 }
             )
         self.assertEqual(len(caught.exception.errors), 4)
+        self.assertEqual(
+            [(issue.path, issue.code) for issue in caught.exception.issues],
+            [
+                (f"{target.key}.{path}", code)
+                for path, code in (
+                    ("EntityNumber", "missing_field"),
+                    ("Other", "unexpected_field"),
+                    ("FederateIdentifier.SiteID", "invalid_value"),
+                    ("FederateIdentifier.ApplicationID", "invalid_value"),
+                )
+            ],
+        )
         for path in (
             "EntityNumber",
             "Other",
@@ -42,6 +54,8 @@ class InspectionTests(TestCase):
         with self.assertRaises(registry.ValidationError) as caught:
             registry.datatype("OctetArray3").validate([-1, 256])
         self.assertEqual(len(caught.exception.errors), 3)
+        self.assertEqual(caught.exception.issues[0].code, "count_out_of_range")
+        self.assertEqual(caught.exception.issues[2].path, "array:OctetArray3[1]")
         self.assertIn("[1]", str(caught.exception))
 
     def test_independent_buffers_and_partial_updates(self) -> None:
@@ -66,10 +80,23 @@ class InspectionTests(TestCase):
             aircraft.encode_attributes(
                 {"BadName": {}, "EntityType": {}, "EntityIdentifier": {}}
             )
+        issues = caught.exception.issues
+        self.assertEqual(
+            (issues[0].member, issues[0].code), ("BadName", "unknown_member")
+        )
+        self.assertEqual(issues[1].member, "EntityType")
+        self.assertEqual(tuple(i.message for i in issues), caught.exception.errors)
         for name in ("BadName", "EntityType", "EntityIdentifier"):
             self.assertIn(name, str(caught.exception))
         with self.assertRaises(ValueError):
             aircraft.new(attributes=["EntityType", "EntityType"])
+
+    def test_member_issue_preserves_budget_failure(self) -> None:
+        with self.assertRaises(registry.ValidationError) as caught:
+            registry.object_class("Aircraft").validate({"EntityType": {}}, node_limit=0)
+        (issue,) = caught.exception.issues
+        self.assertEqual((issue.code, issue.member), ("limit", "EntityType"))
+        self.assertEqual(caught.exception.errors, ("EntityType: limit",))
 
     def test_noncanonical_padding_and_opaque_bytes(self) -> None:
         station = registry.datatype("StationNameLocationVariantStruct")

@@ -43,7 +43,7 @@ CODECS = {
     "OrientationStruct",
 }
 NEUTRAL_ATTRIBUTES = {"EntityType", "EntityIdentifier", "Spatial"}
-Row = tuple[str, str, str, str]  # key, defining module, data type or literal, codec
+type Row = tuple[str, str, str, str]  # key, defining module, data type or literal, codec
 
 
 def codec_status(

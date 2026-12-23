@@ -27,6 +27,7 @@ type Value = int | float | bytes | tuple[Value, ...]
 
 class Profile(Enum):
     """Select strict HLA encodings or the additional RPR 3.0 layouts."""
+
     STRICT_HLA = "strict-hla"
     RPR_3_0 = "rpr-3.0"
 
@@ -93,18 +94,26 @@ def _fixed_size(key: str) -> int | None:
     return None
 
 
+def _allows_rpr(profile: Profile) -> bool:
+    if profile is Profile.STRICT_HLA:
+        return False
+    if profile is Profile.RPR_3_0:
+        return True
+    raise TypeError("expected dynamic.Profile")
+
+
 def supported_keys(profile: Profile = Profile.RPR_3_0) -> tuple[str, ...]:
     """Exact registry keys available under the selected wire profile."""
+    allow_rpr = _allows_rpr(profile)
     return tuple(
-        key
-        for key, shape in _layouts().items()
-        if not shape.requires_rpr or profile is Profile.RPR_3_0
+        key for key, shape in _layouts().items() if not shape.requires_rpr or allow_rpr
     )
 
 
 def _supported(key: str, profile: Profile) -> bool:
+    allow_rpr = _allows_rpr(profile)
     shape = _layouts().get(key)
-    return shape is not None and (not shape.requires_rpr or profile is Profile.RPR_3_0)
+    return shape is not None and (not shape.requires_rpr or allow_rpr)
 
 
 def _alt(shape: _Layout, discriminant: Value) -> str | None:

@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
-from .generate_record_semantics import cpp_comments, python_docstring
+from .generate_record_semantics import Note, cpp_comments, python_docstring
+
+if TYPE_CHECKING:
+    from .generate_records import Record
 
 # Flat records whose native types are fields of public composite structures.
 NESTED_RECORDS = ("AngularVelocityVector", "Dimension", "VelocityVector")
@@ -43,7 +48,14 @@ EXISTING = {
 }
 
 
-def generate(archive: Annex, flat_records, child, snake, *, notes=None):
+def generate(
+    archive: Annex,
+    flat_records: Iterable[Record],
+    child: Callable[[ET.Element, str], str],
+    snake: Callable[[str], str],
+    *,
+    notes: Mapping[str, tuple[Note, ...]] | None = None,
+) -> dict[str, str]:
     """The archive has already been pinned by the parent generator."""
     known = dict(EXISTING)
     for record in flat_records:
@@ -143,12 +155,20 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
         xml_notes = (notes or {}).get(f"fixed_record:{symbol}", ())
         key = snake(type_name)
         c = f"rpr3_{key}"
-        cpp_fields, c_fields, py_fields, ctypes_fields = [], [], [], []
-        ctypes_hints = []
-        en, de, ce, cd, pe, pd = [], [], [], [], [], []
+        cpp_fields: list[str] = []
+        c_fields: list[str] = []
+        py_fields: list[str] = []
+        ctypes_fields: list[str] = []
+        ctypes_hints: list[str] = []
+        en: list[str] = []
+        de: list[str] = []
+        ce: list[str] = []
+        cd: list[str] = []
+        pe: list[str] = []
+        pd: list[str] = []
         direct: list[str] = []
         end, alignment = 0, 1
-        names = set()
+        names: set[str] = set()
         for field in decls[symbol].findall("{*}field"):
             name, datatype = snake(child(field, "name")), child(field, "dataType")
             if name in names:

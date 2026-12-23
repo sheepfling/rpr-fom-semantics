@@ -220,7 +220,14 @@ and [verification commands](CONTRIBUTING.md#python-checks).
 `Datatype.decode_typed()` and `Datatype.encode()`. A `WireRecord` provides
 `encode()` and a class-level `decode()`. Each datatype still requires its
 own matching record class. For programmatic errors, inspect
-`DecodeError.code` or the ordered tuple `registry.ValidationError.errors`.
+`DecodeError.code` or the [structured validation issues](docs/using-the-catalog.md#fix-several-validation-errors-together)
+in `registry.ValidationError.issues`. The original messages remain in `errors`.
+
+Use `dynamic.Profile` members when selecting a wire profile. Convert a string
+with `dynamic.Profile(text)` before calling a codec. Unknown profile arguments
+raise `TypeError`. Registry wrappers reject mismatched declarations with
+`ValueError`. Array constructors also raise `ValueError` for invalid bounds,
+a variable count without a prefix or invalid record alignment.
 
 ## Encode into an existing Python buffer
 

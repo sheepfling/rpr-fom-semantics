@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import ClassVar, Protocol, Self
 
 from . import DecodeError, _wire_view
+from .scalar_arrays import _check_counts
 
 __all__ = [
     "Record",
@@ -15,6 +16,7 @@ __all__ = [
 
 class Record(Protocol):
     """Contract for fixed-width elements in count-prefixed record arrays."""
+
     wire_size: ClassVar[int]
 
     def encode(self) -> bytes:
@@ -30,10 +32,21 @@ class Record(Protocol):
 @dataclass(frozen=True, slots=True)
 class RecordArray:
     """A count-prefixed array codec with aligned fixed-width elements."""
+
     element: type[Record]
     alignment: int
     minimum_count: int
     maximum_count: int
+
+    def __post_init__(self) -> None:
+        """Check count bounds and the power-of-two HLA element alignment."""
+        _check_counts(self.minimum_count, self.maximum_count, counted=True)
+        if (
+            type(self.alignment) is not int
+            or self.alignment <= 0
+            or self.alignment & (self.alignment - 1)
+        ):
+            raise ValueError("alignment must be a positive power of two")
 
     @property
     def wire_alignment(self) -> int:

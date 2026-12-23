@@ -10,20 +10,19 @@ from rpr3 import DecodeError, records
 FLT = "3f800000c00000003f000000"  # 1, -2, 0.5
 THREE = (1.0, -2.0, 0.5)
 CASES = (
-    (records.AccelerationVector, "acceleration_vector", THREE, FLT),
-    (records.AngularVelocityVector, "angular_velocity_vector", THREE, FLT),
-    (records.ClockTime, "clock_time", (-7, 0xFEDCBA98), "fffffff9fedcba98"),
-    (records.Dimension, "dimension", THREE, FLT),
-    (records.LocalEulerAngles, "local_euler_angles", THREE, FLT),
-    (records.RelativePosition, "relative_position", THREE, FLT),
-    (records.RelativeRangeBearing, "relative_range_bearing", (1.0, -2.0), FLT[:16]),
+    (records.AccelerationVector(*THREE), "acceleration_vector", FLT),
+    (records.AngularVelocityVector(*THREE), "angular_velocity_vector", FLT),
+    (records.ClockTime(-7, 0xFEDCBA98), "clock_time", "fffffff9fedcba98"),
+    (records.Dimension(*THREE), "dimension", FLT),
+    (records.LocalEulerAngles(*THREE), "local_euler_angles", FLT),
+    (records.RelativePosition(*THREE), "relative_position", FLT),
+    (records.RelativeRangeBearing(1.0, -2.0), "relative_range_bearing", FLT[:16]),
     (
-        records.ScaledWorldOrientationQuaternion,
+        records.ScaledWorldOrientationQuaternion(0xABCD, *THREE),
         "scaled_world_orientation_quaternion",
-        (0xABCD, *THREE),
         "abcd0000" + FLT,
     ),
-    (records.VelocityVector, "velocity_vector", THREE, FLT),
+    (records.VelocityVector(*THREE), "velocity_vector", FLT),
 )
 
 
@@ -31,9 +30,9 @@ class GeneratedRecords(TestCase):
     def test_generated_profile(self) -> None:
         lib = os.environ.get("RPR3_CABI_LIBRARY")
         abi = records.RecordsCAbi(Path(lib)) if lib else None
-        for typ, name, fields, expected in CASES:
+        for value, name, expected in CASES:
+            typ = type(value)
             with self.subTest(record=typ.__name__):
-                value = typ(*fields)
                 wire = bytes.fromhex(expected)
                 self.assertEqual(typ.wire_size, len(wire))
                 self.assertEqual(typ.wire_alignment, 4)

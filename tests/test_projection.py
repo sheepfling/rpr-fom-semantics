@@ -14,7 +14,7 @@ class ProjectionTests(TestCase):
     def test_all_modules_and_nodes(self) -> None:
         modules = p.modules()
         self.assertEqual(len(modules), 15)
-        seen = set()
+        seen: set[int] = set()
         states: Counter[p.TextState] = Counter()
         attributes = 0
         for module in modules:
@@ -45,9 +45,14 @@ class ProjectionTests(TestCase):
         (attribute,) = p.occurrences(
             "attribute:HLAobjectRoot.BaseEntity.EntityIdentifier"
         )
-        self.assertEqual(attribute.child("dataType").text, "EntityIdentifierStruct")
-        self.assertEqual(attribute.child("order").text, "Receive")
-        self.assertEqual(attribute.child("transportation").text, "HLAbestEffort")
+        for name, expected in (
+            ("dataType", "EntityIdentifierStruct"),
+            ("order", "Receive"),
+            ("transportation", "HLAbestEffort"),
+        ):
+            child = attribute.child(name)
+            assert child is not None, name
+            self.assertEqual(child.text, expected)
 
     def test_against_original_zip_if_available(self) -> None:
         source = os.environ.get("RPR3_ANNEX_A")

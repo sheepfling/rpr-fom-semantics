@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Buffer, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from difflib import get_close_matches
 from enum import IntEnum
 from functools import cache
-from typing import Final, Protocol, Self, TypeGuard
+from typing import ClassVar, Final, Literal, Protocol, Self, TypeGuard
 
 from . import dynamic, keys, scalar_arrays, scalars, static_record_arrays
 from ._enum_values import enum_or_int
@@ -21,6 +21,7 @@ __all__ = [
     "ObjectClass",
     "TypedValue",
     "ValidationError",
+    "ValidationIssue",
     "WireRecord",
     "children",
     "datatype",
@@ -39,6 +40,7 @@ __all__ = [
 @dataclass(frozen=True, slots=True)
 class Entry:
     """One Annex A declaration with its source modules and wire metadata."""
+
     key: str
     name: str
     modules: tuple[str, ...]
@@ -249,18 +251,57 @@ def datatype(name: str) -> Datatype:
     )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ValidationIssue:
+    """One diagnostic with a datatype path and optional enclosing member.
+
+    The path starts at the registry key and uses XML field names and array
+    indices. It is empty for failures outside a datatype. The message matches
+    the corresponding entry in ValidationError.errors.
+    """
+
+    code: Literal[
+        "missing_field",
+        "unexpected_field",
+        "count_out_of_range",
+        "invalid_type",
+        "invalid_value",
+        "unknown_member",
+        "limit",
+        "unsupported",
+    ]
+    message: str
+    path: str = ""
+    member: str | None = None
+
+
 class ValidationError(ValueError):
     """Independent problems found while validating a named value or member set."""
 
     errors: Final[tuple[str, ...]]
+    issues: Final[tuple[ValidationIssue, ...]]
 
-    def __init__(self, errors: Iterable[str]) -> None:
-        """Snapshot individual diagnostics in errors, preserving their original order."""
-        self.errors = tuple(errors)
+    def __init__(self, errors: Iterable[str | ValidationIssue]) -> None:
+        """Keep ordered issues and their text in errors, including plain strings."""
+        self.issues = tuple(
+            item
+            if isinstance(item, ValidationIssue)
+            else ValidationIssue(code="invalid_value", message=item)
+            for item in errors
+        )
+        self.errors = tuple(issue.message for issue in self.issues)
         noun = "error" if len(self.errors) == 1 else "errors"
         super().__init__(
             f"{len(self.errors)} validation {noun}\n" + "\n".join(self.errors)
         )
+
+
+class _NodeLimit(ValueError):
+    pass
+
+
+class _UnsupportedProfile(ValueError):
+    pass
 
 
 class WireRecord(Protocol):
@@ -322,6 +363,14 @@ class Datatype:
     """One Annex A declaration with its dynamic and optional named codec."""
 
     entry: Entry
+
+    def __post_init__(self) -> None:
+        """Accept FOM datatypes and referenced external HLA primitives."""
+        if (
+            self.entry.key not in dynamic._layouts()
+            or lookup(self.entry.key) != self.entry
+        ):
+            raise ValueError(f"Expected a known datatype, received {self.entry.key}")
 
     @property
     def key(self) -> str:
@@ -590,6 +639,13 @@ def _member(scope: Entry, name: str) -> Datatype:
 @dataclass(frozen=True, slots=True)
 class _Class:
     entry: Entry
+    _kind: ClassVar[str]
+
+    def __post_init__(self) -> None:
+        if self.entry.kind != self._kind or lookup(self.entry.key) != self.entry:
+            raise ValueError(
+                f"Expected a known {self._kind}, received {self.entry.key}"
+            )
 
     def json_schema(self) -> dict[str, object]:
         """Schema for a partial set of effective members."""
@@ -613,23 +669,40 @@ class _Class:
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> None:
         """Check supplied members independently. The node limit applies per value."""
+        dynamic._allows_rpr(profile)
         match values:
             case Mapping():
                 items = values.items()
             case _:
                 raise TypeError("Expected an object mapping member names to values")
-        errors: list[str] = []
+        errors: list[ValidationIssue] = []
         for name, value in items:
             try:
                 _member(self.entry, name).validate(
                     value, node_limit=node_limit, profile=profile
                 )
             except ValidationError as exc:
-                errors.extend(f"{name}: {issue}" for issue in exc.errors)
+                errors.extend(
+                    replace(issue, member=name, message=f"{name}: {issue.message}")
+                    for issue in exc.issues
+                )
             except (TypeError, ValueError, KeyError) as exc:
+                match exc:
+                    case KeyError():
+                        code = "unknown_member"
+                    case _NodeLimit():
+                        code = "limit"
+                    case _UnsupportedProfile():
+                        code = "unsupported"
+                    case TypeError():
+                        code = "invalid_type"
+                    case _:
+                        code = "invalid_value"
                 message = str(exc.args[0]) if isinstance(exc, KeyError) else str(exc)
                 detail = " ".join([message, *getattr(exc, "__notes__", ())])
-                errors.append(f"{name}: {detail}")
+                errors.append(
+                    ValidationIssue(member=name, code=code, message=f"{name}: {detail}")
+                )
         if errors:
             raise ValidationError(errors)
 
@@ -651,6 +724,8 @@ class _Class:
 @dataclass(frozen=True, slots=True)
 class ObjectClass(_Class):
     """Object class with its effective Annex A attributes."""
+
+    _kind = "object_class"
 
     def new(self, attributes: Iterable[str] | None = None) -> dict[str, NamedValue]:
         """Create editable templates for selected attributes or all effective ones."""
@@ -685,6 +760,8 @@ class ObjectClass(_Class):
 class InteractionClass(_Class):
     """Interaction class with its effective Annex A parameters."""
 
+    _kind = "interaction_class"
+
     def new(self, parameters: Iterable[str] | None = None) -> dict[str, NamedValue]:
         """Create editable templates for selected parameters or all effective ones."""
         return self._new(parameters)
@@ -716,9 +793,9 @@ class InteractionClass(_Class):
 
 def object_class(name: str) -> ObjectClass:
     """Resolve a short name, qualified name, generated key or registry key."""
-    return ObjectClass(_class(name, "object_class"))
+    return ObjectClass(_class(name, ObjectClass._kind))
 
 
 def interaction_class(name: str) -> InteractionClass:
     """Resolve a short name, qualified name, generated key or registry key."""
-    return InteractionClass(_class(name, "interaction_class"))
+    return InteractionClass(_class(name, InteractionClass._kind))

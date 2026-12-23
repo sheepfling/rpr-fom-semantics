@@ -182,7 +182,7 @@ def samples(key: str, shapes: dict[str, Layout], turn: int = 0) -> list[bytes]:
         return [*out, prefix.pack(unknown)]
     counts = {layout.low, max(layout.low, min(layout.high, 2))}
     child = layout.edges[0][0]
-    out = []
+    out: list[bytes] = []
     for n in sorted(counts):
         if n > 256:
             raise ValueError(f"{key}: fixture exceeds 256 elements")

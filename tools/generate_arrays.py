@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
@@ -12,7 +13,7 @@ PROFILE = {
 }
 
 
-def generate(archive: Annex, child):
+def generate(archive: Annex, child: Callable[[ET.Element, str], str]) -> dict[str, str]:
     base = ET.fromstring(archive.family("Base"))
     declarations = {
         child(e, "name"): e for e in base.findall("./{*}dataTypes/{*}arrayDataTypes/*")

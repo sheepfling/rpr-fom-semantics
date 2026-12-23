@@ -119,7 +119,8 @@ serialization contracts.
 Public exceptions must expose documented diagnostics where callers need
 them. Keep diagnostic attributes logically immutable while preserving
 tracebacks, chaining and notes. For example, callers can inspect
-`DecodeError.code` and `ValidationError.errors` directly. Preserve causes
+`DecodeError.code` and `ValidationError.issues` directly. Preserve the matching text in
+`ValidationError.errors` for existing consumers. Preserve causes
 when translating errors. Avoid wrappers that only change an exception's name.
 
 Public packages, modules, classes, functions, methods and properties must
@@ -139,8 +140,10 @@ pyright
 PYTHONPATH=src python3.12 -m unittest discover -s tests -v
 ```
 
-Ruff checks documentation and annotations in the shipped package. Strict
-Pyright covers the package and `tests/test_discovery.py` as a consumer.
+Ruff checks annotations across the repository and public docstrings in the
+shipped package. Strict Pyright covers the package, build script, generators,
+tools and tests. For the [optional REF-010 examples](docs/ref010-interop.md),
+install the example dependency and run `pyright examples` and the example tests.
 Within the package, Pyright permits private helper access.
 `tests/test_public_api.py` checks export declarations and public type paths.
 Review the contract itself as well. A passing type check cannot tell whether
@@ -153,6 +156,9 @@ a caller should need a given type or whether a wire rule changed.
 - Set `RPR3_ANNEX_A`, `RPR3_CABI_LIBRARY` and `RPR3_PROJECTION_TEST` to
   the local archive, native library and projection executable respectively
   for the corresponding integration checks. Report unavailable coverage.
+  [GitHub Actions](.github/workflows/python.yml) builds native dependencies
+  and tests the installed wheel. The locked Annex A archive stays local, so
+  run the source checks locally before submitting generated changes.
 - For packaging or public import changes, [verify the built wheel](README.md#verify-the-python-wheel).
   Follow the [release guide](docs/releasing.md) for release rehearsals.
 

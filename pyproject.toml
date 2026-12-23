@@ -30,15 +30,15 @@ target-version = "py312"
 [tool.ruff.lint]
 extend-select = ["ANN", "D", "UP", "RUF022"]
 
-# Documentation and signature checks cover the installed Python package.
+# Public docstrings apply to the installed library. Check signatures everywhere.
 [tool.ruff.lint.per-file-ignores]
-"!src/rpr3/**" = ["ANN", "D"]
+"!src/rpr3/**" = ["D"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.pyright]
-include = ["src/rpr3", "tests/test_discovery.py"]
+include = ["src/rpr3", "tests", "tools", "setup.py"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 

@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer, Mapping
+from collections.abc import Buffer
 from dataclasses import dataclass
 from struct import Struct
 from types import MappingProxyType
@@ -3460,7 +3460,7 @@ class ExhaustSmokeStruct:
         )
 
 
-CODECS: Final[Mapping[str, type]] = MappingProxyType({
+CODECS: Final = MappingProxyType({
     "fixed_record:AggregateMarkingStruct": AggregateMarkingStruct,
     "fixed_record:AngleDeceptionAngleDataStruct": AngleDeceptionAngleDataStruct,
     "fixed_record:AngleDeceptionStruct": AngleDeceptionStruct,
