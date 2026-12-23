@@ -38,7 +38,7 @@ from .annex_source import (
 
 def render(source: Annex, *, include_record_semantics: bool = False, include_enum_semantics: bool = False) -> dict[str, str]:
     check_annex.check(source)
-    entries, _ = generate_catalog.rows(source)
+    entries = generate_catalog.rows(source)
     registry = generate_registry.load(source)
     scalars = generate_scalars.artifacts(source, registry)
     notes = generate_record_semantics.read(source) if include_record_semantics else {}
@@ -73,7 +73,7 @@ def render(source: Annex, *, include_record_semantics: bool = False, include_enu
 def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
     root = root.resolve()
     differing: list[str] = []
-    destinations: list[tuple[Path, bytes]] = []
+    destinations: dict[Path, bytes] = {}
     for key, text in outputs.items():
         destination = root / key
         if not destination.resolve().is_relative_to(root):
@@ -81,7 +81,7 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
         data = text.encode("utf-8")
         unchanged = destination.is_file() and destination.read_bytes() == data
         if not unchanged:
-            destinations.append((destination, data))
+            destinations[destination] = data
             differing.append(key)
     if check and differing:
         raise ValueError(
@@ -90,7 +90,7 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
     if check:
         return
     # Finish every generator before writing. Replace individual files atomically.
-    for destination, data in destinations:
+    for destination, data in destinations.items():
         destination.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(
             dir=destination.parent, delete=False

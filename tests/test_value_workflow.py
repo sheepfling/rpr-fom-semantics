@@ -131,6 +131,12 @@ class Defaults(TestCase):
         explicit: dict[str, registry.NamedValue] = {"PercentComplete": 0}
         self.assertEqual(grim.with_defaults(scope, explicit)["PercentComplete"], 0)
         self.assertEqual(explicit, {"PercentComplete": 0})
+        points: list[registry.NamedValue] = []
+        supplied: dict[str, registry.NamedValue] = {"PointsData": points}
+        snapshot = grim.with_defaults(scope, supplied)
+        self.assertIs(snapshot["PointsData"], points)
+        snapshot.clear()
+        self.assertIn("PointsData", supplied)
         self.assertEqual(grim.with_defaults(scope, {}, previous=explicit), explicit)
         self.assertEqual(grim.with_defaults(scope, {}, previous={}), {})
         self.assertEqual(

@@ -3,13 +3,22 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
 
+
+@dataclass(frozen=True, slots=True)
+class ArraySpec:
+    element: str
+    key: str
+    legacy: bool
+
+
 PROFILE = {
-    "ClockTimeStructArray": ("ClockTime", "clock_time", False),
-    "OrientationStructArray": ("Orientation", "orientation", True),
+    "ClockTimeStructArray": ArraySpec("ClockTime", "clock_time", legacy=False),
+    "OrientationStructArray": ArraySpec("Orientation", "orientation", legacy=True),
 }
 
 
@@ -69,13 +78,14 @@ def generate(archive: Annex, child: Callable[[ET.Element, str], str]) -> dict[st
         "from .records import ClockTime",
         "",
         "__all__ = [",
-        *(f'    "{leaf}Array",' for _, (leaf, _, _) in sorted(PROFILE.items())),
+        *(f'    "{spec.element}Array",' for _, spec in sorted(PROFILE.items())),
         "]",
         "",
         '_COUNT: Final = Struct(">i")',
         "",
     ]
-    for symbol, (leaf, key, old) in sorted(PROFILE.items()):
+    for symbol, spec in sorted(PROFILE.items()):
+        leaf, key = spec.element, spec.key
         decl = declarations[symbol]
         if (
             child(decl, "dataType") != leaf + "Struct"
@@ -86,8 +96,8 @@ def generate(archive: Annex, child: Callable[[ET.Element, str], str]) -> dict[st
         name = leaf + "Array"
         c = f"rpr3_{key}_array"
         cl = f"rpr3_{key}"
-        enc = f"rpr3_encode_{key}" if old else f"rpr3_{key}_encode"
-        dec = f"rpr3_decode_{key}" if old else f"rpr3_{key}_decode"
+        enc = f"rpr3_encode_{key}" if spec.legacy else f"rpr3_{key}_encode"
+        dec = f"rpr3_decode_{key}" if spec.legacy else f"rpr3_{key}_decode"
         cpp.append(f"using {name} = VariableFixedArray<{leaf}, decode_{key}>;")
         h += [
             f"RPR3_API int32_t {c}_encoded_size(size_t count, size_t* bytes);",

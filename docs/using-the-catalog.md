@@ -55,7 +55,7 @@ classes, members and fields. It still returns `None` for a missing key.
 | `python_type` | A named record, array wrapper or enum class when available |
 | `named_codec` | A dedicated record or array class, scalar or array codec object, or `None` |
 | `wire_alignment` and `requires_rpr` | Alignment in bytes and whether strict HLA rejects this layout |
-| `element` and `count_bounds` | Array element declaration and inclusive minimum and maximum counts |
+| `element` and `count_bounds` | Array element declaration and inclusive `CountBounds.minimum` and `CountBounds.maximum` limits. Bounds still unpack as a pair |
 | `enum_values` | Original enum labels mapped to integers |
 | `discriminant` and `alternatives` | Variant selector declaration and numeric selector-to-arm mapping |
 

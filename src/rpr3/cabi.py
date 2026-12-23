@@ -16,6 +16,7 @@ from ctypes import (
     c_uint16,
     sizeof,
 )
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
@@ -41,6 +42,7 @@ __all__ = [
 
 class CFederateIdentifier(Structure):
     """Native FederateIdentifier layout for the RPR C ABI."""
+
     site_id: int
     application_id: int
     _fields_ = [("site_id", c_uint16), ("application_id", c_uint16)]
@@ -48,6 +50,7 @@ class CFederateIdentifier(Structure):
 
 class CEntityIdentifier(Structure):
     """Native EntityIdentifier layout for the RPR C ABI."""
+
     federate: CFederateIdentifier
     entity_number: int
     _fields_ = [("federate", CFederateIdentifier), ("entity_number", c_uint16)]
@@ -55,6 +58,7 @@ class CEntityIdentifier(Structure):
 
 class CEntityType(Structure):
     """Native EntityType layout for the RPR C ABI."""
+
     kind: int
     domain: int
     country_code: int
@@ -75,6 +79,7 @@ class CEntityType(Structure):
 
 class CLocation(Structure):
     """Native Location layout for the RPR C ABI."""
+
     x_m: float
     y_m: float
     z_m: float
@@ -83,17 +88,25 @@ class CLocation(Structure):
 
 class COrientation(Structure):
     """Native Orientation layout for the RPR C ABI."""
+
     psi_rad: float
     theta_rad: float
     phi_rad: float
     _fields_ = [("psi_rad", c_float), ("theta_rad", c_float), ("phi_rad", c_float)]
 
 
-_NATIVE_LAYOUTS: Final[tuple[tuple[str, type[Structure], int], ...]] = (
-    ("entity_identifier", CEntityIdentifier, 6),
-    ("entity_type", CEntityType, 8),
-    ("location", CLocation, 24),
-    ("orientation", COrientation, 12),
+@dataclass(frozen=True, slots=True)
+class _NativeLayout:
+    name: str
+    record: type[Structure]
+    size: int
+
+
+_NATIVE_LAYOUTS: Final = (
+    _NativeLayout("entity_identifier", CEntityIdentifier, 6),
+    _NativeLayout("entity_type", CEntityType, 8),
+    _NativeLayout("location", CLocation, 24),
+    _NativeLayout("orientation", COrientation, 12),
 )
 _STATUS: Final = {
     1: "null_argument",
@@ -109,10 +122,13 @@ class CAbi:
         self._encoders: dict[str, Callable[..., int]] = {}
         self._decoders: dict[str, Callable[..., int]] = {}
         self._dll = CDLL(str(library.resolve(strict=True)))
-        for name, record, size in _NATIVE_LAYOUTS:
-            if sizeof(record) != size:
+        for layout in _NATIVE_LAYOUTS:
+            name = layout.name
+            if sizeof(layout.record) != layout.size:
                 raise RuntimeError(f"unsupported native layout for {name}")
-            self._bind(name, record, f"rpr3_encode_{name}", f"rpr3_decode_{name}")
+            self._bind(
+                name, layout.record, f"rpr3_encode_{name}", f"rpr3_decode_{name}"
+            )
 
     def _bind(
         self, name: str, record: type[Structure], encode_symbol: str, decode_symbol: str

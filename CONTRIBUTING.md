@@ -101,6 +101,44 @@ behavior from the same definitions. Prefer a table for repeated identifier
 dispatch and ordinary conditionals for simple or ordered decisions. Avoid
 frameworks and abstractions that duplicate language features.
 
+### Named records and collection semantics
+
+Values with different roles must have named fields, even inside collections
+and multiple return values. Prefer a dataclass for a domain record. Use
+`NamedTuple` when consumers rely on unpacking, indexing or positional
+interoperability. For example, `registry.CountBounds` exposes `minimum` and
+`maximum` while preserving existing tuple operations. Use Pydantic when
+model validation and serialization require it.
+
+Use `tuple[T, ...]` for immutable collections whose members serve the same
+role. Two integers can mean different things. Never hide a fixed record in
+a homogeneous collection annotation. Keep positional data at the boundaries
+that require it, including mathematical coordinates, `ctypes` field tables,
+JSON object pairs and the established dynamic HLA wire API. Document a new
+exception and test its interoperability.
+
+Keep a naturally produced list when it meets the contract and the caller
+can own it. Convert collections only for a concrete reason such as a stable
+snapshot, normalization, hashability or protocol compatibility. A read-only
+interface does not guarantee ownership or immutability. Changing supported
+collection representations or named fields can break consumers.
+
+### Copying, identity and reconstruction
+
+Reuse stable immutable values. Share registry declarations and validated
+metadata. Keep editable templates independent and protect cached mappings
+from caller mutation. Document whether nested values are shared. For
+example, `grim.with_defaults` creates a fresh outer mapping and retains
+the supplied nested values.
+
+Copy only for a specific identity, isolation or snapshot requirement.
+Preserve the dynamic type. Use `dataclasses.replace` for modified dataclasses.
+It runs initialization and shares unchanged fields. Use `model_copy` when
+appropriate for Pydantic models and remember that `update` skips validation.
+Deep copying is for recursive isolation. Serialization helpers such as
+`asdict` and `model_dump` are unsuitable for general copying. Avoid
+reconstructing and revalidating unchanged values through mappings.
+
 ### Models, diagnostics and documentation
 
 The shipped codecs use the standard library. If a feature uses Pydantic,
@@ -163,5 +201,6 @@ a caller should need a given type or whether a wire rule changed.
   Follow the [release guide](docs/releasing.md) for release rehearsals.
 
 In review, show how a consumer imports and uses the change, what happens
-on invalid input, and which checks exercised those cases. For a bug fix,
+on invalid input, and which checks exercised those cases. Explain the roles
+of named fields, ownership of returned collections and any copying costs. For a bug fix,
 add a regression test at the boundary where the failure was observable.

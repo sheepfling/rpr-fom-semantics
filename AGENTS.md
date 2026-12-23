@@ -11,6 +11,8 @@ compatibility decisions and verification commands for this repository.
 - Check the API from a caller's perspective. Every package type callers need
   must have a supported import path, including nested native fields. One path
   suffices. Keep shared implementation helpers internal.
+- Follow the [named record and ownership rules](CONTRIBUTING.md#named-records-and-collection-semantics).
+  Preserve positional protocols and check the isolation of mutable results.
 - Edit generators for generated code, including types, exports and docstrings.
   Preserve wire behavior, supported imports and diagnostics.
 - Run the [Python checks](CONTRIBUTING.md#python-checks) and report what ran,

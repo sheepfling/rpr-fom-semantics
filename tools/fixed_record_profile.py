@@ -32,7 +32,7 @@ def fixed_records(roots: Iterable[ET.Element]) -> frozenset[str]:
             _cell(node, "cardinality"),
             element_name=element,
         )
-        if layout is not None and not layout[2]:
+        if layout is not None and not layout.counted:
             static.add(name)
     candidates = {
         name: tuple(_cell(field, "dataType") for field in node.findall("{*}field"))

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from enum import Enum
 from functools import cache
 from importlib.resources import files
+from itertools import islice
 from struct import Struct
 from struct import error as StructError
 from typing import Literal
@@ -33,24 +34,36 @@ class Profile(Enum):
 
 
 @dataclass(frozen=True, slots=True)
+class _Edge:
+    datatype: str
+    selector: int
+
+
+@dataclass(frozen=True, slots=True)
+class _IntegerBounds:
+    minimum: int
+    maximum: int
+
+
+@dataclass(frozen=True, slots=True)
 class _Layout:
     kind: Literal["scalar", "record", "fixed", "counted", "variant", "extended"]
     align: int
     scalar: Struct | None
     low: int
     high: int
-    edges: tuple[tuple[str, int], ...]
+    edges: tuple[_Edge, ...]
     requires_rpr: bool
 
     @property
-    def integer_bounds(self) -> tuple[int, int] | None:
+    def integer_bounds(self) -> _IntegerBounds | None:
         if self.scalar is None or self.scalar.format[-1] in "fd":
             return None
         width = 8 * self.scalar.size
         if self.scalar.format[-1].isupper():
-            return 0, (1 << width) - 1
+            return _IntegerBounds(0, (1 << width) - 1)
         limit = 1 << (width - 1)
-        return -limit, limit - 1
+        return _IntegerBounds(-limit, limit - 1)
 
 
 @cache
@@ -65,7 +78,7 @@ def _layouts() -> dict[str, _Layout]:
             Struct(">" + code) if code else None,
             low,
             high,
-            tuple((name, tag) for name, tag in edges),
+            tuple(_Edge(name, tag) for name, tag in edges),
             requires_rpr,
         )
     return layouts
@@ -77,7 +90,7 @@ def _fixed_size(key: str) -> int | None:
     if shape.scalar:
         return shape.scalar.size
     if shape.kind == "fixed":
-        child = shape.edges[0][0]
+        child = shape.edges[0].datatype
         size = _fixed_size(child)
         if size is None:
             return None
@@ -85,7 +98,8 @@ def _fixed_size(key: str) -> int | None:
         return (shape.low - 1) * stride + size if shape.low else 0
     if shape.kind == "record":
         total = 0
-        for child, _ in shape.edges:
+        for edge in shape.edges:
+            child = edge.datatype
             size = _fixed_size(child)
             if size is None:
                 return None
@@ -117,7 +131,14 @@ def _supported(key: str, profile: Profile) -> bool:
 
 
 def _alt(shape: _Layout, discriminant: Value) -> str | None:
-    return next((child for child, tag in shape.edges[1:] if tag == discriminant), None)
+    return next(
+        (
+            edge.datatype
+            for edge in islice(shape.edges, 1, None)
+            if edge.selector == discriminant
+        ),
+        None,
+    )
 
 
 def _segment(key: str, index: int) -> str:
@@ -207,7 +228,7 @@ class _Reader:
                 from .registry import children
 
                 tag_path = path + "." + children(key)[0].name
-            tag = self.next(shape.edges[0][0], tag_path)
+            tag = self.next(shape.edges[0].datatype, tag_path)
             selected = _alt(shape, tag)
             payload_path = ""
             if self.trace is not None:
@@ -267,7 +288,7 @@ class _Reader:
             raise DecodeError("limit")
         values: list[Value] = []
         for i in range(count):
-            child = shape.edges[i if shape.kind == "record" else 0][0]
+            child = shape.edges[i if shape.kind == "record" else 0].datatype
             try:
                 self._pad((start - self.pos) % _layouts()[child].align, path)
                 child_path = path + _segment(key, i) if self.trace is not None else ""
@@ -321,7 +342,7 @@ class _Writer:
                 )
                 raise error
             tag, body = value
-            self.next(shape.edges[0][0], tag)
+            self.next(shape.edges[0].datatype, tag)
             length_at = len(self.out)
             self.out.extend(bytes(4 + shape.low))
             begin = len(self.out)
@@ -353,7 +374,7 @@ class _Writer:
                     "Expected a variant discriminant, received an empty tuple"
                 )
                 raise error
-            self.next(shape.edges[0][0], value[0])
+            self.next(shape.edges[0].datatype, value[0])
             selected = _alt(shape, value[0])
             if len(value) != (2 if selected else 1):
                 error = ValueError("invalid_value")
@@ -388,7 +409,7 @@ class _Writer:
         if len(value) > self.budget:
             raise ValueError("limit")
         for i, item in enumerate(value):
-            child = shape.edges[i if shape.kind == "record" else 0][0]
+            child = shape.edges[i if shape.kind == "record" else 0].datatype
             self.out.extend(bytes((start - len(self.out)) % _layouts()[child].align))
             try:
                 self.next(child, item)

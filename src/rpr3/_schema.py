@@ -52,8 +52,8 @@ def schema(key: str) -> _Schema:
                 return {"anyOf": [number, {"enum": ["inf", "-inf", "nan"]}]}
             integer: _Schema = {
                 "type": "integer",
-                "minimum": bounds[0],
-                "maximum": bounds[1],
+                "minimum": bounds.minimum,
+                "maximum": bounds.maximum,
             }
             if name.startswith("enum:"):
                 pairs = [
@@ -64,7 +64,7 @@ def schema(key: str) -> _Schema:
         if shape.kind in ("fixed", "counted"):
             return {
                 "type": "array",
-                "items": ref(shape.edges[0][0]),
+                "items": ref(shape.edges[0].datatype),
                 "minItems": shape.low,
                 "maxItems": shape.high,
             }

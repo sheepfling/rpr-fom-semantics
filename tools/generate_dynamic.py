@@ -6,10 +6,18 @@ import json
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from struct import Struct
+from typing import NamedTuple
 
 from .generate_registry import Entry
 from .rpr_3_0_framing import EXTENDED_LAYOUTS, RECORD_ALIGNMENTS
 from .scalar_array_profile import HLA_ARRAY_SCALARS, MAX_COUNT, bounds
+
+
+class Edge(NamedTuple):
+    """Datatype and selector columns in the generated layout table."""
+
+    datatype: str
+    selector: int = 0
 
 
 @dataclass(frozen=True)
@@ -19,7 +27,7 @@ class Layout:
     code: str = ""
     low: int = 0
     high: int = 0
-    edges: tuple[tuple[str, int], ...] = ()
+    edges: tuple[Edge, ...] = ()
     requires_rpr: bool = False
 
 
@@ -49,7 +57,7 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
         4,
         low=0,
         high=MAX_COUNT,
-        edges=(("external_type:HLAunicodeChar", 0),),
+        edges=(Edge("external_type:HLAunicodeChar"),),
     )
     declared = {e.name for e in entries if e.encoding == "RPRextendedVariantRecord"}
     if declared != EXTENDED_LAYOUTS.keys():
@@ -82,7 +90,7 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                         RECORD_ALIGNMENTS.get(item.name, 1),
                         *(shapes[m.datatype].align for m in members),
                     ),
-                    edges=tuple((m.datatype, 0) for m in members),
+                    edges=tuple(Edge(m.datatype) for m in members),
                 )
             elif item.encoding in {"HLAvariantRecord", "RPRextendedVariantRecord"}:
                 arms = [x for x in children[key] if x.key.startswith("variant_arm:")]
@@ -102,20 +110,16 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                             raise ValueError(f"{key}: conflicting selector {value}")
                 align = max((shapes[arm.datatype].align for arm in arms), default=1)
                 extended = item.encoding == "RPRextendedVariantRecord"
-                prefix_pad, enclosing = (
-                    EXTENDED_LAYOUTS[item.name]
-                    if extended
-                    else (align, max(disc.align, align))
-                )
+                framing = EXTENDED_LAYOUTS[item.name] if extended else None
                 if extended and (disc.align > 4 or align > 8):
                     raise ValueError(f"{key}: unsupported RPR 3.0 discriminator or arm")
                 shape = Layout(
                     "extended" if extended else "variant",
-                    enclosing,
-                    low=prefix_pad,
+                    framing.alignment if framing else max(disc.align, align),
+                    low=framing.padding if framing else align,
                     edges=(
-                        (item.datatype, 0),
-                        *[(ty, tag) for tag, ty in sorted(selectors.items())],
+                        Edge(item.datatype),
+                        *(Edge(ty, tag) for tag, ty in sorted(selectors.items())),
                     ),
                 )
             else:
@@ -124,20 +128,19 @@ def build(entries: list[Entry], scalar_table: str) -> dict[str, Layout]:
                 cardinality = bounds("simple", item.encoding, item.cardinality)
                 if cardinality is None:
                     raise ValueError(f"{key}: unsupported array cardinality")
-                low, high, counted = cardinality
                 align = shapes[item.datatype].align
                 shape = Layout(
-                    "counted" if counted else "fixed",
-                    max(align, 4) if counted else align,
-                    low=low,
-                    high=high,
-                    edges=((item.datatype, 0),),
+                    "counted" if cardinality.counted else "fixed",
+                    max(align, 4) if cardinality.counted else align,
+                    low=cardinality.minimum,
+                    high=cardinality.maximum,
+                    edges=(Edge(item.datatype),),
                 )
             del pending[key]
             requires_rpr = shape.kind == "extended" or any(
-                shapes[ref].requires_rpr for ref, _ in shape.edges
+                shapes[edge.datatype].requires_rpr for edge in shape.edges
             )
-            shapes[key] = replace(shape, requires_rpr=requires_rpr)
+            shapes[key] = replace(shape, requires_rpr=True) if requires_rpr else shape
         if prior == len(pending):
             break
     return shapes
@@ -150,14 +153,15 @@ def samples(key: str, shapes: dict[str, Layout], turn: int = 0) -> list[bytes]:
         return [Struct(">" + layout.code).pack(1 + turn % 101)]
     if layout.kind == "record":
         data = bytearray()
-        for i, (child, _) in enumerate(layout.edges):
+        for i, edge in enumerate(layout.edges):
+            child = edge.datatype
             data.extend(bytes(-len(data) % shapes[child].align))
             data.extend(samples(child, shapes, turn + i)[0])
         return [bytes(data)]
     if layout.kind in {"variant", "extended"}:
-        disc = shapes[layout.edges[0][0]]
+        disc = shapes[layout.edges[0].datatype]
         prefix = Struct(">" + disc.code)
-        used = {tag for _, tag in layout.edges[1:]}
+        used = {edge.selector for edge in layout.edges[1:]}
         unknown = next(tag for tag in range(128) if tag not in used)
         if layout.kind == "extended":
 
@@ -179,9 +183,10 @@ def samples(key: str, shapes: dict[str, Layout], turn: int = 0) -> list[bytes]:
             + samples(child, shapes, turn)[0]
             for child, tag in layout.edges[1:]
         ]
-        return [*out, prefix.pack(unknown)]
+        out.append(prefix.pack(unknown))
+        return out
     counts = {layout.low, max(layout.low, min(layout.high, 2))}
-    child = layout.edges[0][0]
+    child = layout.edges[0].datatype
     out: list[bytes] = []
     for n in sorted(counts):
         if n > 256:

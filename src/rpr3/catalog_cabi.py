@@ -104,7 +104,7 @@ def _flatten(
     if shape.kind in {"variant", "extended"}:
         if not value:
             raise ValueError("invalid_value")
-        _flatten(shape.edges[0][0], value[0], nodes, opaque)
+        _flatten(shape.edges[0].datatype, value[0], nodes, opaque)
         arm = dynamic._alt(shape, value[0])
         if len(value) != (2 if arm or shape.kind == "extended" else 1):
             raise ValueError("invalid_value")
@@ -122,7 +122,7 @@ def _flatten(
     if shape.kind in {"fixed", "counted"} and not shape.low <= len(value) <= shape.high:
         raise ValueError("count_out_of_range")
     for i, item in enumerate(value):
-        child = shape.edges[i if shape.kind == "record" else 0][0]
+        child = shape.edges[i if shape.kind == "record" else 0].datatype
         _flatten(child, item, nodes, opaque)
 
 

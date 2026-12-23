@@ -7,13 +7,14 @@ from dataclasses import dataclass, replace
 from difflib import get_close_matches
 from enum import IntEnum
 from functools import cache
-from typing import ClassVar, Final, Literal, Protocol, Self, TypeGuard
+from typing import ClassVar, Final, Literal, NamedTuple, Protocol, Self, TypeGuard
 
 from . import dynamic, keys, scalar_arrays, scalars, static_record_arrays
 from ._enum_values import enum_or_int
 from ._resources import open_table
 
 __all__ = [
+    "CountBounds",
     "Datatype",
     "Entry",
     "InteractionClass",
@@ -128,13 +129,20 @@ def effective_members(class_key: str) -> tuple[Entry, ...]:
     scope = lookup(class_key)
     if scope is None or scope.kind not in {"object_class", "interaction_class"}:
         return ()
+    return _effective_members(scope)
+
+
+@cache
+def _effective_members(scope: Entry) -> tuple[Entry, ...]:
     kind = "attribute" if scope.kind == "object_class" else "parameter"
     members: dict[str, Entry] = {}
-    while scope is not None:
+    while True:
         for entry in children(scope.key):
             if entry.kind == kind:
                 members.setdefault(entry.name, entry)
-        scope = lookup(scope.owner) if scope.owner else None
+        if not scope.owner:
+            break
+        scope = _index()[scope.owner]
     return tuple(members.values())
 
 
@@ -234,14 +242,19 @@ def resolve(name: str) -> Entry:
     return matches[0]
 
 
+@cache
+def _datatype(entry: Entry) -> Datatype:
+    return Datatype(entry)
+
+
 def datatype(name: str) -> Datatype:
     """Resolve an exact Annex A datatype name or key. Never guess a partial match."""
     types = _datatypes()
     if name in types:
-        return Datatype(types[name])
+        return _datatype(types[name])
     matches = [entry for entry in types.values() if entry.name == name]
     if len(matches) == 1:
-        return Datatype(matches[0])
+        return _datatype(matches[0])
     if matches:
         keys = ", ".join(entry.key for entry in matches)
         raise ValueError(f"Ambiguous datatype {name!r}. Use one of {keys}")
@@ -358,6 +371,13 @@ def _standalone_type(name: str) -> type[WireRecord]:
     raise LookupError(f"No public standalone codec for {name}")
 
 
+class CountBounds(NamedTuple):
+    """Inclusive array limits, unpackable as (minimum, maximum)."""
+
+    minimum: int
+    maximum: int
+
+
 @dataclass(frozen=True, slots=True)
 class Datatype:
     """One Annex A declaration with its dynamic and optional named codec."""
@@ -402,16 +422,18 @@ class Datatype:
         """Array element declaration, including external HLA primitives."""
         layout = dynamic._layouts()[self.key]
         return (
-            lookup(layout.edges[0][0]) if layout.kind in ("fixed", "counted") else None
+            lookup(layout.edges[0].datatype)
+            if layout.kind in ("fixed", "counted")
+            else None
         )
 
     @property
-    def count_bounds(self) -> tuple[int, int] | None:
-        """Inclusive element counts for an array."""
-        if self.element is None:
-            return None
+    def count_bounds(self) -> CountBounds | None:
+        """Return inclusive element counts, or None for a non-array."""
         layout = dynamic._layouts()[self.key]
-        return layout.low, layout.high
+        if layout.kind not in ("fixed", "counted"):
+            return None
+        return CountBounds(layout.low, layout.high)
 
     @property
     def enum_values(self) -> dict[str, int]:
@@ -427,7 +449,7 @@ class Datatype:
 
     @property
     def alternatives(self) -> dict[int, Entry]:
-        """Variant arms by numeric selector, including shared arms."""
+        """Return a fresh selector map sharing immutable arm declarations."""
         if self.entry.kind != "variant_record":
             return {}
         return dict(_arms(self.key))
@@ -633,7 +655,7 @@ def _member(scope: Entry, name: str) -> Datatype:
     if entry is None:
         hint = _hint(name, [e.name for e in effective_members(scope.key)])
         raise KeyError(f"{scope.key} has no member {name!r}.{hint}")
-    return Datatype(_index()[entry.datatype])
+    return _datatype(_index()[entry.datatype])
 
 
 @dataclass(frozen=True, slots=True)
@@ -655,8 +677,12 @@ class _Class:
 
     def _new(self, names: Iterable[str] | None) -> dict[str, NamedValue]:
         if names is None:
-            names = (e.name for e in effective_members(self.entry.key))
-        selected = tuple(names)
+            return {
+                entry.name: _datatype(_index()[entry.datatype]).new()
+                for entry in effective_members(self.entry.key)
+            }
+        # Check duplicates before resolving any member, even for one-shot inputs.
+        selected = list(names)
         if isinstance(names, str) or len(set(selected)) != len(selected):
             raise ValueError("Supply a sequence of distinct member names")
         return {name: _member(self.entry, name).new() for name in selected}

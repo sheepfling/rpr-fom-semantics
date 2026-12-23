@@ -66,7 +66,16 @@ class NamedValues(TestCase):
         array = registry.datatype("LocationStructArray")
         self.assertEqual(array.element, registry.lookup("fixed_record:LocationStruct"))
         self.assertEqual(array.wire_alignment, 8)
-        self.assertEqual(array.count_bounds, (0, 2147483647))
+        bounds = array.count_bounds
+        assert isinstance(bounds, registry.CountBounds)
+        self.assertEqual(bounds.minimum, 0)
+        self.assertEqual(bounds.maximum, 2147483647)
+        self.assertEqual(bounds, (0, 2147483647))
+        low, high = bounds
+        self.assertEqual(low, bounds[0])
+        self.assertEqual(high, bounds[1])
+        self.assertEqual(json.dumps(bounds), "[0, 2147483647]")
+        self.assertIsNone(registry.datatype("LocationStruct").count_bounds)
         self.assertEqual(registry.datatype("ASCIIcharArray8").count_bounds, (8, 8))
         self.assertEqual(
             array.decode_named(array.encode((Location(1, 2, 3),))),
@@ -76,6 +85,18 @@ class NamedValues(TestCase):
         self.assertEqual(country.enum_values["Other"], 0)
         self.assertIs(country.decode_typed(bytes(2)), CountryEnum16.v_Other)
         self.assertEqual(country.decode_typed(b"\xff\xff"), 65535)
+
+    def test_shared_metadata_and_independent_editable_results(self) -> None:
+        station = registry.datatype("StationNameLocationVariantStruct")
+        self.assertIs(station, registry.datatype(station.key))
+        alternatives = station.alternatives
+        declaration = alternatives.pop(15)
+        self.assertIs(station.alternatives[15], declaration)
+        aircraft = registry.object_class("Aircraft")
+        self.assertIs(aircraft.attributes, aircraft.attributes)
+        first = aircraft.new(["EntityIdentifier"])
+        second = aircraft.new(["EntityIdentifier"])
+        self.assertIsNot(first["EntityIdentifier"], second["EntityIdentifier"])
 
     def test_variant_selectors_and_opaque_payload(self) -> None:
         station = registry.datatype("StationNameLocationVariantStruct")

@@ -5,7 +5,9 @@ import json
 import sys
 from collections.abc import Iterable, Iterator
 from html import escape
+from itertools import chain
 from pathlib import Path
+from typing import NamedTuple
 
 from . import dynamic, registry
 
@@ -23,9 +25,8 @@ def _describe(t: registry.Datatype) -> Iterator[str]:
     if cls := t.python_type:
         yield f"Python: from {cls.__module__} import {cls.__name__}"
     yield f"Codec: {t.entry.codec or 'dynamic only'}"
-    if t.element and t.count_bounds:
-        low, high = t.count_bounds
-        yield f"Element: {t.element.key} ({low} to {high} elements)"
+    if (element := t.element) and (bounds := t.count_bounds):
+        yield f"Element: {element.key} ({bounds.minimum} to {bounds.maximum} elements)"
     elif t.discriminant:
         yield f"Discriminant: {t.discriminant.name} ({t.discriminant.datatype})"
         for tag, arm in sorted(t.alternatives.items()):
@@ -72,10 +73,10 @@ identifier = aircraft.attribute("EntityIdentifier")
 value = identifier.decode_named(bytes.fromhex("000100020003"))</pre>
 <header><label>Filter by name, field, enum label or module
 <input type="search" id="query"></label><output id="count"></output></header>""")
-    classes = [
+    classes = (
         e for e in registry.entries() if e.kind in ("object_class", "interaction_class")
-    ]
-    for entry in (*registry.search(""), *classes):
+    )
+    for entry in chain(registry.search(""), classes):
         if entry.kind in ("object_class", "interaction_class"):
             text = "\n".join(_class_details(entry))
         else:
@@ -147,10 +148,18 @@ def _show(name: str) -> None:
     print(*_describe(_target(entry)), sep="\n")
 
 
+class _SpanRow(NamedTuple):
+    offset: str
+    size: str
+    data: str
+    field: str
+    value: str
+
+
 def _explain(spans: tuple[dynamic.WireSpan, ...]) -> None:
-    rows = [("Offset", "Size", "Bytes", "Field", "Value")]
+    rows = [_SpanRow("Offset", "Size", "Bytes", "Field", "Value")]
     rows.extend(
-        (
+        _SpanRow(
             f"0x{s.offset:04x}",
             str(len(s.data)),
             s.data.hex(),
@@ -273,10 +282,10 @@ def main() -> None:
     schema.set_defaults(strict_hla=False)
     for command in (decode, template, explain):
         command.add_argument("--strict-hla", action="store_true")
-    for name, description in (
-        ("encode", "Encode named JSON to hexadecimal"),
-        ("validate", "Check named JSON without emitting wire bytes"),
-    ):
+    for name, description in {
+        "encode": "Encode named JSON to hexadecimal",
+        "validate": "Check named JSON without emitting wire bytes",
+    }.items():
         command = commands.add_parser(name, help=description)
         command.add_argument(
             "datatype", metavar="TARGET", help="Class, datatype or Class.Member"

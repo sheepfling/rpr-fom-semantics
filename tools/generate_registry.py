@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 from .annex_source import Annex, load_locked
 from .fixed_record_profile import fixed_records
-from .generate_catalog import KINDS, codec_status
+from .generate_catalog import CLASS_FAMILIES, KINDS, codec_status
 
 # References seen in the pinned Annex A, whose declarations belong to HLA.
 EXTERNAL = frozenset(
@@ -172,11 +172,11 @@ def load(annex: Annex) -> list[Entry]:
                         datatype=as_type(reference),
                     )
                 )
-            for tag, kind in (
-                ("field", "field"),
-                ("alternative", "variant_arm"),
-                ("enumerator", "enumerator"),
-            ):
+            for tag, kind in {
+                "field": "field",
+                "alternative": "variant_arm",
+                "enumerator": "enumerator",
+            }.items():
                 for ordinal, node in enumerate(entry.findall(f"{{*}}{tag}"), 1):
                     local = required(node, "name")
                     selectors = ""
@@ -202,17 +202,9 @@ def load(annex: Annex) -> list[Entry]:
                             ordinal=ordinal,
                         )
                     )
-        for path, tag, kind, member_tag in (
-            ("./{*}objects/{*}objectClass", "objectClass", "object_class", "attribute"),
-            (
-                "./{*}interactions/{*}interactionClass",
-                "interactionClass",
-                "interaction_class",
-                "parameter",
-            ),
-        ):
-            for node in root.findall(path):
-                add_class(node, module, tag, kind, member_tag)
+        for family in CLASS_FAMILIES:
+            for node in root.findall(f"./{{*}}{family.container}/{{*}}{family.tag}"):
+                add_class(node, module, family.tag, family.kind, family.member)
 
     for entry in out.values():
         for reference in (entry.owner, entry.datatype, *entry.selectors.split(",")):

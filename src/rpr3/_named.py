@@ -42,7 +42,7 @@ def unpack(
                 for field, item in zip(children(key), value, strict=True)
             }
         if layout.kind in ("fixed", "counted"):
-            items = (visit(layout.edges[0][0], item) for item in value)
+            items = (visit(layout.edges[0].datatype, item) for item in value)
             return list(items) if json_safe else tuple(items)
         tag = value[0]
         assert isinstance(tag, int)
@@ -141,7 +141,9 @@ def pack(
                 except (StructError, OverflowError) as exc:
                     bounds = layout.integer_bounds
                     expected = (
-                        f"an integer in {bounds[0]}..{bounds[1]}" if bounds else key
+                        f"an integer in {bounds.minimum}..{bounds.maximum}"
+                        if bounds
+                        else key
                     )
                     raise ValueError(
                         f"{path} received {value!r}, expected {expected}"
@@ -167,7 +169,7 @@ def pack(
             if len(value) > node_limit:
                 raise _NodeLimit("limit")
             return tuple(
-                visit(layout.edges[0][0], item, f"{path}[{i}]")
+                visit(layout.edges[0].datatype, item, f"{path}[{i}]")
                 for i, item in enumerate(value)
             )
         if not isinstance(value, dict):
@@ -244,7 +246,7 @@ def template(key: str, selector: int | None = None) -> NamedValue:
             return 0 if 0 in labels else next(iter(labels))
         return 0.0 if layout.scalar.format[-1] in "fd" else 0
     if layout.kind in ("fixed", "counted"):
-        return [template(layout.edges[0][0]) for _ in range(layout.low)]
+        return [template(layout.edges[0].datatype) for _ in range(layout.low)]
     if layout.kind == "record":
         return {field.name: template(field.datatype) for field in children(key)}
     arms = _arms(key)

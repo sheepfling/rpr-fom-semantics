@@ -3,26 +3,45 @@
 import os
 from pathlib import Path
 from struct import error as StructError
+from typing import NamedTuple
 from unittest import TestCase
 
 from rpr3 import DecodeError, records
 
 FLT = "3f800000c00000003f000000"  # 1, -2, 0.5
 THREE = (1.0, -2.0, 0.5)
+
+
+class Case(NamedTuple):
+    value: (
+        records.AccelerationVector
+        | records.AngularVelocityVector
+        | records.ClockTime
+        | records.Dimension
+        | records.LocalEulerAngles
+        | records.RelativePosition
+        | records.RelativeRangeBearing
+        | records.ScaledWorldOrientationQuaternion
+        | records.VelocityVector
+    )
+    stem: str
+    wire_hex: str
+
+
 CASES = (
-    (records.AccelerationVector(*THREE), "acceleration_vector", FLT),
-    (records.AngularVelocityVector(*THREE), "angular_velocity_vector", FLT),
-    (records.ClockTime(-7, 0xFEDCBA98), "clock_time", "fffffff9fedcba98"),
-    (records.Dimension(*THREE), "dimension", FLT),
-    (records.LocalEulerAngles(*THREE), "local_euler_angles", FLT),
-    (records.RelativePosition(*THREE), "relative_position", FLT),
-    (records.RelativeRangeBearing(1.0, -2.0), "relative_range_bearing", FLT[:16]),
-    (
+    Case(records.AccelerationVector(*THREE), "acceleration_vector", FLT),
+    Case(records.AngularVelocityVector(*THREE), "angular_velocity_vector", FLT),
+    Case(records.ClockTime(-7, 0xFEDCBA98), "clock_time", "fffffff9fedcba98"),
+    Case(records.Dimension(*THREE), "dimension", FLT),
+    Case(records.LocalEulerAngles(*THREE), "local_euler_angles", FLT),
+    Case(records.RelativePosition(*THREE), "relative_position", FLT),
+    Case(records.RelativeRangeBearing(1.0, -2.0), "relative_range_bearing", FLT[:16]),
+    Case(
         records.ScaledWorldOrientationQuaternion(0xABCD, *THREE),
         "scaled_world_orientation_quaternion",
         "abcd0000" + FLT,
     ),
-    (records.VelocityVector(*THREE), "velocity_vector", FLT),
+    Case(records.VelocityVector(*THREE), "velocity_vector", FLT),
 )
 
 

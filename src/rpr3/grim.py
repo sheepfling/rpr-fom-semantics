@@ -37,14 +37,8 @@ class Rule:
 
 def _catalog() -> dict[str, Rule]:
     rules: dict[str, Rule] = {}
-    for owner, table, page in (
-        ("attribute:HLAobjectRoot.EnvironmentObject.ArealObject", 25, 84),
-        (
-            "parameter:HLAinteractionRoot.EnvironmentObjectTransaction.ArealObjectTransaction",
-            43,
-            95,
-        ),
-    ):
+
+    def add_areal(owner: str, *, table: int, page: int) -> None:
         points = f"{owner}.PointsData"
         rules[points] = Rule(points, "required", table, page)
         for name in (
@@ -60,6 +54,15 @@ def _catalog() -> dict[str, Rule]:
             rules[key] = Rule(
                 key, "optional", table, page, 100 if name == "PercentComplete" else 0
             )
+
+    add_areal(
+        "attribute:HLAobjectRoot.EnvironmentObject.ArealObject", table=25, page=84
+    )
+    add_areal(
+        "parameter:HLAinteractionRoot.EnvironmentObjectTransaction.ArealObjectTransaction",
+        table=43,
+        page=95,
+    )
     key = "attribute:HLAobjectRoot.EmbeddedSystem.MinefieldData.WireVertices"
     rules[key] = Rule(key, "conditional", 59, 107, (), "sum(NumberWireVertices) > 0")
     return rules
@@ -94,6 +97,7 @@ def with_defaults(
 
     Supply previous object state for a later update. An omitted member then
     retains its prior state, even when the explicit value is zero or empty.
+    The returned mapping is new. Nested values are shared with the inputs.
     Interactions have no prior state. This helper does not validate completeness.
     """
     if isinstance(class_key, (keys.ObjectClass, keys.InteractionClass)):

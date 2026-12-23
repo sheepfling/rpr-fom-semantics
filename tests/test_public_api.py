@@ -121,6 +121,10 @@ class PublicApiTests(TestCase):
             if origin is not None:
                 check(path, origin)
             args = get_args(hint)
+            if origin is tuple and args and args[-1] is not Ellipsis:
+                self.fail(
+                    f"{path} exposes a positional record. Use named fields or document a protocol exception."
+                )
             # Callable[[A, B], C] groups its parameter annotations in a list.
             if origin is Callable and args and args[0].__class__ is list:
                 args = (*args[0], *args[1:])

@@ -1,5 +1,6 @@
 import os
 from ctypes import CDLL, POINTER, Structure, byref, c_int32, c_size_t, c_uint8, c_uint32
+from typing import NamedTuple
 from unittest import TestCase
 
 from rpr3 import DecodeError, Orientation
@@ -14,14 +15,21 @@ class _ClockTime(Structure):
     _fields_ = [("hours", c_int32), ("time_past_the_hour", c_uint32)]
 
 
+class Case(NamedTuple):
+    stem: str
+    native: type[_ClockTime] | type[COrientation]
+    value: ClockTimeArray | OrientationArray
+    wire_hex: str
+
+
 VECTORS = (
-    (
+    Case(
         "clock_time",
         _ClockTime,
         ClockTimeArray((ClockTime(-7, 0xFEDCBA98), ClockTime(0, 1))),
         "00000002fffffff9fedcba980000000000000001",
     ),
-    (
+    Case(
         "orientation",
         COrientation,
         OrientationArray((Orientation(-1, 2, -0.0),)),
