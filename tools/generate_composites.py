@@ -131,8 +131,10 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
     ]
     py_abi = [
         "class CompositeRecordsCAbi(RecordsCAbi):",
+        '    """Native geometry codecs operating directly on ctypes structures."""',
         "",
         "    def __init__(self, library: Path) -> None:",
+        '        """Load the native library at the supplied path and bind the record codecs."""',
         "        super().__init__(library)",
     ]
     py_methods: list[str] = []
@@ -280,12 +282,13 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
         py += [
             "@dataclass(frozen=True, slots=True)",
             f"class {type_name}:",
-            *(python_docstring(xml_notes) if xml_notes else ()),
+            *(python_docstring(xml_notes) if xml_notes else [f'    """Geometry record with {end} wire bytes and {alignment}-byte alignment."""']),
             f"    wire_size: ClassVar[int] = {end}",
             f"    wire_alignment: ClassVar[int] = {alignment}",
             *py_fields,
             "",
             "    def encode(self) -> bytes:",
+            '        """Pack the record in big-endian wire order."""',
             "        out = bytearray(self.wire_size)",
             *pe,
             "        return bytes(out)",
@@ -299,6 +302,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
             "",
             "    @classmethod",
             "    def decode(cls, data: Buffer) -> Self:",
+            '        """Read one complete record, raising DecodeError on a size mismatch."""',
             "        wire = _wire_view(data)",
             "        if len(wire) != cls.wire_size:",
             '            raise DecodeError("wrong_size")',
@@ -308,6 +312,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
             "",
             "",
             f"class C{type_name}(Structure):",
+            f'    """Native {type_name} layout for the geometry C ABI."""',
             *ctypes_hints,
             "    _fields_ = [",
             *ctypes_fields,
@@ -321,9 +326,11 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
         py_methods += [
             "",
             f"    def encode_{key}(self, record: C{type_name}) -> bytes:",
+            f'        """Encode C{type_name} in wire order using the native library."""',
             f'        return self._encode("{key}", record, {type_name}.wire_size)',
             "",
             f"    def decode_{key}(self, data: Buffer) -> C{type_name}:",
+            f'        """Decode exactly one C{type_name} using the native library."""',
             f'        return self._decode("{key}", data, C{type_name}, {type_name}.wire_size)',
         ]
     return {

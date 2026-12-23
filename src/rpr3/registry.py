@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Buffer, Mapping, Sequence
+from collections.abc import Buffer, Iterable, Mapping
 from dataclasses import dataclass
 from difflib import get_close_matches
+from enum import IntEnum
 from functools import cache
-from typing import Protocol, cast
+from typing import Final, Protocol, Self, TypeGuard
 
 from . import dynamic, keys, scalar_arrays, scalars, static_record_arrays
 from ._enum_values import enum_or_int
@@ -18,7 +19,9 @@ __all__ = [
     "InteractionClass",
     "NamedValue",
     "ObjectClass",
+    "TypedValue",
     "ValidationError",
+    "WireRecord",
     "children",
     "datatype",
     "effective_members",
@@ -35,6 +38,7 @@ __all__ = [
 
 @dataclass(frozen=True, slots=True)
 class Entry:
+    """One Annex A declaration with its source modules and wire metadata."""
     key: str
     name: str
     modules: tuple[str, ...]
@@ -49,6 +53,7 @@ class Entry:
 
     @property
     def kind(self) -> str:
+        """Return the declaration category preceding the registry key separator."""
         return self.key.partition(":")[0]
 
 
@@ -174,7 +179,7 @@ def _scopes(owner: str) -> tuple[Entry, ...]:
     )
 
 
-def _hint(name: str, candidates: Sequence[str], prefix: str = "") -> str:
+def _hint(name: str, candidates: Iterable[str], prefix: str = "") -> str:
     choices = {item.casefold(): item for item in candidates}
     matches = get_close_matches(name.casefold(), choices, n=3, cutoff=0.65)
     if not matches:
@@ -247,14 +252,45 @@ def datatype(name: str) -> Datatype:
 class ValidationError(ValueError):
     """Independent problems found while validating a named value or member set."""
 
-    def __init__(self, errors: Sequence[str]) -> None:
+    errors: Final[tuple[str, ...]]
+
+    def __init__(self, errors: Iterable[str]) -> None:
+        """Snapshot individual diagnostics in errors, preserving their original order."""
         self.errors = tuple(errors)
-        noun = "error" if len(errors) == 1 else "errors"
-        super().__init__(f"{len(errors)} validation {noun}\n" + "\n".join(errors))
+        noun = "error" if len(self.errors) == 1 else "errors"
+        super().__init__(
+            f"{len(self.errors)} validation {noun}\n" + "\n".join(self.errors)
+        )
 
 
-class _Encodable(Protocol):
-    def encode(self) -> bytes: ...
+class WireRecord(Protocol):
+    """A standalone value with a matching wire encoder and decoder."""
+
+    def encode(self) -> bytes:
+        """Pack the complete record, including any array count."""
+        ...
+
+    @classmethod
+    def decode(cls, data: Buffer) -> Self:
+        """Construct a record from its complete wire representation."""
+        ...
+
+
+type TypedValue = dynamic.Value | WireRecord | tuple[static_record_arrays.Record, ...]
+
+
+def _dynamic_value(value: TypedValue) -> TypeGuard[dynamic.Value]:
+    # A nonempty record array is distinguished by its first element. The
+    # selected encoder validates every element against the actual layout.
+    if isinstance(value, tuple):
+        return not value or isinstance(value[0], (int, float, bytes, tuple))
+    return isinstance(value, (int, float, bytes))
+
+
+def _record_array(
+    value: TypedValue, element: type[static_record_arrays.Record]
+) -> TypeGuard[tuple[static_record_arrays.Record, ...]]:
+    return isinstance(value, tuple) and bool(value) and isinstance(value[0], element)
 
 
 type NamedValue = (
@@ -268,7 +304,7 @@ type NamedValue = (
 )
 
 
-def _standalone_type(name: str) -> type:
+def _standalone_type(name: str) -> type[WireRecord]:
     import rpr3
 
     from . import array_records, composite_records, records
@@ -289,6 +325,7 @@ class Datatype:
 
     @property
     def key(self) -> str:
+        """Return the exact registry key accepted by the dynamic codecs."""
         return self.entry.key
 
     @property
@@ -308,6 +345,7 @@ class Datatype:
 
     @property
     def requires_rpr(self) -> bool:
+        """Indicate whether this layout requires the RPR profile."""
         return dynamic._layouts()[self.key].requires_rpr
 
     @property
@@ -335,6 +373,7 @@ class Datatype:
 
     @property
     def discriminant(self) -> Entry | None:
+        """Return the variant selector declaration, or None for other layouts."""
         return children(self.key)[0] if self.entry.kind == "variant_record" else None
 
     @property
@@ -348,7 +387,7 @@ class Datatype:
     def named_codec(
         self,
     ) -> (
-        type
+        type[WireRecord]
         | scalars.Scalar
         | scalar_arrays.Array
         | static_record_arrays.RecordArray
@@ -372,7 +411,7 @@ class Datatype:
                 return None
 
     @property
-    def python_type(self) -> type | None:
+    def python_type(self) -> type[IntEnum | WireRecord] | None:
         """Named record, array wrapper or enum class, when available."""
         if self.entry.kind == "enum":
             from . import enums
@@ -383,34 +422,30 @@ class Datatype:
 
     def encode(
         self,
-        value: object,
+        value: TypedValue,
         *,
         node_limit: int = 1_000_000,
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> bytes:
         """Encode a dynamic value or the corresponding named Python record."""
-        if (
-            isinstance(value, tuple)
-            and value
-            and self.entry.codec == "static_record_array"
-        ):
+        if _dynamic_value(value):
+            return dynamic.encode(
+                self.key, value, node_limit=node_limit, profile=profile
+            )
+        if self.entry.codec == "static_record_array":
             array = static_record_arrays.codecs()[self.key]
-            if isinstance(value[0], array.element):
+            if _record_array(value, array.element):
                 if len(value) >= node_limit:
                     raise ValueError("limit")
                 wire = array.encode(value)
                 self.decode(wire, node_limit=node_limit, profile=profile)
                 return wire
-        if isinstance(value, (int, float, bytes, tuple)):
-            return dynamic.encode(
-                self.key, value, node_limit=node_limit, profile=profile
-            )
         codec = self.named_codec
         if not isinstance(codec, type) or not isinstance(value, codec):
             raise TypeError(
                 f"Expected a dynamic value or matching typed record for {self.key}"
             )
-        wire = cast(_Encodable, value).encode()
+        wire = value.encode()
         # Apply the same profile and node budget as the tuple path.
         self.decode(wire, node_limit=node_limit, profile=profile)
         return wire
@@ -431,7 +466,7 @@ class Datatype:
         *,
         node_limit: int = 1_000_000,
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
-    ) -> object:
+    ) -> TypedValue:
         """Return a dedicated Python value. Raise LookupError when unavailable."""
         codec = self.named_codec
         if codec is None:
@@ -562,12 +597,13 @@ class _Class:
 
         return schema(self.entry.key)
 
-    def _new(self, names: Sequence[str] | None) -> dict[str, NamedValue]:
+    def _new(self, names: Iterable[str] | None) -> dict[str, NamedValue]:
         if names is None:
-            names = [e.name for e in effective_members(self.entry.key)]
-        if isinstance(names, str) or len(set(names)) != len(names):
+            names = (e.name for e in effective_members(self.entry.key))
+        selected = tuple(names)
+        if isinstance(names, str) or len(set(selected)) != len(selected):
             raise ValueError("Supply a sequence of distinct member names")
-        return {name: _member(self.entry, name).new() for name in names}
+        return {name: _member(self.entry, name).new() for name in selected}
 
     def validate(
         self,
@@ -577,10 +613,13 @@ class _Class:
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> None:
         """Check supplied members independently. The node limit applies per value."""
-        if not isinstance(values, Mapping):
-            raise TypeError("Expected an object mapping member names to values")
-        errors = []
-        for name, value in values.items():
+        match values:
+            case Mapping():
+                items = values.items()
+            case _:
+                raise TypeError("Expected an object mapping member names to values")
+        errors: list[str] = []
+        for name, value in items:
             try:
                 _member(self.entry, name).validate(
                     value, node_limit=node_limit, profile=profile
@@ -613,7 +652,7 @@ class _Class:
 class ObjectClass(_Class):
     """Object class with its effective Annex A attributes."""
 
-    def new(self, attributes: Sequence[str] | None = None) -> dict[str, NamedValue]:
+    def new(self, attributes: Iterable[str] | None = None) -> dict[str, NamedValue]:
         """Create editable templates for selected attributes or all effective ones."""
         return self._new(attributes)
 
@@ -629,13 +668,16 @@ class ObjectClass(_Class):
 
     @property
     def attributes(self) -> tuple[Entry, ...]:
+        """Return all effective attributes, including inherited declarations."""
         return effective_members(self.entry.key)
 
     @property
     def inherited_attributes(self) -> tuple[Entry, ...]:
+        """Return only attributes declared by ancestor classes."""
         return tuple(a for a in self.attributes if a.owner != self.entry.key)
 
     def attribute(self, name: str) -> Datatype:
+        """Resolve an effective attribute name to its datatype."""
         return _member(self.entry, name)
 
 
@@ -643,7 +685,7 @@ class ObjectClass(_Class):
 class InteractionClass(_Class):
     """Interaction class with its effective Annex A parameters."""
 
-    def new(self, parameters: Sequence[str] | None = None) -> dict[str, NamedValue]:
+    def new(self, parameters: Iterable[str] | None = None) -> dict[str, NamedValue]:
         """Create editable templates for selected parameters or all effective ones."""
         return self._new(parameters)
 
@@ -659,13 +701,16 @@ class InteractionClass(_Class):
 
     @property
     def parameters(self) -> tuple[Entry, ...]:
+        """Return all effective parameters, including inherited declarations."""
         return effective_members(self.entry.key)
 
     @property
     def inherited_parameters(self) -> tuple[Entry, ...]:
+        """Return only parameters declared by ancestor classes."""
         return tuple(p for p in self.parameters if p.owner != self.entry.key)
 
     def parameter(self, name: str) -> Datatype:
+        """Resolve an effective parameter name to its datatype."""
         return _member(self.entry, name)
 
 

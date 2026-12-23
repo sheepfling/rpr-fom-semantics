@@ -248,12 +248,13 @@ def render(
         [
             "@dataclass(frozen=True, slots=True)",
             f"class {name}:",
-            *(python_docstring(notes) if notes else ()),
+            *(python_docstring(notes) if notes else [f'    """Fixed {size}-byte record with {align}-byte wire alignment."""']),
             f"    wire_size: ClassVar[int] = {size}",
             f"    wire_alignment: ClassVar[int] = {align}",
             *(f"    {field}: {value.py}" for field, value, _ in fields),
             "",
             "    def encode(self) -> bytes:",
+            '        """Pack the record in big-endian wire order."""',
             "        wire = bytearray(self.wire_size)",
         ]
     )
@@ -356,6 +357,7 @@ def render(
         "",
         "    @classmethod",
         "    def decode(cls, data: Buffer) -> Self:",
+        '        """Read one complete record, raising DecodeError on a size mismatch."""',
         "        wire = _wire_view(data)",
         "        if len(wire) != cls.wire_size:",
         '            raise DecodeError("wrong_size")',

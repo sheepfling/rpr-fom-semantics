@@ -3,7 +3,7 @@
 import argparse
 import json
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from html import escape
 from pathlib import Path
 
@@ -103,9 +103,9 @@ filter();
 
 
 def _unique_fields(
-    pairs: list[tuple[str, registry.NamedValue]],
+    pairs: Iterable[tuple[str, registry.NamedValue]],
 ) -> dict[str, registry.NamedValue]:
-    result = {}
+    result: dict[str, registry.NamedValue] = {}
     for name, value in pairs:
         if name in result:
             raise ValueError(f"Duplicate JSON field {name!r}")
@@ -230,6 +230,7 @@ def _command(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
+    """Parse command-line arguments and run the selected FOM inspection command."""
     parser = argparse.ArgumentParser(prog="python -m rpr3", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     search = commands.add_parser("search", help="Find types, classes and members")

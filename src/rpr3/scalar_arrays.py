@@ -17,6 +17,7 @@ __all__ = [
 
 @dataclass(frozen=True, slots=True)
 class Array:
+    """A scalar element codec with count bounds and an optional count prefix."""
     element: scalars.Scalar
     minimum_count: int
     maximum_count: int
@@ -24,20 +25,24 @@ class Array:
 
     @property
     def wire_alignment(self) -> int:
+        """Return the required byte alignment for the array as a whole."""
         return 4 if self.counted else self.element.wire_alignment
 
     def encoded_size(self, count: int) -> int:
+        """Return the wire length in bytes or raise ValueError for an invalid count."""
         if not self.minimum_count <= count <= self.maximum_count:
             raise ValueError("count_out_of_range")
         return (4 if self.counted else 0) + count * self.element.wire_size
 
     def encode(self, values: Sequence[int | float]) -> bytes:
+        """Encode elements in order after checking the declared count bounds."""
         count = len(values)
         self.encoded_size(count)
         prefix = count.to_bytes(4, "big") if self.counted else b""
         return prefix + b"".join(self.element.encode(value) for value in values)
 
     def decode(self, wire: Buffer) -> tuple[int | float, ...]:
+        """Read a complete array, raising DecodeError for an invalid count or size."""
         wire = _wire_view(wire)
         prefix = 4 if self.counted else 0
         if len(wire) < prefix:

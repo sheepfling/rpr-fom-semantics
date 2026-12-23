@@ -31,11 +31,12 @@ class Rule:
 
     @property
     def source(self) -> str:
+        """Return a link to the page documenting this member requirement."""
         return f"{_SOURCE}#page={self.page}"
 
 
 def _catalog() -> dict[str, Rule]:
-    rules = {}
+    rules: dict[str, Rule] = {}
     for owner, table, page in (
         ("attribute:HLAobjectRoot.EnvironmentObject.ArealObject", 25, 84),
         (

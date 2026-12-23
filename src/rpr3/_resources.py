@@ -1,6 +1,6 @@
 """Open bundled tables from a source tree or a compressed wheel."""
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from gzip import GzipFile
 from importlib.resources import files
@@ -9,7 +9,7 @@ from typing import IO
 
 
 @contextmanager
-def open_table(name: str) -> Iterator[IO[str]]:
+def open_table(name: str) -> Generator[IO[str], None, None]:
     resources = files("rpr3").joinpath("_data")
     compressed = resources.joinpath(f"{name}.gz")
     if compressed.is_file():

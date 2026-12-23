@@ -13,6 +13,7 @@ __all__ = [
 
 @dataclass(frozen=True, slots=True)
 class Symbol:
+    """A qualified declaration with its source modules and available codec."""
     key: str
     modules: tuple[str, ...]
     detail: str | None

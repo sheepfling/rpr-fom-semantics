@@ -1,5 +1,7 @@
 """Convert named values at the boundary of the dynamic wire codec."""
 
+from collections.abc import Mapping
+from collections.abc import Set as AbstractSet
 from functools import cache
 from math import isfinite
 from struct import error as StructError
@@ -50,7 +52,7 @@ def unpack(
     return visit(key, value)
 
 
-def _check_fields(path: str, value: dict[str, NamedValue], names: set[str]) -> None:
+def _check_fields(path: str, value: Mapping[str, NamedValue], names: AbstractSet[str]) -> None:
     if names != value.keys():
         missing = sorted(names - value.keys())
         extra = sorted(value.keys() - names)
@@ -119,7 +121,7 @@ def pack(
                 try:
                     layout.scalar.pack_into(scratch, 0, value)
                 except (StructError, OverflowError) as exc:
-                    bounds = dynamic._integer_bounds(layout.scalar)
+                    bounds = layout.integer_bounds
                     expected = (
                         f"an integer in {bounds[0]}..{bounds[1]}" if bounds else key
                     )

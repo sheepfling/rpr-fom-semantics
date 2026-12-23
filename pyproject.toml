@@ -23,3 +23,25 @@ fallback_version = "0.0.0.dev0"
 
 [tool.setuptools_scm.scm.git]
 describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*.[0-9]*.[0-9]*"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["ANN", "D", "UP", "RUF022"]
+
+# Documentation and signature checks cover the installed Python package.
+[tool.ruff.lint.per-file-ignores]
+"!src/rpr3/**" = ["ANN", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pyright]
+include = ["src/rpr3", "tests/test_discovery.py"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+
+# Modules within rpr3 share private helpers. Public paths are checked by
+# tests/test_public_api.py. Keep private-use diagnostics for external callers.
+executionEnvironments = [{ root = "src/rpr3", reportPrivateUsage = false }]

@@ -14,16 +14,22 @@ __all__ = [
 
 
 class Record(Protocol):
+    """Contract for fixed-width elements in count-prefixed record arrays."""
     wire_size: ClassVar[int]
 
-    def encode(self) -> bytes: ...
+    def encode(self) -> bytes:
+        """Pack exactly wire_size bytes for this element."""
+        ...
 
     @classmethod
-    def decode(cls, data: Buffer) -> Self: ...
+    def decode(cls, data: Buffer) -> Self:
+        """Construct an element from its complete wire representation."""
+        ...
 
 
 @dataclass(frozen=True, slots=True)
 class RecordArray:
+    """A count-prefixed array codec with aligned fixed-width elements."""
     element: type[Record]
     alignment: int
     minimum_count: int
@@ -31,13 +37,16 @@ class RecordArray:
 
     @property
     def wire_alignment(self) -> int:
+        """Return the required byte alignment for the array as a whole."""
         return max(4, self.alignment)
 
     @property
     def element_stride(self) -> int:
+        """Return the byte distance between consecutive element starts."""
         return self.element.wire_size + (-self.element.wire_size % self.alignment)
 
     def encoded_size(self, count: int) -> int:
+        """Return the wire length in bytes or raise ValueError for an invalid count."""
         if not self.minimum_count <= count <= self.maximum_count:
             raise ValueError("count_out_of_range")
         if not count:
@@ -49,6 +58,7 @@ class RecordArray:
         )
 
     def encode(self, values: Sequence[Record]) -> bytes:
+        """Encode elements in order after checking the declared count bounds."""
         count = len(values)
         wire = bytearray(self.encoded_size(count))
         wire[:4] = count.to_bytes(4, "big")
@@ -63,6 +73,7 @@ class RecordArray:
         return bytes(wire)
 
     def decode(self, data: Buffer) -> tuple[Record, ...]:
+        """Read a complete array, raising DecodeError for an invalid count or size."""
         wire = _wire_view(data)
         if len(wire) < 4:
             raise DecodeError("wrong_size")
@@ -81,6 +92,7 @@ class RecordArray:
 
 def codecs() -> Mapping[str, RecordArray]:
     # Delayed import avoids a cycle with the generated definitions.
+    """Look up record array codecs by exact Annex A registry key."""
     from ._static_record_arrays import CODECS
 
     return CODECS

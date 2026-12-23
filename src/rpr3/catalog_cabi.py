@@ -164,6 +164,7 @@ class CatalogCAbi:
     """Use the native codec over structured Python values, not just bytes."""
 
     def __init__(self, library: Path) -> None:
+        """Load the catalog encoder and decoder from the supplied library path."""
         self._library = CDLL(str(library))
         self._decode = self._library.rpr3_catalog_decode
         self._decode.argtypes = [
@@ -200,6 +201,7 @@ class CatalogCAbi:
         *,
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> dynamic.Value:
+        """Decode a complete wire value under the selected profile using its registry key."""
         name = key.encode("utf-8")
         kind = _Type(name, len(name))
         wire = _buffer(data)
@@ -244,6 +246,7 @@ class CatalogCAbi:
         *,
         profile: dynamic.Profile = dynamic.Profile.RPR_3_0,
     ) -> bytes:
+        """Encode a structured value under the selected profile using its registry key."""
         mode = _profile(profile)
         if not dynamic._supported(key, profile):
             raise DecodeError("unsupported")

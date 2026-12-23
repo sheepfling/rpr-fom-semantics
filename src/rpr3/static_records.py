@@ -113,12 +113,14 @@ _WIRE_i: Final = Struct(">i")
 
 @dataclass(frozen=True, slots=True)
 class AggregateMarkingStruct:
+    """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
     wire_alignment: ClassVar[int] = 1
     f_marking_encoding_type: enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_marking_encoding_type)
         _WIRE_31B.pack_into(wire, 1, *self.f_marking_data)
@@ -134,6 +136,7 @@ class AggregateMarkingStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -145,6 +148,7 @@ class AggregateMarkingStruct:
 
 @dataclass(frozen=True, slots=True)
 class AngleDeceptionAngleDataStruct:
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
     wire_alignment: ClassVar[int] = 4
     f_offset: float
@@ -153,6 +157,7 @@ class AngleDeceptionAngleDataStruct:
     f_pull_acceleration: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_offset)
         _WIRE_f.pack_into(wire, 4, self.f_width)
@@ -172,6 +177,7 @@ class AngleDeceptionAngleDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -185,12 +191,14 @@ class AngleDeceptionAngleDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class AngleDeceptionStruct:
+    """Fixed 32-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 32
     wire_alignment: ClassVar[int] = 4
     f_azimuth_angle_data: AngleDeceptionAngleDataStruct
     f_elevation_angle_data: AngleDeceptionAngleDataStruct
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:16] = self.f_azimuth_angle_data.encode()
         memoryview(wire)[16:32] = self.f_elevation_angle_data.encode()
@@ -212,6 +220,7 @@ class AngleDeceptionStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -223,12 +232,14 @@ class AngleDeceptionStruct:
 
 @dataclass(frozen=True, slots=True)
 class ArticulatedPartParameterTypeStruct:
+    """Fixed 5-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 5
     wire_alignment: ClassVar[int] = 4
     f_parameter_type_class: enums.ArticulatedPartsTypeClassEnum32 | int
     f_parameter_type_metric: enums.ArticulatedPartsTypeMetricEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_parameter_type_class)
         _WIRE_B.pack_into(wire, 4, self.f_parameter_type_metric)
@@ -244,6 +255,7 @@ class ArticulatedPartParameterTypeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -255,6 +267,7 @@ class ArticulatedPartParameterTypeStruct:
 
 @dataclass(frozen=True, slots=True)
 class ArticulatedPartVPStruct:
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
     wire_alignment: ClassVar[int] = 4
     f_change_indicator: int
@@ -264,6 +277,7 @@ class ArticulatedPartVPStruct:
     f_value: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_change_indicator)
         _WIRE_H.pack_into(wire, 2, self.f_part_attached_to)
@@ -287,6 +301,7 @@ class ArticulatedPartVPStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -301,6 +316,7 @@ class ArticulatedPartVPStruct:
 
 @dataclass(frozen=True, slots=True)
 class BeamSpotShapeStruct:
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 4
     f_cross_section_semi_major_axis: float
@@ -308,6 +324,7 @@ class BeamSpotShapeStruct:
     f_cross_section_orientation_angle: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_cross_section_semi_major_axis)
         _WIRE_f.pack_into(wire, 4, self.f_cross_section_semi_minor_axis)
@@ -325,6 +342,7 @@ class BeamSpotShapeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -337,6 +355,7 @@ class BeamSpotShapeStruct:
 
 @dataclass(frozen=True, slots=True)
 class BlankingSectorStruct:
+    """Fixed 20-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 20
     wire_alignment: ClassVar[int] = 4
     f_left_azimuth: float
@@ -346,6 +365,7 @@ class BlankingSectorStruct:
     f_residual_power: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_left_azimuth)
         _WIRE_f.pack_into(wire, 4, self.f_right_azimuth)
@@ -367,6 +387,7 @@ class BlankingSectorStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -381,6 +402,7 @@ class BlankingSectorStruct:
 
 @dataclass(frozen=True, slots=True)
 class CCTTSINCGARSModulationStruct:
+    """Fixed 14-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 14
     wire_alignment: ClassVar[int] = 4
     f_fh_net_id: int
@@ -392,6 +414,7 @@ class CCTTSINCGARSModulationStruct:
     f_transmission_security_key: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_fh_net_id)
         _WIRE_H.pack_into(wire, 2, self.f_hop_set_id)
@@ -417,6 +440,7 @@ class CCTTSINCGARSModulationStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -433,12 +457,14 @@ class CCTTSINCGARSModulationStruct:
 
 @dataclass(frozen=True, slots=True)
 class ConstituentPartRelationshipStruct:
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
     f_nature: enums.IsPartOfNatureEnum16 | int
     f_position: enums.IsPartOfPositionEnum16 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_nature)
         _WIRE_H.pack_into(wire, 2, self.f_position)
@@ -454,6 +480,7 @@ class ConstituentPartRelationshipStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -465,6 +492,7 @@ class ConstituentPartRelationshipStruct:
 
 @dataclass(frozen=True, slots=True)
 class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
+    """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
     wire_alignment: ClassVar[int] = 1
     f_is_fire_present: enums.RPRboolean | int
@@ -472,6 +500,7 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
     f_surface_damage: enums.ComponentVisualDamageStatusSurfaceDamageEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_is_fire_present)
         _WIRE_B.pack_into(wire, 1, self.f_smoke)
@@ -489,6 +518,7 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -501,11 +531,13 @@ class DEDamageDescriptionComponentVisualDamageStatusDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class DEFireFlagsDataStruct:
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
     wire_alignment: ClassVar[int] = 1
     f_weapon_on: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_weapon_on)
         return bytes(wire)
@@ -519,6 +551,7 @@ class DEFireFlagsDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -529,6 +562,7 @@ class DEFireFlagsDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class DimensionRateStruct:
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 4
     f_x_rate: float
@@ -536,6 +570,7 @@ class DimensionRateStruct:
     f_z_rate: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_x_rate)
         _WIRE_f.pack_into(wire, 4, self.f_y_rate)
@@ -553,6 +588,7 @@ class DimensionRateStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -565,6 +601,7 @@ class DimensionRateStruct:
 
 @dataclass(frozen=True, slots=True)
 class EngineFuelReloadStruct:
+    """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
     wire_alignment: ClassVar[int] = 4
     f_standard_quantity: int
@@ -576,6 +613,7 @@ class EngineFuelReloadStruct:
     f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, 4, self.f_maximum_quantity)
@@ -601,6 +639,7 @@ class EngineFuelReloadStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -617,6 +656,7 @@ class EngineFuelReloadStruct:
 
 @dataclass(frozen=True, slots=True)
 class EngineFuelStruct:
+    """Fixed 7-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 7
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
@@ -625,6 +665,7 @@ class EngineFuelStruct:
     f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_fuel_quantity)
         _WIRE_B.pack_into(wire, 4, self.f_fuel_measurement_units)
@@ -644,6 +685,7 @@ class EngineFuelStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -657,6 +699,7 @@ class EngineFuelStruct:
 
 @dataclass(frozen=True, slots=True)
 class EntityCoordinateVectorStruct:
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 4
     f_x_component: float
@@ -664,6 +707,7 @@ class EntityCoordinateVectorStruct:
     f_z_component: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_x_component)
         _WIRE_f.pack_into(wire, 4, self.f_y_component)
@@ -681,6 +725,7 @@ class EntityCoordinateVectorStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -693,12 +738,14 @@ class EntityCoordinateVectorStruct:
 
 @dataclass(frozen=True, slots=True)
 class EntityTypeVPStruct:
+    """Fixed 10-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 10
     wire_alignment: ClassVar[int] = 2
     f_change_indicator: enums.EntityVPRecordChangeIndicatorEnum8 | int
     f_entity_type: EntityType
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_change_indicator)
         memoryview(wire)[2:10] = self.f_entity_type.encode()
@@ -718,6 +765,7 @@ class EntityTypeVPStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -729,6 +777,7 @@ class EntityTypeVPStruct:
 
 @dataclass(frozen=True, slots=True)
 class EnvironmentObjectTypeStruct:
+    """Fixed 4-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 1
     f_domain: enums.PlatformDomainEnum8 | int
@@ -737,6 +786,7 @@ class EnvironmentObjectTypeStruct:
     f_subcategory: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_domain)
         _WIRE_B.pack_into(wire, 1, self.f_kind)
@@ -756,6 +806,7 @@ class EnvironmentObjectTypeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -769,6 +820,7 @@ class EnvironmentObjectTypeStruct:
 
 @dataclass(frozen=True, slots=True)
 class FalseTargetsStruct:
+    """Fixed 28-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 28
     wire_alignment: ClassVar[int] = 4
     f_false_target_count: int
@@ -780,6 +832,7 @@ class FalseTargetsStruct:
     f_first_target_offset: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_false_target_count)
         _WIRE_f.pack_into(wire, 4, self.f_walk_speed)
@@ -806,6 +859,7 @@ class FalseTargetsStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -822,12 +876,14 @@ class FalseTargetsStruct:
 
 @dataclass(frozen=True, slots=True)
 class FederateIdentifierStruct:
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
     f_site_id: int
     f_application_id: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_site_id)
         _WIRE_H.pack_into(wire, 2, self.f_application_id)
@@ -843,6 +899,7 @@ class FederateIdentifierStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -854,12 +911,14 @@ class FederateIdentifierStruct:
 
 @dataclass(frozen=True, slots=True)
 class FixedDatumStruct:
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 4
     f_fixed_datum_identifier: enums.VariableRecordTypesEnum32 | int
     f_fixed_datum_value: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_fixed_datum_identifier)
         _WIRE_4B.pack_into(wire, 4, *self.f_fixed_datum_value)
@@ -875,6 +934,7 @@ class FixedDatumStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -886,6 +946,7 @@ class FixedDatumStruct:
 
 @dataclass(frozen=True, slots=True)
 class FlareStateRecStruct:
+    """Fixed 22-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 22
     wire_alignment: ClassVar[int] = 4
     f_time_since_creation: int
@@ -895,6 +956,7 @@ class FlareStateRecStruct:
     f_geometry_index: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_time_since_creation)
         memoryview(wire)[4:12] = self.f_source.encode()
@@ -919,6 +981,7 @@ class FlareStateRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -933,6 +996,7 @@ class FlareStateRecStruct:
 
 @dataclass(frozen=True, slots=True)
 class GroundInitiatedCommBIFFDataStruct:
+    """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
     wire_alignment: ClassVar[int] = 4
     f_ti_link_type: enums.TILinkTypeEnum16 | int
@@ -944,6 +1008,7 @@ class GroundInitiatedCommBIFFDataStruct:
     f_message: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_ti_link_type)
         _WIRE_H.pack_into(wire, 2, self.f_message_designator)
@@ -970,6 +1035,7 @@ class GroundInitiatedCommBIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -986,6 +1052,7 @@ class GroundInitiatedCommBIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class IOEffectStruct:
+    """Fixed 8-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 2
     f_status: enums.IOEffectsRecordIOStatusEnum8 | int
@@ -996,6 +1063,7 @@ class IOEffectStruct:
     f_process: enums.IOEffectsRecordIOProcessEnum16 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_status)
         _WIRE_B.pack_into(wire, 1, self.f_link_type)
@@ -1019,6 +1087,7 @@ class IOEffectStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1034,11 +1103,13 @@ class IOEffectStruct:
 
 @dataclass(frozen=True, slots=True)
 class InteractiveMode4ReplyIFFDataStruct:
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
     wire_alignment: ClassVar[int] = 1
     f_reply: enums.IFFAlternateMode4ChallengeReplyEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_reply)
         return bytes(wire)
@@ -1052,6 +1123,7 @@ class InteractiveMode4ReplyIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1062,11 +1134,13 @@ class InteractiveMode4ReplyIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class InteractiveMode5ReplyIFFDataStruct:
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
     wire_alignment: ClassVar[int] = 1
     f_reply: enums.Mode5ReplyEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_reply)
         return bytes(wire)
@@ -1080,6 +1154,7 @@ class InteractiveMode5ReplyIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1090,6 +1165,7 @@ class InteractiveMode5ReplyIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class InterrogatedModesStruct:
+    """Fixed 10-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 10
     wire_alignment: ClassVar[int] = 1
     f_mode1_included: enums.RPRboolean | int
@@ -1104,6 +1180,7 @@ class InterrogatedModesStruct:
     f_squitter_included: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_mode1_included)
         _WIRE_B.pack_into(wire, 1, self.f_mode2_included)
@@ -1135,6 +1212,7 @@ class InterrogatedModesStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1154,6 +1232,7 @@ class InterrogatedModesStruct:
 
 @dataclass(frozen=True, slots=True)
 class InterrogatorSideLobeSuppressionStruct:
+    """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
     wire_alignment: ClassVar[int] = 1
     f_antenna_type: enums.ISLSAntennaTypeEnum8 | int
@@ -1161,6 +1240,7 @@ class InterrogatorSideLobeSuppressionStruct:
     f_pulse_fall_time: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_antenna_type)
         _WIRE_B.pack_into(wire, 1, self.f_pulse_rise_time)
@@ -1178,6 +1258,7 @@ class InterrogatorSideLobeSuppressionStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1190,6 +1271,7 @@ class InterrogatorSideLobeSuppressionStruct:
 
 @dataclass(frozen=True, slots=True)
 class JammingTechniqueStruct:
+    """Fixed 4-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 1
     f_kind: int
@@ -1198,6 +1280,7 @@ class JammingTechniqueStruct:
     f_specific: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_kind)
         _WIRE_B.pack_into(wire, 1, self.f_category)
@@ -1217,6 +1300,7 @@ class JammingTechniqueStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1230,12 +1314,14 @@ class JammingTechniqueStruct:
 
 @dataclass(frozen=True, slots=True)
 class MarkingStruct:
+    """Fixed 12-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 1
     f_marking_encoding_type: enums.EntityMarkingCharacterSetEnum8 | int
     f_marking_data: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_marking_encoding_type)
         _WIRE_11B.pack_into(wire, 1, *self.f_marking_data)
@@ -1251,6 +1337,7 @@ class MarkingStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1262,6 +1349,7 @@ class MarkingStruct:
 
 @dataclass(frozen=True, slots=True)
 class MineFusingStruct:
+    """Fixed 3-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 3
     wire_alignment: ClassVar[int] = 1
     f_primary: enums.MinefieldFusingFuseTypeEnum8 | int
@@ -1269,6 +1357,7 @@ class MineFusingStruct:
     f_has_anti_handling_device: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_primary)
         _WIRE_B.pack_into(wire, 1, self.f_secondary)
@@ -1286,6 +1375,7 @@ class MineFusingStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1298,12 +1388,14 @@ class MineFusingStruct:
 
 @dataclass(frozen=True, slots=True)
 class MinefieldDataPaintSchemeStruct:
+    """Fixed 2-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 2
     wire_alignment: ClassVar[int] = 1
     f_algae: enums.MinefieldPaintSchemeAlgaeEnum8 | int
     f_paint_scheme: enums.MinefieldPaintSchemePaintSchemeEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_algae)
         _WIRE_B.pack_into(wire, 1, self.f_paint_scheme)
@@ -1319,6 +1411,7 @@ class MinefieldDataPaintSchemeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1330,6 +1423,7 @@ class MinefieldDataPaintSchemeStruct:
 
 @dataclass(frozen=True, slots=True)
 class Mode5MessageFormatsStruct:
+    """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
     wire_alignment: ClassVar[int] = 1
     f_message_format0_included: enums.RPRboolean | int
@@ -1366,6 +1460,7 @@ class Mode5MessageFormatsStruct:
     f_message_format31_included: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_message_format0_included)
         _WIRE_B.pack_into(wire, 1, self.f_message_format1_included)
@@ -1441,6 +1536,7 @@ class Mode5MessageFormatsStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1482,12 +1578,14 @@ class Mode5MessageFormatsStruct:
 
 @dataclass(frozen=True, slots=True)
 class ModeCAltitudeStruct:
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
     f_positive_negative_indicator: enums.ModeCAltitudeIndicatorEnum8 | int
     f_mode_c_altitude: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_positive_negative_indicator)
         _WIRE_H.pack_into(wire, 2, self.f_mode_c_altitude)
@@ -1504,6 +1602,7 @@ class ModeCAltitudeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1515,6 +1614,7 @@ class ModeCAltitudeStruct:
 
 @dataclass(frozen=True, slots=True)
 class ModeSDAPSourceStruct:
+    """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 1
     f_indicated_air_speed_data_is_present: enums.RPRboolean | int
@@ -1527,6 +1627,7 @@ class ModeSDAPSourceStruct:
     f_vertical_rate_data_is_present: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_indicated_air_speed_data_is_present)
         _WIRE_B.pack_into(wire, 1, self.f_mach_number_data_is_present)
@@ -1554,6 +1655,7 @@ class ModeSDAPSourceStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1571,6 +1673,7 @@ class ModeSDAPSourceStruct:
 
 @dataclass(frozen=True, slots=True)
 class ModeSLevelsPresentStruct:
+    """Fixed 5-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 5
     wire_alignment: ClassVar[int] = 1
     f_level1_is_present: enums.RPRboolean | int
@@ -1580,6 +1683,7 @@ class ModeSLevelsPresentStruct:
     f_level4_is_present: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_level1_is_present)
         _WIRE_B.pack_into(wire, 1, self.f_level2_elementary_surveillance_is_present)
@@ -1601,6 +1705,7 @@ class ModeSLevelsPresentStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1615,6 +1720,7 @@ class ModeSLevelsPresentStruct:
 
 @dataclass(frozen=True, slots=True)
 class NETIDStruct:
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
     f_net_number: int
@@ -1622,6 +1728,7 @@ class NETIDStruct:
     f_mode: enums.NETIDRecordModeEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_net_number)
         _WIRE_B.pack_into(wire, 2, self.f_frequency_table)
@@ -1639,6 +1746,7 @@ class NETIDStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1651,12 +1759,14 @@ class NETIDStruct:
 
 @dataclass(frozen=True, slots=True)
 class NamedLocationIdentificationStruct:
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
     f_station_name: enums.IsPartOfStationNameEnum16 | int
     f_station_number: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_station_name)
         _WIRE_H.pack_into(wire, 2, self.f_station_number)
@@ -1672,6 +1782,7 @@ class NamedLocationIdentificationStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1683,12 +1794,14 @@ class NamedLocationIdentificationStruct:
 
 @dataclass(frozen=True, slots=True)
 class PerimeterPointStruct:
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 4
     f_x: float
     f_y: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_x)
         _WIRE_f.pack_into(wire, 4, self.f_y)
@@ -1704,6 +1817,7 @@ class PerimeterPointStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1715,6 +1829,7 @@ class PerimeterPointStruct:
 
 @dataclass(frozen=True, slots=True)
 class PlumeDimensionRateStruct:
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 4
     f_length_rate: float
@@ -1722,6 +1837,7 @@ class PlumeDimensionRateStruct:
     f_height_rate: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_length_rate)
         _WIRE_f.pack_into(wire, 4, self.f_width_rate)
@@ -1739,6 +1855,7 @@ class PlumeDimensionRateStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1751,6 +1868,7 @@ class PlumeDimensionRateStruct:
 
 @dataclass(frozen=True, slots=True)
 class PlumeDimensionStruct:
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 4
     f_length: float
@@ -1758,6 +1876,7 @@ class PlumeDimensionStruct:
     f_height: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_length)
         _WIRE_f.pack_into(wire, 4, self.f_width)
@@ -1775,6 +1894,7 @@ class PlumeDimensionStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1787,12 +1907,14 @@ class PlumeDimensionStruct:
 
 @dataclass(frozen=True, slots=True)
 class PropulsionSystemDataStruct:
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 4
     f_power_setting: float
     f_engine_rpm: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_power_setting)
         _WIRE_f.pack_into(wire, 4, self.f_engine_rpm)
@@ -1808,6 +1930,7 @@ class PropulsionSystemDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1819,6 +1942,7 @@ class PropulsionSystemDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class RadioTypeStruct:
+    """Fixed 8-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 2
     f_entity_kind: enums.EntityKindEnum8 | int
@@ -1830,6 +1954,7 @@ class RadioTypeStruct:
     f_extra: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_entity_kind)
         _WIRE_B.pack_into(wire, 1, self.f_domain)
@@ -1855,6 +1980,7 @@ class RadioTypeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1871,12 +1997,14 @@ class RadioTypeStruct:
 
 @dataclass(frozen=True, slots=True)
 class RegularGridAxisStruct:
+    """Fixed 4-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 4
     wire_alignment: ClassVar[int] = 2
     f_number_of_points: int
     f_initial_index: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_number_of_points)
         _WIRE_H.pack_into(wire, 2, self.f_initial_index)
@@ -1892,6 +2020,7 @@ class RegularGridAxisStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1903,6 +2032,7 @@ class RegularGridAxisStruct:
 
 @dataclass(frozen=True, slots=True)
 class ShaftDataStruct:
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 4
     f_current_shaft_rate: int
@@ -1910,6 +2040,7 @@ class ShaftDataStruct:
     f_shaft_rate_of_change: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_h.pack_into(wire, 0, self.f_current_shaft_rate)
         _WIRE_h.pack_into(wire, 2, self.f_ordered_shaft_rate)
@@ -1927,6 +2058,7 @@ class ShaftDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1939,12 +2071,14 @@ class ShaftDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class SilentAggregateStruct:
+    """Fixed 10-byte record with 2-byte wire alignment."""
     wire_size: ClassVar[int] = 10
     wire_alignment: ClassVar[int] = 2
     f_aggregate_type: EntityType
     f_number_of_aggregates_of_this_type: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:8] = self.f_aggregate_type.encode()
         _WIRE_H.pack_into(wire, 8, self.f_number_of_aggregates_of_this_type)
@@ -1963,6 +2097,7 @@ class SilentAggregateStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -1974,6 +2109,7 @@ class SilentAggregateStruct:
 
 @dataclass(frozen=True, slots=True)
 class SquitterAirbornePositionReportIFFDataStruct:
+    """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
@@ -1986,6 +2122,7 @@ class SquitterAirbornePositionReportIFFDataStruct:
     f_lat_long_source: enums.IFFDataRecordAvailableEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2013,6 +2150,7 @@ class SquitterAirbornePositionReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2030,6 +2168,7 @@ class SquitterAirbornePositionReportIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class SquitterAirborneVelocityReportIFFDataStruct:
+    """Fixed 7-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 7
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
@@ -2041,6 +2180,7 @@ class SquitterAirborneVelocityReportIFFDataStruct:
     f_vrt_rate_source: enums.IFFDataRecordAvailableEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2066,6 +2206,7 @@ class SquitterAirborneVelocityReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2082,6 +2223,7 @@ class SquitterAirborneVelocityReportIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class SquitterIdentificationReportIFFDataStruct:
+    """Fixed 5-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 5
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
@@ -2091,6 +2233,7 @@ class SquitterIdentificationReportIFFDataStruct:
     f_icao_spare: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2112,6 +2255,7 @@ class SquitterIdentificationReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2126,6 +2270,7 @@ class SquitterIdentificationReportIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class SquitterSurfacePositionReportIFFDataStruct:
+    """Fixed 8-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 1
     f_aircraft_address_source: enums.AircraftAddressSourceEnum8 | int
@@ -2136,6 +2281,7 @@ class SquitterSurfacePositionReportIFFDataStruct:
     f_icao_spare: tuple[int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_aircraft_address_source)
         _WIRE_B.pack_into(wire, 1, self.f_format_type)
@@ -2159,6 +2305,7 @@ class SquitterSurfacePositionReportIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2174,6 +2321,7 @@ class SquitterSurfacePositionReportIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class StorageFuelReloadStruct:
+    """Fixed 19-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 19
     wire_alignment: ClassVar[int] = 4
     f_standard_quantity: int
@@ -2185,6 +2333,7 @@ class StorageFuelReloadStruct:
     f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_standard_quantity)
         _WIRE_I.pack_into(wire, 4, self.f_maximum_quantity)
@@ -2210,6 +2359,7 @@ class StorageFuelReloadStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2226,6 +2376,7 @@ class StorageFuelReloadStruct:
 
 @dataclass(frozen=True, slots=True)
 class StorageFuelStruct:
+    """Fixed 7-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 7
     wire_alignment: ClassVar[int] = 4
     f_fuel_quantity: int
@@ -2234,6 +2385,7 @@ class StorageFuelStruct:
     f_fuel_location: enums.FuelLocationEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_fuel_quantity)
         _WIRE_B.pack_into(wire, 4, self.f_fuel_measurement_units)
@@ -2253,6 +2405,7 @@ class StorageFuelStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2266,12 +2419,14 @@ class StorageFuelStruct:
 
 @dataclass(frozen=True, slots=True)
 class SupplyStruct:
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 4
     f_supply_type: EntityType
     f_quantity: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:8] = self.f_supply_type.encode()
         _WIRE_f.pack_into(wire, 8, self.f_quantity)
@@ -2290,6 +2445,7 @@ class SupplyStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2301,11 +2457,13 @@ class SupplyStruct:
 
 @dataclass(frozen=True, slots=True)
 class UniformGeomRecStruct:
+    """Fixed 1-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 1
     wire_alignment: ClassVar[int] = 1
     f_field1: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_field1)
         return bytes(wire)
@@ -2319,6 +2477,7 @@ class UniformGeomRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2329,12 +2488,14 @@ class UniformGeomRecStruct:
 
 @dataclass(frozen=True, slots=True)
 class VectoringNozzleSystemDataStruct:
+    """Fixed 8-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 8
     wire_alignment: ClassVar[int] = 4
     f_horizontal_deflection_angle: float
     f_vertical_deflection_angle: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_f.pack_into(wire, 0, self.f_horizontal_deflection_angle)
         _WIRE_f.pack_into(wire, 4, self.f_vertical_deflection_angle)
@@ -2350,6 +2511,7 @@ class VectoringNozzleSystemDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2361,6 +2523,7 @@ class VectoringNozzleSystemDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class AntennaLocationIFFDataStruct:
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
     wire_alignment: ClassVar[int] = 4
     f_system_name: enums.IFFSystemNameEnum16 | int
@@ -2369,6 +2532,7 @@ class AntennaLocationIFFDataStruct:
     f_relative_antenna_location: RelativePosition
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_H.pack_into(wire, 0, self.f_system_name)
         _WIRE_B.pack_into(wire, 2, self.f_antenna_reference_number)
@@ -2391,6 +2555,7 @@ class AntennaLocationIFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2404,6 +2569,7 @@ class AntennaLocationIFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class AttachedPartVPStruct:
+    """Fixed 16-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 16
     wire_alignment: ClassVar[int] = 4
     f_detached_indicator: enums.AttachedPartDetachedIndicatorEnum8 | int
@@ -2412,6 +2578,7 @@ class AttachedPartVPStruct:
     f_attached_part_type: EntityType
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_detached_indicator)
         _WIRE_H.pack_into(wire, 2, self.f_part_attached_to)
@@ -2435,6 +2602,7 @@ class AttachedPartVPStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2448,6 +2616,7 @@ class AttachedPartVPStruct:
 
 @dataclass(frozen=True, slots=True)
 class BasicHAVEQUICKModulationStruct:
+    """Fixed 12-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 12
     wire_alignment: ClassVar[int] = 4
     f_netid: NETIDStruct
@@ -2455,6 +2624,7 @@ class BasicHAVEQUICKModulationStruct:
     f_time_of_day: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:4] = self.f_netid.encode()
         _WIRE_H.pack_into(wire, 4, self.f_mwod_index)
@@ -2476,6 +2646,7 @@ class BasicHAVEQUICKModulationStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2488,6 +2659,7 @@ class BasicHAVEQUICKModulationStruct:
 
 @dataclass(frozen=True, slots=True)
 class BeamAntennaStruct:
+    """Fixed 36-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 36
     wire_alignment: ClassVar[int] = 4
     f_beam_orientation: Orientation
@@ -2499,6 +2671,7 @@ class BeamAntennaStruct:
     f_beam_phase_angle: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:12] = self.f_beam_orientation.encode()
         _WIRE_f.pack_into(wire, 12, self.f_beam_azimuth_beamwidth)
@@ -2528,6 +2701,7 @@ class BeamAntennaStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2544,6 +2718,7 @@ class BeamAntennaStruct:
 
 @dataclass(frozen=True, slots=True)
 class COMBICStateRecStruct:
+    """Fixed 52-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 52
     wire_alignment: ClassVar[int] = 4
     f_time_since_creation: int
@@ -2558,6 +2733,7 @@ class COMBICStateRecStruct:
     f_detonation_velocity: VelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_I.pack_into(wire, 0, self.f_time_since_creation)
         memoryview(wire)[4:12] = self.f_munition_source.encode()
@@ -2596,6 +2772,7 @@ class COMBICStateRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2615,6 +2792,7 @@ class COMBICStateRecStruct:
 
 @dataclass(frozen=True, slots=True)
 class GaussPlumeGeomRecStruct:
+    """Fixed 76-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 76
     wire_alignment: ClassVar[int] = 8
     f_source_location: Location
@@ -2625,6 +2803,7 @@ class GaussPlumeGeomRecStruct:
     f_leading_edge_velocity: VelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:24] = self.f_source_location.encode()
         memoryview(wire)[24:36] = self.f_orientation.encode()
@@ -2663,6 +2842,7 @@ class GaussPlumeGeomRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2678,6 +2858,7 @@ class GaussPlumeGeomRecStruct:
 
 @dataclass(frozen=True, slots=True)
 class GaussPuffGeomRecStruct:
+    """Fixed 112-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 112
     wire_alignment: ClassVar[int] = 8
     f_puff_location: Location
@@ -2690,6 +2871,7 @@ class GaussPuffGeomRecStruct:
     f_centroid_height: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:24] = self.f_puff_location.encode()
         memoryview(wire)[24:48] = self.f_origination_location.encode()
@@ -2738,6 +2920,7 @@ class GaussPuffGeomRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2755,6 +2938,7 @@ class GaussPuffGeomRecStruct:
 
 @dataclass(frozen=True, slots=True)
 class HighFidelityHAVEQUICKStruct:
+    """Fixed 36-byte record with 4-byte wire alignment."""
     wire_size: ClassVar[int] = 36
     wire_alignment: ClassVar[int] = 4
     f_netid: NETIDStruct
@@ -2768,6 +2952,7 @@ class HighFidelityHAVEQUICKStruct:
     f_wod6: int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:4] = self.f_netid.encode()
         _WIRE_B.pack_into(wire, 4, self.f_tod_transmit_indicator)
@@ -2801,6 +2986,7 @@ class HighFidelityHAVEQUICKStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2819,11 +3005,13 @@ class HighFidelityHAVEQUICKStruct:
 
 @dataclass(frozen=True, slots=True)
 class InteractiveBasicMode5IFFDataStruct:
+    """Fixed 32-byte record with 1-byte wire alignment."""
     wire_size: ClassVar[int] = 32
     wire_alignment: ClassVar[int] = 1
     f_message_formats: Mode5MessageFormatsStruct
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:32] = self.f_message_formats.encode()
         return bytes(wire)
@@ -2840,6 +3028,7 @@ class InteractiveBasicMode5IFFDataStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2850,6 +3039,7 @@ class InteractiveBasicMode5IFFDataStruct:
 
 @dataclass(frozen=True, slots=True)
 class LinearSegmentStruct:
+    """Fixed 66-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 66
     wire_alignment: ClassVar[int] = 8
     f_segment_number: int
@@ -2870,6 +3060,7 @@ class LinearSegmentStruct:
     f_ied_present: enums.AppearanceObjectGeneralIEDPresentEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         _WIRE_B.pack_into(wire, 0, self.f_segment_number)
         _WIRE_B.pack_into(wire, 1, self.f_percent_complete)
@@ -2920,6 +3111,7 @@ class LinearSegmentStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2945,12 +3137,14 @@ class LinearSegmentStruct:
 
 @dataclass(frozen=True, slots=True)
 class MinefieldLaneMarkerStruct:
+    """Fixed 67-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 67
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
     f_visible_side: enums.AppearanceLinearObjectLaneMarkerVisibleEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_visible_side)
@@ -2969,6 +3163,7 @@ class MinefieldLaneMarkerStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -2980,6 +3175,7 @@ class MinefieldLaneMarkerStruct:
 
 @dataclass(frozen=True, slots=True)
 class RectVol2GeomRecStruct:
+    """Fixed 84-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 84
     wire_alignment: ClassVar[int] = 8
     f_corner_location: Location
@@ -2990,6 +3186,7 @@ class RectVol2GeomRecStruct:
     f_angular_velocity: AngularVelocityVector
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:24] = self.f_corner_location.encode()
         memoryview(wire)[24:36] = self.f_dimensions.encode()
@@ -3031,6 +3228,7 @@ class RectVol2GeomRecStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3046,6 +3244,7 @@ class RectVol2GeomRecStruct:
 
 @dataclass(frozen=True, slots=True)
 class SpeedBumpStruct:
+    """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
@@ -3054,6 +3253,7 @@ class SpeedBumpStruct:
     f_material: enums.MaterialEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_color)
@@ -3076,6 +3276,7 @@ class SpeedBumpStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3089,6 +3290,7 @@ class SpeedBumpStruct:
 
 @dataclass(frozen=True, slots=True)
 class WireStruct:
+    """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
@@ -3097,6 +3299,7 @@ class WireStruct:
     f_is_buried: enums.RPRboolean | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_color)
@@ -3119,6 +3322,7 @@ class WireStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3132,11 +3336,13 @@ class WireStruct:
 
 @dataclass(frozen=True, slots=True)
 class BreachStruct:
+    """Fixed 66-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 66
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         return bytes(wire)
@@ -3153,6 +3359,7 @@ class BreachStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3163,6 +3370,7 @@ class BreachStruct:
 
 @dataclass(frozen=True, slots=True)
 class BreachableSegmentStruct:
+    """Fixed 76-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 76
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
@@ -3171,6 +3379,7 @@ class BreachableSegmentStruct:
     f_segment_breached: tuple[enums.RPRboolean | int, ...]
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_breach_length)
@@ -3193,6 +3402,7 @@ class BreachableSegmentStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")
@@ -3206,6 +3416,7 @@ class BreachableSegmentStruct:
 
 @dataclass(frozen=True, slots=True)
 class ExhaustSmokeStruct:
+    """Fixed 69-byte record with 8-byte wire alignment."""
     wire_size: ClassVar[int] = 69
     wire_alignment: ClassVar[int] = 8
     f_segment_parameters: LinearSegmentStruct
@@ -3214,6 +3425,7 @@ class ExhaustSmokeStruct:
     f_chemical_type: enums.AppearanceObjectSpecificChemicalTypeEnum8 | int
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         wire = bytearray(self.wire_size)
         memoryview(wire)[0:66] = self.f_segment_parameters.encode()
         _WIRE_B.pack_into(wire, 66, self.f_opacity_percent)
@@ -3236,6 +3448,7 @@ class ExhaustSmokeStruct:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _wire_view(data)
         if len(wire) != cls.wire_size:
             raise DecodeError("wrong_size")

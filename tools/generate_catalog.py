@@ -228,6 +228,7 @@ def key_artifacts(entries: list[Row]) -> tuple[str, str]:
         names: set[str] = set()
         hpp.extend(("", f"namespace {kind} {{"))
         py.extend(("", f"class {name}(StrEnum):"))
+        py.append(f'    """Qualified {kind.replace("_", " ")} names from the pinned FOM."""')
         for key, *_ in entries:
             if not key.startswith(prefix):
                 continue
@@ -246,6 +247,7 @@ def key_artifacts(entries: list[Row]) -> tuple[str, str]:
                 "",
                 "    @property",
                 "    def registry_key(self) -> str:",
+                '        """Return the qualified name with its declaration kind prefix."""',
                 f'        return "{prefix}" + self.value',
                 "",
             )

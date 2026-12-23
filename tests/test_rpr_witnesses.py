@@ -5,7 +5,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-
 from tools.check_rpr_witnesses import REQUIRED, verify
 
 

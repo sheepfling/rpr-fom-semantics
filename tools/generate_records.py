@@ -184,6 +184,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         '    """Native access to the generated record profile."""',
         "",
         "    def __init__(self, library: Path) -> None:",
+        '        """Load the native library at the supplied path and bind the record codecs."""',
         "        super().__init__(library)",
     ]
     py.extend(
@@ -298,6 +299,8 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
                 '    """',
                 "",
             ]
+        else:
+            py.append(f'    """Fixed {r.width}-byte record with {r.alignment}-byte wire alignment."""')
         py += [
             f"    wire_size: ClassVar[int] = {layout}.size",
             f"    wire_alignment: ClassVar[int] = {r.alignment}",
@@ -308,6 +311,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         py += [
             "",
             "    def encode(self) -> bytes:",
+            '        """Pack the record in big-endian wire order."""',
             f"        return {layout}.pack({', '.join('self.' + f.name for f in r.fields)})",
             "",
             '    def encode_into(self, buffer: Buffer, offset: int = 0) -> int:',
@@ -319,6 +323,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             "",
             "    @classmethod",
             "    def decode(cls, data: Buffer) -> Self:",
+            '        """Read one complete record, raising DecodeError on a size mismatch."""',
             "        wire = _wire_view(data)",
             "        if len(wire) != cls.wire_size:",
             '            raise DecodeError("wrong_size")',
@@ -326,6 +331,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             "",
             "",
             f"class {native}(Structure):",
+            f'    """Native {name} layout for the record C ABI."""',
             *(hints if name in NESTED_RECORDS else []),
             "    _fields_ = [",
         ]
@@ -338,6 +344,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         py_abi += [
             "",
             f"    def encode_{key}(self, record: {name}) -> bytes:",
+            f'        """Encode {name} in wire order using the native library."""',
             f"        raw = {native}(",
         ]
         for f in fields:
@@ -351,6 +358,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             f'        return self._encode("{key}", raw, {name}.wire_size)',
             "",
             f"    def decode_{key}(self, data: Buffer) -> {name}:",
+            f'        """Decode exactly one {name} using the native library."""',
             f'        raw = self._decode("{key}", data, {native}, {name}.wire_size)',
             f"        return {name}({', '.join('raw.' + f.name for f in fields)})",
         ]

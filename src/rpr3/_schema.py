@@ -43,7 +43,7 @@ def schema(key: str) -> _Schema:
     def describe(name: str) -> _Schema:
         shape = dynamic._layouts()[name]
         if shape.scalar:
-            bounds = dynamic._integer_bounds(shape.scalar)
+            bounds = shape.integer_bounds
             if bounds is None:
                 number: _Schema = {"type": "number"}
                 if shape.scalar.size == 4:
@@ -75,7 +75,7 @@ def schema(key: str) -> _Schema:
         tag = fields[0]
         selector = ref(tag.datatype)
         arms = _arms(name)
-        choices = []
+        choices: list[_Schema] = []
         for discriminator, arm in arms.items():
             choices.append(
                 _record(

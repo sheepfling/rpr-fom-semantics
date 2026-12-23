@@ -8,6 +8,7 @@ from functools import cache
 from importlib.resources import files
 from struct import Struct
 from struct import error as StructError
+from typing import Literal
 
 from . import DecodeError, _wire_view
 
@@ -25,13 +26,14 @@ type Value = int | float | bytes | tuple[Value, ...]
 
 
 class Profile(Enum):
+    """Select strict HLA encodings or the additional RPR 3.0 layouts."""
     STRICT_HLA = "strict-hla"
     RPR_3_0 = "rpr-3.0"
 
 
 @dataclass(frozen=True, slots=True)
 class _Layout:
-    kind: str
+    kind: Literal["scalar", "record", "fixed", "counted", "variant", "extended"]
     align: int
     scalar: Struct | None
     low: int
@@ -39,10 +41,20 @@ class _Layout:
     edges: tuple[tuple[str, int], ...]
     requires_rpr: bool
 
+    @property
+    def integer_bounds(self) -> tuple[int, int] | None:
+        if self.scalar is None or self.scalar.format[-1] in "fd":
+            return None
+        width = 8 * self.scalar.size
+        if self.scalar.format[-1].isupper():
+            return 0, (1 << width) - 1
+        limit = 1 << (width - 1)
+        return -limit, limit - 1
+
 
 @cache
 def _layouts() -> dict[str, _Layout]:
-    layouts = {}
+    layouts: dict[str, _Layout] = {}
     source = files("rpr3").joinpath("_data").joinpath("dynamic_layouts.jsonl")
     for line in source.read_text(encoding="utf-8").splitlines():
         key, kind, align, code, low, high, edges, requires_rpr = json.loads(line)
@@ -88,17 +100,6 @@ def supported_keys(profile: Profile = Profile.RPR_3_0) -> tuple[str, ...]:
         for key, shape in _layouts().items()
         if not shape.requires_rpr or profile is Profile.RPR_3_0
     )
-
-
-def _integer_bounds(scalar: Struct) -> tuple[int, int] | None:
-    code = scalar.format[-1]
-    if code in "fd":
-        return None
-    width = 8 * scalar.size
-    if code.isupper():
-        return 0, (1 << width) - 1
-    limit = 1 << (width - 1)
-    return -limit, limit - 1
 
 
 def _supported(key: str, profile: Profile) -> bool:
@@ -255,7 +256,7 @@ class _Reader:
                 raise error
         if count > self.budget:
             raise DecodeError("limit")
-        values = []
+        values: list[Value] = []
         for i in range(count):
             child = shape.edges[i if shape.kind == "record" else 0][0]
             try:

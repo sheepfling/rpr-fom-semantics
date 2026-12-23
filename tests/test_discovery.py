@@ -42,11 +42,36 @@ class DiscoveryTests(TestCase):
         with self.assertRaisesRegex(ValueError, "limit"):
             country.encode(1, node_limit=0)
 
+    def test_one_pass_member_selection_and_diagnostics(self) -> None:
+        aircraft = registry.object_class("Aircraft")
+        names = ("EntityType", "EntityIdentifier")
+        self.assertEqual(tuple(aircraft.new(iter(names))), names)
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            aircraft.new(iter(names + names))
+        error = registry.ValidationError(iter(names))
+        error.add_note("context")
+        self.assertEqual(error.errors, names)
+        self.assertEqual(error.__notes__, ["context"])
+
+    def test_typed_record_and_array_inputs(self) -> None:
+        value = Location(1, 2, 3)
+        record: registry.WireRecord = value
+        self.assertEqual(
+            registry.datatype("LocationStruct").encode(record), value.encode()
+        )
+        array = registry.datatype("LocationStructArray")
+        wire = array.encode((value,))
+        decoded: registry.TypedValue = array.decode_typed(wire)
+        self.assertEqual(decoded, (value,))
+        self.assertEqual(array.encode(decoded), wire)
+        self.assertEqual(array.encode(((1, 2, 3),)), wire)
+        self.assertEqual(array.decode_typed(array.encode(())), ())
+
     def test_discovered_codecs_round_trip_every_fixture(self) -> None:
         entries = registry.search("")
         self.assertEqual(len(entries), 710)
         self.assertEqual([e.key for e in entries], sorted(e.key for e in entries))
-        seen = set()
+        seen: set[str] = set()
         for filename in ("dynamic_vectors.tsv", "rpr_extended_vectors.tsv"):
             for line in Path(__file__).with_name(filename).read_text().splitlines():
                 key, hex_wire = line.split("\t")

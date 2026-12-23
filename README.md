@@ -218,6 +218,18 @@ and aliases for dependencies. Include imported names in `__all__` only when
 you intend to re-export them.
 For generated modules, change the generator and regenerate the files.
 
+Declare a literal `__all__` immediately after imports, in Ruff's
+`RUF022` order. Run `ruff check` and `pyright` from the repository root.
+Both target Python 3.12. Strict type checking covers the installed package
+and the discovery tests as a consumer. Package modules may share private
+helpers. The public API tests check that consumers have public import paths.
+
+`rpr3.registry.TypedValue` describes the values that can round-trip through
+`Datatype.decode_typed()` and `Datatype.encode()`. A `WireRecord` provides
+`encode()` and a class-level `decode()`. Each datatype still requires its
+own matching record class. For programmatic errors, inspect
+`DecodeError.code` or the ordered tuple `registry.ValidationError.errors`.
+
 ## Encode into an existing Python buffer
 
 Named fixed-width Python records offer two ways to produce the same wire bytes:

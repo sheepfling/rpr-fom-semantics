@@ -1,8 +1,10 @@
 """Check the supported Python namespace, including generated modules."""
 
+import ast
+from collections.abc import Iterator
 from ctypes import Structure
 from importlib import import_module
-from inspect import get_annotations, isfunction, unwrap
+from inspect import get_annotations, getsource, isfunction, unwrap
 from pkgutil import walk_packages
 from typing import TypeAliasType, get_args, get_origin, get_type_hints
 from unittest import TestCase
@@ -16,7 +18,7 @@ MODULES = [rpr3] + [
 ]
 
 
-def _public_hints(cls: type):
+def _public_hints(cls: type) -> Iterator[tuple[str, object]]:
     for name, hint in get_type_hints(cls).items():
         if not name.startswith("_"):
             yield name, hint
@@ -55,6 +57,26 @@ class PublicApiTests(TestCase):
                 "Orientation",
             ],
         )
+
+    def test_static_exports_follow_imports(self) -> None:
+        for module in MODULES:
+            with self.subTest(module=module.__name__):
+                tree = ast.parse(getsource(module))
+                self.assertIsNotNone(ast.get_docstring(tree))
+                declaration = next(
+                    node
+                    for node in tree.body[1:]
+                    if not isinstance(node, (ast.Import, ast.ImportFrom))
+                )
+                match declaration:
+                    case (
+                        ast.Assign(targets=[ast.Name(id="__all__")], value=value)
+                        | ast.AnnAssign(target=ast.Name(id="__all__"), value=value)
+                    ):
+                        self.assertIsInstance(value, (ast.Tuple, ast.List))
+                        self.assertEqual(ast.literal_eval(value), module.__all__)
+                    case _:
+                        self.fail("Expected a static __all__ immediately after imports")
 
     def test_declared_exports_are_unique_and_available(self) -> None:
         for module in MODULES:

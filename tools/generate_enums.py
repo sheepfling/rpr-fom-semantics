@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from struct import calcsize
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
@@ -83,6 +84,8 @@ def artifacts(
         py += ["", f"class {name}(IntEnum):"]
         if notes is not None and notes[name]:
             py.extend(python_docstring(prose))
+        else:
+            py.append(f'    """Annex A labels for {item.key} using the {8 * calcsize(code)}-bit wire representation."""')
         used = set()
         for member in members:
             ident = member_name(member.name)
