@@ -1,0 +1,53 @@
+name: Python
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install analysis tools and optional example dependency
+        run: python -m pip install ruff==0.17.4 pyright==1.1.411 "setuptools>=80" "siso-ref010>=0.1.0a0"
+      - run: ruff check
+      - run: pyright
+      - run: pyright examples
+      - name: Test REF-010 examples
+        run: PYTHONPATH=src python -m unittest discover -s examples -p "test_ref010_*.py"
+
+  tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build native test dependencies
+        run: |
+          cmake -S . -B build/native -DCMAKE_CXX_COMPILER=g++-14
+          cmake --build build/native --target rpr3_cabi rpr3_projection --parallel 2
+      - name: Test Python and native codecs
+        env:
+          PYTHONPATH: src
+          RPR3_CABI_LIBRARY: ${{ github.workspace }}/build/native/librpr3_cabi.so
+          RPR3_PROJECTION_TEST: ${{ github.workspace }}/build/native/rpr3_projection
+        run: python -m unittest discover -s tests -v
+      - name: Verify installed wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m tools.check_wheel dist/*.whl
