@@ -200,11 +200,17 @@ attribute determines its reference frame. The codec does not transform it.
 
 ## Python API visibility
 
-Import names from the public module that defines them, such as
+Import names from a public module that exports them, such as
 `from rpr3.records import ClockTime` or `from rpr3.enums import CountryEnum16`.
 Each public module lists its supported names in `__all__`. The package root
 provides `DecodeError`, `EntityIdentifier`, `EntityType`, `FederateIdentifier`,
 `Location` and `Orientation`.
+
+Every package type you need to use a public signature, attribute or type alias
+has a supported import path. For example, construct the `velocity` field of
+`rpr3.composite_records.CCone2GeomRec` with `rpr3.records.CVelocityVector`.
+A public re-export can provide that path even when the definition is internal.
+Incompatible changes to these paths or type contracts are breaking changes.
 
 Modules and names beginning with `_` are internal. These conventions describe
 the supported API without restricting runtime access. Use conventional imports

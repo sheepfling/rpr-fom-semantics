@@ -31,6 +31,18 @@ CASES = (
 
 
 class CompositeRecords(TestCase):
+    def test_construct_native_geometry_from_public_types(self) -> None:
+        from rpr3.records import CAngularVelocityVector, CDimension, CVelocityVector
+
+        value = cr.CEllipsoid2GeomRec(
+            sigma_value=CDimension(1, 2, 3),
+            velocity=CVelocityVector(4, 5, 6),
+            angular_velocity=CAngularVelocityVector(7, 8, 9),
+        )
+        self.assertEqual(value.sigma_value.x_axis_length, 1)
+        self.assertEqual(value.velocity.y_velocity, 5)
+        self.assertEqual(value.angular_velocity.z_angular_velocity, 9)
+
     def test_every_nested_record(self) -> None:
         path = os.environ.get("RPR3_CABI_LIBRARY")
         abi = cr.CompositeRecordsCAbi(Path(path)) if path else None

@@ -14,12 +14,12 @@ from . import DecodeError, Location, Orientation, _wire_view, _write_into
 from .cabi import CLocation, COrientation
 from .records import (
     AngularVelocityVector,
+    CAngularVelocityVector,
+    CDimension,
+    CVelocityVector,
     Dimension,
     RecordsCAbi,
     VelocityVector,
-    _CAngularVelocityVector,
-    _CDimension,
-    _CVelocityVector,
 )
 
 __all__ = [
@@ -97,6 +97,10 @@ class Cone1GeomRec:
 
 
 class CCone1GeomRec(Structure):
+    vertex_location: CLocation
+    orientation: COrientation
+    height: float
+    peak_angle: float
     _fields_ = [
         ("vertex_location", CLocation),
         ("orientation", COrientation),
@@ -174,11 +178,19 @@ class Cone2GeomRec:
 
 
 class CCone2GeomRec(Structure):
+    vertex_location: CLocation
+    orientation: COrientation
+    velocity: CVelocityVector
+    angular_velocity: CAngularVelocityVector
+    height: float
+    height_rate: float
+    peak_angle: float
+    peak_angle_rate: float
     _fields_ = [
         ("vertex_location", CLocation),
         ("orientation", COrientation),
-        ("velocity", _CVelocityVector),
-        ("angular_velocity", _CAngularVelocityVector),
+        ("velocity", CVelocityVector),
+        ("angular_velocity", CAngularVelocityVector),
         ("height", c_float),
         ("height_rate", c_float),
         ("peak_angle", c_float),
@@ -232,9 +244,12 @@ class Ellipsoid1GeomRec:
 
 
 class CEllipsoid1GeomRec(Structure):
+    centroid_location: CLocation
+    sigma_value: CDimension
+    orientation: COrientation
     _fields_ = [
         ("centroid_location", CLocation),
-        ("sigma_value", _CDimension),
+        ("sigma_value", CDimension),
         ("orientation", COrientation),
     ]
 
@@ -306,13 +321,19 @@ class Ellipsoid2GeomRec:
 
 
 class CEllipsoid2GeomRec(Structure):
+    centroid_location: CLocation
+    sigma_value: CDimension
+    sigma_rate: CVelocityVector
+    orientation: COrientation
+    velocity: CVelocityVector
+    angular_velocity: CAngularVelocityVector
     _fields_ = [
         ("centroid_location", CLocation),
-        ("sigma_value", _CDimension),
-        ("sigma_rate", _CVelocityVector),
+        ("sigma_value", CDimension),
+        ("sigma_rate", CVelocityVector),
         ("orientation", COrientation),
-        ("velocity", _CVelocityVector),
-        ("angular_velocity", _CAngularVelocityVector),
+        ("velocity", CVelocityVector),
+        ("angular_velocity", CAngularVelocityVector),
     ]
 
 
@@ -355,6 +376,8 @@ class Line1GeomRec:
 
 
 class CLine1GeomRec(Structure):
+    start_point_location: CLocation
+    end_point_location: CLocation
     _fields_ = [
         ("start_point_location", CLocation),
         ("end_point_location", CLocation),
@@ -414,11 +437,15 @@ class Line2GeomRec:
 
 
 class CLine2GeomRec(Structure):
+    start_point_location: CLocation
+    end_point_location: CLocation
+    start_point_velocity: CVelocityVector
+    end_point_velocity: CVelocityVector
     _fields_ = [
         ("start_point_location", CLocation),
         ("end_point_location", CLocation),
-        ("start_point_velocity", _CVelocityVector),
-        ("end_point_velocity", _CVelocityVector),
+        ("start_point_velocity", CVelocityVector),
+        ("end_point_velocity", CVelocityVector),
     ]
 
 
@@ -461,9 +488,11 @@ class Point2GeomRec:
 
 
 class CPoint2GeomRec(Structure):
+    location: CLocation
+    velocity: CVelocityVector
     _fields_ = [
         ("location", CLocation),
-        ("velocity", _CVelocityVector),
+        ("velocity", CVelocityVector),
     ]
 
 
@@ -513,9 +542,12 @@ class RectVol1GeomRec:
 
 
 class CRectVol1GeomRec(Structure):
+    corner_location: CLocation
+    dimensions: CDimension
+    orientation: COrientation
     _fields_ = [
         ("corner_location", CLocation),
-        ("dimensions", _CDimension),
+        ("dimensions", CDimension),
         ("orientation", COrientation),
     ]
 
@@ -566,9 +598,12 @@ class RectVol3GeomRec:
 
 
 class CRectVol3GeomRec(Structure):
+    center_location: CLocation
+    dimensions: CDimension
+    orientation: COrientation
     _fields_ = [
         ("center_location", CLocation),
-        ("dimensions", _CDimension),
+        ("dimensions", CDimension),
         ("orientation", COrientation),
     ]
 
@@ -609,6 +644,8 @@ class Sphere1GeomRec:
 
 
 class CSphere1GeomRec(Structure):
+    centroid_location: CLocation
+    radius: float
     _fields_ = [
         ("centroid_location", CLocation),
         ("radius", c_float),
@@ -669,12 +706,17 @@ class Sphere2GeomRec:
 
 
 class CSphere2GeomRec(Structure):
+    centroid_location: CLocation
+    radius: float
+    radius_rate: float
+    velocity: CVelocityVector
+    angular_velocity: CAngularVelocityVector
     _fields_ = [
         ("centroid_location", CLocation),
         ("radius", c_float),
         ("radius_rate", c_float),
-        ("velocity", _CVelocityVector),
-        ("angular_velocity", _CAngularVelocityVector),
+        ("velocity", CVelocityVector),
+        ("angular_velocity", CAngularVelocityVector),
     ]
 
 

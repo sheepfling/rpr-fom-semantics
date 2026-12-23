@@ -18,6 +18,9 @@ from .cabi import CAbi
 __all__ = [
     "AccelerationVector",
     "AngularVelocityVector",
+    "CAngularVelocityVector",
+    "CDimension",
+    "CVelocityVector",
     "ClockTime",
     "Dimension",
     "LocalEulerAngles",
@@ -106,7 +109,10 @@ class AngularVelocityVector:
         return cls(*_ANGULAR_VELOCITY_VECTOR.unpack(wire))
 
 
-class _CAngularVelocityVector(Structure):
+class CAngularVelocityVector(Structure):
+    x_angular_velocity: float
+    y_angular_velocity: float
+    z_angular_velocity: float
     _fields_ = [
         ("x_angular_velocity", c_float),
         ("y_angular_velocity", c_float),
@@ -178,7 +184,10 @@ class Dimension:
         return cls(*_DIMENSION.unpack(wire))
 
 
-class _CDimension(Structure):
+class CDimension(Structure):
+    x_axis_length: float
+    y_axis_length: float
+    z_axis_length: float
     _fields_ = [
         ("x_axis_length", c_float),
         ("y_axis_length", c_float),
@@ -368,7 +377,10 @@ class VelocityVector:
         return cls(*_VELOCITY_VECTOR.unpack(wire))
 
 
-class _CVelocityVector(Structure):
+class CVelocityVector(Structure):
+    x_velocity: float
+    y_velocity: float
+    z_velocity: float
     _fields_ = [
         ("x_velocity", c_float),
         ("y_velocity", c_float),
@@ -382,14 +394,14 @@ class RecordsCAbi(CAbi):
     def __init__(self, library: Path) -> None:
         super().__init__(library)
         self._bind("acceleration_vector", _CAccelerationVector, "rpr3_acceleration_vector_encode", "rpr3_acceleration_vector_decode")
-        self._bind("angular_velocity_vector", _CAngularVelocityVector, "rpr3_angular_velocity_vector_encode", "rpr3_angular_velocity_vector_decode")
+        self._bind("angular_velocity_vector", CAngularVelocityVector, "rpr3_angular_velocity_vector_encode", "rpr3_angular_velocity_vector_decode")
         self._bind("clock_time", _CClockTime, "rpr3_clock_time_encode", "rpr3_clock_time_decode")
-        self._bind("dimension", _CDimension, "rpr3_dimension_encode", "rpr3_dimension_decode")
+        self._bind("dimension", CDimension, "rpr3_dimension_encode", "rpr3_dimension_decode")
         self._bind("local_euler_angles", _CLocalEulerAngles, "rpr3_local_euler_angles_encode", "rpr3_local_euler_angles_decode")
         self._bind("relative_position", _CRelativePosition, "rpr3_relative_position_encode", "rpr3_relative_position_decode")
         self._bind("relative_range_bearing", _CRelativeRangeBearing, "rpr3_relative_range_bearing_encode", "rpr3_relative_range_bearing_decode")
         self._bind("scaled_world_orientation_quaternion", _CScaledWorldOrientationQuaternion, "rpr3_scaled_world_orientation_quaternion_encode", "rpr3_scaled_world_orientation_quaternion_decode")
-        self._bind("velocity_vector", _CVelocityVector, "rpr3_velocity_vector_encode", "rpr3_velocity_vector_decode")
+        self._bind("velocity_vector", CVelocityVector, "rpr3_velocity_vector_encode", "rpr3_velocity_vector_decode")
 
     def encode_acceleration_vector(self, record: AccelerationVector) -> bytes:
         raw = _CAccelerationVector(
@@ -404,7 +416,7 @@ class RecordsCAbi(CAbi):
         return AccelerationVector(raw.x_acceleration, raw.y_acceleration, raw.z_acceleration)
 
     def encode_angular_velocity_vector(self, record: AngularVelocityVector) -> bytes:
-        raw = _CAngularVelocityVector(
+        raw = CAngularVelocityVector(
             _as_binary32(record.x_angular_velocity),
             _as_binary32(record.y_angular_velocity),
             _as_binary32(record.z_angular_velocity),
@@ -412,7 +424,7 @@ class RecordsCAbi(CAbi):
         return self._encode("angular_velocity_vector", raw, AngularVelocityVector.wire_size)
 
     def decode_angular_velocity_vector(self, data: Buffer) -> AngularVelocityVector:
-        raw = self._decode("angular_velocity_vector", data, _CAngularVelocityVector, AngularVelocityVector.wire_size)
+        raw = self._decode("angular_velocity_vector", data, CAngularVelocityVector, AngularVelocityVector.wire_size)
         return AngularVelocityVector(raw.x_angular_velocity, raw.y_angular_velocity, raw.z_angular_velocity)
 
     def encode_clock_time(self, record: ClockTime) -> bytes:
@@ -427,7 +439,7 @@ class RecordsCAbi(CAbi):
         return ClockTime(raw.hours, raw.time_past_the_hour)
 
     def encode_dimension(self, record: Dimension) -> bytes:
-        raw = _CDimension(
+        raw = CDimension(
             _as_binary32(record.x_axis_length),
             _as_binary32(record.y_axis_length),
             _as_binary32(record.z_axis_length),
@@ -435,7 +447,7 @@ class RecordsCAbi(CAbi):
         return self._encode("dimension", raw, Dimension.wire_size)
 
     def decode_dimension(self, data: Buffer) -> Dimension:
-        raw = self._decode("dimension", data, _CDimension, Dimension.wire_size)
+        raw = self._decode("dimension", data, CDimension, Dimension.wire_size)
         return Dimension(raw.x_axis_length, raw.y_axis_length, raw.z_axis_length)
 
     def encode_local_euler_angles(self, record: LocalEulerAngles) -> bytes:
@@ -487,7 +499,7 @@ class RecordsCAbi(CAbi):
         return ScaledWorldOrientationQuaternion(raw.scaled0, raw.x, raw.y, raw.z)
 
     def encode_velocity_vector(self, record: VelocityVector) -> bytes:
-        raw = _CVelocityVector(
+        raw = CVelocityVector(
             _as_binary32(record.x_velocity),
             _as_binary32(record.y_velocity),
             _as_binary32(record.z_velocity),
@@ -495,5 +507,5 @@ class RecordsCAbi(CAbi):
         return self._encode("velocity_vector", raw, VelocityVector.wire_size)
 
     def decode_velocity_vector(self, data: Buffer) -> VelocityVector:
-        raw = self._decode("velocity_vector", data, _CVelocityVector, VelocityVector.wire_size)
+        raw = self._decode("velocity_vector", data, CVelocityVector, VelocityVector.wire_size)
         return VelocityVector(raw.x_velocity, raw.y_velocity, raw.z_velocity)

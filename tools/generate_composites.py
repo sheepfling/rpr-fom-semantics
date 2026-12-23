@@ -8,6 +8,9 @@ from xml.etree import ElementTree as ET
 from .annex_source import Annex
 from .generate_record_semantics import cpp_comments, python_docstring
 
+# Flat records whose native types are fields of public composite structures.
+NESTED_RECORDS = ("AngularVelocityVector", "Dimension", "VelocityVector")
+
 PROFILE = frozenset(
     {
         "Cone1GeomRecStruct",
@@ -99,6 +102,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
     ]
     types = [symbol.removesuffix("Struct") for symbol in sorted(PROFILE)]
     exports = types + ["C" + name for name in types] + ["CompositeRecordsCAbi"]
+    imports = [*NESTED_RECORDS, "RecordsCAbi", *(f"C{name}" for name in NESTED_RECORDS)]
     py = [
         "# " + banner,
         '"""General-purpose nested HLA fixed records."""',
@@ -115,13 +119,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
         "from . import DecodeError, Location, Orientation, _wire_view, _write_into",
         "from .cabi import CLocation, COrientation",
         "from .records import (",
-        "    AngularVelocityVector,",
-        "    Dimension,",
-        "    RecordsCAbi,",
-        "    VelocityVector,",
-        "    _CAngularVelocityVector,",
-        "    _CDimension,",
-        "    _CVelocityVector,",
+        *(f"    {name}," for name in sorted(imports)),
         ")",
         "",
         "__all__ = [",
@@ -144,6 +142,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
         key = snake(type_name)
         c = f"rpr3_{key}"
         cpp_fields, c_fields, py_fields, ctypes_fields = [], [], [], []
+        ctypes_hints = []
         en, de, ce, cd, pe, pd = [], [], [], [], [], []
         direct: list[str] = []
         end, alignment = 0, 1
@@ -168,6 +167,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
                 cpp_fields.append(f"    float {name};")
                 c_fields.append(f"    float {name};")
                 py_fields.append(f"    {name}: float")
+                ctypes_hints.append(f"    {name}: float")
                 ctypes_fields.append(f'        ("{name}", c_float),')
                 en.append(
                     f"    detail::put(out, {offset}, std::bit_cast<std::uint32_t>(value.{name}));"
@@ -186,13 +186,13 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
                 pd.append(f"            {name}=_FLOAT.unpack_from(wire, {offset})[0],")
                 continue
             n, k = record.name, record.key
-            ctypes = f"C{n}" if record.original else f"_C{n}"
+            ctypes_hints.append(f"    {name}: C{n}")
             enc = f"rpr3_encode_{k}" if record.original else f"rpr3_{k}_encode"
             dec = f"rpr3_decode_{k}" if record.original else f"rpr3_{k}_decode"
             cpp_fields.append(f"    {n} {name};")
             c_fields.append(f"    rpr3_{k} {name};")
             py_fields.append(f"    {name}: {n}")
-            ctypes_fields.append(f'        ("{name}", {ctypes}),')
+            ctypes_fields.append(f'        ("{name}", C{n}),')
             en.append(
                 f"    std::ranges::copy(encode(value.{name}), out.begin() + {offset});"
             )
@@ -308,6 +308,7 @@ def generate(archive: Annex, flat_records, child, snake, *, notes=None):
             "",
             "",
             f"class C{type_name}(Structure):",
+            *ctypes_hints,
             "    _fields_ = [",
             *ctypes_fields,
             "    ]",

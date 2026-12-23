@@ -12,6 +12,7 @@ from xml.etree import ElementTree as ET
 from .annex_source import Annex, load_locked
 from .generate_arrays import PROFILE as ARRAY_PROFILE
 from .generate_arrays import generate as generate_arrays
+from .generate_composites import NESTED_RECORDS
 from .generate_composites import PROFILE as COMPOSITE_PROFILE
 from .generate_composites import generate as generate_composites
 from .generate_record_semantics import Note, cpp_comments, python_docstring
@@ -154,6 +155,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
         "",
     ]
     exports = [record.name for record in records] + ["RecordsCAbi"]
+    exports.extend(f"C{name}" for name in NESTED_RECORDS)
     py = [
         f"# {MARK}",
         '"""Typed, fixed-width records generated from Annex A."""',
@@ -300,7 +302,9 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             f"    wire_size: ClassVar[int] = {layout}.size",
             f"    wire_alignment: ClassVar[int] = {r.alignment}",
         ]
-        py += [f"    {f.name}: {'float' if f.code == 'f' else 'int'}" for f in r.fields]
+        native = f"C{name}" if name in NESTED_RECORDS else f"_C{name}"
+        hints = [f"    {f.name}: {'float' if f.code == 'f' else 'int'}" for f in r.fields]
+        py += hints
         py += [
             "",
             "    def encode(self) -> bytes:",
@@ -321,19 +325,20 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             f"        return cls(*{layout}.unpack(wire))",
             "",
             "",
-            f"class _C{name}(Structure):",
+            f"class {native}(Structure):",
+            *(hints if name in NESTED_RECORDS else []),
             "    _fields_ = [",
         ]
         py += [f'        ("{f.name}", {f.ctypes}),' for f in r.fields]
         py += ["    ]", "", ""]
-        index.append((name, key, r.fields))
-        py_abi += [f'        self._bind("{key}", _C{name}, "{c}_encode", "{c}_decode")']
-    for name, key, fields in index:
+        index.append((name, key, native, r.fields))
+        py_abi += [f'        self._bind("{key}", {native}, "{c}_encode", "{c}_decode")']
+    for name, key, native, fields in index:
         bounds = {"i": (-(2**31), 2**31 - 1), "I": (0, 2**32 - 1), "H": (0, 2**16 - 1)}
         py_abi += [
             "",
             f"    def encode_{key}(self, record: {name}) -> bytes:",
-            f"        raw = _C{name}(",
+            f"        raw = {native}(",
         ]
         for f in fields:
             if f.code == "f":
@@ -346,7 +351,7 @@ def artifacts(records: list[Record], *, notes: dict[str, tuple[Note, ...]] | Non
             f'        return self._encode("{key}", raw, {name}.wire_size)',
             "",
             f"    def decode_{key}(self, data: Buffer) -> {name}:",
-            f'        raw = self._decode("{key}", data, _C{name}, {name}.wire_size)',
+            f'        raw = self._decode("{key}", data, {native}, {name}.wire_size)',
             f"        return {name}({', '.join('raw.' + f.name for f in fields)})",
         ]
     return {

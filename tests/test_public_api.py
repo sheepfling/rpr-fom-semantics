@@ -1,10 +1,45 @@
 """Check the supported Python namespace, including generated modules."""
 
+from ctypes import Structure
 from importlib import import_module
-from pkgutil import iter_modules
+from inspect import get_annotations, isfunction, unwrap
+from pkgutil import walk_packages
+from typing import TypeAliasType, get_args, get_origin, get_type_hints
 from unittest import TestCase
 
 import rpr3
+
+MODULES = [rpr3] + [
+    import_module(info.name)
+    for info in walk_packages(rpr3.__path__, "rpr3.")
+    if "._" not in info.name
+]
+
+
+def _public_hints(cls: type):
+    for name, hint in get_type_hints(cls).items():
+        if not name.startswith("_"):
+            yield name, hint
+    if issubclass(cls, Structure):
+        for name, field_type, *_ in cls._fields_:
+            if not name.startswith("_"):
+                yield name, field_type
+    for base in cls.__mro__:
+        if base.__module__.split(".")[0] != "rpr3":
+            continue
+        for name, method in vars(base).items():
+            if name.startswith("_") and name not in ("__init__", "__new__"):
+                continue
+            if isinstance(method, (staticmethod, classmethod)):
+                method = method.__func__
+            if isinstance(method, property):
+                method = method.fget
+            if not callable(method):
+                continue
+            method = unwrap(method)
+            if isfunction(method):
+                for param, hint in get_type_hints(method).items():
+                    yield f"{name}.{param}", hint
 
 
 class PublicApiTests(TestCase):
@@ -22,19 +57,52 @@ class PublicApiTests(TestCase):
         )
 
     def test_declared_exports_are_unique_and_available(self) -> None:
-        submodules = {
-            info.name
-            for info in iter_modules(rpr3.__path__)
-            if not info.name.startswith("_")
-        }
-        for name in ["rpr3", *(f"rpr3.{item}" for item in sorted(submodules))]:
-            with self.subTest(module=name):
-                module = import_module(name)
+        for module in MODULES:
+            with self.subTest(module=module.__name__):
                 self.assertTrue(module.__all__)
                 self.assertEqual(len(module.__all__), len(set(module.__all__)))
                 for export in module.__all__:
                     self.assertFalse(export.startswith("_"), export)
                     self.assertTrue(hasattr(module, export), export)
+
+    def test_public_types_have_supported_imports(self) -> None:
+        exports = {
+            f"{module.__name__}.{name}": getattr(module, name)
+            for module in MODULES
+            for name in module.__all__
+        }
+        public_ids = {id(value) for value in exports.values()}
+        # Value and NamedValue are recursive aliases.
+        seen: set[TypeAliasType] = set()
+
+        def check(path: str, hint: object) -> None:
+            if isinstance(hint, (type, TypeAliasType)):
+                if (hint.__module__ or "").split(".")[0] == "rpr3":
+                    self.assertTrue(id(hint) in public_ids, f"{path} requires {hint}")
+                if isinstance(hint, TypeAliasType) and hint not in seen:
+                    seen.add(hint)
+                    check(path, hint.__value__)
+            if origin := get_origin(hint):
+                check(path, origin)
+            for arg in hint if isinstance(hint, list) else get_args(hint):
+                check(path, arg)
+
+        for module in MODULES:
+            for name, hint in get_annotations(module, eval_str=True).items():
+                if name in module.__all__:
+                    check(f"{module.__name__}.{name}", hint)
+        for path, value in exports.items():
+            if callable(value):
+                value = unwrap(value)
+            if isinstance(value, type):
+                for member, hint in _public_hints(value):
+                    check(f"{path}.{member}", hint)
+            elif isfunction(value):
+                for param, hint in get_type_hints(value).items():
+                    check(f"{path}.{param}", hint)
+            else:
+                check(path, value)
+                check(path, type(value))
 
     def test_dependencies_are_not_reexported(self) -> None:
         from rpr3 import enums, records

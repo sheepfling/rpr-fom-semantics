@@ -5,11 +5,11 @@ from contextlib import contextmanager
 from gzip import GzipFile
 from importlib.resources import files
 from io import TextIOWrapper
-from typing import TextIO
+from typing import IO
 
 
 @contextmanager
-def open_table(name: str) -> Iterator[TextIO]:
+def open_table(name: str) -> Iterator[IO[str]]:
     resources = files("rpr3").joinpath("_data")
     compressed = resources.joinpath(f"{name}.gz")
     if compressed.is_file():
