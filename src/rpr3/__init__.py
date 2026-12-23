@@ -24,7 +24,10 @@ __all__: Final = [
 class DecodeError(ValueError):
     """The input did not represent a supported semantic value."""
 
+    code: Final[str]
+
     def __init__(self, code: str) -> None:
+        """Store the machine-readable failure code in code and as the exception message."""
         self.code = code
         super().__init__(code)
 
@@ -34,9 +37,13 @@ def _uint(value: int, size: int, field: str) -> None:
         raise ValueError(f"{field} must be an unsigned {size}-bit integer")
 
 
+def _view(data: Buffer) -> memoryview:
+    return data if type(data) is memoryview else memoryview(data)
+
+
 def _wire_view(data: Buffer) -> memoryview:
     """Normalize a contiguous buffer to a one-dimensional byte view without copying."""
-    view = data if isinstance(data, memoryview) else memoryview(data)
+    view = _view(data)
     if not view.c_contiguous:
         raise DecodeError("non_contiguous_buffer")
     if view.ndim == 1 and view.format == "B":
@@ -53,20 +60,20 @@ def _write_into(
     """Validate the target and release only views created by this call."""
     if type(offset) is not int:
         offset = index(offset)
+    original = _view(buffer)
     # A caller-owned byte view needs neither a cast nor export cleanup.
     if (
-        isinstance(buffer, memoryview)
-        and buffer.ndim == 1
-        and buffer.format == "B"
-        and buffer.c_contiguous
-        and not buffer.readonly
+        original is buffer
+        and original.ndim == 1
+        and original.format == "B"
+        and original.c_contiguous
+        and not original.readonly
     ):
-        if offset < 0 or offset > len(buffer) - size:
+        if offset < 0 or offset > len(original) - size:
             raise ValueError("encode_into record region is outside the buffer")
-        pack(buffer, offset)
+        pack(original, offset)
         return size
 
-    original = buffer if isinstance(buffer, memoryview) else memoryview(buffer)
     view = original
     try:
         if view.readonly:
@@ -101,27 +108,32 @@ _LOCATION: Final = Struct(">ddd")
 
 @dataclass(frozen=True, slots=True)
 class FederateIdentifier:
+    """Site and application identifiers, each an unsigned 16-bit value."""
     wire_size: ClassVar[int] = _FEDERATE_ID.size
 
     site_id: int
     application_id: int
 
     def __post_init__(self) -> None:
+        """Check both identifier components against their wire widths."""
         _uint(self.site_id, 16, "site_id")
         _uint(self.application_id, 16, "application_id")
 
 
 @dataclass(frozen=True, slots=True)
 class EntityIdentifier:
+    """An unsigned 16-bit entity number scoped to its originating federate."""
     wire_size: ClassVar[int] = _ID.size
 
     federate: FederateIdentifier
     entity_number: int
 
     def __post_init__(self) -> None:
+        """Reject entity numbers outside the unsigned 16-bit range."""
         _uint(self.entity_number, 16, "entity_number")
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _ID.pack(
             self.federate.site_id, self.federate.application_id, self.entity_number
         )
@@ -135,6 +147,7 @@ class EntityIdentifier:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _require_size(data, _ID)
         site, app, number = _ID.unpack(wire)
         return cls(FederateIdentifier(site, app), number)
@@ -142,6 +155,7 @@ class EntityIdentifier:
 
 @dataclass(frozen=True, slots=True)
 class EntityType:
+    """RPR classification retaining unknown country codes for lossless forwarding."""
     wire_size: ClassVar[int] = _TYPE.size
 
     kind: int
@@ -153,14 +167,20 @@ class EntityType:
     extra: int
 
     def __post_init__(self) -> None:
-        for field in ("kind", "domain", "category", "subcategory", "specific", "extra"):
-            _uint(getattr(self, field), 8, field)
+        """Check field widths and resolve recognized country codes to enum members."""
+        _uint(self.kind, 8, "kind")
+        _uint(self.domain, 8, "domain")
+        _uint(self.category, 8, "category")
+        _uint(self.subcategory, 8, "subcategory")
+        _uint(self.specific, 8, "specific")
+        _uint(self.extra, 8, "extra")
         country = self.country_code
         raw_country = int(country) if isinstance(country, CountryEnum16) else country
         _uint(raw_country, 16, "country_code")
         object.__setattr__(self, "country_code", enum_or_int(CountryEnum16, raw_country))
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _TYPE.pack(
             self.kind,
             self.domain,
@@ -183,6 +203,7 @@ class EntityType:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _require_size(data, _TYPE)
         return cls(*_TYPE.unpack(wire))
 
@@ -198,6 +219,7 @@ class Location:
     z_m: float
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _LOCATION.pack(self.x_m, self.y_m, self.z_m)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -209,6 +231,7 @@ class Location:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _require_size(data, _LOCATION)
         return cls(*_LOCATION.unpack(wire))
 
@@ -233,11 +256,13 @@ class Orientation:
     phi_rad: float
 
     def __post_init__(self) -> None:
-        for name in ("psi_rad", "theta_rad", "phi_rad"):
-            value = getattr(self, name)
-            object.__setattr__(self, name, _as_binary32(value))
+        """Round each angle to its binary32 wire precision."""
+        object.__setattr__(self, "psi_rad", _as_binary32(self.psi_rad))
+        object.__setattr__(self, "theta_rad", _as_binary32(self.theta_rad))
+        object.__setattr__(self, "phi_rad", _as_binary32(self.phi_rad))
 
     def encode(self) -> bytes:
+        """Pack the record in big-endian wire order."""
         return _ORIENTATION.pack(self.psi_rad, self.theta_rad, self.phi_rad)
 
     def encode_into(self, buffer: Buffer, offset: int = 0) -> int:
@@ -249,5 +274,6 @@ class Orientation:
 
     @classmethod
     def decode(cls, data: Buffer) -> Self:
+        """Read one complete record, raising DecodeError on a size mismatch."""
         wire = _require_size(data, _ORIENTATION)
         return cls(*_ORIENTATION.unpack(wire))

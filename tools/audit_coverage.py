@@ -2,18 +2,27 @@
 
 from __future__ import annotations
 
-import argparse
 import csv
 import io
+from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
+from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex, load_locked
 from .fixed_record_profile import fixed_records
 from .generate_catalog import KINDS, NEUTRAL_RECORDS, datatype_kinds, xml_codec_status
 
-RECORD_KINDS = {"fixed_record", "variant_record"}
+_RECORD_KINDS: Final = frozenset({"fixed_record", "variant_record"})
+
+
+class DatatypeRow(NamedTuple):
+    module: str
+    kind: str
+    symbol: str
+    record_member_count: int
+    disposition: str
 
 
 def cell(element: ET.Element, key: str) -> str:
@@ -27,8 +36,8 @@ def audit(source: Annex) -> dict[str, str]:
     zf = source
     types = datatype_kinds(zf)
     static = fixed_records(ET.fromstring(zf.read(name)) for name in zf.namelist())
-    modules: list[tuple[str, Counter[str]]] = []
-    datatype_rows: list[tuple[str, str, str, int, str]] = []
+    modules: dict[str, Counter[str]] = {}
+    datatype_rows: list[DatatypeRow] = []
     for path in sorted(zf.namelist()):
         stem = Path(path).stem
         module = ET.fromstring(zf.read(path))
@@ -52,47 +61,44 @@ def audit(source: Annex) -> dict[str, str]:
                 disposition = "cpp_python_static_record"
             elif codec == "standalone":
                 disposition = "cpp_python_cabi"
-            elif kind in RECORD_KINDS and name in NEUTRAL_RECORDS:
+            elif kind in _RECORD_KINDS and name in NEUTRAL_RECORDS:
                 disposition = "member_names"
             else:
                 disposition = "declaration_only"
-            datatype_rows.append((stem, kind, name, member_count, disposition))
-        for key, query in (
-            ("object_paths", "./{*}objects//{*}objectClass"),
-            ("attribute_declarations", "./{*}objects//{*}attribute"),
-            ("interaction_paths", "./{*}interactions//{*}interactionClass"),
-            ("parameter_declarations", "./{*}interactions//{*}parameter"),
-            (
-                "enum_members",
-                "./{*}dataTypes/{*}enumeratedDataTypes/{*}enumeratedData/{*}enumerator",
-            ),
-        ):
+            datatype_rows.append(DatatypeRow(stem, kind, name, member_count, disposition))
+        for key, query in {
+            "object_paths": "./{*}objects//{*}objectClass",
+            "attribute_declarations": "./{*}objects//{*}attribute",
+            "interaction_paths": "./{*}interactions//{*}interactionClass",
+            "parameter_declarations": "./{*}interactions//{*}parameter",
+            "enum_members": "./{*}dataTypes/{*}enumeratedDataTypes/{*}enumeratedData/{*}enumerator",
+        }.items():
             counts[key] = len(module.findall(query))
-        modules.append((stem, counts))
+        modules[stem] = counts
 
     csv_out = io.StringIO(newline="")
     writer = csv.writer(csv_out, lineterminator="\n")
-    writer.writerow(("module", "kind", "symbol", "record_member_count", "disposition"))
+    writer.writerow(DatatypeRow._fields)
     writer.writerows(sorted(datatype_rows))
 
     totals: Counter[str] = Counter()
-    headings = (
-        ("Datatypes", tuple(KINDS.values())),
-        ("Fixed", ("fixed_record",)),
-        ("Variant", ("variant_record",)),
-        ("Record members", ("record_members",)),
-        ("Enum members", ("enum_members",)),
-        ("Object paths", ("object_paths",)),
-        ("Attributes", ("attribute_declarations",)),
-        ("Interaction paths", ("interaction_paths",)),
-        ("Parameters", ("parameter_declarations",)),
-    )
+    headings = {
+        "Datatypes": tuple(KINDS.values()),
+        "Fixed": ("fixed_record",),
+        "Variant": ("variant_record",),
+        "Record members": ("record_members",),
+        "Enum members": ("enum_members",),
+        "Object paths": ("object_paths",),
+        "Attributes": ("attribute_declarations",),
+        "Interaction paths": ("interaction_paths",),
+        "Parameters": ("parameter_declarations",),
+    }
 
     def table_row(name: str, counts: Counter[str]) -> str:
         return (
             "| "
             + " | ".join(
-                [name, *(str(sum(counts[k] for k in keys)) for _, keys in headings)]
+                [name, *(str(sum(counts[k] for k in keys)) for keys in headings.values())]
             )
             + " |"
         )
@@ -108,15 +114,15 @@ def audit(source: Annex) -> dict[str, str]:
         "are per-module occurrences (including repeated ancestor declarations),",
         "not unique federation-wide paths or inherited members.",
         "",
-        "| Module | " + " | ".join(label for label, _ in headings) + " |",
+        "| Module | " + " | ".join(headings) + " |",
         "| " + " | ".join("---" for _ in range(1 + len(headings))) + " |",
     ]
-    for name, counts in modules:
+    for name, counts in modules.items():
         totals.update(counts)
         out.append(table_row(name, counts))
     out.extend((table_row("**Total**", totals), "", "## Datatype dispositions", ""))
     for disposition, frequency in sorted(
-        Counter(row[-1] for row in datatype_rows).items()
+        Counter(row.disposition for row in datatype_rows).items()
     ):
         out.append(f"- `{disposition}`: {frequency}")
     out.extend(
@@ -133,7 +139,7 @@ def audit(source: Annex) -> dict[str, str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--checkout", type=Path, default=Path("."))

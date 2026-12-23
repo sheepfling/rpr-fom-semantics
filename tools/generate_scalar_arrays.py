@@ -38,7 +38,7 @@ def artifacts(registry: list[Entry], scalar_table: str) -> dict[str, str]:
             continue
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", entry.name):
             raise ValueError(f"invalid array identifier: {entry.key}")
-        low, high, counted = layout
+        low, high, counted = layout.minimum, layout.maximum, layout.counted
         if entry.codec != "scalar_array":
             raise ValueError(f"array coverage drift: {entry.key}")
         flag = "true" if counted else "false"

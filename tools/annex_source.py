@@ -9,13 +9,13 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
-from typing import TypedDict
+from typing import Final, TypedDict
 from zipfile import ZipFile
 
-LOCK_PATH = Path("docs/annex-source.json")
-MAX_MODULE_BYTES = 16 * 1024 * 1024
-MAX_TOTAL_BYTES = 64 * 1024 * 1024
-NAME = re.compile(r"[A-Za-z0-9_.-]+\.xml\Z")
+_LOCK_PATH: Final = Path("docs/annex-source.json")
+_MAX_MODULE_BYTES: Final = 16 * 1024 * 1024
+_MAX_TOTAL_BYTES: Final = 64 * 1024 * 1024
+_NAME: Final = re.compile(r"[A-Za-z0-9_.-]+\.xml\Z")
 
 
 class Manifest(TypedDict):
@@ -63,9 +63,9 @@ def load(source: Path) -> Annex:
 
     def add(name: str, size: int, read: Callable[[], bytes]) -> None:
         nonlocal total
-        if not NAME.fullmatch(name) or name in data:
+        if not _NAME.fullmatch(name) or name in data:
             raise ValueError(f"invalid or duplicate XML module filename: {name}")
-        if not 0 < size <= MAX_MODULE_BYTES or total + size > MAX_TOTAL_BYTES:
+        if not 0 < size <= _MAX_MODULE_BYTES or total + size > _MAX_TOTAL_BYTES:
             raise ValueError(f"XML source exceeds size limits: {name}")
         raw = read()
         if len(raw) != size:
@@ -112,7 +112,7 @@ def load_locked(source: Path, checkout: Path) -> Annex:
 
 
 def pinned_manifest(checkout: Path) -> Manifest:
-    return json.loads((checkout / LOCK_PATH).read_text(encoding="utf-8"))
+    return json.loads((checkout / _LOCK_PATH).read_text(encoding="utf-8"))
 
 
 def require_staging_root(output: Path, checkout: Path) -> None:
@@ -125,7 +125,7 @@ def require_staging_root(output: Path, checkout: Path) -> None:
     for parent in (root, *root.parents):
         marker = parent / ".git"
         if marker.exists() or marker.is_symlink() or (
-            (parent / LOCK_PATH).is_file()
+            (parent / _LOCK_PATH).is_file()
             and (parent / "tools" / "regenerate.py").is_file()
         ):
             raise ValueError("--output-root must be outside any source checkout")

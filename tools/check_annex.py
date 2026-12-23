@@ -1,34 +1,52 @@
 """Check the source fingerprints and field layout of the selected records."""
 
-import argparse
+from argparse import ArgumentParser
+from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
+from typing import Final
 from xml.etree import ElementTree
 
 from .annex_source import Annex, load_locked
 
-RECORDS = {
+
+@dataclass(frozen=True, slots=True)
+class Field:
+    name: str
+    datatype: str
+
+
+@dataclass(frozen=True, slots=True)
+class Primitive:
+    module: str
+    tag: str
+    name: str
+    representation: str
+
+
+RECORDS: Final = MappingProxyType({
     "FederateIdentifierStruct": (
-        ("SiteID", "UnsignedInteger16"),
-        ("ApplicationID", "UnsignedInteger16"),
+        Field("SiteID", "UnsignedInteger16"),
+        Field("ApplicationID", "UnsignedInteger16"),
     ),
     "EntityIdentifierStruct": (
-        ("FederateIdentifier", "FederateIdentifierStruct"),
-        ("EntityNumber", "UnsignedInteger16"),
+        Field("FederateIdentifier", "FederateIdentifierStruct"),
+        Field("EntityNumber", "UnsignedInteger16"),
     ),
     "EntityTypeStruct": (
-        ("EntityKind", "UnsignedInteger8"),
-        ("Domain", "UnsignedInteger8"),
-        ("CountryCode", "CountryEnum16"),
-        ("Category", "UnsignedInteger8"),
-        ("Subcategory", "UnsignedInteger8"),
-        ("Specific", "UnsignedInteger8"),
-        ("Extra", "UnsignedInteger8"),
+        Field("EntityKind", "UnsignedInteger8"),
+        Field("Domain", "UnsignedInteger8"),
+        Field("CountryCode", "CountryEnum16"),
+        Field("Category", "UnsignedInteger8"),
+        Field("Subcategory", "UnsignedInteger8"),
+        Field("Specific", "UnsignedInteger8"),
+        Field("Extra", "UnsignedInteger8"),
     ),
     "OrientationStruct": tuple(
-        (axis, "AngleRadianFloat32") for axis in ("Psi", "Theta", "Phi")
+        Field(axis, "AngleRadianFloat32") for axis in ("Psi", "Theta", "Phi")
     ),
-    "LocationStruct": tuple((axis, "MeterFloat64") for axis in "XYZ"),
-}
+    "LocationStruct": tuple(Field(axis, "MeterFloat64") for axis in "XYZ"),
+})
 
 
 def check(annex: Annex) -> None:
@@ -44,28 +62,28 @@ def check(annex: Annex) -> None:
     for name, expected in RECORDS.items():
         record = records[name]
         actual = tuple(
-            (field.findtext("{*}name"), field.findtext("{*}dataType"))
+            Field(field.findtext("{*}name", ""), field.findtext("{*}dataType", ""))
             for field in record.findall("{*}field")
         )
         if record.findtext("{*}encoding") != "HLAfixedRecord" or actual != expected:
             raise ValueError(f"record mismatch: {name}")
-    for module, tag, name, representation in (
-        ("Base", "simpleData", "UnsignedInteger16", "RPRunsignedInteger16BE"),
-        ("Base", "simpleData", "UnsignedInteger8", "RPRunsignedInteger8BE"),
-        ("Base", "simpleData", "MeterFloat64", "HLAfloat64BE"),
-        ("Base", "simpleData", "AngleRadianFloat32", "HLAfloat32BE"),
-        ("Enumerations", "enumeratedData", "CountryEnum16", "RPRunsignedInteger16BE"),
+    for expected_type in (
+        Primitive("Base", "simpleData", "UnsignedInteger16", "RPRunsignedInteger16BE"),
+        Primitive("Base", "simpleData", "UnsignedInteger8", "RPRunsignedInteger8BE"),
+        Primitive("Base", "simpleData", "MeterFloat64", "HLAfloat64BE"),
+        Primitive("Base", "simpleData", "AngleRadianFloat32", "HLAfloat32BE"),
+        Primitive("Enumerations", "enumeratedData", "CountryEnum16", "RPRunsignedInteger16BE"),
     ):
         typename = next(
             (
                 n
-                for n in modules[module].findall(f".//{{*}}{tag}")
-                if n.findtext("{*}name") == name
+                for n in modules[expected_type.module].findall(f".//{{*}}{expected_type.tag}")
+                if n.findtext("{*}name") == expected_type.name
             ),
             None,
         )
-        if typename is None or typename.findtext("{*}representation") != representation:
-            raise ValueError(f"representation mismatch: {name}")
+        if typename is None or typename.findtext("{*}representation") != expected_type.representation:
+            raise ValueError(f"representation mismatch: {expected_type.name}")
     primitive = next(
         n
         for n in modules["Foundation"].findall(".//{*}basicData")
@@ -80,7 +98,7 @@ def check(annex: Annex) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("annex_a", type=Path)
     parser.add_argument("--checkout", type=Path, default=Path("."))
     args = parser.parse_args()

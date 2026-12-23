@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 import textwrap
 from dataclasses import dataclass
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
 
 # Only correct the known bad prose, not the source declaration or wire type.
-ANGULAR_KEY = "fixed_record:AngularVelocityVectorStruct"
-ANGULAR_TYPE = "AngularVelocityRadianPerSecondFloat32"
+_ANGULAR_KEY: Final = "fixed_record:AngularVelocityVectorStruct"
+_ANGULAR_TYPE: Final = "AngularVelocityRadianPerSecondFloat32"
 
 
 @dataclass(frozen=True)
@@ -25,37 +26,45 @@ def _text(node: ET.Element, name: str) -> str:
     return " ".join((node.findtext(f"{{*}}{name}") or "").split())
 
 
+@dataclass(frozen=True, slots=True)
+class RecordTags:
+    tag: str
+    kind: str
+    member_tag: str
+    member_kind: str
+
+
 def read(source: Annex) -> dict[str, tuple[Note, ...]]:
-    result = {}
+    result: dict[str, tuple[Note, ...]] = {}
     for filename in sorted(source.namelist()):
         root = ET.fromstring(source.read(filename))
-        for xml_tag, kind, xml_member, member_kind in (
-            ("fixedRecordData", "fixed_record", "field", "field"),
-            ("variantRecordData", "variant_record", "alternative", "variant_arm"),
+        for tags in (
+            RecordTags("fixedRecordData", "fixed_record", "field", "field"),
+            RecordTags("variantRecordData", "variant_record", "alternative", "variant_arm"),
         ):
-            for record in root.findall(f"./{{*}}dataTypes/*/{{*}}{xml_tag}"):
+            for record in root.findall(f"./{{*}}dataTypes/*/{{*}}{tags.tag}"):
                 name = _text(record, "name")
-                key = f"{kind}:{name}"
+                key = f"{tags.kind}:{name}"
                 if not name or key in result:
                     raise ValueError(f"missing or duplicate record name: {key}")
                 notes = [Note(key, _text(record, "semantics"))]
-                for member in record.findall(f"{{*}}{xml_member}"):
+                for member in record.findall(f"{{*}}{tags.member_tag}"):
                     field = _text(member, "name")
                     if not field:
                         raise ValueError(f"unnamed record member: {key}")
                     prose = _text(member, "semantics")
                     corrected = (
-                        key == ANGULAR_KEY
+                        key == _ANGULAR_KEY
                         and field
                         in {"XAngularVelocity", "YAngularVelocity", "ZAngularVelocity"}
-                        and _text(member, "dataType") == ANGULAR_TYPE
+                        and _text(member, "dataType") == _ANGULAR_TYPE
                         and prose
                         == f"Acceleration component about the {field[0]} axis."
                     )
                     if corrected:
                         prose = f"Angular velocity component about the body {field[0]} axis, in radians per second."
                     notes.append(
-                        Note(f"{member_kind}:{name}.{field}", prose, corrected)
+                        Note(f"{tags.member_kind}:{name}.{field}", prose, corrected)
                     )
                 result[key] = tuple(notes)
     return dict(sorted(result.items()))

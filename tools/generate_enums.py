@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from struct import calcsize
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex
@@ -76,14 +77,15 @@ def artifacts(
         members = sorted(values[item.key], key=lambda entry: entry.ordinal)
         if not members:
             raise ValueError(f"empty enumeration: {item.key}")
+        py += ["", f"class {name}(IntEnum):"]
         if notes is not None and notes[name]:
             prose = (Note(item.key, notes[name]),)
             cpp.extend(cpp_comments(prose))
-        cpp.append(f"enum class {name} : {CPP[code]} {{")
-        py += ["", f"class {name}(IntEnum):"]
-        if notes is not None and notes[name]:
             py.extend(python_docstring(prose))
-        used = set()
+        else:
+            py.append(f'    """Annex A labels for {item.key} using the {8 * calcsize(code)}-bit wire representation."""')
+        cpp.append(f"enum class {name} : {CPP[code]} {{")
+        used: set[str] = set()
         for member in members:
             ident = member_name(member.name)
             if ident in used:

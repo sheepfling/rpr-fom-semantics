@@ -410,6 +410,7 @@ __all__ = [
 
 
 class APAParameterIndexAPAStatusEnum8(IntEnum):
+    """Annex A labels for enum:APAParameterIndexAPAStatusEnum8 using the 8-bit wire representation."""
     v_Deselected_Off = 0
     v_APA_Value_Change_Only = 1
     v_State_Change = 2
@@ -417,6 +418,7 @@ class APAParameterIndexAPAStatusEnum8(IntEnum):
 
 
 class AcknowledgeAcknowledgeFlagEnum16(IntEnum):
+    """Annex A labels for enum:AcknowledgeAcknowledgeFlagEnum16 using the 16-bit wire representation."""
     v_Create_Entity = 1
     v_Remove_Entity = 2
     v_Start_Resume = 3
@@ -425,6 +427,7 @@ class AcknowledgeAcknowledgeFlagEnum16(IntEnum):
 
 
 class AcknowledgeResponseFlagEnum16(IntEnum):
+    """Annex A labels for enum:AcknowledgeResponseFlagEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Able_to_comply = 1
     v_Unable_to_comply = 2
@@ -432,6 +435,7 @@ class AcknowledgeResponseFlagEnum16(IntEnum):
 
 
 class ActionRequestActionIDEnum32(IntEnum):
+    """Annex A labels for enum:ActionRequestActionIDEnum32 using the 32-bit wire representation."""
     v_Other = 0
     v_Local_storage_of_the_requested_information = 1
     # XML: Inform_SM_of_event_ran_out_of_ammunition_
@@ -494,6 +498,7 @@ class ActionRequestActionIDEnum32(IntEnum):
 
 
 class ActionResponseRequestStatusEnum32(IntEnum):
+    """Annex A labels for enum:ActionResponseRequestStatusEnum32 using the 32-bit wire representation."""
     v_Other = 0
     v_Pending = 1
     v_Executing = 2
@@ -511,6 +516,7 @@ class ActionResponseRequestStatusEnum32(IntEnum):
 
 
 class AddSpecificDimensionEnumerationsForSubsurfaceAreaSizeEnum8(IntEnum):
+    """Annex A labels for enum:AddSpecificDimensionEnumerationsForSubsurfaceAreaSizeEnum8 using the 8-bit wire representation."""
     # XML: Small_School_5km_long_x_250m_wide_x_83m_deep_1km_x_5km_x_166m_
     v_Small_School_5km_long_x_250m_wide_x_83m_deep_1km_x_5km_x_166m = 222
     # XML: Small_School_Dense_5km_long_x_250m_wide_x_83m_deep_1km_x_5km_x_166m_
@@ -526,12 +532,14 @@ class AddSpecificDimensionEnumerationsForSubsurfaceAreaSizeEnum8(IntEnum):
 
 
 class AddVariantsForAirCategory201InsectEnum8(IntEnum):
+    """Annex A labels for enum:AddVariantsForAirCategory201InsectEnum8 using the 8-bit wire representation."""
     v_Vertical_Shaped_Insect_Swarm = 1
     v_Circular_Shaped_Insect_Swarm = 2
     v_Irregular_Shaped_Insect_Swarm = 3
 
 
 class AddVariantsForLandCategory200MammalEnum8(IntEnum):
+    """Annex A labels for enum:AddVariantsForLandCategory200MammalEnum8 using the 8-bit wire representation."""
     v_Animal_with_a_Male_Child_Rider = 1
     v_Animal_with_a_Female_Child_Rider = 2
     v_Animal_with_an_Adult_Male_Rider = 3
@@ -541,6 +549,7 @@ class AddVariantsForLandCategory200MammalEnum8(IntEnum):
 
 
 class AddVariantsForSubsurfaceCategoriesFishMolluskCrustaceanAndInsectEnum8(IntEnum):
+    """Annex A labels for enum:AddVariantsForSubsurfaceCategoriesFishMolluskCrustaceanAndInsectEnum8 using the 8-bit wire representation."""
     v_Black = 1
     v_Green = 2
     v_Spotted = 3
@@ -552,6 +561,7 @@ class AddVariantsForSubsurfaceCategoriesFishMolluskCrustaceanAndInsectEnum8(IntE
 
 
 class AggregateStateAggregateKindEnum8(IntEnum):
+    """Annex A labels for enum:AggregateStateAggregateKindEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Military_Hierarchy = 1
     v_Common_Type = 2
@@ -561,6 +571,7 @@ class AggregateStateAggregateKindEnum8(IntEnum):
 
 
 class AggregateStateAggregateStateEnum8(IntEnum):
+    """Annex A labels for enum:AggregateStateAggregateStateEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Aggregated = 1
     v_Disaggregated = 2
@@ -570,6 +581,7 @@ class AggregateStateAggregateStateEnum8(IntEnum):
 
 
 class AggregateStateFormationEnum32(IntEnum):
+    """Annex A labels for enum:AggregateStateFormationEnum32 using the 32-bit wire representation."""
     v_Other = 0
     v_Assembly = 1
     v_Vee = 2
@@ -579,11 +591,13 @@ class AggregateStateFormationEnum32(IntEnum):
 
 
 class AggregateStateSpecificEnum8(IntEnum):
+    """Annex A labels for enum:AggregateStateSpecificEnum8 using the 8-bit wire representation."""
     v_No_headquarters = 0
     v_Yes_aggregate_unit_contains_a_headquarters = 1
 
 
 class AggregateStateSubcategoryEnum8(IntEnum):
+    """Annex A labels for enum:AggregateStateSubcategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Cavalry_Troop = 1
     v_Armor = 2
@@ -610,32 +624,38 @@ class AggregateStateSubcategoryEnum8(IntEnum):
 
 
 class AircraftAddressSourceEnum8(IntEnum):
+    """Annex A labels for enum:AircraftAddressSourceEnum8 using the 8-bit wire representation."""
     v_Mode_S_Aircraft_Address_Field_Value = 0
     v_GICB_IFF_Data_Record_Available = 1
 
 
 class AircraftIDSourceEnum8(IntEnum):
+    """Annex A labels for enum:AircraftIDSourceEnum8 using the 8-bit wire representation."""
     v_Mode_S_Aircraft_Identification_Field_Value = 0
     v_GICB_IFF_Data_Record_Available = 1
 
 
 class AircraftIdentificationTypeEnum8(IntEnum):
+    """Annex A labels for enum:AircraftIdentificationTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Flight_Number = 1
     v_Tail_Number = 2
 
 
 class AircraftPresentDomainEnum8(IntEnum):
+    """Annex A labels for enum:AircraftPresentDomainEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Airborne = 1
     v_On_Ground_Surface = 2
 
 
 class AircraftTypeWakeEnum8(IntEnum):
+    """Annex A labels for enum:AircraftTypeWakeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
 
 
 class AnimalLifeFormGroupSizeRangeEnumerationForAllDomainsEnum8(IntEnum):
+    """Annex A labels for enum:AnimalLifeFormGroupSizeRangeEnumerationForAllDomainsEnum8 using the 8-bit wire representation."""
     v_Number_of_animals_range_from_201_to_249 = 201
     v_Number_of_animals_range_from_250_to_299 = 202
     v_Number_of_animals_range_from_300_to_399 = 203
@@ -653,6 +673,7 @@ class AnimalLifeFormGroupSizeRangeEnumerationForAllDomainsEnum8(IntEnum):
 
 
 class AntennaSelectionEnum8(IntEnum):
+    """Annex A labels for enum:AntennaSelectionEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Top = 1
     v_Bottom = 2
@@ -660,17 +681,20 @@ class AntennaSelectionEnum8(IntEnum):
 
 
 class AntennaStatusEnum8(IntEnum):
+    """Annex A labels for enum:AntennaStatusEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Not_Able_to_Emit = 1
     v_Able_to_Emit = 2
 
 
 class AppearanceAntiCollisionDayNightEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceAntiCollisionDayNightEnum8 using the 8-bit wire representation."""
     v_Day = 0
     v_Night = 1
 
 
 class AppearanceCamouflageTypeEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceCamouflageTypeEnum8 using the 8-bit wire representation."""
     v_Desert_Camouflage = 0
     v_Winter_Camouflage = 1
     v_Forest_Camouflage = 2
@@ -678,6 +702,7 @@ class AppearanceCamouflageTypeEnum8(IntEnum):
 
 
 class AppearanceCanopyEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceCanopyEnum8 using the 8-bit wire representation."""
     v_Not_Applicable = 0
     v_Single_Canopy_Single_Troop_Door_Closed = 1
     v_Front_and_Rear_Canopy_Left_and_Right_Troop_Door_Closed = 2
@@ -688,16 +713,19 @@ class AppearanceCanopyEnum8(IntEnum):
 
 
 class AppearanceConcealedMovementEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceConcealedMovementEnum8 using the 8-bit wire representation."""
     v_Open_Movement = 0
     v_Rushes_Between_Covered_Positions = 1
 
 
 class AppearanceConcealedPositionEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceConcealedPositionEnum8 using the 8-bit wire representation."""
     v_Not_Concealed = 0
     v_Prepared_Concealed_Position = 1
 
 
 class AppearanceDamageEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceDamageEnum8 using the 8-bit wire representation."""
     v_No_Damage = 0
     v_Slight_Damage = 1
     v_Moderate_Damage = 2
@@ -705,11 +733,13 @@ class AppearanceDamageEnum8(IntEnum):
 
 
 class AppearanceEntityOrObjectStateEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceEntityOrObjectStateEnum8 using the 8-bit wire representation."""
     v_Active = 0
     v_Deactivated = 1
 
 
 class AppearanceEnvironmentalDensityEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceEnvironmentalDensityEnum8 using the 8-bit wire representation."""
     v_Clear = 0
     v_Hazy = 1
     v_Dense = 2
@@ -718,6 +748,7 @@ class AppearanceEnvironmentalDensityEnum8(IntEnum):
 
 
 class AppearanceHatchEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceHatchEnum8 using the 8-bit wire representation."""
     v_Not_Applicable = 0
     v_Closed = 1
     v_Popped = 2
@@ -727,11 +758,13 @@ class AppearanceHatchEnum8(IntEnum):
 
 
 class AppearanceLauncherOperationalEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceLauncherOperationalEnum8 using the 8-bit wire representation."""
     v_Not_Raised_Not_Operational = 0
     v_Raised_Operational = 1
 
 
 class AppearanceLifeFormComplianceStatusEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceLifeFormComplianceStatusEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     v_Detained = 1
     v_Surrender = 2
@@ -751,6 +784,7 @@ class AppearanceLifeFormComplianceStatusEnum8(IntEnum):
 
 
 class AppearanceLifeFormHealthEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceLifeFormHealthEnum8 using the 8-bit wire representation."""
     v_No_Injury = 0
     v_Slight_Injury = 1
     v_Moderate_Injury = 2
@@ -758,6 +792,7 @@ class AppearanceLifeFormHealthEnum8(IntEnum):
 
 
 class AppearanceLifeFormPostureEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceLifeFormPostureEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     v_Upright_Standing_Still = 1
     v_Upright_Walking = 2
@@ -777,6 +812,7 @@ class AppearanceLifeFormPostureEnum8(IntEnum):
 
 
 class AppearanceLifeFormWeaponImplementEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceLifeFormWeaponImplementEnum8 using the 8-bit wire representation."""
     v_Not_Present = 0
     v_Stowed = 1
     v_Deployed_Active = 2
@@ -784,12 +820,14 @@ class AppearanceLifeFormWeaponImplementEnum8(IntEnum):
 
 
 class AppearanceLinearObjectLaneMarkerVisibleEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceLinearObjectLaneMarkerVisibleEnum8 using the 8-bit wire representation."""
     v_Left_Side_Is_Visible = 0
     v_Right_Side_Is_Visible = 1
     v_Both_Sides_Are_Visible = 2
 
 
 class AppearanceLinearObjectTankDitchBreachEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceLinearObjectTankDitchBreachEnum8 using the 8-bit wire representation."""
     v_No_Breaching = 0
     v_Slight_Breaching = 1
     v_Moderate_Breached = 2
@@ -797,23 +835,27 @@ class AppearanceLinearObjectTankDitchBreachEnum8(IntEnum):
 
 
 class AppearanceNVGModeEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceNVGModeEnum8 using the 8-bit wire representation."""
     v_Overt_Lighting = 0
     # XML: Covert_Lighting_Night_Vision_Goggles_
     v_Covert_Lighting_Night_Vision_Goggles = 1
 
 
 class AppearanceNavigationPositionBrightnessEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceNavigationPositionBrightnessEnum8 using the 8-bit wire representation."""
     v_Dim = 0
     v_Bright = 1
 
 
 class AppearanceObjectGeneralDamageEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceObjectGeneralDamageEnum8 using the 8-bit wire representation."""
     v_No_Damage = 0
     v_Damaged = 1
     v_Destroyed = 2
 
 
 class AppearanceObjectGeneralIEDPresentEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceObjectGeneralIEDPresentEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Visible = 1
     v_Partially_Hidden = 2
@@ -821,17 +863,20 @@ class AppearanceObjectGeneralIEDPresentEnum8(IntEnum):
 
 
 class AppearanceObjectGeneralPredistributedEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceObjectGeneralPredistributedEnum8 using the 8-bit wire representation."""
     v_Object_Created_During_the_Exercise = 0
     v_Object_Predistributed_Prior_to_Exercise_Start = 1
 
 
 class AppearanceObjectSpecificBreachStateEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceObjectSpecificBreachStateEnum8 using the 8-bit wire representation."""
     v_No_Breaching = 0
     v_Breached = 1
     v_Cleared = 2
 
 
 class AppearanceObjectSpecificChemicalTypeEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceObjectSpecificChemicalTypeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Hydrochloric = 1
     v_White_Phosphorous = 2
@@ -839,17 +884,20 @@ class AppearanceObjectSpecificChemicalTypeEnum8(IntEnum):
 
 
 class AppearancePaintSchemeEnum8(IntEnum):
+    """Annex A labels for enum:AppearancePaintSchemeEnum8 using the 8-bit wire representation."""
     v_Uniform_Color = 0
     v_Camouflage = 1
 
 
 class AppearanceSubsurfaceHatchEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceSubsurfaceHatchEnum8 using the 8-bit wire representation."""
     v_Not_Applicable = 0
     v_Hatch_Is_Closed = 1
     v_Hatch_Is_Open = 4
 
 
 class AppearanceSupplyDeployedEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceSupplyDeployedEnum8 using the 8-bit wire representation."""
     v_Not_Applicable = 0
     v_Stowed = 1
     v_Deployed = 2
@@ -857,6 +905,7 @@ class AppearanceSupplyDeployedEnum8(IntEnum):
 
 
 class AppearanceTrailingEffectsEnum8(IntEnum):
+    """Annex A labels for enum:AppearanceTrailingEffectsEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Small = 1
     v_Medium = 2
@@ -864,6 +913,7 @@ class AppearanceTrailingEffectsEnum8(IntEnum):
 
 
 class ArticulatedPartsTypeClassEnum32(IntEnum):
+    """Annex A labels for enum:ArticulatedPartsTypeClassEnum32 using the 32-bit wire representation."""
     v_Not_Specified = 0
     v_Rudder = 1024
     v_Left_Flap = 1056
@@ -1165,6 +1215,7 @@ class ArticulatedPartsTypeClassEnum32(IntEnum):
 
 
 class ArticulatedPartsTypeMetricEnum8(IntEnum):
+    """Annex A labels for enum:ArticulatedPartsTypeMetricEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     v_Position = 1
     v_Position_Rate = 2
@@ -1185,11 +1236,13 @@ class ArticulatedPartsTypeMetricEnum8(IntEnum):
 
 
 class AttachedPartDetachedIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:AttachedPartDetachedIndicatorEnum8 using the 8-bit wire representation."""
     v_Attached = 0
     v_Detached = 1
 
 
 class AttachedPartsEnum32(IntEnum):
+    """Annex A labels for enum:AttachedPartsEnum32 using the 32-bit wire representation."""
     v_Nothing_Empty = 0
     v_Model_specific_station_1 = 1
     v_Model_specific_station_2 = 2
@@ -2217,6 +2270,7 @@ class AttachedPartsEnum32(IntEnum):
 
 
 class AustralianCategoryOverlayEnum8(IntEnum):
+    """Annex A labels for enum:AustralianCategoryOverlayEnum8 using the 8-bit wire representation."""
     v_Australian_Army = 11
     # XML: Royal_Australian_Air_Force_RAAF_
     v_Royal_Australian_Air_Force_RAAF = 13
@@ -2230,25 +2284,30 @@ class AustralianCategoryOverlayEnum8(IntEnum):
 
 
 class BeamStatusBeamStateEnum8(IntEnum):
+    """Annex A labels for enum:BeamStatusBeamStateEnum8 using the 8-bit wire representation."""
     v_Active = 0
     v_Deactivated = 1
 
 
 class BuildingPaintSchemeEnum8(IntEnum):
+    """Annex A labels for enum:BuildingPaintSchemeEnum8 using the 8-bit wire representation."""
     v_Default = 0
 
 
 class CCTTSINCGARSClearChannelEnum8(IntEnum):
+    """Annex A labels for enum:CCTTSINCGARSClearChannelEnum8 using the 8-bit wire representation."""
     v_Not_clear_channel = 0
     v_Clear_channel = 1
 
 
 class CCTTSINCGARSStartOfMessageEnum8(IntEnum):
+    """Annex A labels for enum:CCTTSINCGARSStartOfMessageEnum8 using the 8-bit wire representation."""
     v_Not_start_of_message = 0
     v_Start_of_Message = 1
 
 
 class CapabilityReportEnum8(IntEnum):
+    """Annex A labels for enum:CapabilityReportEnum8 using the 8-bit wire representation."""
     # XML: No_Communications_Capability_CA_
     v_No_Communications_Capability_CA = 0
     v_Reserved_1 = 1
@@ -2262,10 +2321,12 @@ class CapabilityReportEnum8(IntEnum):
 
 
 class Class10SupplyCategoryMaterialToSupportNonMilitaryProgramsEnum8(IntEnum):
+    """Annex A labels for enum:Class10SupplyCategoryMaterialToSupportNonMilitaryProgramsEnum8 using the 8-bit wire representation."""
     v_Other = 1
 
 
 class Class11SupplyCategorySuppliesNonDoctrinalEnum8(IntEnum):
+    """Annex A labels for enum:Class11SupplyCategorySuppliesNonDoctrinalEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_Pallets = 2
     v_Fuel_Tanks_Drums_and_Bladders = 3
@@ -2274,6 +2335,7 @@ class Class11SupplyCategorySuppliesNonDoctrinalEnum8(IntEnum):
 
 
 class Class12SupplyCategorySlingLoadsNonDoctrinalEnum8(IntEnum):
+    """Annex A labels for enum:Class12SupplyCategorySlingLoadsNonDoctrinalEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_Sling_Load_Blivet = 2
     v_Sling_Load_Crate = 3
@@ -2290,6 +2352,7 @@ class Class12SupplyCategorySlingLoadsNonDoctrinalEnum8(IntEnum):
 
 
 class Class1SupplyCategorySubsistenceEnum8(IntEnum):
+    """Annex A labels for enum:Class1SupplyCategorySubsistenceEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_A_Non_Perishable = 2
     v_C_Combat_Rations = 3
@@ -2299,6 +2362,7 @@ class Class1SupplyCategorySubsistenceEnum8(IntEnum):
 
 
 class Class2SupplyCategoryClothingIndividualEquipmentToolsAdminSuppliesEnum8(IntEnum):
+    """Annex A labels for enum:Class2SupplyCategoryClothingIndividualEquipmentToolsAdminSuppliesEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_A_Air = 2
     v_B_Ground_Support_Materiel = 3
@@ -2311,6 +2375,7 @@ class Class2SupplyCategoryClothingIndividualEquipmentToolsAdminSuppliesEnum8(Int
 
 
 class Class3SupplyCategoryPetroleumOilsLubricantsEnum8(IntEnum):
+    """Annex A labels for enum:Class3SupplyCategoryPetroleumOilsLubricantsEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_A_POL_for_Air_Vehicles = 2
     v_W_POL_for_Land_Vehicles = 3
@@ -2318,16 +2383,19 @@ class Class3SupplyCategoryPetroleumOilsLubricantsEnum8(IntEnum):
 
 
 class Class4SupplyCategoryConstructionMaterialsEnum8(IntEnum):
+    """Annex A labels for enum:Class4SupplyCategoryConstructionMaterialsEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_A_Construction = 2
     v_B_Barrier = 3
 
 
 class Class6SupplyCategoryPersonnelDemandItemsEnum8(IntEnum):
+    """Annex A labels for enum:Class6SupplyCategoryPersonnelDemandItemsEnum8 using the 8-bit wire representation."""
     v_Other = 1
 
 
 class Class7SupplyCategoryMajorItemsEnum8(IntEnum):
+    """Annex A labels for enum:Class7SupplyCategoryMajorItemsEnum8 using the 8-bit wire representation."""
     v_Other = 1
     # XML: A_Air_Not_used_as_described_in_Air_Domain_
     v_A_Air_Not_used_as_described_in_Air_Domain = 2
@@ -2360,12 +2428,14 @@ class Class7SupplyCategoryMajorItemsEnum8(IntEnum):
 
 
 class Class8SupplyCategoryMedicalMaterialEnum8(IntEnum):
+    """Annex A labels for enum:Class8SupplyCategoryMedicalMaterialEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_A_Medical_Materiel = 2
     v_B_Blood_Fluids = 3
 
 
 class Class9SupplyCategoryRepairPartsAndComponentsEnum8(IntEnum):
+    """Annex A labels for enum:Class9SupplyCategoryRepairPartsAndComponentsEnum8 using the 8-bit wire representation."""
     v_Other = 1
     v_A_Air = 2
     v_B_Ground_Support_Materiel = 3
@@ -2379,6 +2449,7 @@ class Class9SupplyCategoryRepairPartsAndComponentsEnum8(IntEnum):
 
 
 class ClothingIRSignatureEnum8(IntEnum):
+    """Annex A labels for enum:ClothingIRSignatureEnum8 using the 8-bit wire representation."""
     v_Standard_Clothing = 0
     # XML: Camouflage_not_just_Paint_Scheme_
     v_Camouflage_not_just_Paint_Scheme = 1
@@ -2387,6 +2458,7 @@ class ClothingIRSignatureEnum8(IntEnum):
 
 
 class CollisionTypeEnum8(IntEnum):
+    """Annex A labels for enum:CollisionTypeEnum8 using the 8-bit wire representation."""
     v_Inelastic = 0
     v_Elastic = 1
     # XML: The_boom_nozzle_is_in_physical_contact_with_the_receptacle_and_the_booms_signal_system_is_operative_
@@ -2452,6 +2524,7 @@ class CollisionTypeEnum8(IntEnum):
 
 
 class ColorEnum8(IntEnum):
+    """Annex A labels for enum:ColorEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     v_White_VGA = 1
     v_Red_VGA = 2
@@ -2615,6 +2688,7 @@ class ColorEnum8(IntEnum):
 
 
 class ComponentVisualDamageStatusSmokeEnum8(IntEnum):
+    """Annex A labels for enum:ComponentVisualDamageStatusSmokeEnum8 using the 8-bit wire representation."""
     v_No_Smoke = 0
     v_Light_Smoke = 1
     v_Moderate_Smoke = 2
@@ -2622,6 +2696,7 @@ class ComponentVisualDamageStatusSmokeEnum8(IntEnum):
 
 
 class ComponentVisualDamageStatusSurfaceDamageEnum8(IntEnum):
+    """Annex A labels for enum:ComponentVisualDamageStatusSurfaceDamageEnum8 using the 8-bit wire representation."""
     v_Normal_Appearance = 0
     v_Light_Charring = 1
     v_Heavy_Charring = 2
@@ -2629,6 +2704,7 @@ class ComponentVisualDamageStatusSurfaceDamageEnum8(IntEnum):
 
 
 class CountryEnum16(IntEnum):
+    """Annex A labels for enum:CountryEnum16 using the 16-bit wire representation."""
     v_Other = 0
     # XML: Afghanistan_AFG_
     v_Afghanistan_AFG = 1
@@ -3185,6 +3261,7 @@ class CountryEnum16(IntEnum):
 
 
 class CoverShroudStatusEnum8(IntEnum):
+    """Annex A labels for enum:CoverShroudStatusEnum8 using the 8-bit wire representation."""
     v_Closed = 0
     v_Opening = 1
     v_Cover_Shroud_Blown_Detached = 2
@@ -3192,11 +3269,13 @@ class CoverShroudStatusEnum8(IntEnum):
 
 
 class CryptoKeyIDCryptoModeEnum8(IntEnum):
+    """Annex A labels for enum:CryptoKeyIDCryptoModeEnum8 using the 8-bit wire representation."""
     v_Baseband = 0
     v_Diphase = 1
 
 
 class DEDamageDescriptionComponentDamageStatusEnum8(IntEnum):
+    """Annex A labels for enum:DEDamageDescriptionComponentDamageStatusEnum8 using the 8-bit wire representation."""
     v_No_Damage = 0
     v_Minor_Damage = 1
     v_Medium_Damage = 2
@@ -3205,6 +3284,7 @@ class DEDamageDescriptionComponentDamageStatusEnum8(IntEnum):
 
 
 class DEDamageDescriptionComponentVisualSmokeColorEnum8(IntEnum):
+    """Annex A labels for enum:DEDamageDescriptionComponentVisualSmokeColorEnum8 using the 8-bit wire representation."""
     v_No_Smoke = 0
     v_White = 1
     v_Gray = 2
@@ -3212,11 +3292,13 @@ class DEDamageDescriptionComponentVisualSmokeColorEnum8(IntEnum):
 
 
 class DEFireFlagsStateUpdateFlagEnum8(IntEnum):
+    """Annex A labels for enum:DEFireFlagsStateUpdateFlagEnum8 using the 8-bit wire representation."""
     v_Update_Due_to_Heartbeat_Timer = 0
     v_State_Change = 1
 
 
 class DEFirePulseShapeEnum8(IntEnum):
+    """Annex A labels for enum:DEFirePulseShapeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Square_Wave = 1
     v_Continuous_Wave = 2
@@ -3224,12 +3306,14 @@ class DEFirePulseShapeEnum8(IntEnum):
 
 
 class DEPrecisionAimpointBeamSpotTypeEnum8(IntEnum):
+    """Annex A labels for enum:DEPrecisionAimpointBeamSpotTypeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Gaussian = 1
     v_Top_Hat = 2
 
 
 class DRParametersTypeEnum8(IntEnum):
+    """Annex A labels for enum:DRParametersTypeEnum8 using the 8-bit wire representation."""
     v_None = 0
     # XML: Local_Euler_Angles_Yaw_Pitch_Roll_
     v_Local_Euler_Angles_Yaw_Pitch_Roll = 1
@@ -3237,6 +3321,7 @@ class DRParametersTypeEnum8(IntEnum):
 
 
 class DamageAreaEnum8(IntEnum):
+    """Annex A labels for enum:DamageAreaEnum8 using the 8-bit wire representation."""
     # XML: Damage_Area_1_default_is_Side_1_Front_Side_or_Not_Applicable_if_Damage_Areas_are_not_defined_
     v_Damage_Area_1_default_is_Side_1_Front_Side_or_Not_Applicable_if_Damage_Areas_are_not_defined = 0
     # XML: Damage_Area_2_default_is_Side_2_Right_Side_
@@ -3256,12 +3341,14 @@ class DamageAreaEnum8(IntEnum):
 
 
 class DataCategoryEnum8(IntEnum):
+    """Annex A labels for enum:DataCategoryEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Functional_Data = 1
     v_Transponder_Interrogator_Data_Link_Messages = 2
 
 
 class DeadReckoningAlgorithmEnum8(IntEnum):
+    """Annex A labels for enum:DeadReckoningAlgorithmEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Static = 1
     v_DRM_FPW = 2
@@ -3275,15 +3362,18 @@ class DeadReckoningAlgorithmEnum8(IntEnum):
 
 
 class DeltaMode5SAltitudePositiveNegativeIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:DeltaMode5SAltitudePositiveNegativeIndicatorEnum8 using the 8-bit wire representation."""
     v_Positive = 0
     v_Negative = 1
 
 
 class DesignatorDesignatorCodeEnum16(IntEnum):
+    """Annex A labels for enum:DesignatorDesignatorCodeEnum16 using the 16-bit wire representation."""
     v_Other = 0
 
 
 class DesignatorSystemNameEnum16(IntEnum):
+    """Annex A labels for enum:DesignatorSystemNameEnum16 using the 16-bit wire representation."""
     v_Not_Specified = 0
     v_AN_AAQ_4 = 1000
     v_AN_AAQ_7 = 1100
@@ -3392,6 +3482,7 @@ class DesignatorSystemNameEnum16(IntEnum):
 
 
 class DetonationResultEnum8(IntEnum):
+    """Annex A labels for enum:DetonationResultEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Entity_Impact = 1
     v_Entity_Proximate_Detonation = 2
@@ -3430,6 +3521,7 @@ class DetonationResultEnum8(IntEnum):
 
 
 class ElectromagneticEmissionBeamFunctionEnum8(IntEnum):
+    """Annex A labels for enum:ElectromagneticEmissionBeamFunctionEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Search = 1
     v_Height_Finding = 2
@@ -3457,11 +3549,13 @@ class ElectromagneticEmissionBeamFunctionEnum8(IntEnum):
 
 
 class ElectromagneticEmissionStateUpdateIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:ElectromagneticEmissionStateUpdateIndicatorEnum8 using the 8-bit wire representation."""
     v_Heartbeat_Update = 0
     v_Changed_Data_Update = 1
 
 
 class EmitterNameEnum16(IntEnum):
+    """Annex A labels for enum:EmitterNameEnum16 using the 16-bit wire representation."""
     # XML: _1245_6X
     v_1245_6X = 2
     # XML: _1L117
@@ -6442,6 +6536,7 @@ class EmitterNameEnum16(IntEnum):
 
 
 class EmitterSystemFunctionEnum8(IntEnum):
+    """Annex A labels for enum:EmitterSystemFunctionEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Multi_function = 1
     v_Early_Warning_Surveillance = 2
@@ -6530,6 +6625,7 @@ class EmitterSystemFunctionEnum8(IntEnum):
 
 
 class EntityAssociationAssociationStatusEnum8(IntEnum):
+    """Annex A labels for enum:EntityAssociationAssociationStatusEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     # XML: Physical_Association_General_Object_1_
     v_Physical_Association_General_Object_1 = 1
@@ -6545,6 +6641,7 @@ class EntityAssociationAssociationStatusEnum8(IntEnum):
 
 
 class EntityAssociationAssociationTypeEnum8(IntEnum):
+    """Annex A labels for enum:EntityAssociationAssociationTypeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Target_Entity = 1
     v_Target_Location = 2
@@ -6563,6 +6660,7 @@ class EntityAssociationAssociationTypeEnum8(IntEnum):
 
 
 class EntityAssociationGroupMemberTypeEnum8(IntEnum):
+    """Annex A labels for enum:EntityAssociationGroupMemberTypeEnum8 using the 8-bit wire representation."""
     v_Not_Part_of_a_Group = 0
     v_Group_Leader = 1
     v_Group_Member = 2
@@ -6573,6 +6671,7 @@ class EntityAssociationGroupMemberTypeEnum8(IntEnum):
 
 
 class EntityAssociationPhysicalAssociationTypeEnum8(IntEnum):
+    """Annex A labels for enum:EntityAssociationPhysicalAssociationTypeEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     # XML: Towed_in_Air_Single_Hook_Not_Specified_
     v_Towed_in_Air_Single_Hook_Not_Specified = 1
@@ -6612,6 +6711,7 @@ class EntityAssociationPhysicalAssociationTypeEnum8(IntEnum):
 
 
 class EntityAssociationPhysicalConnectionTypeEnum8(IntEnum):
+    """Annex A labels for enum:EntityAssociationPhysicalConnectionTypeEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     v_Attached_Directly_to_Surface = 1
     v_Cable_Wire = 2
@@ -6628,6 +6728,7 @@ class EntityAssociationPhysicalConnectionTypeEnum8(IntEnum):
 
 
 class EntityCapabilitiesEnum32(IntEnum):
+    """Annex A labels for enum:EntityCapabilitiesEnum32 using the 32-bit wire representation."""
     v_Land_Platform_Entity_Capabilities = 0
     v_Air_Platform_Entity_Capabilities = 1
     v_Surface_Platform_Entity_Capabilities = 2
@@ -6644,6 +6745,7 @@ class EntityCapabilitiesEnum32(IntEnum):
 
 
 class EntityDamageStatusComponentIdentificationEnum8(IntEnum):
+    """Annex A labels for enum:EntityDamageStatusComponentIdentificationEnum8 using the 8-bit wire representation."""
     # XML: Entity_Center_No_Specific_Component_
     v_Entity_Center_No_Specific_Component = 0
     v_Entity_Structure = 1
@@ -6658,6 +6760,7 @@ class EntityDamageStatusComponentIdentificationEnum8(IntEnum):
 
 
 class EntityKindEnum8(IntEnum):
+    """Annex A labels for enum:EntityKindEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Platform = 1
     v_Munition = 2
@@ -6671,6 +6774,7 @@ class EntityKindEnum8(IntEnum):
 
 
 class EntityMarkingCharacterSetEnum8(IntEnum):
+    """Annex A labels for enum:EntityMarkingCharacterSetEnum8 using the 8-bit wire representation."""
     v_Unused = 0
     v_ASCII = 1
     v_U_S_Army_Marking = 2
@@ -6678,20 +6782,24 @@ class EntityMarkingCharacterSetEnum8(IntEnum):
 
 
 class EntityVPRecordChangeIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:EntityVPRecordChangeIndicatorEnum8 using the 8-bit wire representation."""
     v_Initial_Report_or_No_Change_Since_Last_Issuance = 0
     v_Change_Since_Last_Issuance = 1
 
 
 class EnvironmentRecordTypeGroupsEnum8(IntEnum):
+    """Annex A labels for enum:EnvironmentRecordTypeGroupsEnum8 using the 8-bit wire representation."""
     v_State = 0
     v_Geometry = 1
 
 
 class EnvironmentalProcessModelTypeEnum8(IntEnum):
+    """Annex A labels for enum:EnvironmentalProcessModelTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
 
 
 class EnvironmentalProcessRecordTypeEnum32(IntEnum):
+    """Annex A labels for enum:EnvironmentalProcessRecordTypeEnum32 using the 32-bit wire representation."""
     v_COMBIC_State = 256
     v_Flare_State = 259
     v_Bounding_Sphere_Record = 65536
@@ -6714,6 +6822,7 @@ class EnvironmentalProcessRecordTypeEnum32(IntEnum):
 
 
 class EnvironmentalSubcategoryEnum8(IntEnum):
+    """Annex A labels for enum:EnvironmentalSubcategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Very_Small = 20
     v_Small = 40
@@ -6723,6 +6832,7 @@ class EnvironmentalSubcategoryEnum8(IntEnum):
 
 
 class EventReportEventTypeEnum32(IntEnum):
+    """Annex A labels for enum:EventReportEventTypeEnum32 using the 32-bit wire representation."""
     v_Other = 0
     v_Ran_Out_of_Ammunition = 2
     # XML: Killed_in_Action_KIA_
@@ -6746,6 +6856,7 @@ class EventReportEventTypeEnum32(IntEnum):
 
 
 class ExpendableAirCategoryEnum8(IntEnum):
+    """Annex A labels for enum:ExpendableAirCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Chaff = 1
     v_Flare = 2
@@ -6762,6 +6873,7 @@ class ExpendableAirCategoryEnum8(IntEnum):
 
 
 class ExpendableSubsurfaceCategoryEnum8(IntEnum):
+    """Annex A labels for enum:ExpendableSubsurfaceCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Active_emitter = 4
     v_Passive_decoy = 5
@@ -6772,6 +6884,7 @@ class ExpendableSubsurfaceCategoryEnum8(IntEnum):
 
 
 class ExpendableSurfaceCategoryEnum8(IntEnum):
+    """Annex A labels for enum:ExpendableSurfaceCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Flare = 2
     v_Active_Emitter = 4
@@ -6782,6 +6895,7 @@ class ExpendableSurfaceCategoryEnum8(IntEnum):
 
 
 class ExplosiveMaterialCategoriesEnum16(IntEnum):
+    """Annex A labels for enum:ExplosiveMaterialCategoriesEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
     # XML: AVGAS_Aviation_Gas_
     v_AVGAS_Aviation_Gas = 10
@@ -6844,6 +6958,7 @@ class ExplosiveMaterialCategoriesEnum16(IntEnum):
 
 
 class ExplosiveMaterialGroupsEnum8(IntEnum):
+    """Annex A labels for enum:ExplosiveMaterialGroupsEnum8 using the 8-bit wire representation."""
     v_General = 0
     v_Liquid_Aviation_Missile_Fuels = 1
     v_Liquid_Other_Fuels = 2
@@ -6854,6 +6969,7 @@ class ExplosiveMaterialGroupsEnum8(IntEnum):
 
 
 class FlareSmokeColorEnum8(IntEnum):
+    """Annex A labels for enum:FlareSmokeColorEnum8 using the 8-bit wire representation."""
     v_White = 0
     v_Red = 1
     v_Green = 2
@@ -6861,12 +6977,14 @@ class FlareSmokeColorEnum8(IntEnum):
 
 
 class FlareSmokeStatusEnum8(IntEnum):
+    """Annex A labels for enum:FlareSmokeStatusEnum8 using the 8-bit wire representation."""
     v_Not_Ignited = 0
     v_Burning = 1
     v_Burned_Out = 2
 
 
 class ForceIDEnum8(IntEnum):
+    """Annex A labels for enum:ForceIDEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Friendly = 1
     v_Opposing = 2
@@ -6901,6 +7019,7 @@ class ForceIDEnum8(IntEnum):
 
 
 class FormatTypeEnum8(IntEnum):
+    """Annex A labels for enum:FormatTypeEnum8 using the 8-bit wire representation."""
     v_No_Data = 0
     v_Identity_Format = 4
     v_Surface_Format_5_meter_RNP = 5
@@ -6918,31 +7037,37 @@ class FormatTypeEnum8(IntEnum):
 
 
 class FuelLocationEnum8(IntEnum):
+    """Annex A labels for enum:FuelLocationEnum8 using the 8-bit wire representation."""
     v_Other = 0
 
 
 class FuelMeasurementUnitsEnum8(IntEnum):
+    """Annex A labels for enum:FuelMeasurementUnitsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Liter = 1
     v_Kilogram = 2
 
 
 class FundamentalParameterSystemSpecificDataTypeEnum32(IntEnum):
+    """Annex A labels for enum:FundamentalParameterSystemSpecificDataTypeEnum32 using the 32-bit wire representation."""
     v_None = 0
     v_InterrogatorSideLobeSuppression = 1
 
 
 class GridAxisDescriptorAxisTypeEnum8(IntEnum):
+    """Annex A labels for enum:GridAxisDescriptorAxisTypeEnum8 using the 8-bit wire representation."""
     v_Regular_Axis = 0
     v_Irregular_Axis = 1
 
 
 class GriddedDataConstantGridEnum8(IntEnum):
+    """Annex A labels for enum:GriddedDataConstantGridEnum8 using the 8-bit wire representation."""
     v_Constant_grid = 0
     v_Updated_grid = 1
 
 
 class GriddedDataCoordinateSystemEnum16(IntEnum):
+    """Annex A labels for enum:GriddedDataCoordinateSystemEnum16 using the 16-bit wire representation."""
     # XML: Right_handed_Cartesian_local_topographic_projection_east_north_up_
     v_Right_handed_Cartesian_local_topographic_projection_east_north_up = 0
     # XML: Left_handed_Cartesian_local_topographic_projection_east_north_down_
@@ -6952,26 +7077,31 @@ class GriddedDataCoordinateSystemEnum16(IntEnum):
 
 
 class GriddedDataDataRepresentationEnum16(IntEnum):
+    """Annex A labels for enum:GriddedDataDataRepresentationEnum16 using the 16-bit wire representation."""
     v_Type_0 = 0
     v_Type_1 = 1
     v_Type_2 = 2
 
 
 class GriddedDataSampleTypeEnum16(IntEnum):
+    """Annex A labels for enum:GriddedDataSampleTypeEnum16 using the 16-bit wire representation."""
     v_Not_Specified = 0
 
 
 class HighDensityTrackJamEnum8(IntEnum):
+    """Annex A labels for enum:HighDensityTrackJamEnum8 using the 8-bit wire representation."""
     v_Not_Selected = 0
     v_Selected = 1
 
 
 class HighFidelityHAVEQUICKTODTransmitIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:HighFidelityHAVEQUICKTODTransmitIndicatorEnum8 using the 8-bit wire representation."""
     v_No_TOD_Is_Being_Transmitted = 0
     v_TOD_Transmission_in_Progress = 1
 
 
 class IFFAlternateMode4ChallengeReplyEnum8(IntEnum):
+    """Annex A labels for enum:IFFAlternateMode4ChallengeReplyEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Valid = 1
     v_Invalid = 2
@@ -6980,31 +7110,37 @@ class IFFAlternateMode4ChallengeReplyEnum8(IntEnum):
 
 
 class IFFApplicableModesEnum8(IntEnum):
+    """Annex A labels for enum:IFFApplicableModesEnum8 using the 8-bit wire representation."""
     v_No_Applicable_Modes_Data = 0
     v_All_Modes = 1
 
 
 class IFFDataRecordAvailableEnum8(IntEnum):
+    """Annex A labels for enum:IFFDataRecordAvailableEnum8 using the 8-bit wire representation."""
     v_Compute_Locally = 0
     v_IFF_Data_Record_Available = 1
 
 
 class IFFLayerSpecificInformationEnum8(IntEnum):
+    """Annex A labels for enum:IFFLayerSpecificInformationEnum8 using the 8-bit wire representation."""
     v_No_Layer_Specific_Information_Is_Present = 0
 
 
 class IFFMode4CodeActiveEnum8(IntEnum):
+    """Annex A labels for enum:IFFMode4CodeActiveEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_CodeA = 1
     v_CodeB = 2
 
 
 class IFFSimulationModeEnum8(IntEnum):
+    """Annex A labels for enum:IFFSimulationModeEnum8 using the 8-bit wire representation."""
     v_Regeneration = 0
     v_Interactive = 1
 
 
 class IFFSystemModeEnum8(IntEnum):
+    """Annex A labels for enum:IFFSystemModeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Off = 1
     v_Standby = 2
@@ -7014,6 +7150,7 @@ class IFFSystemModeEnum8(IntEnum):
 
 
 class IFFSystemNameEnum16(IntEnum):
+    """Annex A labels for enum:IFFSystemNameEnum16 using the 16-bit wire representation."""
     # XML: Not_Used_Invalid_Value_
     v_Not_Used_Invalid_Value = 0
     v_Generic_Mark_X = 1
@@ -7043,14 +7180,17 @@ class IFFSystemNameEnum16(IntEnum):
 
 
 class IFFSystemType1OperationalParameter1Enum8(IntEnum):
+    """Annex A labels for enum:IFFSystemType1OperationalParameter1Enum8 using the 8-bit wire representation."""
     v_No_Operational_Parameter_1_Data = 0
 
 
 class IFFSystemType1OperationalParameter2Enum8(IntEnum):
+    """Annex A labels for enum:IFFSystemType1OperationalParameter2Enum8 using the 8-bit wire representation."""
     v_No_Operational_Parameter_2_Data = 0
 
 
 class IFFSystemTypeEnum16(IntEnum):
+    """Annex A labels for enum:IFFSystemTypeEnum16 using the 16-bit wire representation."""
     # XML: Not_Used_Invalid_Value_
     v_Not_Used_Invalid_Value = 0
     v_Mark_X_XII_ATCRBS_Transponder = 1
@@ -7072,6 +7212,7 @@ class IFFSystemTypeEnum16(IntEnum):
 
 
 class IOActionIOActionPhaseEnum16(IntEnum):
+    """Annex A labels for enum:IOActionIOActionPhaseEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
     v_Start_Attack_Profile = 1
     v_End_Attack_Profile = 2
@@ -7082,6 +7223,7 @@ class IOActionIOActionPhaseEnum16(IntEnum):
 
 
 class IOActionIOActionTypeEnum16(IntEnum):
+    """Annex A labels for enum:IOActionIOActionTypeEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
     # XML: IO_Attack_Profile_Data_Parametrics_
     v_IO_Attack_Profile_Data_Parametrics = 1
@@ -7091,10 +7233,12 @@ class IOActionIOActionTypeEnum16(IntEnum):
 
 
 class IOActionIOSimulationSourceEnum16(IntEnum):
+    """Annex A labels for enum:IOActionIOSimulationSourceEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
 
 
 class IOActionIOWarfareTypeEnum16(IntEnum):
+    """Annex A labels for enum:IOActionIOWarfareTypeEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
     # XML: Electronic_Warfare_EW_
     v_Electronic_Warfare_EW = 1
@@ -7110,6 +7254,7 @@ class IOActionIOWarfareTypeEnum16(IntEnum):
 
 
 class IOCommsNodeRecordCommsNodeTypeEnum8(IntEnum):
+    """Annex A labels for enum:IOCommsNodeRecordCommsNodeTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Sender_Node_ID = 1
     v_Receiver_Node_ID = 2
@@ -7117,6 +7262,7 @@ class IOCommsNodeRecordCommsNodeTypeEnum8(IntEnum):
 
 
 class IOEffectsRecordIOEffectEnum8(IntEnum):
+    """Annex A labels for enum:IOEffectsRecordIOEffectEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Denial = 1
     v_Degradation = 2
@@ -7125,6 +7271,7 @@ class IOEffectsRecordIOEffectEnum8(IntEnum):
 
 
 class IOEffectsRecordIOLinkTypeEnum8(IntEnum):
+    """Annex A labels for enum:IOEffectsRecordIOLinkTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Logical_Link = 1
     v_Physical_Node = 2
@@ -7132,10 +7279,12 @@ class IOEffectsRecordIOLinkTypeEnum8(IntEnum):
 
 
 class IOEffectsRecordIOProcessEnum16(IntEnum):
+    """Annex A labels for enum:IOEffectsRecordIOProcessEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
 
 
 class IOEffectsRecordIOStatusEnum8(IntEnum):
+    """Annex A labels for enum:IOEffectsRecordIOStatusEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Effect_on_Sender = 1
     v_Effect_on_Receiver = 2
@@ -7147,6 +7296,7 @@ class IOEffectsRecordIOStatusEnum8(IntEnum):
 
 
 class IOReportIOReportTypeEnum8(IntEnum):
+    """Annex A labels for enum:IOReportIOReportTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Initial_Report = 1
     v_Update_Report = 2
@@ -7154,11 +7304,13 @@ class IOReportIOReportTypeEnum8(IntEnum):
 
 
 class ISLSAntennaTypeEnum8(IntEnum):
+    """Annex A labels for enum:ISLSAntennaTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Monopulse_Antenna = 1
 
 
 class IntercomControlCommandEnum8(IntEnum):
+    """Annex A labels for enum:IntercomControlCommandEnum8 using the 8-bit wire representation."""
     v_No_Command = 0
     v_Status = 1
     v_Connect = 2
@@ -7169,11 +7321,13 @@ class IntercomControlCommandEnum8(IntEnum):
 
 
 class IntercomControlCommunicationsClassEnum8(IntEnum):
+    """Annex A labels for enum:IntercomControlCommunicationsClassEnum8 using the 8-bit wire representation."""
     v_Simulated_Communications_Channel = 0
     v_Simulation_Support_Communications_Channel = 1
 
 
 class IntercomControlCommunicationsTypeEnum8(IntEnum):
+    """Annex A labels for enum:IntercomControlCommunicationsTypeEnum8 using the 8-bit wire representation."""
     v_Reserved = 0
     v_Connection_FDX = 1
     v_Connection_HDX_Destination_is_Receive_Only = 2
@@ -7182,6 +7336,7 @@ class IntercomControlCommunicationsTypeEnum8(IntEnum):
 
 
 class IntercomControlControlTypeEnum8(IntEnum):
+    """Annex A labels for enum:IntercomControlControlTypeEnum8 using the 8-bit wire representation."""
     v_Reserved = 0
     v_Status = 1
     v_Request_Acknowledge_Required = 2
@@ -7191,6 +7346,7 @@ class IntercomControlControlTypeEnum8(IntEnum):
 
 
 class IntercomControlDestinationLineStateCommandEnum8(IntEnum):
+    """Annex A labels for enum:IntercomControlDestinationLineStateCommandEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Set_Line_State_Transmitting = 1
     v_Set_Line_State_Not_Transmitting = 2
@@ -7198,18 +7354,21 @@ class IntercomControlDestinationLineStateCommandEnum8(IntEnum):
 
 
 class IntercomControlRecordTypeEnum16(IntEnum):
+    """Annex A labels for enum:IntercomControlRecordTypeEnum16 using the 16-bit wire representation."""
     v_Specific_Destination_record = 1
     v_Group_Destination_record = 2
     v_Group_Assignment_record = 3
 
 
 class IntercomControlTransmitLineStateEnum8(IntEnum):
+    """Annex A labels for enum:IntercomControlTransmitLineStateEnum8 using the 8-bit wire representation."""
     v_Transmit_Line_State_not_applicable = 0
     v_Not_Transmitting = 1
     v_Transmitting = 2
 
 
 class IsGroupOfGroupedEntityCategoryEnum8(IntEnum):
+    """Annex A labels for enum:IsGroupOfGroupedEntityCategoryEnum8 using the 8-bit wire representation."""
     v_Undefined = 0
     v_Basic_Ground_Combat_Vehicle = 1
     v_Enhanced_Ground_Combat_Vehicle = 2
@@ -7223,6 +7382,7 @@ class IsGroupOfGroupedEntityCategoryEnum8(IntEnum):
 
 
 class IsGroupOfRestStatusEnum8(IntEnum):
+    """Annex A labels for enum:IsGroupOfRestStatusEnum8 using the 8-bit wire representation."""
     # XML: Not_rested_Has_not_slept_in_the_last_three_days_
     v_Not_rested_Has_not_slept_in_the_last_three_days = 0
     # XML: Has_slept_an_average_of_1_hour_per_day_in_the_last_three_days_
@@ -7244,6 +7404,7 @@ class IsGroupOfRestStatusEnum8(IntEnum):
 
 
 class IsPartOfNatureEnum16(IntEnum):
+    """Annex A labels for enum:IsPartOfNatureEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Host_fireable_munition = 1
     v_Munition_carried_as_cargo = 2
@@ -7258,12 +7419,14 @@ class IsPartOfNatureEnum16(IntEnum):
 
 
 class IsPartOfPositionEnum16(IntEnum):
+    """Annex A labels for enum:IsPartOfPositionEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_On_top_of = 1
     v_Inside_of = 2
 
 
 class IsPartOfStationNameEnum16(IntEnum):
+    """Annex A labels for enum:IsPartOfStationNameEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Aircraft_Wingstation = 1
     # XML: Ship_s_Forward_Gunmount_Starboard_
@@ -7296,6 +7459,7 @@ class IsPartOfStationNameEnum16(IntEnum):
 
 
 class IslandSubcategoryEnum16(IntEnum):
+    """Annex A labels for enum:IslandSubcategoryEnum16 using the 16-bit wire representation."""
     v_Other = 0
     # XML: Islands_1_000_2_499_km2_386_965_sq_mi_
     v_Islands_1_000_2_499_km2_386_965_sq_mi = 1
@@ -7311,11 +7475,13 @@ class IslandSubcategoryEnum16(IntEnum):
 
 
 class JTIDSPrimaryModeEnum8(IntEnum):
+    """Annex A labels for enum:JTIDSPrimaryModeEnum8 using the 8-bit wire representation."""
     v_NTR = 1
     v_JTIDS_Unit_Participant = 2
 
 
 class JTIDSSecondaryModeEnum8(IntEnum):
+    """Annex A labels for enum:JTIDSSecondaryModeEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Net_Position_Reference = 1
     v_Primary_Navigation_Controller = 2
@@ -7323,6 +7489,7 @@ class JTIDSSecondaryModeEnum8(IntEnum):
 
 
 class JTIDSSynchronizationStateEnum8(IntEnum):
+    """Annex A labels for enum:JTIDSSynchronizationStateEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Initial_Net_Entry = 1
     v_Coarse_Synchronization = 2
@@ -7331,6 +7498,7 @@ class JTIDSSynchronizationStateEnum8(IntEnum):
 
 
 class LVCIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:LVCIndicatorEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Live = 1
     v_Virtual = 2
@@ -7338,22 +7506,26 @@ class LVCIndicatorEnum8(IntEnum):
 
 
 class LeafCoverageEnum8(IntEnum):
+    """Annex A labels for enum:LeafCoverageEnum8 using the 8-bit wire representation."""
     v_Normal = 0
     v_Bare = 1
 
 
 class Level2SquitterStatusEnum8(IntEnum):
+    """Annex A labels for enum:Level2SquitterStatusEnum8 using the 8-bit wire representation."""
     v_Disabled = 0
     v_Enabled = 1
 
 
 class LifeFormAirCategoriesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormAirCategoriesEnum8 using the 8-bit wire representation."""
     v_Bird = 200
     v_Insect = 201
     v_Mammal = 202
 
 
 class LifeFormCategoriesAfghanistanEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormCategoriesAfghanistanEnum8 using the 8-bit wire representation."""
     # XML: Afghan_National_Army_ANA_
     v_Afghan_National_Army_ANA = 11
     # XML: Afghan_Air_Force_AAF_
@@ -7377,6 +7549,7 @@ class LifeFormCategoriesAfghanistanEnum8(IntEnum):
 
 
 class LifeFormCategoriesUSEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormCategoriesUSEnum8 using the 8-bit wire representation."""
     # XML: U_S_Army_USA_
     v_U_S_Army_USA = 11
     # XML: U_S_Marine_Corps_USMC_
@@ -7415,6 +7588,7 @@ class LifeFormCategoriesUSEnum8(IntEnum):
 
 
 class LifeFormExtraPersonalDataEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormExtraPersonalDataEnum8 using the 8-bit wire representation."""
     # XML: Not_Specified_Male_
     v_Not_Specified_Male = 0
     # XML: Asian_Male_
@@ -7493,6 +7667,7 @@ class LifeFormExtraPersonalDataEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificAnimalCompanionsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificAnimalCompanionsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Military_Working_Dog = 1
     v_Military_Working_Dog_Mine_Detection = 2
@@ -7500,6 +7675,7 @@ class LifeFormHumanSpecificAnimalCompanionsEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificAntiMaterielRiflesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificAntiMaterielRiflesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _12_7mm_AW50
     v_12_7mm_AW50 = 10
@@ -7510,6 +7686,7 @@ class LifeFormHumanSpecificAntiMaterielRiflesEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificAntiTankMissilesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificAntiTankMissilesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _120mm_Type_64_MAT_KAM_3
     v_120mm_Type_64_MAT_KAM_3 = 30
@@ -7662,6 +7839,7 @@ class LifeFormHumanSpecificAntiTankMissilesEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificAntiTankRocketsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificAntiTankRocketsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _82mm_B_300
     v_82mm_B_300 = 10
@@ -7810,6 +7988,7 @@ class LifeFormHumanSpecificAntiTankRocketsEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificAssaultRiflesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificAssaultRiflesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _4_5mm_Interdynamics_MKR
     v_4_5mm_Interdynamics_MKR = 1
@@ -7972,12 +8151,14 @@ class LifeFormHumanSpecificAssaultRiflesEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificDroneGunsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificDroneGunsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_DroneGun_Tactical = 15
     v_DroneGun_MKII = 16
 
 
 class LifeFormHumanSpecificEquipmentClassEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificEquipmentClassEnum8 using the 8-bit wire representation."""
     v_Signal_Smoke = 1
     v_Flash_Light = 2
     v_Signal_Mirror = 3
@@ -7987,11 +8168,13 @@ class LifeFormHumanSpecificEquipmentClassEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificEquipmentNonSpecificEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificEquipmentNonSpecificEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Toolbox = 1
 
 
 class LifeFormHumanSpecificFlameRocketsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificFlameRocketsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _66mm_M202_Flash
     v_66mm_M202_Flash = 20
@@ -8008,6 +8191,7 @@ class LifeFormHumanSpecificFlameRocketsEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificFlameThrowersEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificFlameThrowersEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Handflammpatrone = 10
     v_FmW_41 = 11
@@ -8026,6 +8210,7 @@ class LifeFormHumanSpecificFlameThrowersEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificGrenadeLaunchersEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificGrenadeLaunchersEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _40x46mm_Arsenal_UGGL_M1
     v_40x46mm_Arsenal_UGGL_M1 = 1
@@ -8117,6 +8302,7 @@ class LifeFormHumanSpecificGrenadeLaunchersEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificGrenadeLaunchingMachineGunEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificGrenadeLaunchingMachineGunEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _40x53mm_HK_GMG
     v_40x53mm_HK_GMG = 20
@@ -8159,6 +8345,7 @@ class LifeFormHumanSpecificGrenadeLaunchingMachineGunEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificHandGunsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificHandGunsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _5_45mm_PSM
     v_5_45mm_PSM = 1
@@ -8213,6 +8400,7 @@ class LifeFormHumanSpecificHandGunsEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificHighPowerRiflesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificHighPowerRiflesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _7_62mm_M14
     v_7_62mm_M14 = 10
@@ -8235,15 +8423,18 @@ class LifeFormHumanSpecificHighPowerRiflesEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificLasersClassEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificLasersClassEnum8 using the 8-bit wire representation."""
     v_Generic_Laser_Designator = 1
     v_Generic_Laser_Pointer = 2
 
 
 class LifeFormHumanSpecificLogisticsEQClassEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificLogisticsEQClassEnum8 using the 8-bit wire representation."""
     v_Sling_Load_Pendant = 1
 
 
 class LifeFormHumanSpecificMachineGunsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificMachineGunsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _5_56x45mm_XM214_Microgun_Six_Pak
     v_5_56x45mm_XM214_Microgun_Six_Pak = 10
@@ -8424,6 +8615,7 @@ class LifeFormHumanSpecificMachineGunsEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificManPortableAirDefenseSystemEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificManPortableAirDefenseSystemEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _70mm_FIM_43_Redeye
     v_70mm_FIM_43_Redeye = 1
@@ -8480,6 +8672,7 @@ class LifeFormHumanSpecificManPortableAirDefenseSystemEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificMedicalEquipmentEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificMedicalEquipmentEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Field_Medical_Kit = 1
     v_Surgical_Kit = 2
@@ -8487,6 +8680,7 @@ class LifeFormHumanSpecificMedicalEquipmentEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificMortarsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificMortarsEnum8 using the 8-bit wire representation."""
     v_Others = 0
     # XML: _60mm_M224
     v_60mm_M224 = 30
@@ -8515,12 +8709,14 @@ class LifeFormHumanSpecificMortarsEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificPersonalElectronicsClassEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificPersonalElectronicsClassEnum8 using the 8-bit wire representation."""
     v_Cell_Phone = 1
     v_Radio_Telephone_Pack = 2
     v_UAV_UAS_Remote_Controller = 3
 
 
 class LifeFormHumanSpecificRecoillessRiflesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificRecoillessRiflesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _84mm_M136_AT_4_CS
     v_84mm_M136_AT_4_CS = 15
@@ -8589,11 +8785,13 @@ class LifeFormHumanSpecificRecoillessRiflesEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificRocketLaunchersEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificRocketLaunchersEnum8 using the 8-bit wire representation."""
     # XML: _90mm_Enforcer
     v_90mm_Enforcer = 1
 
 
 class LifeFormHumanSpecificShotGunsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificShotGunsEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Browning_Superposed_O_U = 20
     v_Browning_Cynergy = 21
@@ -8854,6 +9052,7 @@ class LifeFormHumanSpecificShotGunsEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificSniperEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificSniperEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _5_8mm_QBU_88_Type_88_
     v_5_8mm_QBU_88_Type_88 = 1
@@ -8952,6 +9151,7 @@ class LifeFormHumanSpecificSniperEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificSubMachineGunEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificSubMachineGunEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: _5_45mm_AKS_74U_AKSU_74_
     v_5_45mm_AKS_74U_AKSU_74 = 10
@@ -8988,6 +9188,7 @@ class LifeFormHumanSpecificSubMachineGunEnum8(IntEnum):
 
 
 class LifeFormHumanSpecificWeaponNonSpecificEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSpecificWeaponNonSpecificEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Knife = 10
     v_Machete = 50
@@ -8997,6 +9198,7 @@ class LifeFormHumanSpecificWeaponNonSpecificEnum8(IntEnum):
 
 
 class LifeFormHumanSubcategoryEquipmentClassEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormHumanSubcategoryEquipmentClassEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Weapon_Non_specific = 1
     v_Assault_Rifles = 5
@@ -9032,6 +9234,7 @@ class LifeFormHumanSubcategoryEquipmentClassEnum8(IntEnum):
 
 
 class LifeFormLandCategoriesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormLandCategoriesEnum8 using the 8-bit wire representation."""
     v_Conventional_Armed_Forces = 10
     v_Army = 11
     # XML: Naval_Infantry_Marines_
@@ -9065,6 +9268,7 @@ class LifeFormLandCategoriesEnum8(IntEnum):
 
 
 class LifeFormSubsurfaceCategoriesEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormSubsurfaceCategoriesEnum8 using the 8-bit wire representation."""
     v_Fish = 200
     v_Mammal = 201
     v_Mollusk = 202
@@ -9073,6 +9277,7 @@ class LifeFormSubsurfaceCategoriesEnum8(IntEnum):
 
 
 class LifeFormsSubcategoryCISWeaponsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormsSubcategoryCISWeaponsEnum8 using the 8-bit wire representation."""
     v_Automatic_APS_9_mm_Stechkin = 201
     v_PSM_5_45_mm = 202
     v_Self_loading_PM_9_mm_Makarov = 203
@@ -9130,6 +9335,7 @@ class LifeFormsSubcategoryCISWeaponsEnum8(IntEnum):
 
 
 class LifeFormsSubcategoryFrenchWeaponsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormsSubcategoryFrenchWeaponsEnum8 using the 8-bit wire representation."""
     v_ACL_STRIM = 1
     v_Mistral_missile = 2
     v_Milan_AT_missile = 3
@@ -9142,6 +9348,7 @@ class LifeFormsSubcategoryFrenchWeaponsEnum8(IntEnum):
 
 
 class LifeFormsSubcategoryGermanWeaponsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormsSubcategoryGermanWeaponsEnum8 using the 8-bit wire representation."""
     v_G3_rifle = 1
     v_G11_rifle = 2
     v_P1_pistol = 3
@@ -9154,11 +9361,13 @@ class LifeFormsSubcategoryGermanWeaponsEnum8(IntEnum):
 
 
 class LifeFormsSubcategoryIranianWeaponsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormsSubcategoryIranianWeaponsEnum8 using the 8-bit wire representation."""
     v_Misagh_2 = 1
     v_RBS_70 = 2
 
 
 class LifeFormsSubcategoryUKWeaponsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormsSubcategoryUKWeaponsEnum8 using the 8-bit wire representation."""
     v_LAW_80 = 1
     v_Blowpipe = 2
     v_Javelin = 3
@@ -9176,6 +9385,7 @@ class LifeFormsSubcategoryUKWeaponsEnum8(IntEnum):
 
 
 class LifeFormsSubcategoryUSWeaponsEnum8(IntEnum):
+    """Annex A labels for enum:LifeFormsSubcategoryUSWeaponsEnum8 using the 8-bit wire representation."""
     v_Assault_machine_pistol_KF_AMP = 1
     v_Automatic_model_1911A1_45 = 2
     v_Combat_Master_Mark_VI_45_Detronics = 3
@@ -9308,6 +9518,7 @@ class LifeFormsSubcategoryUSWeaponsEnum8(IntEnum):
 
 
 class LifeSavingEquipmentEnum8(IntEnum):
+    """Annex A labels for enum:LifeSavingEquipmentEnum8 using the 8-bit wire representation."""
     v_Lifeboat = 1
     v_Liferaft = 2
     v_MOB_Boat = 3
@@ -9315,17 +9526,20 @@ class LifeSavingEquipmentEnum8(IntEnum):
 
 
 class Link1111BEncryptionFlagEnum8(IntEnum):
+    """Annex A labels for enum:Link1111BEncryptionFlagEnum8 using the 8-bit wire representation."""
     v_No_Encryption_Used = 0
     v_Encryption_Used = 1
 
 
 class Link1111BFidelityLevelEnum8(IntEnum):
+    """Annex A labels for enum:Link1111BFidelityLevelEnum8 using the 8-bit wire representation."""
     v_Fidelity_Level_0 = 0
     v_Fidelity_Level_1 = 1
     v_Fidelity_Level_2 = 2
 
 
 class Link11BDataSignalingRateEnum8(IntEnum):
+    """Annex A labels for enum:Link11BDataSignalingRateEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Not_Used_1 = 1
     v_Not_Used_2 = 2
@@ -9338,6 +9552,7 @@ class Link11BDataSignalingRateEnum8(IntEnum):
 
 
 class Link11BLinkStateEnum8(IntEnum):
+    """Annex A labels for enum:Link11BLinkStateEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Inactive = 1
     v_Ready = 2
@@ -9346,12 +9561,14 @@ class Link11BLinkStateEnum8(IntEnum):
 
 
 class Link11BMessageSubTypeEnum8(IntEnum):
+    """Annex A labels for enum:Link11BMessageSubTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Transmission_Frame = 1
     v_Standby_Signal = 2
 
 
 class Link11BModeOfOperationEnum16(IntEnum):
+    """Annex A labels for enum:Link11BModeOfOperationEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
     v_Full_Transmission_of_Data = 1
     v_Limited_Transmission_of_Data = 2
@@ -9359,11 +9576,13 @@ class Link11BModeOfOperationEnum16(IntEnum):
 
 
 class Link11BModulationStandardEnum8(IntEnum):
+    """Annex A labels for enum:Link11BModulationStandardEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_CCITT_V_23 = 1
 
 
 class Link11DataSignalingRateEnum8(IntEnum):
+    """Annex A labels for enum:Link11DataSignalingRateEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     # XML: _1364_bps
     v_1364_bps = 1
@@ -9376,6 +9595,7 @@ class Link11DataSignalingRateEnum8(IntEnum):
 
 
 class Link11DataTerminalSetIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:Link11DataTerminalSetIndicatorEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Transmit = 1
     v_Receive = 2
@@ -9387,6 +9607,7 @@ class Link11DataTerminalSetIndicatorEnum8(IntEnum):
 
 
 class Link11MessageSubTypeEnum8(IntEnum):
+    """Annex A labels for enum:Link11MessageSubTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Interrogation = 1
     v_Data_Start = 2
@@ -9395,6 +9616,7 @@ class Link11MessageSubTypeEnum8(IntEnum):
 
 
 class Link11MessageTypeIdentifierEnum8(IntEnum):
+    """Annex A labels for enum:Link11MessageTypeIdentifierEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Net_Test = 1
     v_Roll_Call = 2
@@ -9405,6 +9627,7 @@ class Link11MessageTypeIdentifierEnum8(IntEnum):
 
 
 class Link11ModeOfOperationEnum16(IntEnum):
+    """Annex A labels for enum:Link11ModeOfOperationEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
     v_Net_Sync = 1
     v_Net_Test = 2
@@ -9414,6 +9637,7 @@ class Link11ModeOfOperationEnum16(IntEnum):
 
 
 class Link11SignalIntegrationIntervalEnum8(IntEnum):
+    """Annex A labels for enum:Link11SignalIntegrationIntervalEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     # XML: _9_ms
     v_9_ms = 1
@@ -9422,6 +9646,7 @@ class Link11SignalIntegrationIntervalEnum8(IntEnum):
 
 
 class Link11SignalWaveformEnum8(IntEnum):
+    """Annex A labels for enum:Link11SignalWaveformEnum8 using the 8-bit wire representation."""
     # XML: NoStatement-CLEWFormat
     v_NoStatement_CLEWFormat = 0
     # XML: ConventionalLinkElevenWaveform_CLEW_
@@ -9431,12 +9656,14 @@ class Link11SignalWaveformEnum8(IntEnum):
 
 
 class Link11TerminalModeEnum8(IntEnum):
+    """Annex A labels for enum:Link11TerminalModeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Network_Control_Station = 1
     v_Picket = 2
 
 
 class Link16VersionEnum8(IntEnum):
+    """Annex A labels for enum:Link16VersionEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_MIL_STD_6016C = 1
     v_MIL_STD_6016D = 2
@@ -9453,6 +9680,7 @@ class Link16VersionEnum8(IntEnum):
 
 
 class MaterialEnum8(IntEnum):
+    """Annex A labels for enum:MaterialEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     v_Plastic = 1
     v_Rubber = 2
@@ -9460,6 +9688,7 @@ class MaterialEnum8(IntEnum):
 
 
 class MessageTypeIdentifierEnum8(IntEnum):
+    """Annex A labels for enum:MessageTypeIdentifierEnum8 using the 8-bit wire representation."""
     v_JTIDS_Header_Messages = 0
     v_RTT_A_B = 1
     v_RTT_Reply = 2
@@ -9471,27 +9700,32 @@ class MessageTypeIdentifierEnum8(IntEnum):
 
 
 class MinefieldAppearanceActiveStatusEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldAppearanceActiveStatusEnum8 using the 8-bit wire representation."""
     v_Active = 0
     v_Inactive = 1
 
 
 class MinefieldAppearanceLaneEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldAppearanceLaneEnum8 using the 8-bit wire representation."""
     v_Minefield_Has_Active_Lane = 0
     v_Minefield_Has_an_Inactive_Lane = 1
 
 
 class MinefieldAppearanceMinefieldTypeEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldAppearanceMinefieldTypeEnum8 using the 8-bit wire representation."""
     v_Mixed_Anti_Personnel_and_Anti_Tank_Minefield = 0
     v_Pure_Anti_Personnel_Minefield = 1
     v_Pure_Anti_Tank_Minefield = 2
 
 
 class MinefieldAppearanceStateEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldAppearanceStateEnum8 using the 8-bit wire representation."""
     v_Active = 0
     v_Deactivated = 1
 
 
 class MinefieldFusingFuseTypeEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldFusingFuseTypeEnum8 using the 8-bit wire representation."""
     v_No_Fuse = 0
     v_Other = 1
     v_Pressure = 2
@@ -9502,6 +9736,7 @@ class MinefieldFusingFuseTypeEnum8(IntEnum):
 
 
 class MinefieldPaintSchemeAlgaeEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldPaintSchemeAlgaeEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Light = 1
     v_Moderate = 2
@@ -9509,6 +9744,7 @@ class MinefieldPaintSchemeAlgaeEnum8(IntEnum):
 
 
 class MinefieldPaintSchemePaintSchemeEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldPaintSchemePaintSchemeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Standard = 1
     v_Camouflage_Desert = 2
@@ -9531,6 +9767,7 @@ class MinefieldPaintSchemePaintSchemeEnum8(IntEnum):
 
 
 class MinefieldSensorTypesEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Optical = 1
     v_FLIR = 2
@@ -9543,6 +9780,7 @@ class MinefieldSensorTypesEnum8(IntEnum):
 
 
 class MinefieldSensorTypesFLIREnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesFLIREnum16 using the 16-bit wire representation."""
     v_Generic_3_5 = 0
     v_Generic_8_12 = 1
     v_ASTAMIDS_I = 2
@@ -9556,11 +9794,13 @@ class MinefieldSensorTypesFLIREnum16(IntEnum):
 
 
 class MinefieldSensorTypesLaserEnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesLaserEnum16 using the 16-bit wire representation."""
     v_Generic = 0
     v_ASTAMIDS = 1
 
 
 class MinefieldSensorTypesMagneticEnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesMagneticEnum16 using the 16-bit wire representation."""
     v_Generic = 0
     v_AN_PSS_11 = 1
     v_AN_PSS_12 = 2
@@ -9568,10 +9808,12 @@ class MinefieldSensorTypesMagneticEnum16(IntEnum):
 
 
 class MinefieldSensorTypesMultispectralEnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesMultispectralEnum16 using the 16-bit wire representation."""
     v_Generic = 0
 
 
 class MinefieldSensorTypesOpticalEnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesOpticalEnum16 using the 16-bit wire representation."""
     v_Unaided_Eye_Actively_Searching = 0
     v_Unaided_Eye_Not_Actively_Searching = 1
     v_Binoculars = 2
@@ -9587,12 +9829,14 @@ class MinefieldSensorTypesOpticalEnum16(IntEnum):
 
 
 class MinefieldSensorTypesPhysicalEnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesPhysicalEnum16 using the 16-bit wire representation."""
     v_Generic_Probe = 0
     v_Probe_metal_content = 1
     v_Probe_no_metal_content = 2
 
 
 class MinefieldSensorTypesRADAREnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesRADAREnum16 using the 16-bit wire representation."""
     v_Generic = 0
     v_Generic_GPR = 1
     v_GSTAMIDS_I = 2
@@ -9602,15 +9846,18 @@ class MinefieldSensorTypesRADAREnum16(IntEnum):
 
 
 class MinefieldSensorTypesSONAREnum16(IntEnum):
+    """Annex A labels for enum:MinefieldSensorTypesSONAREnum16 using the 16-bit wire representation."""
     v_Generic = 0
 
 
 class MinefieldStateProtocolModeEnum8(IntEnum):
+    """Annex A labels for enum:MinefieldStateProtocolModeEnum8 using the 8-bit wire representation."""
     v_Heartbeat_Mode = 0
     v_QRP_Mode = 1
 
 
 class Mode5IFFMissionEnum8(IntEnum):
+    """Annex A labels for enum:Mode5IFFMissionEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Surveillance_SHORAD = 1
     v_SHORAD_associated_with_a_Weapons_System = 2
@@ -9621,26 +9868,31 @@ class Mode5IFFMissionEnum8(IntEnum):
 
 
 class Mode5LevelSelectionEnum8(IntEnum):
+    """Annex A labels for enum:Mode5LevelSelectionEnum8 using the 8-bit wire representation."""
     v_Mode_5_Level_1 = 0
     v_Mode_5_Level_2 = 1
 
 
 class Mode5LocationErrorsEnum8(IntEnum):
+    """Annex A labels for enum:Mode5LocationErrorsEnum8 using the 8-bit wire representation."""
     v_No_Location_Errors = 0
     v_IFF_Data_Record_Present = 1
 
 
 class Mode5MessageFormatsStatusEnum8(IntEnum):
+    """Annex A labels for enum:Mode5MessageFormatsStatusEnum8 using the 8-bit wire representation."""
     v_Capability = 0
     v_Active_Interrogation = 1
 
 
 class Mode5PlatformTypeEnum8(IntEnum):
+    """Annex A labels for enum:Mode5PlatformTypeEnum8 using the 8-bit wire representation."""
     v_Ground_Vehicle = 0
     v_Air_Vehicle = 1
 
 
 class Mode5ReplyEnum8(IntEnum):
+    """Annex A labels for enum:Mode5ReplyEnum8 using the 8-bit wire representation."""
     v_No_Response = 0
     v_Valid = 1
     v_Invalid = 2
@@ -9648,6 +9900,7 @@ class Mode5ReplyEnum8(IntEnum):
 
 
 class Mode5SAltitudeResolutionEnum8(IntEnum):
+    """Annex A labels for enum:Mode5SAltitudeResolutionEnum8 using the 8-bit wire representation."""
     # XML: _100_foot
     v_100_foot = 0
     # XML: _25_foot
@@ -9655,22 +9908,26 @@ class Mode5SAltitudeResolutionEnum8(IntEnum):
 
 
 class Mode5SquitterTypeEnum8(IntEnum):
+    """Annex A labels for enum:Mode5SquitterTypeEnum8 using the 8-bit wire representation."""
     v_Not_Capable = 0
     v_Short = 1
     v_Extended = 2
 
 
 class ModeCAltitudeIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:ModeCAltitudeIndicatorEnum8 using the 8-bit wire representation."""
     v_Positive_Altitude_Above_MSL = 0
     v_Negative_Altitude_Below_MSL_Use_Alternate_Mode_C_Altitude = 1
 
 
 class ModeSInterrogatorIdentifierICTypeEnum8(IntEnum):
+    """Annex A labels for enum:ModeSInterrogatorIdentifierICTypeEnum8 using the 8-bit wire representation."""
     v_II = 0
     v_SI = 1
 
 
 class ModeSInterrogatorStatusTransmitStateEnum8(IntEnum):
+    """Annex A labels for enum:ModeSInterrogatorStatusTransmitStateEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Roll_Call = 1
     v_All_Call = 2
@@ -9680,11 +9937,13 @@ class ModeSInterrogatorStatusTransmitStateEnum8(IntEnum):
 
 
 class ModeSSquitterRecordSourceEnum8(IntEnum):
+    """Annex A labels for enum:ModeSSquitterRecordSourceEnum8 using the 8-bit wire representation."""
     v_Layer_4_IFF_Data_Records = 0
     v_Layer_5_GICB_IFF_Data_Records = 1
 
 
 class ModeSSquitterTypeEnum8(IntEnum):
+    """Annex A labels for enum:ModeSSquitterTypeEnum8 using the 8-bit wire representation."""
     v_Not_Capable = 0
     v_Acquisition = 1
     v_Extended = 2
@@ -9692,6 +9951,7 @@ class ModeSSquitterTypeEnum8(IntEnum):
 
 
 class MunitionCategoryEnum8(IntEnum):
+    """Annex A labels for enum:MunitionCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Guided = 1
     v_Ballistic = 2
@@ -9699,6 +9959,7 @@ class MunitionCategoryEnum8(IntEnum):
 
 
 class MunitionDescriptorFuseEnum16(IntEnum):
+    """Annex A labels for enum:MunitionDescriptorFuseEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Intelligent_Influence = 10
     v_Sensor = 20
@@ -9816,6 +10077,7 @@ class MunitionDescriptorFuseEnum16(IntEnum):
 
 
 class MunitionDescriptorWarheadEnum16(IntEnum):
+    """Annex A labels for enum:MunitionDescriptorWarheadEnum16 using the 16-bit wire representation."""
     v_Other = 0
     # XML: Cargo_Variable_Submunitions_
     v_Cargo_Variable_Submunitions = 10
@@ -10944,6 +11206,7 @@ class MunitionDescriptorWarheadEnum16(IntEnum):
 
 
 class MunitionDomainEnum8(IntEnum):
+    """Annex A labels for enum:MunitionDomainEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Anti_Air = 1
     v_Anti_Armor = 2
@@ -10960,12 +11223,14 @@ class MunitionDomainEnum8(IntEnum):
 
 
 class MunitionExpendableStatusEnum8(IntEnum):
+    """Annex A labels for enum:MunitionExpendableStatusEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Ready = 1
     v_Inventory = 2
 
 
 class NETIDRecordFrequencyTableEnum8(IntEnum):
+    """Annex A labels for enum:NETIDRecordFrequencyTableEnum8 using the 8-bit wire representation."""
     v_HQ_I_Operations = 0
     v_HQII_NATO_Europe_Area_Operations = 1
     v_HQII_Non_NATO_Europe_Area_Operations = 2
@@ -10973,12 +11238,14 @@ class NETIDRecordFrequencyTableEnum8(IntEnum):
 
 
 class NETIDRecordModeEnum8(IntEnum):
+    """Annex A labels for enum:NETIDRecordModeEnum8 using the 8-bit wire representation."""
     v_A_HAVE_QUICK_I_or_HAVE_QUICK_II_COMBAT = 1
     v_B_SATURN_COMBAT = 2
     v_T_TRAINING = 3
 
 
 class NavigationSourceEnum8(IntEnum):
+    """Annex A labels for enum:NavigationSourceEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_GPS = 1
     v_INS = 2
@@ -10986,6 +11253,7 @@ class NavigationSourceEnum8(IntEnum):
 
 
 class ObjectKindEnum8(IntEnum):
+    """Annex A labels for enum:ObjectKindEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Obstacle = 1
     v_Prepared_Position = 2
@@ -10998,11 +11266,13 @@ class ObjectKindEnum8(IntEnum):
 
 
 class OperationalStatusEnum8(IntEnum):
+    """Annex A labels for enum:OperationalStatusEnum8 using the 8-bit wire representation."""
     v_Operational = 0
     v_SystemFailed = 1
 
 
 class OwnershipStatusEnum8(IntEnum):
+    """Annex A labels for enum:OwnershipStatusEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_New_Owner = 1
     v_Ownership_Query_Response = 2
@@ -11013,6 +11283,7 @@ class OwnershipStatusEnum8(IntEnum):
 
 
 class ParachuteEnum8(IntEnum):
+    """Annex A labels for enum:ParachuteEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Deployed = 1
     v_Collapsed = 2
@@ -11020,6 +11291,7 @@ class ParachuteEnum8(IntEnum):
 
 
 class PhysicalAssociationTypeGroupsEnum8(IntEnum):
+    """Annex A labels for enum:PhysicalAssociationTypeGroupsEnum8 using the 8-bit wire representation."""
     v_Not_Specified = 0
     v_Towed_Mounted_Sling_Load = 1
     v_Restrained = 2
@@ -11028,6 +11300,7 @@ class PhysicalAssociationTypeGroupsEnum8(IntEnum):
 
 
 class PlatformAirCategoryEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Fighter_Air_Defense = 1
     v_Attack_Strike = 2
@@ -11076,6 +11349,7 @@ class PlatformAirCategoryEnum8(IntEnum):
 
 
 class PlatformAirCivilianFixedWingAircraftSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCivilianFixedWingAircraftSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Single_Piston_Engine = 11
     v_Twin_Piston_Engine = 12
     v_Single_Engine_Turboprop = 21
@@ -11091,11 +11365,13 @@ class PlatformAirCivilianFixedWingAircraftSubcategoriesEnum8(IntEnum):
 
 
 class PlatformAirCivilianGliderSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCivilianGliderSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Sail_Plane = 1
     v_Motor_Glider = 2
 
 
 class PlatformAirCivilianHelicopterSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCivilianHelicopterSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Single_Rotor_Piston_Engine = 11
     v_Single_Rotor_Turboshaft_Engine_Conventional_Tail_Rotor = 12
     v_Single_Rotor_Turboshaft_Engine_Shrouded_Tail_Rotor = 13
@@ -11106,6 +11382,7 @@ class PlatformAirCivilianHelicopterSubcategoriesEnum8(IntEnum):
 
 
 class PlatformAirCivilianLighterThanAirAirshipSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCivilianLighterThanAirAirshipSubcategoriesEnum8 using the 8-bit wire representation."""
     # XML: Non_rigid_blimp_
     v_Non_rigid_blimp = 1
     v_Semi_rigid = 2
@@ -11114,6 +11391,7 @@ class PlatformAirCivilianLighterThanAirAirshipSubcategoriesEnum8(IntEnum):
 
 
 class PlatformAirCivilianLighterThanAirBalloonSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCivilianLighterThanAirBalloonSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Gas_filled_free = 1
     v_Gas_filled_tethered = 2
     v_Hot_Air = 3
@@ -11122,6 +11400,7 @@ class PlatformAirCivilianLighterThanAirBalloonSubcategoriesEnum8(IntEnum):
 
 
 class PlatformAirCivilianUltralightNonRigidWingAircraftSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCivilianUltralightNonRigidWingAircraftSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Hang_Glider_Unpowered = 1
     v_Hang_Glider_Powered = 2
     v_Paraglider_Unpowered = 3
@@ -11130,11 +11409,13 @@ class PlatformAirCivilianUltralightNonRigidWingAircraftSubcategoriesEnum8(IntEnu
 
 
 class PlatformAirCivilianUltralightRigidWingAircraftSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformAirCivilianUltralightRigidWingAircraftSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Weight_shift_control = 1
     v_Control_surface_elevator_rudder_aileron_control = 2
 
 
 class PlatformDomainEnum8(IntEnum):
+    """Annex A labels for enum:PlatformDomainEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Land = 1
     v_Air = 2
@@ -11144,6 +11425,7 @@ class PlatformDomainEnum8(IntEnum):
 
 
 class PlatformLandBusSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandBusSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: Commuter_Flat_Nose_
     v_Commuter_Flat_Nose = 1
@@ -11169,6 +11451,7 @@ class PlatformLandBusSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandCarSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandCarSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Generic = 10
     # XML: Generic_Mini_Microcar_Tiny_
@@ -11251,6 +11534,7 @@ class PlatformLandCarSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandCategoryEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Tank = 1
     v_Armored_Fighting_Vehicle = 2
@@ -11313,6 +11597,7 @@ class PlatformLandCategoryEnum8(IntEnum):
 
 
 class PlatformLandConstructionSpecialtyVehicleSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandConstructionSpecialtyVehicleSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Tug = 1
     v_Forklift = 2
@@ -11372,6 +11657,7 @@ class PlatformLandConstructionSpecialtyVehicleSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandFarmSpecialtyVehicleSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandFarmSpecialtyVehicleSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Tractor = 1
     v_Harvester_Reaper = 2
@@ -11384,6 +11670,7 @@ class PlatformLandFarmSpecialtyVehicleSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandMotorcycleSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandMotorcycleSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: Scooter_Small_
     v_Scooter_Small = 1
@@ -11398,17 +11685,20 @@ class PlatformLandMotorcycleSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandMultipleUnitCargoTruckSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandMultipleUnitCargoTruckSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Tractor_Trailer = 1
     v_Tanker = 2
 
 
 class PlatformLandMultipleUnitUtilityEmergencyTruckSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandMultipleUnitUtilityEmergencyTruckSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Fire_Engine_Hook_And_Ladder = 1
 
 
 class PlatformLandNonMotorizedSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandNonMotorizedSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Unicycle = 1
     v_Bicycle = 2
@@ -11437,6 +11727,7 @@ class PlatformLandNonMotorizedSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandRecreationalSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandRecreationalSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_ATV_2X4 = 1
     v_ATV_4X4 = 2
@@ -11455,6 +11746,7 @@ class PlatformLandRecreationalSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandSingleUnitCargoTruckSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandSingleUnitCargoTruckSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Pickup_Truck_Mini = 1
     v_Pickup_Truck_Mid_Size = 2
@@ -11493,6 +11785,7 @@ class PlatformLandSingleUnitCargoTruckSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandSingleUnitUtilityEmergencyTruckSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandSingleUnitUtilityEmergencyTruckSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Ambulance_Truck = 1
     v_Fire_Paramedic_Truck = 2
@@ -11541,6 +11834,7 @@ class PlatformLandSingleUnitUtilityEmergencyTruckSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandTrailerSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandTrailerSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Trailer_Flatbed = 1
     v_Trailer_Container = 2
@@ -11572,6 +11866,7 @@ class PlatformLandTrailerSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandTrainsSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandTrainsSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: Engine_Locomotive_
     v_Engine_Locomotive = 1
@@ -11584,6 +11879,7 @@ class PlatformLandTrainsSubcategoriesEnum8(IntEnum):
 
 
 class PlatformLandUtilityEmergencyCarSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformLandUtilityEmergencyCarSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Ambulance_Car = 1
     v_Police_Car = 2
@@ -11593,6 +11889,7 @@ class PlatformLandUtilityEmergencyCarSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSpaceCategoryEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSpaceCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Manned_Spacecraft = 1
     v_Unmanned = 2
@@ -11610,6 +11907,7 @@ class PlatformSpaceCategoryEnum8(IntEnum):
 
 
 class PlatformSubsurfaceCategoryEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSubsurfaceCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: SSBN_Nuclear_Ballistic_Missile_
     v_SSBN_Nuclear_Ballistic_Missile = 1
@@ -11648,10 +11946,12 @@ class PlatformSubsurfaceCategoryEnum8(IntEnum):
 
 
 class PlatformSubsurfaceCivilianSemiSubmersiblesSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSubsurfaceCivilianSemiSubmersiblesSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Narco_Submarine = 1
 
 
 class PlatformSurfaceCategoryEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfaceCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Carrier = 1
     v_Command_Ship_Cruiser = 2
@@ -11714,6 +12014,7 @@ class PlatformSurfaceCategoryEnum8(IntEnum):
 
 
 class PlatformSurfaceDryCargoShipSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfaceDryCargoShipSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Common_Dry_Cargo_Ship = 1
     v_Dry_Bulk_Cargo_Ship = 2
     v_Container_Ship = 3
@@ -11726,6 +12027,7 @@ class PlatformSurfaceDryCargoShipSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfaceFishingVesselSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfaceFishingVesselSubcategoriesEnum8 using the 8-bit wire representation."""
     # XML: Small_Fishing_Vessel_up_to_26ft_7_9m_
     v_Small_Fishing_Vessel_up_to_26ft_7_9m = 1
     # XML: Medium_Fishing_Vessel_up_to_65ft_19_8m_
@@ -11737,6 +12039,7 @@ class PlatformSurfaceFishingVesselSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfaceHumanPoweredWatercraftSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfaceHumanPoweredWatercraftSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Rowboat = 1
     v_Kayak = 2
@@ -11745,6 +12048,7 @@ class PlatformSurfaceHumanPoweredWatercraftSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfaceOtherVesselsSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfaceOtherVesselsSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Go_Fast_Boat = 1
     v_Research_Vessel = 2
     v_Hydrofoil_Vessel = 3
@@ -11761,6 +12065,7 @@ class PlatformSurfaceOtherVesselsSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfacePassengerVesselSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfacePassengerVesselSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Cruise_Ship = 1
     v_Cruise_Ferry = 2
     v_High_Speed_Ferry = 3
@@ -11769,6 +12074,7 @@ class PlatformSurfacePassengerVesselSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfacePrivateMotorboatSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfacePrivateMotorboatSubcategoriesEnum8 using the 8-bit wire representation."""
     # XML: Small_Motorboat_up_to_26ft_7_9m_
     v_Small_Motorboat_up_to_26ft_7_9m = 1
     # XML: Medium_Motorboat_up_to_39ft_11_9m_
@@ -11780,6 +12086,7 @@ class PlatformSurfacePrivateMotorboatSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfacePrivateSailboatSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfacePrivateSailboatSubcategoriesEnum8 using the 8-bit wire representation."""
     # XML: Small_Sailboat_up_to_26ft_7_9m_
     v_Small_Sailboat_up_to_26ft_7_9m = 1
     # XML: Medium_Sailboat_up_to_39ft_11_9m_
@@ -11791,6 +12098,7 @@ class PlatformSurfacePrivateSailboatSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfaceSupportVesselSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfaceSupportVesselSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Platform_Supply_Vessel = 1
     v_Tender_Vessel = 2
     v_Tugboat = 3
@@ -11807,6 +12115,7 @@ class PlatformSurfaceSupportVesselSubcategoriesEnum8(IntEnum):
 
 
 class PlatformSurfaceTankerSubcategoriesEnum8(IntEnum):
+    """Annex A labels for enum:PlatformSurfaceTankerSubcategoriesEnum8 using the 8-bit wire representation."""
     v_Liquid_Petroleum_Gas_LPG_Tanker = 1
     v_Chemical_Tanker = 2
     v_Liquid_Natural_Gas_LNG_Tanker = 3
@@ -11823,17 +12132,20 @@ class PlatformSurfaceTankerSubcategoriesEnum8(IntEnum):
 
 
 class RPRboolean(IntEnum):
+    """Annex A labels for enum:RPRboolean using the 8-bit wire representation."""
     v_False = 0
     v_True = 1
 
 
 class RadioAttachedIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:RadioAttachedIndicatorEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Unattached = 1
     v_Attached = 2
 
 
 class RadioCategoryEnum8(IntEnum):
+    """Annex A labels for enum:RadioCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Voice_Transmission_Reception = 1
     v_Data_Link_Transmission_Reception = 2
@@ -11894,6 +12206,7 @@ class RadioCategoryEnum8(IntEnum):
 
 
 class RadioSubcategoryEnum8(IntEnum):
+    """Annex A labels for enum:RadioSubcategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Joint_Electronics_Type_Designation_System_JETDS_Non_specific_Series = 1
     v_Manufacturer_Designation = 2
@@ -11957,21 +12270,25 @@ class RadioSubcategoryEnum8(IntEnum):
 
 
 class ReceiverReceiverStateEnum16(IntEnum):
+    """Annex A labels for enum:ReceiverReceiverStateEnum16 using the 16-bit wire representation."""
     v_Off = 0
     v_On_but_not_receiving = 1
     v_On_and_receiving = 2
 
 
 class RecordQueryREventTypeEnum16(IntEnum):
+    """Annex A labels for enum:RecordQueryREventTypeEnum16 using the 16-bit wire representation."""
     v_Periodic = 0
     v_Internal_Entity_State_Data = 1
 
 
 class RecordREventTypeEnum16(IntEnum):
+    """Annex A labels for enum:RecordREventTypeEnum16 using the 16-bit wire representation."""
     v_Other = 0
 
 
 class RepairCompleteRepairEnum16(IntEnum):
+    """Annex A labels for enum:RepairCompleteRepairEnum16 using the 16-bit wire representation."""
     v_no_repairs_performed = 0
     v_all_requested_repairs_performed = 1
     v_motor_engine = 10
@@ -12062,6 +12379,7 @@ class RepairCompleteRepairEnum16(IntEnum):
 
 
 class RepairGroupsEnum8(IntEnum):
+    """Annex A labels for enum:RepairGroupsEnum8 using the 8-bit wire representation."""
     v_General_Repair_Codes = 0
     v_Drive_Train = 1
     v_Hull_Airframe_Body = 2
@@ -12075,6 +12393,7 @@ class RepairGroupsEnum8(IntEnum):
 
 
 class RepairResponseRepairResultEnum8(IntEnum):
+    """Annex A labels for enum:RepairResponseRepairResultEnum8 using the 8-bit wire representation."""
     v_other = 0
     v_repair_ended = 1
     v_invalid_repair = 2
@@ -12083,6 +12402,7 @@ class RepairResponseRepairResultEnum8(IntEnum):
 
 
 class ReplyAmplificationEnum8(IntEnum):
+    """Annex A labels for enum:ReplyAmplificationEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Complete = 1
     v_Limted = 2
@@ -12090,16 +12410,19 @@ class ReplyAmplificationEnum8(IntEnum):
 
 
 class RequiredReliabilityServiceEnum8(IntEnum):
+    """Annex A labels for enum:RequiredReliabilityServiceEnum8 using the 8-bit wire representation."""
     v_Acknowledged = 0
     v_Unacknowledged = 1
 
 
 class SISOSTD002VersionEnum8(IntEnum):
+    """Annex A labels for enum:SISOSTD002VersionEnum8 using the 8-bit wire representation."""
     v_SISO_STD_002_2006 = 0
     v_SISO_STD_002_2021 = 1
 
 
 class SeamarkCategoryAndColorEnum8(IntEnum):
+    """Annex A labels for enum:SeamarkCategoryAndColorEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: Lateral_Mark_Red_
     v_Lateral_Mark_Red = 1
@@ -12128,6 +12451,7 @@ class SeamarkCategoryAndColorEnum8(IntEnum):
 
 
 class SeamarkTopmarkEnum8(IntEnum):
+    """Annex A labels for enum:SeamarkTopmarkEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Cone_point_up = 1
     v_Cone_point_down = 2
@@ -12178,6 +12502,7 @@ class SeamarkTopmarkEnum8(IntEnum):
 
 
 class SeamarkTypeEnum8(IntEnum):
+    """Annex A labels for enum:SeamarkTypeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     # XML: Conical_Buoy_Nun_Ogival_
     v_Conical_Buoy_Nun_Ogival = 1
@@ -12203,6 +12528,7 @@ class SeamarkTypeEnum8(IntEnum):
 
 
 class SeasonEnum8(IntEnum):
+    """Annex A labels for enum:SeasonEnum8 using the 8-bit wire representation."""
     v_Summer = 0
     v_Winter = 1
     v_Spring = 2
@@ -12210,6 +12536,7 @@ class SeasonEnum8(IntEnum):
 
 
 class SensorEmitterCategoryEnum8(IntEnum):
+    """Annex A labels for enum:SensorEmitterCategoryEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Multi_spectral = 1
     v_RF_Active = 2
@@ -12236,15 +12563,18 @@ class SensorEmitterCategoryEnum8(IntEnum):
 
 
 class SensorOnOffStatusEnum8(IntEnum):
+    """Annex A labels for enum:SensorOnOffStatusEnum8 using the 8-bit wire representation."""
     v_Off = 0
     v_On = 1
 
 
 class SensorRecordSensorTypeOtherActiveSensorsEnum16(IntEnum):
+    """Annex A labels for enum:SensorRecordSensorTypeOtherActiveSensorsEnum16 using the 16-bit wire representation."""
     v_Undefined = 0
 
 
 class SensorRecordSensorTypePassiveSensorsEnum16(IntEnum):
+    """Annex A labels for enum:SensorRecordSensorTypePassiveSensorsEnum16 using the 16-bit wire representation."""
     v_ALR_400 = 60000
     v_AN_AAR_47 = 60001
     v_AN_AAR_50 = 60002
@@ -12319,6 +12649,7 @@ class SensorRecordSensorTypePassiveSensorsEnum16(IntEnum):
 
 
 class SensorTypeSourceEnum8(IntEnum):
+    """Annex A labels for enum:SensorTypeSourceEnum8 using the 8-bit wire representation."""
     v_Other_Active_Sensors = 0
     v_Electromagnetic = 1
     v_Passive_Sensors = 2
@@ -12328,6 +12659,7 @@ class SensorTypeSourceEnum8(IntEnum):
 
 
 class SeparationVPPreEntityIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:SeparationVPPreEntityIndicatorEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Entity_ID_Existed_Prior_to_Separation_without_Entity_State_PDU = 1
     v_Entity_ID_Existed_Prior_to_Separation_with_Entity_State_PDU_Issued = 2
@@ -12335,12 +12667,14 @@ class SeparationVPPreEntityIndicatorEnum8(IntEnum):
 
 
 class SeparationVPReasonForSeparationEnum8(IntEnum):
+    """Annex A labels for enum:SeparationVPReasonForSeparationEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Attached_Part_Separation = 1
     v_Submunition_Separation = 2
 
 
 class ServiceRequestServiceTypeRequestedEnum8(IntEnum):
+    """Annex A labels for enum:ServiceRequestServiceTypeRequestedEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Resupply = 1
     v_Repair = 2
@@ -12349,6 +12683,7 @@ class ServiceRequestServiceTypeRequestedEnum8(IntEnum):
 
 
 class SignalEncodingClassEnum8(IntEnum):
+    """Annex A labels for enum:SignalEncodingClassEnum8 using the 8-bit wire representation."""
     v_Encoded_audio = 0
     v_Raw_Binary_Data = 1
     v_Application_Specific_Data = 2
@@ -12356,6 +12691,7 @@ class SignalEncodingClassEnum8(IntEnum):
 
 
 class SignalEncodingTypeEnum16(IntEnum):
+    """Annex A labels for enum:SignalEncodingTypeEnum16 using the 16-bit wire representation."""
     # XML: _8_bit_mu_law_ITU_T_G_711_
     v_8_bit_mu_law_ITU_T_G_711 = 1
     # XML: CVSD_MIL_STD_188_113_
@@ -12385,6 +12721,7 @@ class SignalEncodingTypeEnum16(IntEnum):
 
 
 class SignalTDLTypeEnum16(IntEnum):
+    """Annex A labels for enum:SignalTDLTypeEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_PADIL = 1
     v_NATO_Link_1 = 2
@@ -12533,6 +12870,7 @@ class SignalTDLTypeEnum16(IntEnum):
 
 
 class SignalUserProtocolIdentificationNumberEnum32(IntEnum):
+    """Annex A labels for enum:SignalUserProtocolIdentificationNumberEnum32 using the 32-bit wire representation."""
     v_CCSIL = 1
     v_A2ATD_SINCGARS_ERF = 5
     v_A2ATD_CAC2 = 6
@@ -12573,6 +12911,7 @@ class SignalUserProtocolIdentificationNumberEnum32(IntEnum):
 
 
 class SpecificDimensionEnumerationsForAirAreaSizeEnum8(IntEnum):
+    """Annex A labels for enum:SpecificDimensionEnumerationsForAirAreaSizeEnum8 using the 8-bit wire representation."""
     # XML: Small_Flock_Swarm_5km_long_x_5m_wide_1km_x_5m_
     v_Small_Flock_Swarm_5km_long_x_5m_wide_1km_x_5m = 222
     # XML: Small_Flock_Swarm_Dense_5km_long_x_5m_wide_1km_x_5m_
@@ -12588,6 +12927,7 @@ class SpecificDimensionEnumerationsForAirAreaSizeEnum8(IntEnum):
 
 
 class SpecificDimensionEnumerationsForLandAreaSizeEnum8(IntEnum):
+    """Annex A labels for enum:SpecificDimensionEnumerationsForLandAreaSizeEnum8 using the 8-bit wire representation."""
     # XML: Small_Area_2_000m2_4_000m2_5_to_1_sq_acre_
     v_Small_Area_2_000m2_4_000m2_5_to_1_sq_acre = 222
     # XML: Small_Area_Dense_2_000m2_4_000m2_5_to1_sq_acre_
@@ -12603,18 +12943,21 @@ class SpecificDimensionEnumerationsForLandAreaSizeEnum8(IntEnum):
 
 
 class SpotChaffStatusEnum8(IntEnum):
+    """Annex A labels for enum:SpotChaffStatusEnum8 using the 8-bit wire representation."""
     v_None = 0
     v_Deployed = 1
     v_Malfunction = 2
 
 
 class StateIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:StateIndicatorEnum8 using the 8-bit wire representation."""
     v_Heartbeat_Update = 0
     v_Changed_Data = 1
     v_Has_Ceased = 2
 
 
 class StopFreezeReasonEnum8(IntEnum):
+    """Annex A labels for enum:StopFreezeReasonEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Recess = 1
     v_Termination = 2
@@ -12627,6 +12970,7 @@ class StopFreezeReasonEnum8(IntEnum):
 
 
 class SubcategoriesForAirCategory200BirdEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForAirCategory200BirdEnum8 using the 8-bit wire representation."""
     v_Penguin = 1
     v_Seagull = 2
     v_Pelican = 3
@@ -12658,6 +13002,7 @@ class SubcategoriesForAirCategory200BirdEnum8(IntEnum):
 
 
 class SubcategoriesForAirCategory201InsectEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForAirCategory201InsectEnum8 using the 8-bit wire representation."""
     v_Moth = 1
     v_Butterfly = 2
     v_Fly = 20
@@ -12670,12 +13015,14 @@ class SubcategoriesForAirCategory201InsectEnum8(IntEnum):
 
 
 class SubcategoriesForAirCategory202MammalEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForAirCategory202MammalEnum8 using the 8-bit wire representation."""
     v_Bat = 1
     v_Flying_Squirrel = 10
     v_Gliding_Possum = 20
 
 
 class SubcategoriesForLandCategory200MammalEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForLandCategory200MammalEnum8 using the 8-bit wire representation."""
     v_Small_Dog = 1
     v_Chihuahua = 2
     v_Medium_Dog = 10
@@ -12710,6 +13057,7 @@ class SubcategoriesForLandCategory200MammalEnum8(IntEnum):
 
 
 class SubcategoriesForLandCategory201ReptileEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForLandCategory201ReptileEnum8 using the 8-bit wire representation."""
     v_New_Zealand_Northern_Tuatara = 1
     v_Monitor = 3
     v_Gecko = 8
@@ -12736,6 +13084,7 @@ class SubcategoriesForLandCategory201ReptileEnum8(IntEnum):
 
 
 class SubcategoriesForLandCategory202AmphibianEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForLandCategory202AmphibianEnum8 using the 8-bit wire representation."""
     v_Frog = 1
     v_Toad = 2
     v_Salamander = 170
@@ -12743,6 +13092,7 @@ class SubcategoriesForLandCategory202AmphibianEnum8(IntEnum):
 
 
 class SubcategoriesForLandCategory203InsectEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForLandCategory203InsectEnum8 using the 8-bit wire representation."""
     v_Beetle = 1
     v_Mantis = 60
     v_Cockroach = 70
@@ -12753,6 +13103,7 @@ class SubcategoriesForLandCategory203InsectEnum8(IntEnum):
 
 
 class SubcategoriesForLandCategory204ArachnidEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForLandCategory204ArachnidEnum8 using the 8-bit wire representation."""
     v_Spider = 1
     v_Tick = 20
     v_Scorpion = 30
@@ -12761,11 +13112,13 @@ class SubcategoriesForLandCategory204ArachnidEnum8(IntEnum):
 
 
 class SubcategoriesForLandCategory205MolluskEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForLandCategory205MolluskEnum8 using the 8-bit wire representation."""
     v_Snail = 1
     v_Slug = 50
 
 
 class SubcategoriesForLandCategory206MarsupialEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForLandCategory206MarsupialEnum8 using the 8-bit wire representation."""
     v_Brown_Four_Eyed_Opossum = 1
     v_Bushy_Tailed_Opossum = 2
     v_Tate_s_Shrew_Opossum = 90
@@ -12781,6 +13134,7 @@ class SubcategoriesForLandCategory206MarsupialEnum8(IntEnum):
 
 
 class SubcategoriesForSubsurfaceCategory200FishEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForSubsurfaceCategory200FishEnum8 using the 8-bit wire representation."""
     v_Forage_Fish_Small_Schooling = 1
     v_Herring = 2
     v_Sardines = 3
@@ -12811,6 +13165,7 @@ class SubcategoriesForSubsurfaceCategory200FishEnum8(IntEnum):
 
 
 class SubcategoriesForSubsurfaceCategory201MammalEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForSubsurfaceCategory201MammalEnum8 using the 8-bit wire representation."""
     v_Whale = 1
     v_Beaked_Whale = 2
     v_Beluga_Whale = 3
@@ -12873,6 +13228,7 @@ class SubcategoriesForSubsurfaceCategory201MammalEnum8(IntEnum):
 
 
 class SubcategoriesForSubsurfaceCategory202MolluskEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForSubsurfaceCategory202MolluskEnum8 using the 8-bit wire representation."""
     v_Snail = 1
     v_Slug = 10
     v_Octopus = 20
@@ -12885,6 +13241,7 @@ class SubcategoriesForSubsurfaceCategory202MolluskEnum8(IntEnum):
 
 
 class SubcategoriesForSubsurfaceCategory203CrustaceanEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForSubsurfaceCategory203CrustaceanEnum8 using the 8-bit wire representation."""
     v_Shrimp = 1
     v_Snapping_Shrimp = 2
     v_Crayfish = 10
@@ -12893,11 +13250,13 @@ class SubcategoriesForSubsurfaceCategory203CrustaceanEnum8(IntEnum):
 
 
 class SubcategoriesForSubsurfaceCategory204InsectEnum8(IntEnum):
+    """Annex A labels for enum:SubcategoriesForSubsurfaceCategory204InsectEnum8 using the 8-bit wire representation."""
     v_Sea_Skater = 1
     v_Water_Beetle = 2
 
 
 class SupplyDomainEnum8(IntEnum):
+    """Annex A labels for enum:SupplyDomainEnum8 using the 8-bit wire representation."""
     v_Not_Used = 0
     v_Class_1_Subsistence = 1
     v_Class_2_Clothing_Individual_Equipment_Tools_Admin_Supplies = 2
@@ -12916,6 +13275,7 @@ class SupplyDomainEnum8(IntEnum):
 
 
 class SupplyFuelTypeEnum8(IntEnum):
+    """Annex A labels for enum:SupplyFuelTypeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Gasoline = 1
     # XML: Diesel_Fuel_F_54_DF_2_
@@ -12935,6 +13295,7 @@ class SupplyFuelTypeEnum8(IntEnum):
 
 
 class SurfaceCategoriesEnum8(IntEnum):
+    """Annex A labels for enum:SurfaceCategoriesEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Oil_Platform = 1
     v_Buoy = 2
@@ -12948,6 +13309,7 @@ class SurfaceCategoriesEnum8(IntEnum):
 
 
 class SurveillanceStatusEnum8(IntEnum):
+    """Annex A labels for enum:SurveillanceStatusEnum8 using the 8-bit wire representation."""
     v_No_Information = 0
     v_Emergency_Loss_of_Communications = 1
     v_SPI = 2
@@ -12955,16 +13317,19 @@ class SurveillanceStatusEnum8(IntEnum):
 
 
 class TCASACASBasicAdvancedIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:TCASACASBasicAdvancedIndicatorEnum8 using the 8-bit wire representation."""
     v_Basic = 0
     v_Advanced = 1
 
 
 class TCASACASIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:TCASACASIndicatorEnum8 using the 8-bit wire representation."""
     v_TCAS = 0
     v_ACAS = 1
 
 
 class TCASACASSoftwareVersionEnum8(IntEnum):
+    """Annex A labels for enum:TCASACASSoftwareVersionEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     # XML: _6_0_2
     v_6_0_2 = 1
@@ -12973,18 +13338,21 @@ class TCASACASSoftwareVersionEnum8(IntEnum):
 
 
 class TCASACASTypeEnum8(IntEnum):
+    """Annex A labels for enum:TCASACASTypeEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_ACAS_I = 1
     v_ACAS_II = 2
 
 
 class TCASIIITypeEnum8(IntEnum):
+    """Annex A labels for enum:TCASIIITypeEnum8 using the 8-bit wire representation."""
     # XML: TCAS_I_or_No_Statement_
     v_TCAS_I_or_No_Statement = 0
     v_TCAS_II = 1
 
 
 class TILinkTypeEnum16(IntEnum):
+    """Annex A labels for enum:TILinkTypeEnum16 using the 16-bit wire representation."""
     v_Not_Used = 0
     # XML: Ground_Initiated_Communications_B_GICB_
     v_Ground_Initiated_Communications_B_GICB = 1
@@ -13013,6 +13381,7 @@ class TILinkTypeEnum16(IntEnum):
 
 
 class TimeSlotAllocationLevelEnum8(IntEnum):
+    """Annex A labels for enum:TimeSlotAllocationLevelEnum8 using the 8-bit wire representation."""
     v_Low_Fidelity_Level_0 = 0
     v_Low_Fidelity_Level_1 = 1
     v_Medium_Fidelity_Level_2 = 2
@@ -13021,12 +13390,14 @@ class TimeSlotAllocationLevelEnum8(IntEnum):
 
 
 class TimeTypeSourceEnum8(IntEnum):
+    """Annex A labels for enum:TimeTypeSourceEnum8 using the 8-bit wire representation."""
     v_Compute_Locally = 0
     v_Even_Second = 1
     v_Odd_Second = 2
 
 
 class TransferControlTransferTypeEnum8(IntEnum):
+    """Annex A labels for enum:TransferControlTransferTypeEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Push_Transfer_Entity = 1
     v_Automatic_Pull_Transfer_Entity = 2
@@ -13041,6 +13412,7 @@ class TransferControlTransferTypeEnum8(IntEnum):
 
 
 class TransmissionIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:TransmissionIndicatorEnum8 using the 8-bit wire representation."""
     v_No_Statement = 0
     v_Original_Interrogation = 1
     v_Interrogation_Reply = 2
@@ -13048,11 +13420,13 @@ class TransmissionIndicatorEnum8(IntEnum):
 
 
 class TransmitterAntennaPatternReferenceSystemEnum8(IntEnum):
+    """Annex A labels for enum:TransmitterAntennaPatternReferenceSystemEnum8 using the 8-bit wire representation."""
     v_World_Coordinates = 1
     v_Entity_Coordinates = 2
 
 
 class TransmitterAntennaPatternTypeEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterAntennaPatternTypeEnum16 using the 16-bit wire representation."""
     # XML: Isotropic_Spherical_Radiation_Pattern_
     v_Isotropic_Spherical_Radiation_Pattern = 0
     v_Beam = 1
@@ -13064,6 +13438,7 @@ class TransmitterAntennaPatternTypeEnum16(IntEnum):
 
 
 class TransmitterCryptoSystemEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterCryptoSystemEnum16 using the 16-bit wire representation."""
     v_No_Encryption_Device = 0
     v_KY_28 = 1
     v_KY_58 = 2
@@ -13086,11 +13461,13 @@ class TransmitterCryptoSystemEnum16(IntEnum):
 
 
 class TransmitterDetailAmplitudeAndAngleModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailAmplitudeAndAngleModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Amplitude_and_Angle = 1
 
 
 class TransmitterDetailAmplitudeModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailAmplitudeModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
     # XML: AFSK_Audio_Frequency_Shift_Keying_
     v_AFSK_Audio_Frequency_Shift_Keying = 1
@@ -13115,6 +13492,7 @@ class TransmitterDetailAmplitudeModulationEnum16(IntEnum):
 
 
 class TransmitterDetailAngleModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailAngleModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
     # XML: FM_Frequency_Modulation_
     v_FM_Frequency_Modulation = 1
@@ -13127,15 +13505,18 @@ class TransmitterDetailAngleModulationEnum16(IntEnum):
 
 
 class TransmitterDetailCarrierPhaseShiftModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailCarrierPhaseShiftModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
 
 
 class TransmitterDetailCombinationModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailCombinationModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Amplitude_Angle_Pulse = 1
 
 
 class TransmitterDetailPulseModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailPulseModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Pulse = 1
     v_X_Band_TACAN_Pulse = 2
@@ -13143,16 +13524,19 @@ class TransmitterDetailPulseModulationEnum16(IntEnum):
 
 
 class TransmitterDetailSATCOMModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailSATCOMModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_No_Delay = 1
 
 
 class TransmitterDetailUnmodulatedModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterDetailUnmodulatedModulationEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Continuous_Wave_emission_of_an_unmodulated_carrier = 1
 
 
 class TransmitterInputSourceEnum8(IntEnum):
+    """Annex A labels for enum:TransmitterInputSourceEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Pilot = 1
     v_Copilot = 2
@@ -13177,6 +13561,7 @@ class TransmitterInputSourceEnum8(IntEnum):
 
 
 class TransmitterMajorModulationEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterMajorModulationEnum16 using the 16-bit wire representation."""
     v_No_Statement = 0
     v_Amplitude = 1
     v_Amplitude_and_Angle = 2
@@ -13190,6 +13575,7 @@ class TransmitterMajorModulationEnum16(IntEnum):
 
 
 class TransmitterModulationTypeSystemEnum16(IntEnum):
+    """Annex A labels for enum:TransmitterModulationTypeSystemEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_Generic_Radio_or_Simple_Intercom = 1
     v_HAVE_QUICK_I = 2
@@ -13209,17 +13595,20 @@ class TransmitterModulationTypeSystemEnum16(IntEnum):
 
 
 class TransmitterTransmitStateEnum8(IntEnum):
+    """Annex A labels for enum:TransmitterTransmitStateEnum8 using the 8-bit wire representation."""
     v_Off = 0
     v_On_but_not_transmitting = 1
     v_On_and_transmitting = 2
 
 
 class TransponderInterrogatorIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:TransponderInterrogatorIndicatorEnum8 using the 8-bit wire representation."""
     v_Transponder = 0
     v_Interrogator = 1
 
 
 class TurnRateSourceEnum8(IntEnum):
+    """Annex A labels for enum:TurnRateSourceEnum8 using the 8-bit wire representation."""
     v_Compute_Locally = 0
     v_Less_Than_1_Degree_Turn_or_Not_Turning = 1
     # XML: _1_Degree_or_Greater_Turn_Rate
@@ -13227,6 +13616,7 @@ class TurnRateSourceEnum8(IntEnum):
 
 
 class UAAcousticEmitterSystemFunctionEnum8(IntEnum):
+    """Annex A labels for enum:UAAcousticEmitterSystemFunctionEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Platform_search_detect_track = 1
     v_Navigation = 2
@@ -13235,6 +13625,7 @@ class UAAcousticEmitterSystemFunctionEnum8(IntEnum):
 
 
 class UAAcousticSystemNameEnum16(IntEnum):
+    """Annex A labels for enum:UAAcousticSystemNameEnum16 using the 16-bit wire representation."""
     v_Other = 0
     v_AN_BQQ_5 = 1
     v_AN_SSQ_62 = 2
@@ -13248,18 +13639,22 @@ class UAAcousticSystemNameEnum16(IntEnum):
 
 
 class UAActiveEmissionParameterIndexEnum16(IntEnum):
+    """Annex A labels for enum:UAActiveEmissionParameterIndexEnum16 using the 16-bit wire representation."""
     v_Other = 0
 
 
 class UAAdditionalPassiveActivityParameterIndexEnum16(IntEnum):
+    """Annex A labels for enum:UAAdditionalPassiveActivityParameterIndexEnum16 using the 16-bit wire representation."""
     v_Other = 0
 
 
 class UAPassiveParameterIndexEnum16(IntEnum):
+    """Annex A labels for enum:UAPassiveParameterIndexEnum16 using the 16-bit wire representation."""
     v_Other = 0
 
 
 class UAPropulsionPlantConfigurationConfigurationEnum8(IntEnum):
+    """Annex A labels for enum:UAPropulsionPlantConfigurationConfigurationEnum8 using the 8-bit wire representation."""
     v_Other = 0
     v_Diesel_Electric = 1
     v_Diesel = 2
@@ -13270,6 +13665,7 @@ class UAPropulsionPlantConfigurationConfigurationEnum8(IntEnum):
 
 
 class UAScanPatternEnum16(IntEnum):
+    """Annex A labels for enum:UAScanPatternEnum16 using the 16-bit wire representation."""
     v_Scan_pattern_not_used = 0
     v_Conical = 1
     v_Helical = 2
@@ -13279,11 +13675,13 @@ class UAScanPatternEnum16(IntEnum):
 
 
 class UAStateChangeUpdateIndicatorEnum8(IntEnum):
+    """Annex A labels for enum:UAStateChangeUpdateIndicatorEnum8 using the 8-bit wire representation."""
     v_State_Update = 0
     v_Changed_Data_Update = 1
 
 
 class VariableParameterRecordTypeEnum8(IntEnum):
+    """Annex A labels for enum:VariableParameterRecordTypeEnum8 using the 8-bit wire representation."""
     v_Articulated_Part = 0
     v_Attached_Part = 1
     v_Separation = 2
@@ -13292,6 +13690,7 @@ class VariableParameterRecordTypeEnum8(IntEnum):
 
 
 class VariableRecordTypesEnum32(IntEnum):
+    """Annex A labels for enum:VariableRecordTypesEnum32 using the 32-bit wire representation."""
     # XML: Not_Used_Invalid_Value_
     v_Not_Used_Invalid_Value = 0
     v_Entity_ID_List = 1
@@ -14701,6 +15100,7 @@ class VariableRecordTypesEnum32(IntEnum):
 
 
 class VariantsForAirCategory200BirdEnum8(IntEnum):
+    """Annex A labels for enum:VariantsForAirCategory200BirdEnum8 using the 8-bit wire representation."""
     v_Bird_with_Fish = 1
     v_V_Pattern_Flock_Shape = 2
     v_Circular_Flock_Shape = 3
@@ -14708,6 +15108,7 @@ class VariantsForAirCategory200BirdEnum8(IntEnum):
 
 
 class VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8(IntEnum):
+    """Annex A labels for enum:VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8 using the 8-bit wire representation."""
     v_Black = 1
     v_Green = 2
     v_Spotted = 3
@@ -14716,5 +15117,6 @@ class VariantsForLandCategoriesReptilesAmphibiansInsectsAndArachnidsEnum8(IntEnu
 
 
 class VariantsForSubsurfaceCategory201MammalEnum8(IntEnum):
+    """Annex A labels for enum:VariantsForSubsurfaceCategory201MammalEnum8 using the 8-bit wire representation."""
     v_Singing = 1
     v_Spouting = 2

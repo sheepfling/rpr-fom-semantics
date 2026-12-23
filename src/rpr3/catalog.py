@@ -1,8 +1,10 @@
 """Immutable exact-name lookup for the pinned RPR FOM declarations."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
+from types import MappingProxyType
 
 __all__ = [
     "Symbol",
@@ -13,6 +15,7 @@ __all__ = [
 
 @dataclass(frozen=True, slots=True)
 class Symbol:
+    """A qualified declaration with its source modules and available codec."""
     key: str
     modules: tuple[str, ...]
     detail: str | None
@@ -20,7 +23,7 @@ class Symbol:
 
 
 @cache
-def _index() -> dict[str, Symbol]:
+def _index() -> Mapping[str, Symbol]:
     result: dict[str, Symbol] = {}
     for row in (
         files("rpr3").joinpath("_data")
@@ -35,7 +38,7 @@ def _index() -> dict[str, Symbol]:
             None if detail == "-" else detail,
             None if codec == "-" else codec,
         )
-    return result
+    return MappingProxyType(result)
 
 
 @cache

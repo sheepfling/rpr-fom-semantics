@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import os
 import sys
-import tempfile
+from argparse import ArgumentParser
 from collections.abc import Mapping
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
@@ -38,7 +38,7 @@ from .annex_source import (
 
 def render(source: Annex, *, include_record_semantics: bool = False, include_enum_semantics: bool = False) -> dict[str, str]:
     check_annex.check(source)
-    entries, _ = generate_catalog.rows(source)
+    entries = generate_catalog.rows(source)
     registry = generate_registry.load(source)
     scalars = generate_scalars.artifacts(source, registry)
     notes = generate_record_semantics.read(source) if include_record_semantics else {}
@@ -72,8 +72,8 @@ def render(source: Annex, *, include_record_semantics: bool = False, include_enu
 
 def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
     root = root.resolve()
-    differing = []
-    destinations = []
+    differing: list[str] = []
+    destinations: dict[Path, bytes] = {}
     for key, text in outputs.items():
         destination = root / key
         if not destination.resolve().is_relative_to(root):
@@ -81,7 +81,7 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
         data = text.encode("utf-8")
         unchanged = destination.is_file() and destination.read_bytes() == data
         if not unchanged:
-            destinations.append((destination, data))
+            destinations[destination] = data
             differing.append(key)
     if check and differing:
         raise ValueError(
@@ -90,9 +90,9 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
     if check:
         return
     # Finish every generator before writing. Replace individual files atomically.
-    for destination, data in destinations:
+    for destination, data in destinations.items():
         destination.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
+        with NamedTemporaryFile(
             dir=destination.parent, delete=False
         ) as stream:
             path = Path(stream.name)
@@ -106,7 +106,7 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument(
         "source", type=Path, help="Annex A ZIP or extracted XML directory"
     )

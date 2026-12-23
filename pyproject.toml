@@ -11,6 +11,7 @@ requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["rpr3", "rpr3.*"]
 
 [tool.setuptools.package-data]
 rpr3 = ["py.typed", "_data/*.tsv", "_data/*.jsonl"]
@@ -23,3 +24,29 @@ fallback_version = "0.0.0.dev0"
 
 [tool.setuptools_scm.scm.git]
 describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*.[0-9]*.[0-9]*"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["ANN", "D", "I", "UP", "RUF022", "PLC0415"]
+
+# Public docstrings apply to the installed library. Check signatures everywhere.
+[tool.ruff.lint.per-file-ignores]
+"!src/rpr3/**" = ["D"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["_integration", "examples", "rpr3", "test_*", "tools"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pyright]
+include = ["src/rpr3", "tests", "tools", "setup.py"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportImportCycles = "error"
+
+# Modules within rpr3 share private helpers. Public paths are checked by
+# tests/test_public_api.py. Keep private-use diagnostics for external callers.
+executionEnvironments = [{ root = "src/rpr3", reportPrivateUsage = false }]

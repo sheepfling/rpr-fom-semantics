@@ -10,6 +10,7 @@ __all__ = [
 
 
 class ObjectClass(StrEnum):
+    """Qualified object class names from the pinned FOM."""
     HLAobjectRoot = "HLAobjectRoot"
     ActiveSonarBeam = "HLAobjectRoot.ActiveSonarBeam"
     BaseEntity = "HLAobjectRoot.BaseEntity"
@@ -108,10 +109,12 @@ class ObjectClass(StrEnum):
 
     @property
     def registry_key(self) -> str:
+        """Return the qualified name with its declaration kind prefix."""
         return "object_class:" + self.value
 
 
 class InteractionClass(StrEnum):
+    """Qualified interaction class names from the pinned FOM."""
     HLAinteractionRoot = "HLAinteractionRoot"
     Acknowledge = "HLAinteractionRoot.Acknowledge"
     Acknowledge_AcknowledgeR = "HLAinteractionRoot.Acknowledge.AcknowledgeR"
@@ -215,14 +218,17 @@ class InteractionClass(StrEnum):
 
     @property
     def registry_key(self) -> str:
+        """Return the qualified name with its declaration kind prefix."""
         return "interaction_class:" + self.value
 
 
 class Attribute(StrEnum):
+    """Qualified attribute names from the pinned FOM."""
     BaseEntity_EntityIdentifier = "HLAobjectRoot.BaseEntity.EntityIdentifier"
     BaseEntity_EntityType = "HLAobjectRoot.BaseEntity.EntityType"
     BaseEntity_Spatial = "HLAobjectRoot.BaseEntity.Spatial"
 
     @property
     def registry_key(self) -> str:
+        """Return the qualified name with its declaration kind prefix."""
         return "attribute:" + self.value

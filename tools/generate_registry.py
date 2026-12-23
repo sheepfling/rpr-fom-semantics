@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-import argparse
 import json
+from argparse import ArgumentParser
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Final
 from xml.etree import ElementTree as ET
 
 from .annex_source import Annex, load_locked
 from .fixed_record_profile import fixed_records
-from .generate_catalog import KINDS, codec_status
+from .generate_catalog import CLASS_FAMILIES, KINDS, codec_status
 
 # References seen in the pinned Annex A, whose declarations belong to HLA.
-EXTERNAL = frozenset(
+_EXTERNAL: Final = frozenset(
     {
         "HLAASCIIchar",
         "HLAbyte",
@@ -77,7 +78,7 @@ def load(annex: Annex) -> list[Entry]:
         for filename in source.namelist()
     }
     static = fixed_records(roots.values())
-    types: dict[str, str] = {name: f"external_type:{name}" for name in EXTERNAL}
+    types: dict[str, str] = {name: f"external_type:{name}" for name in _EXTERNAL}
     for root in roots.values():
         for entry in root.findall("./{*}dataTypes/*/*"):
             name = required(entry, "name")
@@ -134,7 +135,7 @@ def load(annex: Annex) -> list[Entry]:
         for child in node.findall(f"{{*}}{tag}"):
             add_class(child, module, tag, kind, member_tag, key)
 
-    for name in sorted(EXTERNAL):
+    for name in sorted(_EXTERNAL):
         add(Entry(types[name], name, ""))
     for module, root in roots.items():
         add(Entry(f"module:{module}", module, module))
@@ -172,11 +173,11 @@ def load(annex: Annex) -> list[Entry]:
                         datatype=as_type(reference),
                     )
                 )
-            for tag, kind in (
-                ("field", "field"),
-                ("alternative", "variant_arm"),
-                ("enumerator", "enumerator"),
-            ):
+            for tag, kind in {
+                "field": "field",
+                "alternative": "variant_arm",
+                "enumerator": "enumerator",
+            }.items():
                 for ordinal, node in enumerate(entry.findall(f"{{*}}{tag}"), 1):
                     local = required(node, "name")
                     selectors = ""
@@ -202,17 +203,9 @@ def load(annex: Annex) -> list[Entry]:
                             ordinal=ordinal,
                         )
                     )
-        for path, tag, kind, member_tag in (
-            ("./{*}objects/{*}objectClass", "objectClass", "object_class", "attribute"),
-            (
-                "./{*}interactions/{*}interactionClass",
-                "interactionClass",
-                "interaction_class",
-                "parameter",
-            ),
-        ):
-            for node in root.findall(path):
-                add_class(node, module, tag, kind, member_tag)
+        for family in CLASS_FAMILIES:
+            for node in root.findall(f"./{{*}}{family.container}/{{*}}{family.tag}"):
+                add_class(node, module, family.tag, family.kind, family.member)
 
     for entry in out.values():
         for reference in (entry.owner, entry.datatype, *entry.selectors.split(",")):
@@ -251,7 +244,7 @@ def artifacts(entries: list[Entry]) -> dict[str, str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--checkout", type=Path, default=Path("."))
