@@ -2,7 +2,7 @@
 
 import json
 import sys
-from argparse import ArgumentParser, Namespace
+from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from collections.abc import Iterable, Iterator
 from html import escape
 from itertools import chain
@@ -204,8 +204,18 @@ def _command(args: Namespace) -> None:
         return
     if args.command in ("decode", "explain"):
         if not isinstance(target, Datatype):
-            raise ValueError("Choose a single attribute or parameter to decode")
-        data = bytes.fromhex(args.hex)
+            raise ValueError(
+                f"Choose a single attribute or parameter to {args.command} using "
+                f"Class.Member. Run python -m rpr3 show {args.datatype} "
+                "to list member names."
+            )
+        try:
+            data = bytes.fromhex(args.hex)
+        except ValueError as exc:
+            exc.add_note(
+                "Expected hex byte pairs without a 0x prefix, for example 000100020003"
+            )
+            raise
         if args.command == "explain":
             _explain(target.explain(data, profile=profile))
         else:
@@ -252,7 +262,15 @@ def _command(args: Namespace) -> None:
 
 def main() -> None:
     """Parse command-line arguments and run the selected FOM inspection command."""
-    parser = ArgumentParser(prog="python -m rpr3", description=__doc__)
+    parser = ArgumentParser(
+        prog="python -m rpr3",
+        description=__doc__,
+        formatter_class=RawDescriptionHelpFormatter,
+        epilog="""Try one aircraft attribute
+  python -m rpr3 show Aircraft.EntityIdentifier
+  python -m rpr3 decode Aircraft.EntityIdentifier 000100020003
+  python -m rpr3 explain Aircraft.EntityIdentifier 000100020003""",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     search = commands.add_parser("search", help="Find types, classes and members")
     search.add_argument("query", nargs="?", default="")
@@ -265,8 +283,6 @@ def main() -> None:
     decode = commands.add_parser(
         "decode", help="Decode one hex value with named fields"
     )
-    decode.add_argument("datatype")
-    decode.add_argument("hex")
     decode.add_argument(
         "--labels", action="store_true", help="Include declared enum labels"
     )
@@ -281,8 +297,13 @@ def main() -> None:
     explain = commands.add_parser(
         "explain", help="Trace offsets, padding and field values"
     )
-    explain.add_argument("datatype")
-    explain.add_argument("hex")
+    for command in (decode, explain):
+        command.add_argument(
+            "datatype", metavar="TARGET", help="Datatype or Class.Member"
+        )
+        command.add_argument(
+            "hex", metavar="HEX", help="One complete value in hex, e.g. 000100020003"
+        )
     schema = commands.add_parser(
         "schema", help="Write JSON Schema for a datatype or class"
     )
@@ -290,8 +311,7 @@ def main() -> None:
         "datatype", metavar="TARGET", help="Class, datatype or Class.Member"
     )
     schema.set_defaults(strict_hla=False)
-    for command in (decode, template, explain):
-        command.add_argument("--strict-hla", action="store_true")
+    profile_commands = [decode, template, explain]
     for name, description in {
         "encode": "Encode named JSON to hexadecimal",
         "validate": "Check named JSON without emitting wire bytes",
@@ -303,7 +323,11 @@ def main() -> None:
         command.add_argument(
             "--file", default="-", help="UTF-8 JSON path (default: stdin)"
         )
-        command.add_argument("--strict-hla", action="store_true")
+        profile_commands.append(command)
+    for command in profile_commands:
+        command.add_argument(
+            "--strict-hla", action="store_true", help="Reject RPR extension layouts"
+        )
     commands.add_parser("reference", help="Write searchable HTML to standard output")
     args = parser.parse_args()
     try:
