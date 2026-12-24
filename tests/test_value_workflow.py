@@ -174,6 +174,16 @@ class CliWorkflow(TestCase):
         self.assertEqual(result.returncode, status, result.stderr)
         return result.stderr if status else result.stdout.strip()
 
+    def test_help_and_wire_input_guidance(self) -> None:
+        self.assertIn("decode Aircraft.EntityIdentifier 000100020003", self.cli("--help"))
+        for command in ("decode", "explain"):
+            self.assertIn("Class.Member", self.cli(command, "--help"))
+            error = self.cli(command, "Aircraft", "000100020003", status=2)
+            self.assertIn("show Aircraft", error)
+            for text in ("0x0001", "001"):
+                error = self.cli(command, "Aircraft.EntityIdentifier", text, status=2)
+                self.assertIn("hex byte pairs", error)
+
     def test_search_and_inspect(self) -> None:
         key = self.cli("search", "Aircraft").splitlines()[0]
         self.assertTrue(key.startswith("object_class:"))

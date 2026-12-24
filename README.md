@@ -13,29 +13,76 @@ installed library.
 
 ## Quickstart: find a datatype, then round-trip a value
 
-### 1. Install from this checkout
+### 1. Install and try one value
 
-There is no published PyPI release yet. Install the `siso-rpr3` distribution
-from the repository with Python 3.12 or newer; the import name is `rpr3`.
+Use Python 3.12 or newer. Install **siso-rpr3** and import **rpr3**.
+If you downloaded a wheel, run this in the folder containing it with a
+fresh virtual environment active.
 
 ```sh
-python -m pip install .
+python -m pip install --no-index --find-links=. siso-rpr3
 ```
 
-Try the Python CLI from the installed package. The last command creates a
-searchable offline reference with datatypes, object classes and interactions.
+From a source checkout, use `python -m pip install .` instead.
+The Python examples need only the installed package.
+
+**Know the record type?** Decode one six-byte identifier, change the entity
+number and encode it again. The site and application stay the same.
+
+```python
+from dataclasses import replace
+
+from rpr3 import EntityIdentifier
+
+identity = EntityIdentifier.decode(bytes.fromhex("000100020003"))
+print(identity.federate.site_id, identity.federate.application_id, identity.entity_number)
+# 1 2 3
+
+updated = replace(identity, entity_number=4)
+print(updated.encode().hex())  # 000100020004
+```
+
+**Only know the attribute name?** Try the same value in a terminal.
+`show` finds the datatype and Python import, `decode` prints named JSON,
+and `explain` shows which bytes belong to each field.
+
+```sh
+python -m rpr3 show Aircraft.EntityIdentifier
+python -m rpr3 decode Aircraft.EntityIdentifier 000100020003
+python -m rpr3 explain Aircraft.EntityIdentifier 000100020003
+```
+
+Supply one complete attribute value as pairs of hex digits without a
+`0x` prefix. Save the JSON to edit it.
+
+```sh
+python -m rpr3 decode Aircraft.EntityIdentifier 000100020003 > identity.json
+```
+
+Change `EntityNumber` to `4` in `identity.json`, then run these commands.
+The last command should print `000100020004`.
+
+```sh
+python -m rpr3 validate Aircraft.EntityIdentifier --file identity.json
+python -m rpr3 encode Aircraft.EntityIdentifier --file identity.json
+```
+
+For a complete Python update with two independent attribute values, run
+[`python examples/aircraft.py`](https://github.com/sheepfling/rpr-fom-semantics/blob/main/examples/aircraft.py)
+from a checkout. For repeated writes into one buffer, see
+[batch encoding](#encode-into-an-existing-python-buffer).
+
+#### Find a class or start from a template
 
 ```sh
 python -m rpr3 search Aircraft --kind object_class
 python -m rpr3 show Aircraft
 python -m rpr3 template Aircraft.EntityType > entity.json
-python -m rpr3 validate Aircraft.EntityType --file entity.json
-python -m rpr3 encode Aircraft.EntityType --file entity.json
 python -m rpr3 decode Aircraft.EntityType 010200e103040506 --labels
-python -m rpr3 explain Aircraft.EntityIdentifier 000100020003
 python -m rpr3 reference > rpr3-reference.html
 ```
 
+Open `rpr3-reference.html` in a browser to search the catalog offline.
 Edit the JSON template to supply your own values. Templates are structural
 examples. You can [request reviewed GRIM defaults](docs/using-the-catalog.md#opt-in-grim-defaults)
 separately for specific attributes and parameters.
@@ -54,7 +101,9 @@ python -m rpr3 encode Aircraft --file aircraft.json
 See the [catalog guide](docs/using-the-catalog.md#work-with-several-members)
 for editor setup, Python examples and validation diagnostics.
 
-For C++23 or C consumers, build and install the CMake package:
+#### Install for C++23 or C
+
+Build and install the CMake package from the source checkout.
 
 ```sh
 cmake -S . -B build/native -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
@@ -203,8 +252,8 @@ attribute determines its reference frame. The codec does not transform it.
 Import names from a public module that exports them, such as
 `from rpr3.records import ClockTime` or `from rpr3.enums import CountryEnum16`.
 Each public module lists its supported names in `__all__`. The package root
-provides `DecodeError`, `EntityIdentifier`, `EntityType`, `FederateIdentifier`,
-`Location` and `Orientation`.
+provides `DecodeError`, `EncodeBuffer`, `EntityIdentifier`, `EntityType`,
+`FederateIdentifier`, `FixedRecord`, `Location` and `Orientation`.
 
 Every package type you need to use a public signature, attribute or type alias
 has a supported import path. For example, construct the `velocity` field of
@@ -231,7 +280,7 @@ a variable count without a prefix or invalid record alignment.
 
 ## Encode into an existing Python buffer
 
-Named fixed-width Python records offer two ways to produce the same wire bytes:
+For a single fixed-width record, choose whether to supply the storage.
 
 ```python
 from rpr3 import Location
@@ -494,7 +543,7 @@ which is not imported into normative 1516-2010 semantics. Example values
 are synthetic; no raw SISO files are included.
 
 Use the same Python environment where you installed `rpr3` in the
-[quickstart](#1-install-from-this-checkout):
+[quickstart](#1-install-and-try-one-value):
 
 ```sh
 python3 -m tools.check_annex_b_rpr3 /path/to/2025-annex-b.zip \
@@ -553,7 +602,7 @@ cannot enter the package. The check enforces a 1 MiB download budget,
 checks Python modules and generated resources, and rejects unexpected
 packages or duplicate entries. It then installs the
 wheel into a clean temporary environment outside the checkout. It imports
-`rpr3` in isolated mode and exercises the installed catalogs and codecs.
+`rpr3` in isolated mode and exercises the installed catalogs, codecs and Aircraft example.
 The native C ABI is built and installed separately by CMake.
 
 ## Regenerate everything

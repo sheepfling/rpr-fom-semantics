@@ -93,7 +93,8 @@ def check_wheel(wheel: Path) -> None:
     size = wheel.stat().st_size
     if size > MAX_WHEEL_BYTES:
         raise SystemExit(f"Wheel exceeds 1 MiB budget ({size:,} bytes)")
-    source = Path(__file__).resolve().parents[1] / "src" / "rpr3"
+    root = Path(__file__).resolve().parents[1]
+    source = root / "src" / "rpr3"
     expected = {f"rpr3/{name}" for name in _RESOURCES}
     expected.update(
         f"rpr3/{path.name}"
@@ -147,6 +148,7 @@ def check_wheel(wheel: Path) -> None:
             check=True,
         )
         run([python, "-I", "-c", _SMOKE], cwd=scratch, check=True)
+        run([python, "-I", root / "examples" / "aircraft.py"], cwd=scratch, check=True)
         run(
             [
                 python,
