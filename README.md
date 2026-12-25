@@ -11,6 +11,11 @@ the class or datatype and the bytes for one complete value; it owns RTI
 handles, messages, and transport. No RTI or Annex ZIP is needed to use the
 installed library.
 
+**Which version do I need?** This library supports RPR FOM 3.0 only.
+The `3` in `rpr3` identifies the FOM generation. The package version tracks
+software releases, and `--strict-hla` changes wire rules within RPR3.
+See [how other RPR generations would coexist](https://github.com/sheepfling/rpr-fom-semantics/blob/main/CONTRIBUTING.md#supporting-another-rpr-fom-generation).
+
 ## Quickstart: find a datatype, then round-trip a value
 
 ### 1. Install and try one value
