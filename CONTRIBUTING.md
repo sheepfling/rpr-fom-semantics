@@ -1,5 +1,48 @@
 # Contributing to rpr-fom-semantics
 
+## Supporting another RPR FOM generation
+
+Give each generation its own public types, catalog and wire codecs. Applications
+must be able to install and use two generations in one process. Select the
+generation through the import or native target. Keep the choice local to the
+caller and avoid a process-wide switch or a version argument on every codec.
+
+Only RPR3 is implemented. The other rows illustrate the naming convention
+and imply no commitment to ship either generation.
+
+| Generation | Distribution | Python import | C++ namespace | C symbol prefix |
+| --- | --- | --- | --- | --- |
+| RPR2 (legacy example) | `siso-rpr2` | `rpr2` | `rpr2::` | `rpr2_` |
+| RPR3 (current) | `siso-rpr3` | `rpr3` | `rpr3::` | `rpr3_` |
+| RPR4 (hypothetical) | `siso-rpr4` | `rpr4` | `rpr4::` | `rpr4_` |
+
+### Keep generation, release and profile separate
+
+- The FOM generation determines the meaning of fields, identifiers and
+  enumerations. Preserve existing RPR3 import paths and native symbols.
+- A [software release](docs/releasing.md) versions the implementation. Keep
+  Python and native artifacts aligned within each generation. Before shipping
+  a second generation, define how to tag and build each independently.
+- A wire profile selects encoding rules within a generation. For example,
+  `Profile.STRICT_HLA` rejects RPR extensions. The RPR3 catalog stays selected.
+
+### Adding a generation
+
+1. Pin its source declarations and review its semantics. Generate its own
+   registries and types. Verify them against generation-specific golden vectors.
+   Share parsing, generation and test tooling where the rules agree.
+   Keep each installation self-contained.
+2. Give native headers, CMake packages, exported targets and shared libraries
+   distinct names, following `<rpr3/...>`, `rpr3_semantics`, `rpr3::semantics`,
+   `rpr3::cabi` and `rpr3_cabi`. Test both generations installed together
+   in one Python environment and linked into one native program.
+3. Keep conversions in a separate, opt-in integration layer. Decode with the
+   source codec, map named fields and validate with the destination codec.
+   For example, when a source enum code has no reviewed destination mapping,
+   report the field and original code. Require explicit input for missing
+   information and explicit consent for lossy mappings. Reject unsupported
+   conversions. Equal byte widths alone never establish semantic equivalence.
+
 ## Python engineering policy
 
 ### 1. Scope and principles

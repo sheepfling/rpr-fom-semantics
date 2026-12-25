@@ -8,6 +8,10 @@ Git-free archives without a release tag use `0.0.0.dev0`; use a tagged
 archive or an sdist to preserve release identity. No version file needs
 a manual edit at release time.
 
+The current tag scheme covers RPR3. See [supporting another RPR FOM
+generation](../CONTRIBUTING.md#supporting-another-rpr-fom-generation)
+before introducing an independently released generation.
+
 ## Read the version
 
 - Python: `importlib.metadata.version("siso-rpr3")` after installation.
