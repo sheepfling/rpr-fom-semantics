@@ -1,0 +1,49 @@
+name: Native
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: ${{ matrix.os }} / ${{ matrix.mode }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+        mode: [Release]
+        include:
+          - os: ubuntu-24.04
+            mode: ASan-UBSan
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select GCC 14
+        if: runner.os == 'Linux'
+        run: |
+          echo "CC=gcc-14" >> "$GITHUB_ENV"
+          echo "CXX=g++-14" >> "$GITHUB_ENV"
+      - name: Instrument the library and consumers
+        if: matrix.mode == 'ASan-UBSan'
+        run: |
+          flags="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+          echo "CFLAGS=$flags" >> "$GITHUB_ENV"
+          echo "CXXFLAGS=$flags" >> "$GITHUB_ENV"
+      - name: Build and test native targets
+        run: |
+          cmake -S . -B build/native -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=${{ matrix.mode }}
+          cmake --build build/native --config ${{ matrix.mode }} --parallel 2
+          ctest --test-dir build/native -C ${{ matrix.mode }} --output-on-failure --no-tests=error
+      - name: Install and test downstream C and C++ consumers
+        run: |
+          cmake --install build/native --config ${{ matrix.mode }} --prefix "${{ runner.temp }}/rpr3"
+          cmake -S .github/consumer -B build/consumer -DCMAKE_BUILD_TYPE=${{ matrix.mode }} "-DCMAKE_PREFIX_PATH=${{ runner.temp }}/rpr3"
+          cmake --build build/consumer --config ${{ matrix.mode }} --parallel 2
+          ctest --test-dir build/consumer -C ${{ matrix.mode }} --output-on-failure --no-tests=error
