@@ -1,6 +1,6 @@
 # Writing batches of fixed-width records
 
-Use [EncodeBuffer](../README.md#encode-into-an-existing-python-buffer) when
+Use [EncodeBuffer](codecs.md#encode-into-an-existing-python-buffer) when
 writing many records into the same writable C-contiguous buffer. The writer
 acquires its own view once per batch. It accepts the named codecs derived
 from `rpr3.FixedRecord`, including mixed record types. Variable-length arrays

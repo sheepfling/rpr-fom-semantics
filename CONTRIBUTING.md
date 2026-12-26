@@ -383,7 +383,7 @@ Review the contract itself as well. A passing type check cannot tell whether
 a caller should need a given type or whether a wire rule changed.
 
 - For generated changes, edit the owning `tools/generate_*.py` file, then
-  [regenerate and verify](README.md#regenerate-everything) using the locked
+  [regenerate and verify](docs/verification.md#regenerate-everything) using the locked
   Annex A input. Review the generated diff. Keep local source archives and
   restricted prose out of commits.
 - Set `RPR3_ANNEX_A`, `RPR3_CABI_LIBRARY` and `RPR3_PROJECTION_TEST` to
@@ -392,7 +392,7 @@ a caller should need a given type or whether a wire rule changed.
   [GitHub Actions](.github/workflows/python.yml) builds native dependencies
   and tests the installed wheel. The locked Annex A archive stays local, so
   run the source checks locally before submitting generated changes.
-- For packaging or public import changes, [verify the built wheel](README.md#verify-the-python-wheel).
+- For packaging or public import changes, [verify the built wheel](docs/verification.md#verify-the-python-wheel).
   Follow the [release guide](docs/releasing.md) for release rehearsals.
 
 In review, show how a consumer imports and uses the change, what happens

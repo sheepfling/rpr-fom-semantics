@@ -4,11 +4,11 @@
 | --- | --- |
 | Find every declared datatype and where it came from | [Datatype inventory](datatypes.csv), then `rpr3.registry` or `<rpr3/registry.hpp>` |
 | Find a record's field order, an enum's named values, or a class's members | Look up the exact registry key, then call `children`; use `find_class_member` for inherited class members |
-| Use a named scalar or record in code | See the README's [named record profiles](../README.md#generated-constant-width-records) and [scalar codecs](../README.md#regenerate-everything) |
+| Use a named scalar or record in code | See [named record profiles](codecs.md#generated-constant-width-records) and [scalar codecs](codecs.md#scalars-and-arrays) |
 | Encode by name, including types without a dedicated struct | Python `rpr3.dynamic` or C++ `<rpr3/dynamic.hpp>` |
-| Call the native codecs across languages | [Catalog C ABI](../README.md#full-catalog-c-abi) |
+| Call the native codecs across languages | [Catalog C ABI](native.md#full-catalog-c-abi) |
 | Attach a human-readable label to a decoded entity type | [Optional REF-010 example](ref010-interop.md) |
-| See how a declaration appears in the original XML modules | [Ordered XML projection](../README.md#ordered-xml-projection) |
+| See how a declaration appears in the original XML modules | [Ordered XML projection](codecs.md#ordered-xml-projection) |
 
 The registry describes the schema; the XML projection preserves where and how
 it was declared; the codec reads and writes the wire bytes. None is an RTI.
