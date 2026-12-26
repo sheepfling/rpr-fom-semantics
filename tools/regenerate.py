@@ -12,6 +12,8 @@ from tempfile import NamedTemporaryFile
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
+from src.rpr_fom.rpr3._layouts import scalar_formats
+
 from . import (
     audit_coverage,
     check_annex,
@@ -31,46 +33,53 @@ from .annex_source import (
     Annex,
     check_staging_destinations,
     load,
+    module_roots,
     pinned_manifest,
     require_staging_root,
 )
 
 
-def render(source: Annex, *, include_record_semantics: bool = False, include_enum_semantics: bool = False) -> dict[str, str]:
+def render(
+    source: Annex,
+    *,
+    include_record_semantics: bool = False,
+    include_enum_semantics: bool = False,
+) -> dict[str, str | bytes]:
     check_annex.check(source)
-    entries = generate_catalog.rows(source)
     registry = generate_registry.load(source)
-    scalars = generate_scalars.artifacts(source, registry)
+    entries = generate_catalog.rows(registry)
+    formats = scalar_formats(module_roots(source), registry)
     notes = generate_record_semantics.read(source) if include_record_semantics else {}
     return (
         generate_catalog.artifacts(entries)
         | generate_records.outputs_for(source, notes=notes)
         | {f"docs/{name}": text for name, text in audit_coverage.audit(source).items()}
         | generate_registry.artifacts(registry)
-        | scalars
+        | generate_scalars.artifacts(registry, formats)
         | generate_enums.artifacts(
-            registry, scalars["src/rpr_fom/rpr3/_data/scalars.tsv"],
-            notes=generate_enums.source_notes(source) if include_enum_semantics else None,
+            registry,
+            formats,
+            notes=generate_enums.source_notes(source)
+            if include_enum_semantics
+            else None,
         )
-        | generate_scalar_arrays.artifacts(
-            registry, scalars["src/rpr_fom/rpr3/_data/scalars.tsv"]
-        )
-        | generate_static_records.artifacts(
-            registry, scalars["src/rpr_fom/rpr3/_data/scalars.tsv"], notes=notes
-        )
+        | generate_scalar_arrays.artifacts(registry, formats)
+        | generate_static_records.artifacts(registry, formats, notes=notes)
         | generate_catalog_cabi.artifacts(registry)
-        | generate_dynamic.artifacts(
-            registry, scalars["src/rpr_fom/rpr3/_data/scalars.tsv"]
-        )
+        | generate_dynamic.artifacts(registry, formats)
         | generate_projection.artifacts(generate_projection.project(source))
-        | (generate_record_semantics.artifacts(notes) if include_record_semantics else {})
+        | (
+            generate_record_semantics.artifacts(notes)
+            if include_record_semantics
+            else {}
+        )
         | {
             "docs/annex-source.json": json.dumps(source.manifest(), indent=2) + "\n",
         }
     )
 
 
-def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
+def write(outputs: Mapping[str, str | bytes], root: Path, *, check: bool) -> None:
     root = root.resolve()
     differing: list[str] = []
     destinations: dict[Path, bytes] = {}
@@ -78,9 +87,8 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
         destination = root / key
         if not destination.resolve().is_relative_to(root):
             raise ValueError(f"generated path escapes output root: {key}")
-        data = text.encode("utf-8")
-        unchanged = destination.is_file() and destination.read_bytes() == data
-        if not unchanged:
+        data = text if isinstance(text, bytes) else text.encode("utf-8")
+        if not generate_projection.matches(destination, data):
             destinations[destination] = data
             differing.append(key)
     if check and differing:
@@ -92,9 +100,7 @@ def write(outputs: Mapping[str, str], root: Path, *, check: bool) -> None:
     # Finish every generator before writing. Replace individual files atomically.
     for destination, data in destinations.items():
         destination.parent.mkdir(parents=True, exist_ok=True)
-        with NamedTemporaryFile(
-            dir=destination.parent, delete=False
-        ) as stream:
+        with NamedTemporaryFile(dir=destination.parent, delete=False) as stream:
             path = Path(stream.name)
             try:
                 stream.write(data)
@@ -119,19 +125,30 @@ def main() -> int:
         help="stage changed XML without altering the lock",
     )
     parser.add_argument(
-        "--include-record-semantics", action="store_true",
+        "--include-record-semantics",
+        action="store_true",
         help="add Annex A record prose to locally staged code",
     )
     parser.add_argument(
-        "--include-enum-semantics", action="store_true",
+        "--include-enum-semantics",
+        action="store_true",
         help="add Annex A enumeration prose to locally staged code",
     )
-    parser.add_argument("--checkout", type=Path, default=Path("."), help="source checkout containing the content lock")
-    parser.add_argument("--output-root", type=Path, help="destination; defaults to checkout")
+    parser.add_argument(
+        "--checkout",
+        type=Path,
+        default=Path("."),
+        help="source checkout containing the content lock",
+    )
+    parser.add_argument(
+        "--output-root", type=Path, help="destination; defaults to checkout"
+    )
     args = parser.parse_args()
     checkout = args.checkout.resolve()
     output_root = (args.output_root or checkout).resolve()
-    staging = args.include_record_semantics or args.include_enum_semantics or args.candidate
+    staging = (
+        args.include_record_semantics or args.include_enum_semantics or args.candidate
+    )
     if staging:
         try:
             require_staging_root(output_root, checkout)

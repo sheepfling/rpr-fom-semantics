@@ -10,7 +10,8 @@ from types import MappingProxyType
 from typing import Final, Literal
 
 from ._declarations import children, variant_arms
-from .dynamic import Profile, Value, _layouts, _supported, _unsupported
+from ._layouts import wire_layouts
+from .dynamic import Profile, Value, _supported, _unsupported
 
 type NamedValue = (
     int
@@ -91,7 +92,7 @@ def unpack(key: str, value: Value, *, labels: bool, json_safe: bool) -> NamedVal
             if json_safe and isinstance(value, float) and not isfinite(value):
                 return str(value)
             return value
-        layout = _layouts()[key]
+        layout = wire_layouts()[key]
         if layout.kind == "record":
             return {
                 field.name: visit(field.datatype, item)
@@ -171,7 +172,7 @@ def pack(
 
     def convert(key: str, value: NamedValue, path: str) -> Value:
         consume()
-        layout = _layouts()[key]
+        layout = wire_layouts()[key]
         if layout.scalar:
             if key.startswith("enum:") and isinstance(value, dict):
                 _check_fields(path, value, {"value", "label"})
@@ -293,7 +294,7 @@ def pack(
 
 def template(key: str, selector: int | None = None) -> NamedValue:
     """Make independent JSON-ready placeholders at minimum cardinality."""
-    layout = _layouts()[key]
+    layout = wire_layouts()[key]
     if selector is not None and layout.kind not in ("variant", "extended"):
         raise ValueError("A selector requires a variant record")
     if layout.scalar:

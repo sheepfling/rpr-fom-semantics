@@ -1,19 +1,15 @@
 """Registry-keyed, recursive HLA wire codecs for heterogeneous values."""
 
-import json
-from collections.abc import Buffer, Mapping
+from collections.abc import Buffer
 from dataclasses import dataclass
 from enum import Enum
 from functools import cache
-from importlib.resources import files
 from itertools import islice
-from struct import Struct
 from struct import error as StructError
-from types import MappingProxyType
-from typing import Literal
 
 from . import DecodeError, _wire_view
 from ._declarations import children, variant_arms
+from ._layouts import Layout, wire_layouts
 
 __all__ = [
     "Profile",
@@ -35,60 +31,9 @@ class Profile(Enum):
     RPR_3_0 = "rpr-3.0"
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class _Edge:
-    datatype: str
-    selector: int
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class _IntegerBounds:
-    minimum: int
-    maximum: int
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class _Layout:
-    kind: Literal["scalar", "record", "fixed", "counted", "variant", "extended"]
-    align: int
-    scalar: Struct | None
-    low: int
-    high: int
-    edges: tuple[_Edge, ...]
-    requires_rpr: bool
-
-    @property
-    def integer_bounds(self) -> _IntegerBounds | None:
-        if self.scalar is None or self.scalar.format[-1] in "fd":
-            return None
-        width = 8 * self.scalar.size
-        if self.scalar.format[-1].isupper():
-            return _IntegerBounds(minimum=0, maximum=(1 << width) - 1)
-        limit = 1 << (width - 1)
-        return _IntegerBounds(minimum=-limit, maximum=limit - 1)
-
-
-@cache
-def _layouts() -> Mapping[str, _Layout]:
-    layouts: dict[str, _Layout] = {}
-    source = files("rpr_fom.rpr3").joinpath("_data").joinpath("dynamic_layouts.jsonl")
-    for line in source.read_text(encoding="utf-8").splitlines():
-        key, kind, align, code, low, high, edges, requires_rpr = json.loads(line)
-        layouts[key] = _Layout(
-            kind=kind,
-            align=align,
-            scalar=Struct(">" + code) if code else None,
-            low=low,
-            high=high,
-            edges=tuple(_Edge(datatype=name, selector=tag) for name, tag in edges),
-            requires_rpr=requires_rpr,
-        )
-    return MappingProxyType(layouts)
-
-
 @cache
 def _fixed_size(key: str) -> int | None:
-    shape = _layouts()[key]
+    shape = wire_layouts()[key]
     if shape.scalar:
         return shape.scalar.size
     if shape.kind == "fixed":
@@ -96,7 +41,7 @@ def _fixed_size(key: str) -> int | None:
         size = _fixed_size(child)
         if size is None:
             return None
-        stride = size + (-size % _layouts()[child].align)
+        stride = size + (-size % wire_layouts()[child].align)
         return (shape.low - 1) * stride + size if shape.low else 0
     if shape.kind == "record":
         total = 0
@@ -105,7 +50,7 @@ def _fixed_size(key: str) -> int | None:
             size = _fixed_size(child)
             if size is None:
                 return None
-            total += (-total % _layouts()[child].align) + size
+            total += (-total % wire_layouts()[child].align) + size
         return total
     return None
 
@@ -122,17 +67,17 @@ def supported_keys(profile: Profile = Profile.RPR_3_0) -> tuple[str, ...]:
     """Exact registry keys available under the selected wire profile."""
     allow_rpr = _allows_rpr(profile)
     return tuple(
-        key for key, shape in _layouts().items() if not shape.requires_rpr or allow_rpr
+        key for key, shape in wire_layouts().items() if not shape.requires_rpr or allow_rpr
     )
 
 
 def _supported(key: str, profile: Profile) -> bool:
     allow_rpr = _allows_rpr(profile)
-    shape = _layouts().get(key)
+    shape = wire_layouts().get(key)
     return shape is not None and (not shape.requires_rpr or allow_rpr)
 
 
-def _alt(shape: _Layout, discriminant: Value) -> str | None:
+def _alt(shape: Layout, discriminant: Value) -> str | None:
     return next(
         (
             edge.datatype
@@ -145,13 +90,13 @@ def _alt(shape: _Layout, discriminant: Value) -> str | None:
 
 def _segment(key: str, index: int) -> str:
     # Only traces and failures need the registry field names.
-    if _layouts()[key].kind == "record":
+    if wire_layouts()[key].kind == "record":
         return "." + children(key)[index].name
     return f"[{index}]"
 
 
 def _unsupported(key: str) -> str:
-    if key in _layouts():
+    if key in wire_layouts():
         return f"{key} requires Profile.RPR_3_0"
     return f"Unknown codec key {key!r}. Use registry.search() to find an exact key."
 
@@ -215,7 +160,7 @@ class _Reader:
         if self.budget <= 0:
             raise DecodeError("limit")
         self.budget -= 1
-        shape = _layouts()[key]
+        shape = wire_layouts()[key]
         start = self.pos
         if shape.scalar:
             scalar = shape.scalar.unpack(self.take(shape.scalar.size))[0]
@@ -286,7 +231,7 @@ class _Reader:
         for i in range(count):
             child = shape.edges[i if shape.kind == "record" else 0].datatype
             try:
-                self._pad((start - self.pos) % _layouts()[child].align, path)
+                self._pad((start - self.pos) % wire_layouts()[child].align, path)
                 child_path = path + _segment(key, i) if self.trace is not None else ""
                 values.append(self.next(child, child_path))
             except DecodeError:
@@ -312,7 +257,7 @@ class _Writer:
         if self.budget <= 0:
             raise ValueError("limit")
         self.budget -= 1
-        shape = _layouts()[key]
+        shape = wire_layouts()[key]
         start = len(self.out)
         if shape.scalar:
             try:
@@ -404,7 +349,7 @@ class _Writer:
             raise ValueError("limit")
         for i, item in enumerate(value):
             child = shape.edges[i if shape.kind == "record" else 0].datatype
-            self.out.extend(bytes((start - len(self.out)) % _layouts()[child].align))
+            self.out.extend(bytes((start - len(self.out)) % wire_layouts()[child].align))
             try:
                 self.next(child, item)
             except (TypeError, ValueError):

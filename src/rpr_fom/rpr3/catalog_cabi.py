@@ -23,7 +23,8 @@ from types import MappingProxyType
 from typing import Final
 
 from . import DecodeError, _wire_view
-from .dynamic import Profile, Value, _allows_rpr, _alt, _layouts, _supported
+from ._layouts import wire_layouts
+from .dynamic import Profile, Value, _allows_rpr, _alt, _supported
 
 __all__ = [
     "CatalogCAbi",
@@ -83,7 +84,7 @@ def _node_error(status: int) -> None:
 def _flatten(key: str, value: Value, nodes: list[_Node], opaque: bytearray) -> None:
     if len(nodes) >= 1_000_000:
         raise ValueError("limit")
-    shape = _layouts()[key]
+    shape = wire_layouts()[key]
     if shape.scalar:
         code = shape.scalar.format[-1]
         try:
