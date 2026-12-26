@@ -1,12 +1,16 @@
 """Annex A declarations shared by registry queries, schemas and wire codecs."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from types import MappingProxyType
+from typing import Final
+from xml.etree import ElementTree as ET
 
 from . import keys
-from ._resources import open_table
+from ._profiles import codec_status, fixed_records
+from ._selection import STANDALONE
+from ._xml import CLASS_FAMILIES, KINDS, cell, roots
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,38 +35,188 @@ class Entry:
         return self.key.partition(":")[0]
 
 
-@cache
-def _index() -> Mapping[str, Entry]:
+# References seen in the pinned Annex A, whose declarations belong to HLA.
+_EXTERNAL: Final = frozenset(
+    {
+        "HLAASCIIchar",
+        "HLAbyte",
+        "HLAfloat32BE",
+        "HLAfloat64BE",
+        "HLAinteger16BE",
+        "HLAinteger32BE",
+        "HLAinteger64Time",
+        "HLAoctet",
+        "HLAunicodeChar",
+        "HLAunicodeString",
+    }
+)
+
+
+def required(entry: ET.Element, field: str) -> str:
+    if not (value := cell(entry, field)):
+        raise ValueError(f"missing {field} in {entry.tag}")
+    return value
+
+
+def parse(roots: Mapping[str, ET.Element], standalone: frozenset[str]) -> list[Entry]:
+    static = fixed_records(roots.values())
+    types: dict[str, str] = {name: f"external_type:{name}" for name in _EXTERNAL}
+    for root in roots.values():
+        for entry in root.findall("./{*}dataTypes/*/*"):
+            name = required(entry, "name")
+            if name in types:
+                raise ValueError(f"duplicate datatype {name}")
+            kind = KINDS[entry.tag.rsplit("}", 1)[-1]]
+            types[name] = f"{kind}:{name}"
+
     out: dict[str, Entry] = {}
-    with open_table("registry.tsv") as stream:
-        for line in stream:
-            (
+
+    def as_type(name: str) -> str:
+        if not name:
+            return ""
+        if name not in types:
+            raise ValueError(f"unresolved datatype: {name}")
+        return types[name]
+
+    def add(
+        key: str,
+        name: str,
+        module: str,
+        *,
+        owner: str = "",
+        datatype: str = "",
+        selectors: tuple[str, ...] = (),
+        literal: str = "",
+        encoding: str = "",
+        cardinality: str = "",
+        codec: str = "",
+        ordinal: int = 0,
+        shared_class: bool = False,
+    ) -> None:
+        entry = Entry(
+            key=key,
+            name=name,
+            modules=(module,) if module else (),
+            owner=owner,
+            datatype=datatype,
+            selectors=selectors,
+            literal=literal,
+            encoding=encoding,
+            cardinality=cardinality,
+            codec=codec,
+            ordinal=ordinal,
+        )
+        if previous := out.get(entry.key):
+            if not shared_class or replace(previous, modules=entry.modules) != entry:
+                raise ValueError(f"duplicate/conflicting declaration: {entry.key}")
+            entry = replace(
+                entry,
+                modules=tuple(sorted(set(previous.modules) | {module})),
+            )
+        out[entry.key] = entry
+
+    def add_class(
+        node: ET.Element,
+        module: str,
+        tag: str,
+        kind: str,
+        member_tag: str,
+        parent: str = "",
+    ) -> None:
+        name = required(node, "name")
+        path = f"{parent.split(':', 1)[1]}.{name}" if parent else name
+        key = f"{kind}:{path}"
+        add(key, name, module, owner=parent, shared_class=True)
+        for ordinal, member in enumerate(node.findall(f"{{*}}{member_tag}"), 1):
+            local = required(member, "name")
+            add(
+                f"{member_tag}:{path}.{local}",
+                local,
+                module,
+                owner=key,
+                datatype=as_type(required(member, "dataType")),
+                ordinal=ordinal,
+            )
+        for child in node.findall(f"{{*}}{tag}"):
+            add_class(child, module, tag, kind, member_tag, key)
+
+    for name in sorted(_EXTERNAL):
+        add(types[name], name, "")
+    for module, root in roots.items():
+        add(f"module:{module}", module, module)
+        for entry in root.findall("./{*}dataTypes/*/*"):
+            name = required(entry, "name")
+            key = types[name]
+            reference = cell(entry, "representation") or cell(entry, "dataType")
+            add(
                 key,
                 name,
-                mods,
-                owner,
-                datatype,
-                selectors,
-                literal,
-                encoding,
-                cardinality,
-                codec,
-                ordinal,
-            ) = line.rstrip("\n").split("\t")
-            out[key] = Entry(
-                key=key,
-                name=name,
-                modules=tuple(mods.split(",")) if mods else (),
-                owner=owner,
-                datatype=datatype,
-                selectors=tuple(selectors.split(",")) if selectors else (),
-                literal=literal,
-                encoding=encoding,
-                cardinality=cardinality,
-                codec=codec,
-                ordinal=int(ordinal),
+                module,
+                datatype=as_type(reference),
+                encoding=cell(entry, "encoding"),
+                cardinality=cell(entry, "cardinality"),
+                codec=codec_status(
+                    key.partition(":")[0],
+                    name,
+                    element_kind=as_type(reference).partition(":")[0],
+                    element_name=reference,
+                    encoding=cell(entry, "encoding"),
+                    cardinality=cell(entry, "cardinality"),
+                    standalone=standalone,
+                    static_records=static,
+                ),
             )
-    return MappingProxyType(out)
+            if key.startswith("variant_record:"):
+                discriminant = required(entry, "discriminant")
+                add(
+                    f"discriminant:{name}.{discriminant}",
+                    discriminant,
+                    module,
+                    owner=key,
+                    datatype=as_type(reference),
+                )
+            for tag, kind in {
+                "field": "field",
+                "alternative": "variant_arm",
+                "enumerator": "enumerator",
+            }.items():
+                for ordinal, node in enumerate(entry.findall(f"{{*}}{tag}"), 1):
+                    local = required(node, "name")
+                    selectors: tuple[str, ...] = ()
+                    if tag == "alternative":
+                        tokens = [
+                            item.strip()
+                            for item in required(node, "enumerator").split(",")
+                        ]
+                        if any(not token for token in tokens):
+                            raise ValueError(f"empty variant selector: {name}.{local}")
+                        selectors = tuple(
+                            f"enumerator:{reference}.{token}" for token in tokens
+                        )
+                    add(
+                        f"{kind}:{name}.{local}",
+                        local,
+                        module,
+                        owner=key,
+                        datatype=as_type(cell(node, "dataType")),
+                        selectors=selectors,
+                        literal=cell(node, "value"),
+                        ordinal=ordinal,
+                    )
+        for family in CLASS_FAMILIES:
+            for node in root.findall(f"./{{*}}{family.container}/{{*}}{family.tag}"):
+                add_class(node, module, family.tag, family.kind, family.member)
+
+    for entry in out.values():
+        for reference in (entry.owner, entry.datatype, *entry.selectors):
+            if reference and reference not in out:
+                raise ValueError(f"{entry.key}: unresolved reference {reference}")
+    return sorted(out.values(), key=lambda entry: entry.key)
+
+
+@cache
+def _index() -> Mapping[str, Entry]:
+    return MappingProxyType({entry.key: entry for entry in parse(roots(), STANDALONE)})
 
 
 @cache

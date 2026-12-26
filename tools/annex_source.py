@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 from typing import Final, TypedDict
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 _LOCK_PATH: Final = Path("docs/annex-source.json")
@@ -144,3 +145,7 @@ def check_staging_destinations(
         require_staging_root(destination.parent, checkout)
         if target.parent != destination.parent.resolve():
             require_staging_root(target.parent, checkout)
+
+
+def module_roots(annex: Annex) -> dict[str, ET.Element]:
+    return {Path(name).stem: ET.fromstring(annex.read(name)) for name in annex.namelist()}

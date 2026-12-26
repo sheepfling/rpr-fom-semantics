@@ -1,12 +1,13 @@
 """Verify an RPR Python wheel without importing from the source checkout."""
 
 from argparse import ArgumentParser
-from gzip import decompress
+from lzma import decompress
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
 from typing import Final
 from venv import EnvBuilder
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 MAX_WHEEL_BYTES: Final = 1024 * 1024
@@ -14,16 +15,7 @@ MAX_WHEEL_BYTES: Final = 1024 * 1024
 # Explicit contract: don't derive this list from the wheel or package globs.
 _RESOURCES: Final = frozenset(
     {
-        "_data/catalog.tsv",
-        "_data/registry.tsv.gz",
-        "_data/scalars.tsv",
-        "_data/scalar_arrays.tsv",
-        "_data/dynamic_layouts.jsonl",
-        "_data/projection_attributes.tsv",
-        "_data/projection_bindings.tsv",
-        "_data/projection_modules.tsv",
-        "_data/projection_nodes.tsv.gz",
-        "_data/projection_strings.tsv.gz",
+        "_data/annex.xml.xz",
     },
 )
 
@@ -124,9 +116,13 @@ def check_wheel(wheel: Path) -> None:
             raise SystemExit("Wheel metadata must declare only the rpr_fom package")
         if missing := expected - members:
             raise SystemExit(f"Wheel is missing files: {', '.join(sorted(missing))}")
-        for name in sorted(_RESOURCES):
-            if name.endswith(".gz") and not decompress(archive.read(f"rpr_fom/rpr3/{name}")):
-                raise SystemExit(f"Wheel contains an empty table: {name}")
+        resource = "_data/annex.xml.xz"
+        if archive.read("rpr_fom/rpr3/" + resource) != (source / resource).read_bytes():
+            raise SystemExit("Unexpected Annex A XML bundle")
+        tree = ET.fromstring(decompress(archive.read("rpr_fom/rpr3/" + resource)))
+        withheld = tree.findall(".//*[@_withheld]")
+        if len(withheld) != 2996 or any(node.text for node in withheld):
+            raise SystemExit("Annex A source values must stay withheld")
     print(f"Wheel size {size:,} bytes (1 MiB budget)")
 
     with TemporaryDirectory(prefix="rpr3-wheel-check-") as directory:

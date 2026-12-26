@@ -10,8 +10,9 @@ from pathlib import Path
 from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
 
+from src.rpr_fom.rpr3._profiles import fixed_records
+
 from .annex_source import Annex, load_locked
-from .fixed_record_profile import fixed_records
 from .generate_catalog import KINDS, NEUTRAL_RECORDS, datatype_kinds, xml_codec_status
 
 _RECORD_KINDS: Final = frozenset({"fixed_record", "variant_record"})
