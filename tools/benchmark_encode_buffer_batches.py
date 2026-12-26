@@ -11,9 +11,9 @@ from statistics import median
 from time import perf_counter_ns
 from typing import TypedDict
 
-from rpr3 import EncodeBuffer, Location, Orientation
-from rpr3.composite_records import RectVol1GeomRec
-from rpr3.records import Dimension
+from rpr_fom.rpr3 import EncodeBuffer, Location, Orientation
+from rpr_fom.rpr3.composite_records import RectVol1GeomRec
+from rpr_fom.rpr3.records import Dimension
 
 
 class _Result(TypedDict):

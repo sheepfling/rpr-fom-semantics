@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 from unittest import TestCase
 
-from rpr3.catalog import lookup, symbols
+from rpr_fom.rpr3.catalog import lookup, symbols
 
 
 class CoverageTests(TestCase):

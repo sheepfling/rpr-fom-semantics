@@ -2,7 +2,7 @@
 
 import unittest
 
-from rpr3 import (
+from rpr_fom.rpr3 import (
     Location,
     dynamic,
     registry,

@@ -76,7 +76,7 @@ class RegenerateTests(TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Regenerated 56", result.stdout)
-            py = out / "src/rpr3"
+            py = out / "src/rpr_fom/rpr3"
             tree = ast.parse((py / "record_semantics.py").read_text(encoding="utf-8"))
             catalog = tree.body[1]
             assert isinstance(catalog, ast.AnnAssign) and catalog.value is not None
@@ -115,7 +115,7 @@ class RegenerateTests(TestCase):
             ):
                 self.assertEqual(
                     (py / "_data" / name).read_bytes(),
-                    (_ROOT / "src/rpr3/_data" / name).read_bytes(),
+                    (_ROOT / "src/rpr_fom/rpr3/_data" / name).read_bytes(),
                 )
 
     def test_module_uses_explicit_checkout_from_another_directory(self) -> None:

@@ -26,7 +26,7 @@ class Symbol:
 def _index() -> Mapping[str, Symbol]:
     result: dict[str, Symbol] = {}
     for row in (
-        files("rpr3").joinpath("_data")
+        files("rpr_fom.rpr3").joinpath("_data")
         .joinpath("catalog.tsv")
         .read_text(encoding="utf-8")
         .splitlines()

@@ -275,7 +275,7 @@ def key_artifacts(entries: list[Row]) -> dict[str, str]:
             )
         )
     hpp.extend(("", "} // namespace rpr3::keys", ""))
-    return {"include/rpr3/keys.hpp": "\n".join(hpp), "src/rpr3/keys.py": "\n".join(py)}
+    return {"include/rpr3/keys.hpp": "\n".join(hpp), "src/rpr_fom/rpr3/keys.py": "\n".join(py)}
 
 
 def artifacts(entries: list[Row]) -> dict[str, str]:
@@ -287,7 +287,7 @@ def artifacts(entries: list[Row]) -> dict[str, str]:
     return {
         **key_artifacts(entries),
         "include/rpr3/catalog_data.inc": inc,
-        "src/rpr3/_data/catalog.tsv": tsv,
+        "src/rpr_fom/rpr3/_data/catalog.tsv": tsv,
     }
 
 

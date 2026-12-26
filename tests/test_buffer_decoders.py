@@ -6,7 +6,7 @@ from typing import get_type_hints
 from unittest import TestCase
 
 from _integration import cabi_library
-from rpr3 import (
+from rpr_fom.rpr3 import (
     DecodeError,
     EntityIdentifier,
     EntityType,

@@ -1,8 +1,8 @@
 from collections import Counter
 from unittest import TestCase
 
-from rpr3.catalog import lookup, symbols
-from rpr3.keys import Attribute, InteractionClass, ObjectClass
+from rpr_fom.rpr3.catalog import lookup, symbols
+from rpr_fom.rpr3.keys import Attribute, InteractionClass, ObjectClass
 
 
 class CatalogTests(TestCase):

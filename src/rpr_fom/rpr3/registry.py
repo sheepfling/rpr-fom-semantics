@@ -10,7 +10,7 @@ from functools import cache
 from types import MappingProxyType
 from typing import ClassVar, NamedTuple, TypeGuard
 
-import rpr3
+from rpr_fom import rpr3
 
 from . import (
     array_records,

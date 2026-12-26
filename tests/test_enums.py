@@ -5,7 +5,7 @@ from dataclasses import replace
 from enum import IntEnum
 from unittest import TestCase
 
-from rpr3 import EntityType, enums, registry, scalars, static_records
+from rpr_fom.rpr3 import EntityType, enums, registry, scalars, static_records
 
 
 class NamedEnumTests(TestCase):

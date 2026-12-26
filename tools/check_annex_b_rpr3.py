@@ -10,10 +10,10 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from rpr3 import dynamic
-from rpr3.catalog_cabi import CatalogCAbi
-from rpr3.dynamic import Profile
-from rpr3.registry import children
+from rpr_fom.rpr3 import dynamic
+from rpr_fom.rpr3.catalog_cabi import CatalogCAbi
+from rpr_fom.rpr3.dynamic import Profile
+from rpr_fom.rpr3.registry import children
 
 from .rpr_3_0_framing import ANNEX_B_OMT_SHA256, ANNEX_B_SHA256, EXTENDED_LAYOUTS
 

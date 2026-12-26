@@ -18,7 +18,7 @@ from zipfile import ZipFile
 # expected result from setuptools-scm or CMake: that would test a tool against itself.
 _FIXTURE_VERSION: Final = "9.8.7"
 _FIXTURE_ALPHA: Final = f"{_FIXTURE_VERSION}a1"
-_FIXTURE_DISTRIBUTION: Final = "siso-rpr3"
+_FIXTURE_DISTRIBUTION: Final = "rpr-fom-semantics"
 _VERSION_WITHOUT_GIT_OR_METADATA: Final = "0.0.0.dev0"
 
 

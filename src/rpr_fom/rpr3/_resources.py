@@ -10,7 +10,7 @@ from typing import IO
 
 @contextmanager
 def open_table(name: str) -> Generator[IO[str], None, None]:
-    resources = files("rpr3").joinpath("_data")
+    resources = files("rpr_fom.rpr3").joinpath("_data")
     compressed = resources.joinpath(f"{name}.gz")
     if compressed.is_file():
         with (
