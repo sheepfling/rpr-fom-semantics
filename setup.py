@@ -28,7 +28,7 @@ class BuildPy(build_py):
             path.unlink()
 
     def _table_outputs(self) -> tuple[Path, ...]:
-        root = Path(self.build_lib) / "rpr3" / "_data"
+        root = Path(self.build_lib) / "rpr_fom" / "rpr3" / "_data"
         return tuple(root / name for name in _COMPRESSED_TABLES)
 
     def get_outputs(self, include_bytecode: bool = True) -> list[str]:

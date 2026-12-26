@@ -12,16 +12,16 @@ from types import MappingProxyType
 from typing import Final, TypeAliasType, get_args, get_origin, get_type_hints
 from unittest import TestCase
 
-import rpr3
-from rpr3 import enums, records, registry, static_record_arrays
-from rpr3.dynamic import Profile
-from rpr3.registry import Datatype
+from rpr_fom import rpr3
+from rpr_fom.rpr3 import enums, records, registry, static_record_arrays
+from rpr_fom.rpr3.dynamic import Profile
+from rpr_fom.rpr3.registry import Datatype
 
 _MODULES: Final = (
     rpr3,
     *(
         import_module(info.name)
-        for info in walk_packages(rpr3.__path__, "rpr3.")
+        for info in walk_packages(rpr3.__path__, f"{rpr3.__name__}.")
         if "._" not in info.name
     ),
 )
@@ -44,7 +44,7 @@ def _public_hints(cls: type) -> Iterator[tuple[str, object]]:
             if not name.startswith("_"):
                 yield name, field_type
     for base in cls.__mro__:
-        if base.__module__.split(".")[0] != "rpr3":
+        if base.__module__.split(".")[0] != "rpr_fom":
             continue
         for name, method in vars(base).items():
             if name.startswith("_") and name not in ("__init__", "__new__"):
@@ -148,7 +148,7 @@ class PublicApiTests(TestCase):
 
         def check(path: str, hint: object) -> None:
             if isinstance(hint, (type, TypeAliasType)):
-                if (hint.__module__ or "").split(".")[0] == "rpr3":
+                if (hint.__module__ or "").split(".")[0] == "rpr_fom":
                     self.assertTrue(id(hint) in _PUBLIC_IDS, f"{path} requires {hint}")
                 if isinstance(hint, TypeAliasType) and hint not in seen:
                     seen.add(hint)

@@ -106,5 +106,5 @@ def artifacts(
     cpp += ["} // namespace rpr3::enums", ""]
     return {
         "include/rpr3/enums.hpp": "\n".join(cpp),
-        "src/rpr3/enums.py": "\n".join(py),
+        "src/rpr_fom/rpr3/enums.py": "\n".join(py),
     }

@@ -2,27 +2,28 @@
 
 ## Supporting another RPR FOM generation
 
-Give each generation its own public types, catalog and wire codecs. Applications
-must be able to install and use two generations in one process. Select the
-generation through the import or native target. Keep the choice local to the
-caller and avoid a process-wide switch or a version argument on every codec.
+Publish one Python distribution, `rpr-fom-semantics`. Keep the `rpr_fom`
+package initializer free of generation-specific imports. Select a generation
+explicitly, for example with `from rpr_fom.rpr3 import EntityIdentifier` or
+`from rpr_fom import rpr3`. Use `python -m rpr_fom.rpr3` for its CLI.
+Applications can select a different generation in the same process without
+changing global state.
 
-Only RPR3 is implemented. The other rows illustrate the naming convention
-and imply no commitment to ship either generation.
+Only RPR3 is implemented. The other rows illustrate the naming convention.
 
-| Generation | Distribution | Python import | C++ namespace | C symbol prefix |
-| --- | --- | --- | --- | --- |
-| RPR2 (legacy example) | `siso-rpr2` | `rpr2` | `rpr2::` | `rpr2_` |
-| RPR3 (current) | `siso-rpr3` | `rpr3` | `rpr3::` | `rpr3_` |
-| RPR4 (hypothetical) | `siso-rpr4` | `rpr4` | `rpr4::` | `rpr4_` |
+| Generation | Python package | C++ namespace | C symbol prefix |
+| --- | --- | --- | --- |
+| RPR2 (legacy example) | `rpr_fom.rpr2` | `rpr2::` | `rpr2_` |
+| RPR3 (current) | `rpr_fom.rpr3` | `rpr3::` | `rpr3_` |
+| RPR4 (hypothetical) | `rpr_fom.rpr4` | `rpr4::` | `rpr4_` |
 
 ### Keep generation, release and profile separate
 
 - The FOM generation determines the meaning of fields, identifiers and
   enumerations. Preserve existing RPR3 import paths and native symbols.
-- A [software release](docs/releasing.md) versions the implementation. Keep
-  Python and native artifacts aligned within each generation. Before shipping
-  a second generation, define how to tag and build each independently.
+- A [software release](docs/releasing.md) versions the implementation. All Python
+  generations shipped in a wheel share its release version. Keep the Python
+  and native builds aligned on the same source revision.
 - A wire profile selects encoding rules within a generation. For example,
   `Profile.STRICT_HLA` rejects RPR extensions. The RPR3 catalog stays selected.
 
@@ -31,7 +32,7 @@ and imply no commitment to ship either generation.
 1. Pin its source declarations and review its semantics. Generate its own
    registries and types. Verify them against generation-specific golden vectors.
    Share parsing, generation and test tooling where the rules agree.
-   Keep each installation self-contained.
+   Keep each generation’s runtime code and data in its own subpackage.
 2. Give native headers, CMake packages, exported targets and shared libraries
    distinct names, following `<rpr3/...>`, `rpr3_semantics`, `rpr3::semantics`,
    `rpr3::cabi` and `rpr3_cabi`. Test both generations installed together
@@ -48,7 +49,7 @@ and imply no commitment to ship either generation.
 ### 1. Scope and principles
 
 Apply these rules when writing or reviewing Python, including generated
-Python. The supported library is `src/rpr3`. Repository tools, tests and
+Python. The supported library is `src/rpr_fom/rpr3`. Repository tools, tests and
 examples follow the same engineering practices without becoming library APIs.
 “Must” marks a requirement. “Should” describes the default when no concrete
 reason justifies a different choice. Document exceptions beside the affected
@@ -87,8 +88,8 @@ For example, a caller constructing a geometry record can use these imports.
 The geometry module need only export its own record.
 
 ```python
-from rpr3.composite_records import CCone2GeomRec
-from rpr3.records import CVelocityVector
+from rpr_fom.rpr3.composite_records import CCone2GeomRec
+from rpr_fom.rpr3.records import CVelocityVector
 
 cone = CCone2GeomRec(velocity=CVelocityVector(1, 2, 3))
 assert cone.velocity.y_velocity == 2
@@ -110,9 +111,9 @@ of any width. `static_record_arrays.Record` extends that contract with
 
 Keep compatibility mechanisms only to preserve established public contracts.
 Document the constraint and revisit it when a breaking change is possible.
-For example, `rpr3.FederateIdentifier` validates `site_id` and `application_id`
+For example, `rpr_fom.rpr3.FederateIdentifier` validates `site_id` and `application_id`
 at construction, while the existing generated
-`rpr3.static_records.FederateIdentifierStruct` accepts `f_site_id` and
+`rpr_fom.rpr3.static_records.FederateIdentifierStruct` accepts `f_site_id` and
 `f_application_id` and packs them at encoding. Replacing either with the
 other would break callers. Use the existing type for each API.
 
@@ -148,7 +149,7 @@ once the minimum reaches 3.15. Avoid custom hooks and proxies.
 
 Prefer direct imports for unambiguous classes, functions, constants, enums,
 protocols and type aliases. Keep annotations concise. For example, import
-`Profile` from `rpr3.dynamic` and annotate a parameter as `profile: Profile`.
+`Profile` from `rpr_fom.rpr3.dynamic` and annotate a parameter as `profile: Profile`.
 Use supported public paths. Within a package, direct imports from its own
 internal modules are fine. Preserve public paths for types callers need.
 Avoid adding re-exports, intermediate modules or cycles for import style.

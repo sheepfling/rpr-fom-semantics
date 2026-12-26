@@ -4,10 +4,10 @@ from typing import Final
 from unittest import TestCase
 
 from _integration import cabi_library
-from rpr3 import DecodeError, Orientation
-from rpr3.array_records import ClockTimeArray, OrientationArray
-from rpr3.cabi import COrientation
-from rpr3.records import ClockTime
+from rpr_fom.rpr3 import DecodeError, Orientation
+from rpr_fom.rpr3.array_records import ClockTimeArray, OrientationArray
+from rpr_fom.rpr3.cabi import COrientation
+from rpr_fom.rpr3.records import ClockTime
 
 
 class _ClockTime(Structure):

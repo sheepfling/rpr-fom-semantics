@@ -49,7 +49,7 @@ class RecordSemanticsTests(TestCase):
         if isinstance(decl, ast.ClassDef):
             self.assertIn('Keep "quotes" and */ safe.', ast.get_docstring(decl) or "")
         generated = artifacts(records)
-        module = ast.parse(generated["src/rpr3/record_semantics.py"])
+        module = ast.parse(generated["src/rpr_fom/rpr3/record_semantics.py"])
         catalog = module.body[1]
         exports = module.body[2]
         assert isinstance(exports, ast.Assign)

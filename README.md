@@ -25,12 +25,13 @@ and transport. The codecs work offline without a runtime infrastructure
 
 ## Install the Python package
 
-Install `siso-rpr3` and import it as `rpr3`. Activate a Python 3.12+ virtual
-environment, then choose one command.
+Install `rpr-fom-semantics`. The `rpr_fom.rpr3` subpackage provides the
+RPR FOM 3.0 API. Activate a Python 3.12+ virtual environment, then choose
+one command.
 
 | What you have | Run |
 | --- | --- |
-| A downloaded wheel | `python -m pip install --no-index --find-links=. siso-rpr3` in the folder containing the wheel |
+| A downloaded wheel | `python -m pip install --no-index --find-links=. rpr-fom-semantics` in the folder containing the wheel |
 | A source checkout | `python -m pip install .` in the repository root |
 
 The Python package includes the CLI and catalog. For native applications,
@@ -41,7 +42,7 @@ follow the [CMake installation guide](https://github.com/sheepfling/rpr-fom-sema
 Try this with the installed CLI. Each pair of hex digits represents one byte.
 
 ```sh
-python -m rpr3 decode Aircraft.EntityIdentifier 000100020003
+python -m rpr_fom.rpr3 decode Aircraft.EntityIdentifier 000100020003
 ```
 
 ```json
@@ -58,14 +59,14 @@ To see the datatype and Python import, use `show`. To see how each field
 maps to the original bytes, use `explain`.
 
 ```sh
-python -m rpr3 show Aircraft.EntityIdentifier
-python -m rpr3 explain Aircraft.EntityIdentifier 000100020003
+python -m rpr_fom.rpr3 show Aircraft.EntityIdentifier
+python -m rpr_fom.rpr3 explain Aircraft.EntityIdentifier 000100020003
 ```
 
 Save the decoded value to a file.
 
 ```sh
-python -m rpr3 decode Aircraft.EntityIdentifier 000100020003 > identity.json
+python -m rpr_fom.rpr3 decode Aircraft.EntityIdentifier 000100020003 > identity.json
 ```
 
 Change `EntityNumber` to `4` in `identity.json`, then validate and encode it.
@@ -73,8 +74,8 @@ The last command prints `000100020004`. Validation checks the fields and
 wire representation. Your simulation decides which identifiers are valid.
 
 ```sh
-python -m rpr3 validate Aircraft.EntityIdentifier --file identity.json
-python -m rpr3 encode Aircraft.EntityIdentifier --file identity.json
+python -m rpr_fom.rpr3 validate Aircraft.EntityIdentifier --file identity.json
+python -m rpr_fom.rpr3 encode Aircraft.EntityIdentifier --file identity.json
 ```
 
 ## Work with a typed record
@@ -84,7 +85,7 @@ Here is the same edit in Python. The original record stays unchanged.
 ```python
 from dataclasses import replace
 
-from rpr3 import EntityIdentifier
+from rpr_fom.rpr3 import EntityIdentifier
 
 identity = EntityIdentifier.decode(bytes.fromhex("000100020003"))
 federate = identity.federate
@@ -99,7 +100,7 @@ If your application gets the class and attribute names at runtime, use
 the registry. This gives you the same field names as the CLI.
 
 ```python
-from rpr3.registry import object_class
+from rpr_fom.rpr3.registry import object_class
 
 codec = object_class("Aircraft").attribute("EntityIdentifier")
 wire = bytes.fromhex("000100020003")
@@ -115,8 +116,8 @@ has dedicated record types. Use `search` to find names or open the
 generated `rpr3-reference.html` in a browser for an offline reference.
 
 ```sh
-python -m rpr3 search Aircraft --kind object_class
-python -m rpr3 reference > rpr3-reference.html
+python -m rpr_fom.rpr3 search Aircraft --kind object_class
+python -m rpr_fom.rpr3 reference > rpr3-reference.html
 ```
 
 - [Encode two Aircraft attributes](https://github.com/sheepfling/rpr-fom-semantics/blob/main/examples/aircraft.py) as separate wire values.

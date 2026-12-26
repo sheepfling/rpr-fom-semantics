@@ -21,7 +21,7 @@ or registry key. The result tells you which named API is available and can
 also encode and decode ordered tuples directly.
 
 ```python
-from rpr3 import Location, registry
+from rpr_fom.rpr3 import Location, registry
 
 matches = registry.search("location", kind="fixed_record")
 datatype = registry.datatype("LocationStruct")
@@ -46,7 +46,7 @@ This example finds an attribute inherited by Aircraft. The named API uses
 the original XML field names, including inside nested records.
 
 ```python
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 aircraft = registry.object_class("Aircraft")
 identity = aircraft.attribute("EntityIdentifier")
@@ -69,7 +69,7 @@ checks the shape and wire representation. Your application still chooses a
 meaningful combination of classification codes.
 
 ```python
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 entity = registry.object_class("Aircraft").attribute("EntityType")
 value = entity.new()
@@ -87,7 +87,7 @@ chosen at runtime or has no dedicated record API. Both routes produce the
 same bytes for the same value. Here is one `LocationStruct` round trip:
 
 ```python
-from rpr3 import Location, dynamic, registry
+from rpr_fom.rpr3 import Location, dynamic, registry
 
 key = "fixed_record:LocationStruct"
 assert [field.name for field in registry.children(key)] == ["X", "Y", "Z"]
@@ -105,11 +105,11 @@ assert dynamic.encode(key, (1.0, -2.0, 3.0)) == wire
 ## Find a class or start from a template
 
 ```sh
-python -m rpr3 search Aircraft --kind object_class
-python -m rpr3 show Aircraft
-python -m rpr3 template Aircraft.EntityType > entity.json
-python -m rpr3 decode Aircraft.EntityType 010200e103040506 --labels
-python -m rpr3 reference > rpr3-reference.html
+python -m rpr_fom.rpr3 search Aircraft --kind object_class
+python -m rpr_fom.rpr3 show Aircraft
+python -m rpr_fom.rpr3 template Aircraft.EntityType > entity.json
+python -m rpr_fom.rpr3 decode Aircraft.EntityType 010200e103040506 --labels
+python -m rpr_fom.rpr3 reference > rpr3-reference.html
 ```
 
 Open `rpr3-reference.html` in a browser to search the catalog offline.
@@ -122,10 +122,10 @@ encoder returns one hexadecimal value per attribute. Each value can be
 decoded or inspected independently.
 
 ```sh
-python -m rpr3 template Aircraft --member EntityIdentifier --member EntityType > aircraft.json
-python -m rpr3 schema Aircraft > aircraft.schema.json
-python -m rpr3 validate Aircraft --file aircraft.json
-python -m rpr3 encode Aircraft --file aircraft.json
+python -m rpr_fom.rpr3 template Aircraft --member EntityIdentifier --member EntityType > aircraft.json
+python -m rpr_fom.rpr3 schema Aircraft > aircraft.schema.json
+python -m rpr_fom.rpr3 validate Aircraft --file aircraft.json
+python -m rpr_fom.rpr3 encode Aircraft --file aircraft.json
 ```
 
 See the [catalog guide](using-the-catalog.md#work-with-several-members)
@@ -136,7 +136,7 @@ for editor setup, Python examples and validation diagnostics.
 For a single fixed-width record, choose whether to supply the storage.
 
 ```python
-from rpr3 import Location
+from rpr_fom.rpr3 import Location
 
 value = Location(1.0, 2.0, 3.0)
 wire = value.encode()  # Immutable bytes; no caller-provided storage needed.
@@ -160,7 +160,7 @@ checks its own bounds and returns a byte count. The offset defaults to zero
 on every call, so advance it explicitly.
 
 ```python
-from rpr3 import EncodeBuffer, Location, Orientation
+from rpr_fom.rpr3 import EncodeBuffer, Location, Orientation
 
 point = Location(1, 2, 3)
 angles = Orientation(0, 0.5, 1)
@@ -178,14 +178,14 @@ The writer holds a view that can prevent resizing until context exit or
 ## Python API visibility
 
 Import names from a public module that exports them, such as
-`from rpr3.records import ClockTime` or `from rpr3.enums import CountryEnum16`.
-Each public module lists its supported names in `__all__`. The package root
+`from rpr_fom.rpr3.records import ClockTime` or `from rpr_fom.rpr3.enums import CountryEnum16`.
+Each public module lists its supported names in `__all__`. The `rpr_fom.rpr3` subpackage
 provides `DecodeError`, `EncodeBuffer`, `EntityIdentifier`, `EntityType`,
 `FederateIdentifier`, `FixedRecord`, `Location` and `Orientation`.
 
 Every package type you need to use a public signature, attribute or type alias
 has a supported import path. For example, construct the `velocity` field of
-`rpr3.composite_records.CCone2GeomRec` with `rpr3.records.CVelocityVector`.
+`rpr_fom.rpr3.composite_records.CCone2GeomRec` with `rpr_fom.rpr3.records.CVelocityVector`.
 A public re-export can provide that path even when the definition is internal.
 Incompatible changes to these paths or type contracts are breaking changes.
 
@@ -193,7 +193,7 @@ Names outside `__all__` and modules beginning with `_` are internal.
 For contributor rules, see the [Python engineering policy](../CONTRIBUTING.md#python-engineering-policy)
 and [verification commands](../CONTRIBUTING.md#python-checks).
 
-`rpr3.registry.TypedValue` describes the values that can round-trip through
+`rpr_fom.rpr3.registry.TypedValue` describes the values that can round-trip through
 `Datatype.decode_typed()` and `Datatype.encode()`. A `WireRecord` provides
 `encode()` and a class-level `decode()`. Each datatype still requires its
 own matching record class. For programmatic errors, inspect
@@ -270,12 +270,12 @@ or trailing bytes. Arrays of nested types use their separate record-array profil
 The record generation pipeline reads the pinned Annex A archive and emits
 C++ record structs and codecs (`<rpr3/records.hpp>`), C ABI declarations
 (`<rpr3/cabi_records.h>`) and implementation, and typed Python records
-and `RecordsCAbi` (`rpr3.records`). It also emits eleven
+and `RecordsCAbi` (`rpr_fom.rpr3.records`). It also emits eleven
 nested geometric records and two count-prefixed arrays. The nested
 types are in `<rpr3/composite_records.hpp>`,
-`<rpr3/cabi_composite_records.h>`, and `rpr3.composite_records`.
+`<rpr3/cabi_composite_records.h>`, and `rpr_fom.rpr3.composite_records`.
 The array APIs are in `<rpr3/array_records.hpp>`,
-`<rpr3/cabi_array_records.h>`, and `rpr3.array_records`.
+`<rpr3/cabi_array_records.h>`, and `rpr_fom.rpr3.array_records`.
 
 The native array APIs use caller-owned buffers: encoding accepts extra
 capacity and leaves the unused tail intact; decoding requires one
@@ -297,7 +297,7 @@ python3 -m tools.audit_coverage /path/to/annex-a.zip --check
 
 For fixed records whose fields resolve to scalars, fixed scalar arrays,
 or other constant-width records, the XML generator adds typed values
-in `<rpr3/static_records.hpp>` and `rpr3.static_records`. The
+in `<rpr3/static_records.hpp>` and `rpr_fom.rpr3.static_records`. The
 Python `CODECS` mapping accepts exact registry keys. Generated record
 fields use `f_` followed by the normalized XML name to avoid identifier
 collisions. That does not change wire order. Both languages expose the
@@ -305,7 +305,7 @@ wire size and alignment. An enclosing record aligns each component before
 writing it; the codec does not emit trailing C/C++ struct padding.
 This follows the [IEEE HLA OMT wire model](https://standards.ieee.org/ieee/1516.2/3746/).
 Arrays of those constant-width records are generated in
-`<rpr3/static_record_arrays.hpp>` and `rpr3.static_record_arrays`.
+`<rpr3/static_record_arrays.hpp>` and `rpr_fom.rpr3.static_record_arrays`.
 An empty counted array contains only its count. Nonempty arrays align
 the first element and pad between elements, without padding the last.
 The C++ API reads and writes caller-owned buffers.
@@ -314,7 +314,7 @@ These codecs do not add C ABI entry points or RTI behavior.
 ## Registry-keyed recursive wire codecs
 
 For variable-width fields, nested arrays and standard HLA variant records,
-use `rpr3::dynamic` in `<rpr3/dynamic.hpp>` or `rpr3.dynamic`
+use `rpr3::dynamic` in `<rpr3/dynamic.hpp>` or `rpr_fom.rpr3.dynamic`
 in Python. Values are scalar or sequences: record fields are in XML
 declaration order, arrays are element sequences, and a variant is
 `(discriminant, payload)` or `(discriminant,)` if no alternative applies.
@@ -322,7 +322,7 @@ Use the symbolic registry to resolve member names and their order.
 This is a separate API from the generated named structs and C ABI.
 
 ```python
-from rpr3 import dynamic
+from rpr_fom.rpr3 import dynamic
 key = "variant_record:StationNameLocationVariantStruct"
 wire = dynamic.encode(key, (15, (1.0, -2.0)))
 assert dynamic.decode(key, memoryview(wire)) == (15, (1.0, -2.0))
@@ -357,7 +357,7 @@ The selector is an API argument, not part of the wire format.
 | Align enclosing records and array siblings separately from the prefix. | HLA 2010 record and array rules; the profile's variant alignment is informed by Annex B's enclosing fields and explicit padding. A Grid Data array provides a source-derived sibling check. |
 
 ```python
-from rpr3 import dynamic
+from rpr_fom.rpr3 import dynamic
 
 key = "variant_record:EnvironmentRecVariantStruct"
 wire = dynamic.encode(key, (655360, (1.0, 2.0, 3.0)))
@@ -373,7 +373,7 @@ HLA 1.3 OMT encoder or the IEEE 1516.2-2025 extendable variant encoding.
 ## Full declaration registry
 
 The pinned Annex A metadata is available in C++ as
-`<rpr3/registry.hpp>` and in Python as `rpr3.registry`.
+`<rpr3/registry.hpp>` and in Python as `rpr_fom.rpr3.registry`.
 It adds exact keys for every declared field, variant discriminant and
 arm, enumerator, attribute, and parameter. Datatype, inheritance, and
 variant-selector references point back into the same index. References
@@ -381,7 +381,7 @@ outside Annex A are marked `external_type`, not presented as imported
 HLA definitions. See `docs/registry-counts.csv` for exact counts.
 
 ```python
-from rpr3.registry import children, find_class_member, lookup
+from rpr_fom.rpr3.registry import children, find_class_member, lookup
 
 location = lookup("fixed_record:LocationStruct")
 fields = children(location.key) if location else ()
@@ -417,7 +417,7 @@ generated. Only the four existing standalone codecs are marked
 `standalone`; a catalog hit does not mean it can be decoded or published.
 
 ~~~python
-from rpr3.catalog import lookup
+from rpr_fom.rpr3.catalog import lookup
 
 record = lookup("fixed_record:LocationStruct")
 assert record is not None and record.codec == "standalone"
@@ -451,7 +451,7 @@ with the packaged Python data, and rejects spelling mismatches.
 ## Named keys in application code
 
 The generated C++ header `<rpr3/keys.hpp>` and Python module
-`rpr3.keys` expose the exact qualified object and interaction
+`rpr_fom.rpr3.keys` expose the exact qualified object and interaction
 class names. Python's values are string enums; C++ values are constexpr
 string views. They hold names, not handles. The same interface exposes
 named keys for the currently detailed attribute profile.
@@ -462,8 +462,8 @@ constexpr auto entity_class = rpr3::keys::object_class::BaseEntity_PhysicalEntit
 ~~~
 
 ~~~python
-from rpr3.catalog import lookup
-from rpr3.keys import Attribute, ObjectClass
+from rpr_fom.rpr3.catalog import lookup
+from rpr_fom.rpr3.keys import Attribute, ObjectClass
 
 entity_class = ObjectClass.BaseEntity_PhysicalEntity
 assert entity_class.value == "HLAobjectRoot.BaseEntity.PhysicalEntity"
@@ -482,7 +482,7 @@ The structural projection preserves **all 49,982 element occurrences and
 each parent. Each local registry declaration links back to its XML
 occurrences, including repeated class declarations in different modules.
 Use `rpr3::projection::occurrences(key)` in C++ or
-`rpr3.projection.occurrences(key)` in Python. For example,
+`rpr_fom.rpr3.projection.occurrences(key)` in Python. For example,
 the node for `attribute:HLAobjectRoot.BaseEntity.EntityIdentifier` has
 children for `dataType`, `transportation`, `order`, and other
 declared properties. `lookup_module` also exposes non-registry

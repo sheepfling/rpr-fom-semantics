@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from rpr3 import DecodeError, registry, scalar_arrays
+from rpr_fom.rpr3 import DecodeError, registry, scalar_arrays
 
 
 class ScalarArrayTests(TestCase):

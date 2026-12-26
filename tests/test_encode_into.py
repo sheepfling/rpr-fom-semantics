@@ -3,10 +3,10 @@ from typing import cast
 from unittest import TestCase
 from unittest.mock import patch
 
-from rpr3 import EncodeBuffer, Location, Orientation
-from rpr3.composite_records import RectVol1GeomRec
-from rpr3.records import Dimension
-from rpr3.static_records import ArticulatedPartVPStruct
+from rpr_fom.rpr3 import EncodeBuffer, Location, Orientation
+from rpr_fom.rpr3.composite_records import RectVol1GeomRec
+from rpr_fom.rpr3.records import Dimension
+from rpr_fom.rpr3.static_records import ArticulatedPartVPStruct
 
 
 class EncodeIntoTests(TestCase):

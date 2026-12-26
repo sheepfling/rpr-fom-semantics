@@ -6,8 +6,8 @@ from typing import Final
 from unittest import TestCase
 
 from _integration import cabi_library, optional_cabi_library
-from rpr3 import DecodeError, EncodeBuffer
-from rpr3.records import (
+from rpr_fom.rpr3 import DecodeError, EncodeBuffer
+from rpr_fom.rpr3.records import (
     AccelerationVector,
     AngularVelocityVector,
     ClockTime,
