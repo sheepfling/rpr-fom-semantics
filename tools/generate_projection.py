@@ -200,7 +200,7 @@ def artifacts(p: Projection) -> dict[str, str]:
         "modules": p.modules,
         "bindings": p.bindings,
     }
-    path = "src/rpr3/_data"
+    path = "src/rpr_fom/rpr3/_data"
     out = {
         f"{path}/projection_{key}.tsv": "".join(
             "\t".join(
@@ -265,11 +265,11 @@ def main() -> None:
     if args.include_source_values:
         for reader in (
             "include/rpr3/projection.hpp",
-            "src/rpr3/projection.py",
-            "src/rpr3/_resources.py",
+            "src/rpr_fom/rpr3/projection.py",
+            "src/rpr_fom/rpr3/_resources.py",
         ):
             outputs[reader] = (root / reader).read_text(encoding="utf-8")
-        outputs["src/rpr3/__init__.py"] = (
+        outputs["src/rpr_fom/rpr3/__init__.py"] = (
             '"""Private Annex A projection."""\n'
         )
     if args.include_source_values:

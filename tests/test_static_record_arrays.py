@@ -2,7 +2,7 @@ from pathlib import Path
 from re import fullmatch
 from unittest import TestCase
 
-from rpr3 import DecodeError, Location, registry, static_record_arrays
+from rpr_fom.rpr3 import DecodeError, Location, registry, static_record_arrays
 
 
 class StaticRecordArrayTests(TestCase):

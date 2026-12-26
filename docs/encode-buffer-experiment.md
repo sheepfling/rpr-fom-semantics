@@ -3,7 +3,7 @@
 Use [EncodeBuffer](codecs.md#encode-into-an-existing-python-buffer) when
 writing many records into the same writable C-contiguous buffer. The writer
 acquires its own view once per batch. It accepts the named codecs derived
-from `rpr3.FixedRecord`, including mixed record types. Variable-length arrays
+from `rpr_fom.rpr3.FixedRecord`, including mixed record types. Variable-length arrays
 and registry-driven encoding have separate contracts.
 
 Each call to `writer.write(record, offset=0)` checks the declared layout

@@ -71,7 +71,7 @@ class _Layout:
 @cache
 def _layouts() -> Mapping[str, _Layout]:
     layouts: dict[str, _Layout] = {}
-    source = files("rpr3").joinpath("_data").joinpath("dynamic_layouts.jsonl")
+    source = files("rpr_fom.rpr3").joinpath("_data").joinpath("dynamic_layouts.jsonl")
     for line in source.read_text(encoding="utf-8").splitlines():
         key, kind, align, code, low, high, edges, requires_rpr = json.loads(line)
         layouts[key] = _Layout(

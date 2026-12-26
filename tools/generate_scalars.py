@@ -97,6 +97,6 @@ def artifacts(source: Annex, registry: list[Entry]) -> dict[str, str]:
     header.extend(("} // namespace rpr3::scalars", ""))
     return {
         "include/rpr3/scalars.hpp": "\n".join(header),
-        "src/rpr3/_data/scalars.tsv": "".join(table),
+        "src/rpr_fom/rpr3/_data/scalars.tsv": "".join(table),
         "tests/scalar_vectors.inc": "".join(vectors),
     }

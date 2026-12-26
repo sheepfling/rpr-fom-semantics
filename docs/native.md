@@ -106,8 +106,8 @@ its path explicitly:
 
 ~~~python
 from pathlib import Path
-from rpr3 import EntityIdentifier, FederateIdentifier
-from rpr3.cabi import CAbi
+from rpr_fom.rpr3 import EntityIdentifier, FederateIdentifier
+from rpr_fom.rpr3.cabi import CAbi
 
 abi = CAbi(Path("build/native/librpr3_cabi.dylib"))  # macOS example
 value = EntityIdentifier(FederateIdentifier(1, 2), 3)
@@ -149,7 +149,7 @@ the same ABI, for example:
 
 ```python
 from pathlib import Path
-from rpr3.catalog_cabi import CatalogCAbi
+from rpr_fom.rpr3.catalog_cabi import CatalogCAbi
 
 native = CatalogCAbi(Path("/path/to/librpr3_cabi.dylib"))
 key = "fixed_record:LocationStruct"

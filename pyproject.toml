@@ -3,7 +3,7 @@ requires = ["setuptools>=80", "setuptools-scm>=9.2,<10"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "siso-rpr3"
+name = "rpr-fom-semantics"
 dynamic = ["version"]
 readme = "README.md"
 description = "Independent RPR FOM 3.0 semantic records and wire codecs"
@@ -11,10 +11,11 @@ requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["rpr3", "rpr3.*"]
+include = ["rpr_fom", "rpr_fom.*"]
 
 [tool.setuptools.package-data]
-rpr3 = ["py.typed", "_data/*.tsv", "_data/*.jsonl"]
+rpr_fom = ["py.typed"]
+"rpr_fom.rpr3" = ["_data/*.tsv", "_data/*.jsonl"]
 
 [tool.setuptools_scm]
 tag_regex = '^v(?P<version>(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:(?:a|b|rc)(?:0|[1-9][0-9]*))?)$'
@@ -33,20 +34,20 @@ extend-select = ["ANN", "D", "I", "UP", "RUF022", "PLC0415"]
 
 # Public docstrings apply to the installed library. Check signatures everywhere.
 [tool.ruff.lint.per-file-ignores]
-"!src/rpr3/**" = ["D"]
+"!src/rpr_fom/**" = ["D"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["_integration", "examples", "rpr3", "test_*", "tools"]
+known-first-party = ["_integration", "examples", "rpr_fom", "test_*", "tools"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.pyright]
-include = ["src/rpr3", "tests", "tools", "setup.py"]
+include = ["src/rpr_fom", "tests", "tools", "setup.py"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 reportImportCycles = "error"
 
 # Modules within rpr3 share private helpers. Public paths are checked by
 # tests/test_public_api.py. Keep private-use diagnostics for external callers.
-executionEnvironments = [{ root = "src/rpr3", reportPrivateUsage = false }]
+executionEnvironments = [{ root = "src/rpr_fom", reportPrivateUsage = false }]

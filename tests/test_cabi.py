@@ -2,14 +2,14 @@ from pathlib import Path
 from unittest import TestCase
 
 from _integration import cabi_library
-from rpr3 import (
+from rpr_fom.rpr3 import (
     DecodeError,
     EntityIdentifier,
     EntityType,
     Location,
     Orientation,
 )
-from rpr3.cabi import CAbi
+from rpr_fom.rpr3.cabi import CAbi
 
 
 class CAbiTests(TestCase):

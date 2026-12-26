@@ -2,10 +2,10 @@
 
 | I want to… | Start here |
 | --- | --- |
-| Find every declared datatype and where it came from | [Datatype inventory](datatypes.csv), then `rpr3.registry` or `<rpr3/registry.hpp>` |
+| Find every declared datatype and where it came from | [Datatype inventory](datatypes.csv), then `rpr_fom.rpr3.registry` or `<rpr3/registry.hpp>` |
 | Find a record's field order, an enum's named values, or a class's members | Look up the exact registry key, then call `children`; use `find_class_member` for inherited class members |
 | Use a named scalar or record in code | See [named record profiles](codecs.md#generated-constant-width-records) and [scalar codecs](codecs.md#scalars-and-arrays) |
-| Encode by name, including types without a dedicated struct | Python `rpr3.dynamic` or C++ `<rpr3/dynamic.hpp>` |
+| Encode by name, including types without a dedicated struct | Python `rpr_fom.rpr3.dynamic` or C++ `<rpr3/dynamic.hpp>` |
 | Call the native codecs across languages | [Catalog C ABI](native.md#full-catalog-c-abi) |
 | Attach a human-readable label to a decoded entity type | [Optional REF-010 example](ref010-interop.md) |
 | See how a declaration appears in the original XML modules | [Ordered XML projection](codecs.md#ordered-xml-projection) |
@@ -29,9 +29,9 @@ qualified names and full registry keys. An ambiguous name such as
 `PercentComplete` raises `ValueError` listing the possible keys.
 
 ```sh
-python -m rpr3 search PercentComplete
-python -m rpr3 show ArealObject.PercentComplete
-python -m rpr3 show AcknowledgeR.OriginatingEntity
+python -m rpr_fom.rpr3 search PercentComplete
+python -m rpr_fom.rpr3 show ArealObject.PercentComplete
+python -m rpr_fom.rpr3 show AcknowledgeR.OriginatingEntity
 ```
 
 ## Discover a Python codec
@@ -77,8 +77,8 @@ also run the dynamic decoder to check limits and profile compatibility.
 For a direct typed fast path use the record class's own `decode` and `encode`.
 
 ```python
-from rpr3 import registry, scalars
-from rpr3.enums import CountryEnum16
+from rpr_fom.rpr3 import registry, scalars
+from rpr_fom.rpr3.enums import CountryEnum16
 
 country = registry.datatype("enum:CountryEnum16")
 assert country.python_type is CountryEnum16
@@ -108,7 +108,7 @@ and platform classification describe a real entity.
 
 ```python
 import json
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 target = registry.object_class("Aircraft").attribute("EntityType")
 wire = bytes.fromhex("010200e103040506")
@@ -131,10 +131,10 @@ with `--file` or from standard input by default. Edit the template before
 encoding to use real application values.
 
 ```sh
-python -m rpr3 template StationNameLocationVariantStruct --selector 15 > station.json
-python -m rpr3 validate StationNameLocationVariantStruct --file station.json
-python -m rpr3 encode StationNameLocationVariantStruct --file station.json
-python -m rpr3 decode Aircraft.EntityType 010200e103040506 --labels | python -m rpr3 encode Aircraft.EntityType
+python -m rpr_fom.rpr3 template StationNameLocationVariantStruct --selector 15 > station.json
+python -m rpr_fom.rpr3 validate StationNameLocationVariantStruct --file station.json
+python -m rpr_fom.rpr3 encode StationNameLocationVariantStruct --file station.json
+python -m rpr_fom.rpr3 decode Aircraft.EntityType 010200e103040506 --labels | python -m rpr_fom.rpr3 encode Aircraft.EntityType
 ```
 
 ### Work with several members
@@ -146,7 +146,7 @@ are validated and encoded. The resulting buffers are independent values
 for your application to pass to its RTI.
 
 ```python
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 aircraft = registry.object_class("Aircraft")
 values = aircraft.new(attributes=["EntityIdentifier", "EntityType"])
@@ -170,10 +170,10 @@ A class produces a JSON object of hexadecimal strings. A single member
 produces just its hexadecimal string.
 
 ```sh
-python -m rpr3 template Aircraft --member EntityIdentifier --member EntityType > aircraft.json
-python -m rpr3 validate Aircraft --file aircraft.json
-python -m rpr3 encode Aircraft --file aircraft.json
-python -m rpr3 template AcknowledgeR --member OriginatingEntity | python -m rpr3 encode AcknowledgeR
+python -m rpr_fom.rpr3 template Aircraft --member EntityIdentifier --member EntityType > aircraft.json
+python -m rpr_fom.rpr3 validate Aircraft --file aircraft.json
+python -m rpr_fom.rpr3 encode Aircraft --file aircraft.json
+python -m rpr_fom.rpr3 template AcknowledgeR --member OriginatingEntity | python -m rpr_fom.rpr3 encode AcknowledgeR
 ```
 
 Class validation checks each member as a separate value with its own node
@@ -188,7 +188,7 @@ discriminant prevents checking its dependent payload. Profile and
 node-limit failures stop validation of the affected value.
 
 ```python
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 entity = registry.datatype("EntityTypeStruct")
 value = entity.new()
@@ -219,8 +219,8 @@ choices and labelled enum inputs. Class members are optional. Inside a
 supplied record all fields are required.
 
 ```sh
-python -m rpr3 schema Aircraft > aircraft.schema.json
-python -m rpr3 schema Aircraft.EntityType > entity.schema.json
+python -m rpr_fom.rpr3 schema Aircraft > aircraft.schema.json
+python -m rpr_fom.rpr3 schema Aircraft.EntityType > entity.schema.json
 ```
 
 Associate the files in the editor rather than inserting an extra field
@@ -244,8 +244,8 @@ an integer token such as `1`.
 ### Inspect the original bytes
 
 ```sh
-python -m rpr3 explain Aircraft.EntityIdentifier 000100020003
-python -m rpr3 explain StationNameLocationVariantStruct 000fabcd3f800000c0000000
+python -m rpr_fom.rpr3 explain Aircraft.EntityIdentifier 000100020003
+python -m rpr_fom.rpr3 explain StationNameLocationVariantStruct 000fabcd3f800000c0000000
 ```
 
 Offsets are zero-based hexadecimal byte positions in the input. Sizes are
@@ -255,7 +255,7 @@ lengths have their own rows. Opaque bytes and padding have no scalar value.
 Use `--strict-hla` to reject RPR extensions.
 
 ```python
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 identity = registry.object_class("Aircraft").attribute("EntityIdentifier")
 wire = bytes.fromhex("000100020003")
@@ -267,7 +267,7 @@ assert b"".join(span.data for span in spans) == wire
 
 ### Opt-in GRIM defaults
 
-`rpr3.grim` contains a small, reviewed subset of SISO-STD-001-2025.
+`rpr_fom.rpr3.grim` contains a small, reviewed subset of SISO-STD-001-2025.
 Lookups use the declaring member, including inherited members. A missing
 rule means the catalog has no guidance for that member. No datatype,
 constructor, decoder or template applies these rules automatically.
@@ -279,7 +279,7 @@ constructor, decoder or template applies these rules automatically.
 | [MinefieldData attribute, table 59, p. 107](https://cdn.ymaws.com/www.sisostandards.org/resource/resmgr/standards_products/siso-std-001-2025_grim_rpr_f.pdf#page=107) | WireVertices has a conditional requirement. Inspect the rule before using its fallback. |
 
 ```python
-from rpr3 import grim, registry
+from rpr_fom.rpr3 import grim, registry
 
 scope = registry.object_class("ArealObject").entry.key
 assert grim.default(scope, "PercentComplete") == 100
@@ -305,7 +305,7 @@ without a matching arm has only its discriminant. For an unknown extended
 variant, `_payload` contains opaque bytes that round-trip unchanged.
 
 ```python
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 station = registry.datatype("StationNameLocationVariantStruct")
 assert station.alternatives[15].name == "RelativeRangeAndBearing"
@@ -325,8 +325,8 @@ or generated class enum. Names are case-sensitive. Missing classes or members
 raise `KeyError`. Ambiguous short names require qualification.
 
 ```python
-from rpr3 import registry
-from rpr3.keys import ObjectClass
+from rpr_fom.rpr3 import registry
+from rpr_fom.rpr3.keys import ObjectClass
 
 aircraft = registry.object_class(ObjectClass.BaseEntity_PhysicalEntity_Platform_Aircraft)
 identity = aircraft.attribute("EntityIdentifier")
@@ -342,14 +342,14 @@ assert any(p.name == "OriginatingEntity" for p in reply.inherited_parameters)
 ### Inspect from the terminal
 
 ```sh
-python -m rpr3 members interaction AcknowledgeR
-python -m rpr3 show StationNameLocationVariantStruct
-python -m rpr3 decode StationNameLocationVariantStruct 000f00003f800000c0000000
-python -m rpr3 reference > rpr3-reference.html
+python -m rpr_fom.rpr3 members interaction AcknowledgeR
+python -m rpr_fom.rpr3 show StationNameLocationVariantStruct
+python -m rpr_fom.rpr3 decode StationNameLocationVariantStruct 000f00003f800000c0000000
+python -m rpr_fom.rpr3 reference > rpr3-reference.html
 ```
 
 Open the HTML file in a browser and filter by name, field, enum label or
-module. The Python examples assume `from rpr3 import registry`. C++23 snippets
+module. The Python examples assume `from rpr_fom.rpr3 import registry`. C++23 snippets
 assume `#include <rpr3/dynamic.hpp>` and a byte span named `wire`.
 The CLI displays tuples as arrays and opaque payloads as hexadecimal.
 Add `--strict-hla` to `decode` to reject RPR extensions.
@@ -362,7 +362,7 @@ Tracebacks display these automatically. If you catch the exception, inspect
 `DecodeError.code` stay stable.
 
 ```python
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 try:
     registry.datatype("LocationStruct").encode(("west", 2.0, 3.0))
@@ -378,7 +378,7 @@ from the start of the input, including inside a length-delimited payload.
 ## Discover the names and values
 
 ```python
-from rpr3 import dynamic, projection, registry
+from rpr_fom.rpr3 import dynamic, projection, registry
 
 record_key = "fixed_record:LocationStruct"
 assert [field.name for field in registry.children(record_key)] == ["X", "Y", "Z"]
@@ -397,7 +397,7 @@ assert datatype is not None and datatype.text == "AngularVelocityRadianPerSecond
 ```
 
 In C++, `rpr3::registry::children(enum_key)` exposes the same enumerator
-names and literal strings. For named values, use `from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8`
+names and literal strings. For named values, use `from rpr_fom.rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8`
 and `PlatformSurfaceOtherVesselsSubcategoriesEnum8.v_Catamaran` in Python, or
 `rpr3::enums::PlatformSurfaceOtherVesselsSubcategoriesEnum8::v_Catamaran` from
 `<rpr3/enums.hpp>` in C++. Use `std::to_underlying` from `<utility>` to pass a
@@ -411,8 +411,8 @@ constructors also accept plain integers. The C ABI and registry-keyed wire
 codecs keep their numeric representations. For example:
 
 ```python
-from rpr3 import EntityType
-from rpr3.enums import CountryEnum16
+from rpr_fom.rpr3 import EntityType
+from rpr_fom.rpr3.enums import CountryEnum16
 
 record = EntityType(1, 2, CountryEnum16.v_Andorra_AND, 3, 4, 5, 6)
 assert EntityType.decode(record.encode()).country_code is CountryEnum16.v_Andorra_AND
@@ -447,7 +447,7 @@ python -m tools.regenerate /path/to/annex-a.zip \
 ```
 
 The staged typed record files add C/C++ documentation comments and Python
-class docstrings. The companion `rpr3.record_semantics` module and
+class docstrings. The companion `rpr_fom.rpr3.record_semantics` module and
 `<rpr3/record_semantics.hpp>` cover all 160 records by registry key, including
 variant records without dedicated classes. The enum option adds type descriptions
 beside the C++ enum declarations and as Python class docstrings. Annex A
@@ -466,7 +466,7 @@ it is a discriminant plus its payload, or only a discriminant for a
 payload-free alternative.
 
 ```python
-from rpr3 import dynamic
+from rpr_fom.rpr3 import dynamic
 
 key = "fixed_record:LocationStruct"
 value = (1.0, -2.0, 3.0)

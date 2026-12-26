@@ -357,7 +357,7 @@ def generate(
             chead + ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
         ),
         "cpp/cabi_composite_records.cpp": "\n".join(abi),
-        "src/rpr3/composite_records.py": "\n".join(
+        "src/rpr_fom/rpr3/composite_records.py": "\n".join(
             py + py_abi + py_methods + [""]
         ),
     }

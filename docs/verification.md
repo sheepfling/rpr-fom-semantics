@@ -29,12 +29,12 @@ cannot enter the package. The check enforces a 1 MiB download budget,
 checks Python modules and generated resources, and rejects unexpected
 packages or duplicate entries. It then installs the
 wheel into a clean temporary environment outside the checkout. It imports
-`rpr3` in isolated mode and exercises the installed catalogs, codecs and Aircraft example.
+`rpr_fom.rpr3` in isolated mode and exercises the installed catalogs, codecs and Aircraft example.
 The native C ABI is built and installed separately by CMake.
 
 ## Regenerate everything
 
-The generated Python runtime tables live in `src/rpr3/_data/`. The source
+The generated Python runtime tables live in `src/rpr_fom/rpr3/_data/`. The source
 tree and source distribution keep them as text for review and regeneration.
 Wheel builds gzip the three largest tables without changing their contents or
 the public Python API. The readers open them on demand; no extra dependency
@@ -84,7 +84,7 @@ the OMT. The 1516-2000 projection adds one Mode S no-data placeholder,
 which is not imported into normative 1516-2010 semantics. Example values
 are synthetic; no raw SISO files are included.
 
-Use the same Python environment where you installed `rpr3` in the
+Use the same Python environment where you installed `rpr-fom-semantics` in the
 [quickstart](../README.md#install-the-python-package):
 
 ```sh
