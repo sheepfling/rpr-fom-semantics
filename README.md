@@ -131,10 +131,11 @@ python -m rpr_fom.rpr3 reference > rpr3-reference.html
 This library supports RPR FOM 3.0 only. The software version and wire profile
 are separate from the [FOM generation](https://github.com/sheepfling/rpr-fom-semantics/blob/main/CONTRIBUTING.md#supporting-another-rpr-fom-generation).
 
-The project code uses the [MIT License](https://github.com/sheepfling/rpr-fom-semantics/blob/main/LICENSE).
-The catalog derives from SISO-STD-001.1-2025 Annex A and retains
-[separate SISO terms](https://github.com/sheepfling/rpr-fom-semantics/blob/main/SISO-DATA-NOTICE.txt).
-Reprinted with permission from SISO Inc. The original XML and ZIP are excluded.
+The project code, including the schema and API implementation, uses the
+[MIT License](https://github.com/sheepfling/rpr-fom-semantics/blob/main/LICENSE).
+For the original FOM source terms, consult SISO-STD-001.1-2025 Annex A.
+[Source notice](https://github.com/sheepfling/rpr-fom-semantics/blob/main/SISO-DATA-NOTICE.txt) · Reprinted with permission from SISO Inc.
+
 See [source provenance and verification](https://github.com/sheepfling/rpr-fom-semantics/blob/main/docs/verification.md) for the
 pinned inputs, test evidence and limits of interoperability testing.
 
