@@ -25,6 +25,8 @@ target_include_directories(rpr3_cabi PUBLIC
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 install(TARGETS rpr3_semantics rpr3_cabi EXPORT rpr3_semantics_targets)
+install(FILES LICENSE SISO-DATA-NOTICE.txt
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/${PROJECT_NAME}")
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/rpr3/version.hpp"
   DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/rpr3")

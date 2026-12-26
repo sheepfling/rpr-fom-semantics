@@ -60,5 +60,7 @@ rehearsal with all project build dependencies already installed.
 
 The Annex ZIPs and local prose are not distribution inputs. Installed packages
 use the checked-in generated code. The pinned local Annex A archive is needed
-only for regeneration and source verification. Confirm redistribution terms
-and the project license before uploading to any public index.
+only for regeneration and source verification. Check that the wheel, source archive and
+native installation carry both the [MIT license](../LICENSE) for project
+code and the [SISO source notice](../SISO-DATA-NOTICE.txt). Review the
+separate schema/API and documentation terms before adding source material.

@@ -8,6 +8,12 @@ dynamic = ["version"]
 readme = "README.md"
 description = "Independent RPR FOM 3.0 semantic records and wire codecs"
 requires-python = ">=3.12"
+license = "MIT AND LicenseRef-SISO-Data"
+license-files = ["LICENSE", "SISO-DATA-NOTICE.txt"]
+
+[project.urls]
+Repository = "https://github.com/sheepfling/rpr-fom-semantics"
+Issues = "https://github.com/sheepfling/rpr-fom-semantics/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
