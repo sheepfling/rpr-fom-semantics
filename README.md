@@ -1,15 +1,12 @@
 # RPR FOM 3.0 Semantics
 
-Look up a simulation attribute or interaction parameter, decode its wire
-bytes into named fields, and encode a value to send back. This independent
-library provides wire codecs for the Real-time Platform Reference
-Federation Object Model (RPR FOM) 3.0 used in High Level Architecture
-(HLA) simulations.
+Decode, inspect, and encode RPR FOM 3.0 simulation data in Python, C++, and C.
+Work with named fields offline, without a runtime infrastructure (RTI) or
+external FOM files.
 
-For example, if you receive six bytes for `Aircraft.EntityIdentifier`,
-you can read the site, application and entity numbers without calculating
-field offsets. If you only know the attribute name, the catalog tells you
-which datatype to use.
+For example, the six bytes of `Aircraft.EntityIdentifier` tell you the site,
+application, and entity numbers. The catalog finds the datatype for you,
+so you can read and edit those fields without calculating byte offsets.
 
 | Start with | What you can do |
 | --- | --- |
@@ -20,21 +17,26 @@ which datatype to use.
 
 Each attribute or parameter has its own wire value. Pass the codec the
 bytes for **one complete value**. Your application manages object handles
-and transport. The codecs work offline without a runtime infrastructure
-(RTI) or the original FOM files.
+and transport.
 
 ## Install the Python package
 
-Install `rpr-fom-semantics`. The `rpr_fom.rpr3` subpackage provides the
-RPR FOM 3.0 API. Activate a Python 3.12+ virtual environment, then choose
-one command.
+Activate a Python 3.12+ virtual environment. To install from PyPI once
+the package is available, use `--pre` to include prereleases.
+
+```sh
+python -m pip install --pre rpr-fom-semantics
+```
+
+You can also install directly from a local wheel or source checkout.
 
 | What you have | Run |
 | --- | --- |
 | A downloaded wheel | `python -m pip install --no-index --find-links=. rpr-fom-semantics` in the folder containing the wheel |
 | A source checkout | `python -m pip install .` in the repository root |
 
-The Python package includes the CLI and catalog. For native applications,
+The package includes the CLI, catalog, and Python API under `rpr_fom.rpr3`.
+For native applications,
 follow the [CMake installation guide](https://github.com/sheepfling/rpr-fom-semantics/blob/main/docs/native.md).
 
 ## Decode an aircraft identifier
@@ -128,7 +130,9 @@ python -m rpr_fom.rpr3 reference > rpr3-reference.html
 
 ## Scope and sources
 
-This library supports RPR FOM 3.0 only. The software version and wire profile
+This independent library supports only the Real-time Platform Reference Federation
+Object Model (RPR FOM) 3.0 for High Level Architecture (HLA) simulations.
+The software version and wire profile
 are separate from the [FOM generation](https://github.com/sheepfling/rpr-fom-semantics/blob/main/CONTRIBUTING.md#supporting-another-rpr-fom-generation).
 
 The wheel includes compressed schema-only XML for all 15 Annex A modules.
