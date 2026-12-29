@@ -8,9 +8,9 @@ from argparse import ArgumentParser
 from pathlib import Path
 from typing import Final
 
-from rpr3 import dynamic, registry
-from rpr3.catalog_cabi import CatalogCAbi
-from rpr3.dynamic import Profile, Value, supported_keys
+from rpr_fom.rpr3 import dynamic, registry
+from rpr_fom.rpr3.catalog_cabi import CatalogCAbi
+from rpr_fom.rpr3.dynamic import Profile, Value, supported_keys
 
 _PROFILE: Final = Profile.RPR_3_0
 REQUIRED: Final = frozenset({"narrow-known-selector", "extended-before-sibling"})

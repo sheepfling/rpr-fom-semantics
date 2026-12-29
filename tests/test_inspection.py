@@ -5,7 +5,7 @@ import subprocess
 import sys
 from unittest import TestCase
 
-from rpr3 import DecodeError, dynamic, registry
+from rpr_fom.rpr3 import DecodeError, dynamic, registry
 
 
 class InspectionTests(TestCase):
@@ -139,7 +139,7 @@ class InspectionTests(TestCase):
 class InspectionCLI(TestCase):
     def cli(self, *args: str, stdin: str = "", status: int = 0) -> str:
         result = subprocess.run(
-            [sys.executable, "-m", "rpr3", *args],
+            [sys.executable, "-m", "rpr_fom.rpr3", *args],
             input=stdin,
             capture_output=True,
             text=True,

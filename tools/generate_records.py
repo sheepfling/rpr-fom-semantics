@@ -364,7 +364,7 @@ def artifacts(
         ),
         "include/rpr3/records.hpp": "\n".join(cpp + ["} // namespace rpr3", ""]),
         "cpp/cabi_records.cpp": "\n".join(abi),
-        "src/rpr3/records.py": "\n".join(py + py_abi + methods + [""]),
+        "src/rpr_fom/rpr3/records.py": "\n".join(py + py_abi + methods + [""]),
     }
 
 

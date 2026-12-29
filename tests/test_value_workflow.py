@@ -7,9 +7,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from rpr3 import grim, registry
-from rpr3.dynamic import Profile
-from rpr3.registry import NamedValue
+from rpr_fom.rpr3 import grim, registry
+from rpr_fom.rpr3.dynamic import Profile
+from rpr_fom.rpr3.registry import NamedValue
 
 
 class ValueWorkflow(TestCase):
@@ -165,7 +165,7 @@ class Defaults(TestCase):
 class CliWorkflow(TestCase):
     def cli(self, *args: str, stdin: str = "", status: int = 0) -> str:
         result = subprocess.run(
-            [sys.executable, "-m", "rpr3", *args],
+            [sys.executable, "-m", "rpr_fom.rpr3", *args],
             input=stdin,
             capture_output=True,
             text=True,

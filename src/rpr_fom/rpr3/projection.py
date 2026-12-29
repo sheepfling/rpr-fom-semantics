@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import json
-from collections.abc import Iterator, Mapping
+from collections import deque
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import IntEnum
 from functools import cache
 from types import MappingProxyType
+from xml.etree.ElementTree import Element
 
-from ._resources import open_table
+from ._xml import declaration_key, roots
 
 __all__ = [
     "Attribute",
@@ -25,6 +26,7 @@ __all__ = [
 
 class TextState(IntEnum):
     """Distinguish absent XML text from included or withheld content."""
+
     ABSENT = 0
     PRESENT = 1
     WITHHELD = 2
@@ -33,6 +35,7 @@ class TextState(IntEnum):
 @dataclass(frozen=True, slots=True)
 class Attribute:
     """An XML attribute name and its original string value."""
+
     name: str
     value: str
 
@@ -40,6 +43,7 @@ class Attribute:
 @dataclass(frozen=True, slots=True)
 class Node:
     """An XML element with ordered child and attribute ranges in the projection."""
+
     id: int
     tag: str
     parent: int | None
@@ -73,6 +77,7 @@ class Node:
 @dataclass(frozen=True, slots=True)
 class Module:
     """A named Annex A XML document and its root element."""
+
     name: str
     root: Node
 
@@ -85,45 +90,58 @@ class _Projection:
     bindings: Mapping[str, tuple[Node, ...]]
 
 
-def _rows(name: str) -> Iterator[list[str]]:
-    with open_table(f"projection_{name}.tsv") as stream:
-        for line in stream:
-            yield line.rstrip("\n").split("\t")
+@dataclass(frozen=True, slots=True)
+class _Pending:
+    element: Element
+    parent: int | None
+    owner: str
 
 
 @cache
 def _load() -> _Projection:
-    strings = tuple(json.loads(value) for _, value in _rows("strings"))
-    nodes: list[Node] = []
-    for i, row in enumerate(_rows("nodes")):
-        tag, parent, child, count, attr, n_attr, value, state = map(int, row)
-        nodes.append(
-            Node(
-                i,
-                strings[tag],
-                parent or None,
-                child,
-                count,
-                attr,
-                n_attr,
-                strings[value],
-                TextState(state),
-            )
-        )
-    attributes = tuple(
-        Attribute(strings[int(name)], strings[int(value)])
-        for name, value in _rows("attributes")
-    )
-    modules = tuple(
-        Module(strings[int(name)], nodes[int(root)]) for name, root in _rows("modules")
-    )
+    # IDs match the native breadth-first projection. Zero represents no node.
+    nodes = [Node(0, "", None, 0, 0, 0, 0, "", TextState.ABSENT)]
+    attributes: list[Attribute] = []
+    modules: list[Module] = []
     bindings: dict[str, list[Node]] = {}
-    for name, node_id in _rows("bindings"):
-        bindings.setdefault(strings[int(name)], []).append(nodes[int(node_id)])
+    for name, root in roots().items():
+        start = len(nodes)
+        pending = deque([_Pending(root, None, "")])
+        while pending:
+            current = pending.popleft()
+            element = current.element
+            key = (
+                declaration_key(element, current.owner)
+                if current.parent
+                else f"module:{name}"
+            )
+            text = element.text or ""
+            state = TextState.PRESENT if text.strip() else TextState.ABSENT
+            if element.get("_withheld"):
+                state = TextState.WITHHELD
+            node = Node(
+                id=len(nodes),
+                tag=element.tag,
+                parent=current.parent,
+                first_child=len(nodes) + 1 + len(pending) if len(element) else 0,
+                child_count=len(element),
+                first_attribute=len(attributes),
+                attribute_count=len(element.attrib) - int(state is TextState.WITHHELD),
+                text=text if state is TextState.PRESENT else "",
+                text_state=state,
+            )
+            nodes.append(node)
+            attributes.extend(
+                Attribute(k, v) for k, v in element.items() if k != "_withheld"
+            )
+            if key:
+                bindings.setdefault(key, []).append(node)
+            pending.extend(_Pending(child, node.id, key) for child in element)
+        modules.append(Module(name, nodes[start]))
     return _Projection(
         tuple(nodes),
-        attributes,
-        modules,
+        tuple(attributes),
+        tuple(modules),
         MappingProxyType({key: tuple(items) for key, items in bindings.items()}),
     )
 

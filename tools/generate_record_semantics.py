@@ -135,5 +135,5 @@ def artifacts(records: dict[str, tuple[Note, ...]]) -> dict[str, str]:
     cpp += ["};", "} // namespace rpr3::record_semantics", ""]
     return {
         "include/rpr3/record_semantics.hpp": "\n".join(cpp),
-        "src/rpr3/record_semantics.py": "\n".join(py),
+        "src/rpr_fom/rpr3/record_semantics.py": "\n".join(py),
     }

@@ -50,7 +50,7 @@ jobs:
       - name: Verify installed wheel
         run: |
           # A reused checkout may contain both a retired package and removed modules.
-          mkdir -p build/lib/rpr3_semantics build/lib/rpr3 src/rpr3_semantics/__pycache__
-          touch build/lib/rpr3_semantics/registry.tsv build/lib/rpr3/obsolete.py
+          mkdir -p build/lib/rpr3_semantics build/lib/rpr3 build/lib/rpr_fom/rpr3 src/rpr3_semantics/__pycache__
+          touch build/lib/rpr3_semantics/registry.tsv build/lib/rpr3/__init__.py build/lib/rpr_fom/rpr3/obsolete.py
           python -m pip wheel --no-deps --wheel-dir dist .
           python -m tools.check_wheel dist/*.whl

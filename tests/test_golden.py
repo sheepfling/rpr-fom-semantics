@@ -1,7 +1,7 @@
 from pathlib import Path
 from unittest import TestCase
 
-from rpr3 import (
+from rpr_fom.rpr3 import (
     DecodeError,
     EncodeBuffer,
     EntityIdentifier,

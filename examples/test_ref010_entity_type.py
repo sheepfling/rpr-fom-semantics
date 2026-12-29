@@ -4,7 +4,7 @@ from typing import Final
 from unittest import SkipTest, TestCase
 from unittest.mock import patch
 
-from rpr3 import registry
+from rpr_fom.rpr3 import registry
 
 try:
     from siso_ref010 import EntityType as Ref010EntityType

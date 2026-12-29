@@ -1,12 +1,13 @@
 """Verify an RPR Python wheel without importing from the source checkout."""
 
 from argparse import ArgumentParser
-from gzip import decompress
+from lzma import decompress
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
 from typing import Final
 from venv import EnvBuilder
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 MAX_WHEEL_BYTES: Final = 1024 * 1024
@@ -14,31 +15,24 @@ MAX_WHEEL_BYTES: Final = 1024 * 1024
 # Explicit contract: don't derive this list from the wheel or package globs.
 _RESOURCES: Final = frozenset(
     {
-        "py.typed",
-        "_data/catalog.tsv",
-        "_data/registry.tsv.gz",
-        "_data/scalars.tsv",
-        "_data/scalar_arrays.tsv",
-        "_data/dynamic_layouts.jsonl",
-        "_data/projection_attributes.tsv",
-        "_data/projection_bindings.tsv",
-        "_data/projection_modules.tsv",
-        "_data/projection_nodes.tsv.gz",
-        "_data/projection_strings.tsv.gz",
+        "_data/annex.xml.xz",
     },
 )
 
 _SMOKE: Final = """\
 import sys
 from importlib.metadata import distribution
+from importlib.util import find_spec
 from pathlib import Path
 
-import rpr3
-from rpr3 import catalog, dynamic, grim, projection, registry, scalar_arrays, scalars
-from rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8
+from rpr_fom import rpr3
+from rpr_fom.rpr3 import catalog, dynamic, grim, projection, registry, scalar_arrays, scalars
+from rpr_fom.rpr3.enums import PlatformSurfaceOtherVesselsSubcategoriesEnum8
 
 assert sys.prefix != sys.base_prefix
-assert distribution("siso-rpr3").metadata["Name"] == "siso-rpr3"
+assert find_spec("rpr3") is None
+assert rpr3.Location.__module__ == "rpr_fom.rpr3"
+assert distribution("rpr-fom-semantics").metadata["Name"] == "rpr-fom-semantics"
 assert Path(rpr3.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
 assert catalog.lookup("fixed_record:LocationStruct") is not None
 assert len(registry.children("fixed_record:LocationStruct")) == 3
@@ -84,7 +78,7 @@ parts = aircraft.encode_attributes(values)
 assert parts == {"EntityIdentifier": bytes(6), "EntityType": bytes(8)}
 assert identity.explain(parts["EntityIdentifier"])[0].path == "FederateIdentifier.SiteID"
 assert "EntityIdentifier" in aircraft.json_schema()["properties"]
-print("Installed rpr3 resources and default RPR codec verified.")
+print("Installed rpr_fom.rpr3 resources and default RPR codec verified.")
 """
 
 
@@ -94,17 +88,18 @@ def check_wheel(wheel: Path) -> None:
     if size > MAX_WHEEL_BYTES:
         raise SystemExit(f"Wheel exceeds 1 MiB budget ({size:,} bytes)")
     root = Path(__file__).resolve().parents[1]
-    source = root / "src" / "rpr3"
-    expected = {f"rpr3/{name}" for name in _RESOURCES}
+    source = root / "src" / "rpr_fom" / "rpr3"
+    expected = {f"rpr_fom/rpr3/{name}" for name in _RESOURCES}
+    expected.update({"rpr_fom/__init__.py", "rpr_fom/py.typed"})
     expected.update(
-        f"rpr3/{path.name}"
+        f"rpr_fom/rpr3/{path.name}"
         for path in source.glob("*.py")
         if path.name != "record_semantics.py"
     )
-    if not wheel.name.startswith("siso_rpr3-"):
+    if not wheel.name.startswith("rpr_fom_semantics-"):
         raise SystemExit(f"Unexpected wheel name: {wheel.name}")
     version = wheel.name.split("-")[1]
-    metadata = f"siso_rpr3-{version}.dist-info/"
+    metadata = f"rpr_fom_semantics-{version}.dist-info/"
     with ZipFile(wheel) as archive:
         members = set(archive.namelist())
         if len(members) != len(archive.infolist()):
@@ -117,13 +112,17 @@ def check_wheel(wheel: Path) -> None:
                 f"Wheel contains unexpected files: {', '.join(sorted(unexpected))}"
             )
         top_level = metadata + "top_level.txt"
-        if top_level in members and archive.read(top_level).splitlines() != [b"rpr3"]:
-            raise SystemExit("Wheel metadata must declare only the rpr3 package")
+        if top_level in members and archive.read(top_level).splitlines() != [b"rpr_fom"]:
+            raise SystemExit("Wheel metadata must declare only the rpr_fom package")
         if missing := expected - members:
             raise SystemExit(f"Wheel is missing files: {', '.join(sorted(missing))}")
-        for name in sorted(_RESOURCES):
-            if name.endswith(".gz") and not decompress(archive.read(f"rpr3/{name}")):
-                raise SystemExit(f"Wheel contains an empty table: {name}")
+        resource = "_data/annex.xml.xz"
+        if archive.read("rpr_fom/rpr3/" + resource) != (source / resource).read_bytes():
+            raise SystemExit("Unexpected Annex A XML bundle")
+        tree = ET.fromstring(decompress(archive.read("rpr_fom/rpr3/" + resource)))
+        withheld = tree.findall(".//*[@_withheld]")
+        if len(withheld) != 2996 or any(node.text for node in withheld):
+            raise SystemExit("Annex A source values must stay withheld")
     print(f"Wheel size {size:,} bytes (1 MiB budget)")
 
     with TemporaryDirectory(prefix="rpr3-wheel-check-") as directory:
@@ -154,7 +153,7 @@ def check_wheel(wheel: Path) -> None:
                 python,
                 "-I",
                 "-m",
-                "rpr3",
+                "rpr_fom.rpr3",
                 "decode",
                 "EntityIdentifierStruct",
                 "000100020003",

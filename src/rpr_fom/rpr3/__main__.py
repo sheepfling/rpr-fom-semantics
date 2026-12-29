@@ -77,7 +77,7 @@ pre{background:#eff6f7;padding:1em;white-space:pre-wrap}
 <h1>RPR FOM 3.0 · Catalog reference</h1>
 <p>Open a datatype for its wire layout or a class for its members.
 Inherited members identify the declaring class.</p>
-<pre>from rpr3 import registry
+<pre>from rpr_fom.rpr3 import registry
 aircraft = registry.object_class("Aircraft")
 identifier = aircraft.attribute("EntityIdentifier")
 value = identifier.decode_named(bytes.fromhex("000100020003"))</pre>
@@ -206,7 +206,7 @@ def _command(args: Namespace) -> None:
         if not isinstance(target, Datatype):
             raise ValueError(
                 f"Choose a single attribute or parameter to {args.command} using "
-                f"Class.Member. Run python -m rpr3 show {args.datatype} "
+                f"Class.Member. Run python -m rpr_fom.rpr3 show {args.datatype} "
                 "to list member names."
             )
         try:
@@ -263,13 +263,13 @@ def _command(args: Namespace) -> None:
 def main() -> None:
     """Parse command-line arguments and run the selected FOM inspection command."""
     parser = ArgumentParser(
-        prog="python -m rpr3",
+        prog="python -m rpr_fom.rpr3",
         description=__doc__,
         formatter_class=RawDescriptionHelpFormatter,
         epilog="""Try one aircraft attribute
-  python -m rpr3 show Aircraft.EntityIdentifier
-  python -m rpr3 decode Aircraft.EntityIdentifier 000100020003
-  python -m rpr3 explain Aircraft.EntityIdentifier 000100020003""",
+  python -m rpr_fom.rpr3 show Aircraft.EntityIdentifier
+  python -m rpr_fom.rpr3 decode Aircraft.EntityIdentifier 000100020003
+  python -m rpr_fom.rpr3 explain Aircraft.EntityIdentifier 000100020003""",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     search = commands.add_parser("search", help="Find types, classes and members")

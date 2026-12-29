@@ -5,7 +5,7 @@ from typing import Final, NamedTuple
 from siso_ref010 import EntityType as Ref010EntityType
 from siso_ref010 import SisoRef010API
 
-from rpr3 import EntityType
+from rpr_fom.rpr3 import EntityType
 
 # RPR FOM 3.0's enumerated datatypes were based on REF-010 edition 35.
 RPR3_REFERENCE_EDITION: Final = 35

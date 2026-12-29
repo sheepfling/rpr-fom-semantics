@@ -6,8 +6,8 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from _integration import annex_a, projection_command
-from rpr3 import projection, registry
-from rpr3.projection import TextState, lookup_module, occurrences
+from rpr_fom.rpr3 import projection, registry
+from rpr_fom.rpr3.projection import TextState, lookup_module, occurrences
 
 
 class ProjectionTests(TestCase):

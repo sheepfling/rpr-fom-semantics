@@ -4,8 +4,8 @@ from pathlib import Path
 from unittest import TestCase
 
 from _integration import cabi_library
-from rpr3 import DecodeError, dynamic, registry
-from rpr3.catalog_cabi import CatalogCAbi
+from rpr_fom.rpr3 import DecodeError, dynamic, registry
+from rpr_fom.rpr3.catalog_cabi import CatalogCAbi
 
 
 class CatalogNamesTests(TestCase):

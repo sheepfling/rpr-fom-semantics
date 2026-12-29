@@ -182,5 +182,5 @@ def generate(archive: Annex, child: Callable[[ET.Element, str], str]) -> dict[st
             h + ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
         ),
         "cpp/cabi_array_records.cpp": "\n".join(abi),
-        "src/rpr3/array_records.py": "\n".join(py).rstrip() + "\n",
+        "src/rpr_fom/rpr3/array_records.py": "\n".join(py).rstrip() + "\n",
     }

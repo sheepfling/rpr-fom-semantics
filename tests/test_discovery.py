@@ -4,10 +4,17 @@ import json
 from pathlib import Path
 from unittest import TestCase
 
-from rpr3 import DecodeError, Location, dynamic, registry, scalar_arrays, scalars
-from rpr3.dynamic import Profile
-from rpr3.enums import CountryEnum16
-from rpr3.registry import TypedValue, ValidationError, WireRecord
+from rpr_fom.rpr3 import (
+    DecodeError,
+    Location,
+    dynamic,
+    registry,
+    scalar_arrays,
+    scalars,
+)
+from rpr_fom.rpr3.dynamic import Profile
+from rpr_fom.rpr3.enums import CountryEnum16
+from rpr_fom.rpr3.registry import TypedValue, ValidationError, WireRecord
 
 
 class DiscoveryTests(TestCase):

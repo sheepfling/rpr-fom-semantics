@@ -8,13 +8,21 @@ Git-free archives without a release tag use `0.0.0.dev0`; use a tagged
 archive or an sdist to preserve release identity. No version file needs
 a manual edit at release time.
 
-The current tag scheme covers RPR3. See [supporting another RPR FOM
-generation](../CONTRIBUTING.md#supporting-another-rpr-fom-generation)
-before introducing an independently released generation.
+The distribution `rpr-fom-semantics` has one software version. The
+[subpackage name selects the FOM generation](../CONTRIBUTING.md#supporting-another-rpr-fom-generation).
+
+## Moving from an earlier development build
+
+This is a breaking rename for users of pre-publication builds. Use a clean
+environment or uninstall `siso-rpr3` before installing `rpr-fom-semantics`.
+Replace `import rpr3` with `from rpr_fom import rpr3`, use
+`from rpr_fom.rpr3.records import ClockTime` for direct imports, and run
+`python -m rpr_fom.rpr3` in scripts. There is no top-level `rpr3` alias.
+CMake targets, C++ namespaces, C symbols and wire bytes are unchanged.
 
 ## Read the version
 
-- Python: `importlib.metadata.version("siso-rpr3")` after installation.
+- Python: `importlib.metadata.version("rpr-fom-semantics")` after installation.
   setuptools-scm supplies the version to the wheel and source distribution.
 - C++: `rpr3::package_version` in `<rpr3/version.hpp>` after a CMake configure.
   The installed package also exposes `rpr3_semantics_VERSION_FULL`.
@@ -52,5 +60,6 @@ rehearsal with all project build dependencies already installed.
 
 The Annex ZIPs and local prose are not distribution inputs. Installed packages
 use the checked-in generated code. The pinned local Annex A archive is needed
-only for regeneration and source verification. Confirm redistribution terms
-and the project license before uploading to any public index.
+only for regeneration and source verification. Check that the wheel, source
+archive and native installation include the [MIT license](../LICENSE) and
+[SISO source notice](../SISO-DATA-NOTICE.txt).

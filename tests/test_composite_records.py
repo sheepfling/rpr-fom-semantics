@@ -5,9 +5,9 @@ from typing import Final
 from unittest import TestCase
 
 from _integration import optional_cabi_library
-from rpr3 import DecodeError, EncodeBuffer, Location, Orientation
-from rpr3 import composite_records as cr
-from rpr3.records import (
+from rpr_fom.rpr3 import DecodeError, EncodeBuffer, Location, Orientation
+from rpr_fom.rpr3 import composite_records as cr
+from rpr_fom.rpr3.records import (
     AngularVelocityVector,
     CAngularVelocityVector,
     CDimension,

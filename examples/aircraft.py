@@ -1,7 +1,7 @@
 """Encode two Aircraft attributes and read back the entity identifier."""
 
-from rpr3 import EntityIdentifier
-from rpr3.registry import object_class
+from rpr_fom.rpr3 import EntityIdentifier
+from rpr_fom.rpr3.registry import object_class
 
 
 def main() -> None:

@@ -5,17 +5,17 @@ import subprocess
 import sys
 from unittest import TestCase
 
-from rpr3 import (
+from rpr_fom.rpr3 import (
     DecodeError,
     EntityIdentifier,
     FederateIdentifier,
     Location,
     registry,
 )
-from rpr3.dynamic import Profile
-from rpr3.enums import CountryEnum16
-from rpr3.keys import InteractionClass, ObjectClass
-from rpr3.registry import CountBounds, NamedValue
+from rpr_fom.rpr3.dynamic import Profile
+from rpr_fom.rpr3.enums import CountryEnum16
+from rpr_fom.rpr3.keys import InteractionClass, ObjectClass
+from rpr_fom.rpr3.registry import CountBounds, NamedValue
 
 
 class NamedValues(TestCase):
@@ -133,7 +133,7 @@ class NamedValues(TestCase):
 class CommandLine(TestCase):
     def run_cli(self, *args: str, status: int = 0) -> str:
         result = subprocess.run(
-            [sys.executable, "-m", "rpr3", *args],
+            [sys.executable, "-m", "rpr_fom.rpr3", *args],
             capture_output=True,
             text=True,
             check=False,
@@ -147,7 +147,7 @@ class CommandLine(TestCase):
             self.run_cli("search", "location", "--kind", "fixed_record"),
         )
         self.assertIn(
-            "from rpr3 import Location", self.run_cli("show", "LocationStruct")
+            "from rpr_fom.rpr3 import Location", self.run_cli("show", "LocationStruct")
         )
         value = json.loads(
             self.run_cli("decode", "EntityIdentifierStruct", "000100020003")
