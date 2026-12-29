@@ -21,11 +21,11 @@ and transport.
 
 ## Install the Python package
 
-Activate a Python 3.12+ virtual environment. Once the first alpha is
-available on PyPI, install it with this command.
+Activate a Python 3.12+ virtual environment. To install from PyPI once
+the package is available, use `--pre` to include prereleases.
 
 ```sh
-python -m pip install rpr-fom-semantics==0.0.1a0
+python -m pip install --pre rpr-fom-semantics
 ```
 
 You can also install directly from a local wheel or source checkout.
