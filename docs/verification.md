@@ -34,11 +34,18 @@ The native C ABI is built and installed separately by CMake.
 
 ## Regenerate everything
 
-The generated Python runtime tables live in `src/rpr_fom/rpr3/_data/`. The source
-tree and source distribution keep them as text for review and regeneration.
-Wheel builds gzip the three largest tables without changing their contents or
-the public Python API. The readers open them on demand; no extra dependency
-or Annex archive is needed at runtime.
+Python reads one compressed, schema-only copy of the 15 Annex A modules
+from `src/rpr_fom/rpr3/_data/annex.xml.xz`. Regeneration keeps the XML tree
+and its order, removes formatting whitespace, and marks 2,996 withheld
+values (prose, contacts and images). The original archive stays local.
+The first structural lookup parses the bundled XML. The process reuses
+that tree for the registry, catalog, wire layouts and ordered projection.
+Standalone records remain usable without loading it.
+
+Native consumers use generated C++ tables and require no XML parser.
+The two native row digests in `CMakeLists.txt` pin the complete catalog
+and registry, including field order. Review changes against the locked
+source before updating either digest.
 
 Run the maintainer commands as Python modules from the repository checkout.
 Regeneration needs Python 3.12+ and the Annex A ZIP or a directory of its

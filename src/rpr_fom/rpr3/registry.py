@@ -34,6 +34,7 @@ from ._declarations import (
     variant_arms,
 )
 from ._enum_values import enum_or_int
+from ._layouts import wire_layouts
 from ._named import (
     NamedValue,
     ValidationError,
@@ -46,7 +47,7 @@ from ._named import (
 )
 from ._schema import schema
 from ._wire_records import WireRecord
-from .dynamic import Profile, Value, WireSpan, _allows_rpr, _fixed_size, _layouts
+from .dynamic import Profile, Value, WireSpan, _allows_rpr, _fixed_size
 from .scalar_arrays import Array
 from .scalars import Scalar
 from .static_record_arrays import Record, RecordArray
@@ -230,7 +231,7 @@ class Datatype:
 
     def __post_init__(self) -> None:
         """Accept FOM datatypes and referenced external HLA primitives."""
-        if self.entry.key not in _layouts() or lookup(self.entry.key) != self.entry:
+        if self.entry.key not in wire_layouts() or lookup(self.entry.key) != self.entry:
             raise ValueError(f"Expected a known datatype, received {self.entry.key}")
 
     @property
@@ -251,17 +252,17 @@ class Datatype:
     @property
     def wire_alignment(self) -> int:
         """Required alignment in bytes within a containing value."""
-        return _layouts()[self.key].align
+        return wire_layouts()[self.key].align
 
     @property
     def requires_rpr(self) -> bool:
         """Indicate whether this layout requires the RPR profile."""
-        return _layouts()[self.key].requires_rpr
+        return wire_layouts()[self.key].requires_rpr
 
     @property
     def element(self) -> Entry | None:
         """Array element declaration, including external HLA primitives."""
-        layout = _layouts()[self.key]
+        layout = wire_layouts()[self.key]
         return (
             lookup(layout.edges[0].datatype)
             if layout.kind in ("fixed", "counted")
@@ -271,7 +272,7 @@ class Datatype:
     @property
     def count_bounds(self) -> CountBounds | None:
         """Return inclusive element counts, or None for a non-array."""
-        layout = _layouts()[self.key]
+        layout = wire_layouts()[self.key]
         if layout.kind not in ("fixed", "counted"):
             return None
         return CountBounds(minimum=layout.low, maximum=layout.high)

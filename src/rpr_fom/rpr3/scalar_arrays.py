@@ -3,11 +3,11 @@
 from collections.abc import Buffer, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
-from importlib.resources import files
-from struct import Struct
 from types import MappingProxyType
 
 from . import DecodeError, _wire_view, scalars
+from ._declarations import entries
+from ._layouts import wire_layouts
 from .scalars import Scalar
 
 __all__ = [
@@ -79,20 +79,23 @@ class Array:
 @cache
 def codecs() -> Mapping[str, Array]:
     """Fixed and count-prefixed arrays with Annex A scalar elements."""
-    table = (
-        files("rpr_fom.rpr3")
-        .joinpath("_data")
-        .joinpath("scalar_arrays.tsv")
-        .read_text(encoding="utf-8")
-    )
     elements = scalars.codecs()
-    layouts: dict[str, Array] = {}
-    for line in table.splitlines():
-        key, element, low, high, counted, code = line.split("\t")
-        scalar = (
-            elements[element]
-            if element in elements
-            else Scalar(Struct(">" + code))
+    layouts = wire_layouts()
+    arrays: dict[str, Array] = {}
+    for entry in entries():
+        if entry.codec != "scalar_array":
+            continue
+        shape = layouts[entry.key]
+        element = elements.get(entry.datatype)
+        if element is None:
+            wire = layouts[entry.datatype].scalar
+            if wire is None:
+                raise ValueError(f"Missing scalar representation for {entry.datatype}")
+            element = Scalar(wire)
+        arrays[entry.key] = Array(
+            element=element,
+            minimum_count=shape.low,
+            maximum_count=shape.high,
+            counted=shape.kind == "counted",
         )
-        layouts[key] = Array(scalar, int(low), int(high), counted == "1")
-    return MappingProxyType(layouts)
+    return MappingProxyType(arrays)

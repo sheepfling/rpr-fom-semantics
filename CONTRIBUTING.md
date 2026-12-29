@@ -197,8 +197,8 @@ unshared storage when values must stay stable. Check nested values too.
 
 Justify mutable globals, caches, registries and singletons. Specify who
 owns the state, its lifetime and how it stays valid. Here, process-local
-caches avoid reparsing the pinned tables and rebuilding indexes on each
-lookup. Their keys come from the finite catalog. Restart after replacing
+caches avoid reparsing the pinned XML and rebuilding indexes on each
+lookup. Keep the shared XML tree private and never mutate it. Cache keys come from the finite catalog. Restart after replacing
 installed data. Keep cached results immutable and editable results separate.
 Never retain credentials or arbitrary caller inputs in global caches.
 

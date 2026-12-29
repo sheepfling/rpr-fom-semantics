@@ -131,6 +131,9 @@ python -m rpr_fom.rpr3 reference > rpr3-reference.html
 This library supports RPR FOM 3.0 only. The software version and wire profile
 are separate from the [FOM generation](https://github.com/sheepfling/rpr-fom-semantics/blob/main/CONTRIBUTING.md#supporting-another-rpr-fom-generation).
 
+The wheel includes compressed schema-only XML for all 15 Annex A modules.
+You can use it offline without downloading the SISO archive.
+
 The project code, including the schema and API implementation, uses the
 [MIT License](https://github.com/sheepfling/rpr-fom-semantics/blob/main/LICENSE).
 For the original FOM source terms, consult SISO-STD-001.1-2025 Annex A.

@@ -434,8 +434,8 @@ static_assert(rpr3::catalog::lookup("fixed_record:LocationStruct")->codec == "st
 
 Use fully qualified, case-sensitive keys. The prefix distinguishes module,
 object class, interaction class, datatype kind, field, attribute, and
-enumerator. Runtime lookup does not load XML and does not accept a bare
-name by guessing its kind. The catalogue stores the exact enum value
+enumerator. Python reads the bundled schema XML on first lookup and caches the index.
+C++ uses compiled tables. Both require the key prefix. The catalogue stores the exact enum value
 spelling where included, not an assumed ordinal.
 
 Verify canonical generation against the supplied original archive:

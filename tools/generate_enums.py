@@ -7,9 +7,10 @@ from collections import defaultdict
 from struct import calcsize
 from xml.etree import ElementTree as ET
 
+from src.rpr_fom.rpr3._declarations import Entry, required
+
 from .annex_source import Annex
 from .generate_record_semantics import Note, cpp_comments, python_docstring
-from .generate_registry import Entry, required
 from .generate_scalars import CPP
 
 
@@ -34,9 +35,8 @@ def source_notes(source: Annex) -> dict[str, str]:
 
 
 def artifacts(
-    registry: list[Entry], scalars: str, *, notes: dict[str, str] | None = None
+    registry: list[Entry], scalars: dict[str,str], *, notes: dict[str, str] | None = None
 ) -> dict[str, str]:
-    formats = dict(row.split("\t") for row in scalars.splitlines())
     values: dict[str, list[Entry]] = defaultdict(list)
     enums = [entry for entry in registry if entry.key.startswith("enum:")]
     for entry in registry:
@@ -71,7 +71,7 @@ def artifacts(
     ]
     for item in enums:
         name = item.name
-        code = formats[item.key]
+        code = scalars[item.key]
         if code not in {"B", "H", "I", "Q", "h", "i"}:
             raise ValueError(f"unsupported enum representation for {item.key}")
         members = sorted(values[item.key], key=lambda entry: entry.ordinal)

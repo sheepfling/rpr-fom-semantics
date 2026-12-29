@@ -6,9 +6,12 @@ import json
 from argparse import ArgumentParser
 from collections import Counter
 from dataclasses import dataclass
+from lzma import LZMAError, compress, decompress
 from pathlib import Path
 from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
+
+from src.rpr_fom.rpr3._xml import declaration_key, local
 
 from .annex_source import (
     Annex,
@@ -16,7 +19,6 @@ from .annex_source import (
     load_locked,
     require_staging_root,
 )
-from .generate_catalog import KINDS
 from .generate_registry import load as registry_entries
 
 # Preserve the location and presence of these elements, but don't redistribute
@@ -40,11 +42,7 @@ _PRESENT: Final = 1
 _WITHHELD: Final = 2
 
 
-def local(tag: str) -> str:
-    return tag.rsplit("}", 1)[-1]
-
-
-# The field order of these rows is shared by the TSV and C++ writers.
+# The field order of these rows is used by the C++ writer.
 class NodeRow(NamedTuple):
     tag: int
     parent: int
@@ -86,32 +84,11 @@ class Projection:
     modules: list[ModuleRow]
     withheld: Counter[str]
     bindings: list[BindingRow]
-
-
-def declaration_key(element: ET.Element, parent_key: str) -> str:
-    tag = local(element.tag)
-    name = element.findtext("{*}name", "").strip()
-    owner = parent_key.partition(":")[2]
-    if tag in KINDS:
-        return f"{KINDS[tag]}:{name}"
-    if tag in {"objectClass", "interactionClass"}:
-        kind = "object_class" if tag == "objectClass" else "interaction_class"
-        return (
-            f"{kind}:{owner}.{name}"
-            if parent_key.startswith(kind + ":")
-            else f"{kind}:{name}"
-        )
-    if tag in {"field", "attribute", "parameter", "alternative"} or (
-        tag == "enumerator" and name
-    ):
-        kind = "variant_arm" if tag == "alternative" else tag
-        return f"{kind}:{owner}.{name}"
-    if tag == "discriminant":
-        return f"discriminant:{owner}.{(element.text or '').strip()}"
-    return ""
+    xml: bytes
 
 
 def project(source: Annex, *, include_source_values: bool = False) -> Projection:
+    bundle = ET.Element("annex")
     archive = source
     strings = [""]
     pool = {"": 0}
@@ -133,6 +110,7 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
     nodes.append(NodeRow(0, 0, 0, 0, 0, 0, 0, 0))
     for filename in sorted(archive.namelist()):
         root = ET.fromstring(archive.read(filename))
+        ET.SubElement(bundle, "module", name=Path(filename).stem).append(root)
         module = len(nodes)
         modules.append(ModuleRow(intern(Path(filename).stem), module))
         queue = [PendingNode(root, 0, "")]
@@ -155,6 +133,8 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
                 raise ValueError(
                     f"unexpected non-whitespace mixed content: {element.tag}"
                 )
+            if "_withheld" in element.attrib:
+                raise ValueError("reserved XML attribute _withheld")
             value = element.text or ""
             state = _PRESENT if value.strip() else _ABSENT
             if (
@@ -165,7 +145,9 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
                 withheld[local(element.tag)] += 1
                 state = _WITHHELD
             attr_start = len(attrs)
-            attrs.extend(AttributeRow(intern(k), intern(v)) for k, v in element.attrib.items())
+            attrs.extend(
+                AttributeRow(intern(k), intern(v)) for k, v in element.attrib.items()
+            )
             nodes.append(
                 NodeRow(
                     intern(element.tag),
@@ -178,6 +160,12 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
                     state,
                 )
             )
+            # Capture native attributes first so the omission marker stays private.
+            element.tail = None
+            if state != _PRESENT:
+                element.text = None
+            if state == _WITHHELD:
+                element.set("_withheld", "1")
     wanted = {
         entry.key
         for entry in registry_entries(archive)
@@ -188,31 +176,31 @@ def project(source: Annex, *, include_source_values: bool = False) -> Projection
         raise ValueError(
             f"binding mismatch: missing={sorted(wanted - actual)}, extra={sorted(actual - wanted)}"
         )
-    references = [BindingRow(intern(key), node) for key in sorted(bindings) for node in bindings[key]]
-    return Projection(strings, nodes, attrs, modules, withheld, references)
+    references = [
+        BindingRow(intern(key), node)
+        for key in sorted(bindings)
+        for node in bindings[key]
+    ]
+    return Projection(
+        strings,
+        nodes,
+        attrs,
+        modules,
+        withheld,
+        references,
+        compress(ET.tostring(bundle, encoding="utf-8")),
+    )
 
 
-def artifacts(p: Projection) -> dict[str, str]:
+def artifacts(p: Projection) -> dict[str, str | bytes]:
     result = {
-        "strings": enumerate(p.strings),
         "nodes": p.nodes,
         "attributes": p.attributes,
         "modules": p.modules,
         "bindings": p.bindings,
     }
-    path = "src/rpr_fom/rpr3/_data"
-    out = {
-        f"{path}/projection_{key}.tsv": "".join(
-            "\t".join(
-                json.dumps(value, ensure_ascii=False)
-                if isinstance(value, str)
-                else str(value)
-                for value in row
-            )
-            + "\n"
-            for row in rows
-        )
-        for key, rows in result.items()
+    out: dict[str, str | bytes] = {
+        "src/rpr_fom/rpr3/_data/annex.xml.xz": p.xml,
     }
     out["include/rpr3/projection_strings.inc"] = "".join(
         f"    {json.dumps(s, ensure_ascii=False)}sv,\n" for s in p.strings
@@ -238,13 +226,24 @@ def artifacts(p: Projection) -> dict[str, str]:
     return out
 
 
+def matches(path: Path, data: bytes) -> bool:
+    """Compare XML content independently of the local liblzma encoder."""
+    if not path.is_file():
+        return False
+    actual = path.read_bytes()
+    if path.suffix != ".xz" or actual == data:
+        return actual == data
+    try:
+        return decompress(actual) == decompress(data)
+    except LZMAError:
+        return False
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument(
-        "--output-root", type=Path
-    )
+    parser.add_argument("--output-root", type=Path)
     parser.add_argument(
         "--include-source-values",
         action="store_true",
@@ -266,12 +265,10 @@ def main() -> None:
         for reader in (
             "include/rpr3/projection.hpp",
             "src/rpr_fom/rpr3/projection.py",
-            "src/rpr_fom/rpr3/_resources.py",
+            "src/rpr_fom/rpr3/_xml.py",
         ):
             outputs[reader] = (root / reader).read_text(encoding="utf-8")
-        outputs["src/rpr_fom/rpr3/__init__.py"] = (
-            '"""Private Annex A projection."""\n'
-        )
+        outputs["src/rpr_fom/rpr3/__init__.py"] = '"""Private Annex A projection."""\n'
     if args.include_source_values:
         try:
             check_staging_destinations(outputs, output_root, root)
@@ -279,9 +276,9 @@ def main() -> None:
             parser.error(str(exc))
     for name, value in outputs.items():
         path = output_root / name
-        data = value.encode("utf-8")
+        data = value if isinstance(value, bytes) else value.encode("utf-8")
         if args.check:
-            if path.read_bytes() != data:
+            if not matches(path, data):
                 raise ValueError(f"projection differs: {name}")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)

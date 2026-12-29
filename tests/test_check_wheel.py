@@ -20,6 +20,9 @@ class WheelChecks(TestCase):
             "rpr3/__init__.py",
             "rpr_fom/rpr3/obsolete.py",
             "rpr_fom/rpr3/_data/registry.tsv",
+            "rpr_fom/rpr3/_data/registry.tsv.gz",
+            "rpr_fom/rpr3/_data/dynamic_layouts.jsonl",
+            "rpr_fom/rpr3/_data/RPR-Base.xml",
             "other_package/__init__.py",
         ):
             with self.subTest(name=name):

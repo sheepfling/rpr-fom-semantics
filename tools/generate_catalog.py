@@ -5,65 +5,45 @@ from __future__ import annotations
 import json
 import re
 from argparse import ArgumentParser
-from collections.abc import Iterator
-from dataclasses import dataclass
 from pathlib import Path
-from types import MappingProxyType
 from typing import Final, NamedTuple
 from xml.etree import ElementTree as ET
 
-from .annex_source import Annex, load_locked
+from src.rpr_fom.rpr3._declarations import Entry, parse
+from src.rpr_fom.rpr3._profiles import codec_status
+from src.rpr_fom.rpr3._xml import KINDS
+from src.rpr_fom.rpr3.catalog import catalog_symbols
+
+from .annex_source import Annex, load_locked, module_roots
 from .check_annex import RECORDS
-from .fixed_record_profile import fixed_records
 from .generate_arrays import PROFILE as ARRAY_PROFILE
 from .generate_composites import PROFILE as COMPOSITE_PROFILE
 from .generate_records import PROFILE
-from .scalar_array_profile import SCALAR_KINDS, bounds
 
-KINDS: Final = MappingProxyType({
-    "basicData": "basic",
-    "simpleData": "simple",
-    "enumeratedData": "enum",
-    "arrayData": "array",
-    "fixedRecordData": "fixed_record",
-    "variantRecordData": "variant_record",
-})
-NEUTRAL_RECORDS: Final = frozenset({
-    *RECORDS,
-    "OrientationStruct",
-    "VelocityVectorStruct",
-    "AccelerationVectorStruct",
-    "AngularVelocityVectorStruct",
-})
-_NEUTRAL_ENUMS: Final = frozenset({"CountryEnum16", "DeadReckoningAlgorithmEnum8"})
-CODECS: Final = frozenset({
-    *PROFILE,
-    *COMPOSITE_PROFILE,
-    *ARRAY_PROFILE,
-    "EntityIdentifierStruct",
-    "EntityTypeStruct",
-    "LocationStruct",
-    "OrientationStruct",
-})
-_NEUTRAL_ATTRIBUTES: Final = frozenset({"EntityType", "EntityIdentifier", "Spatial"})
-
-
-@dataclass(frozen=True, slots=True)
-class ClassFamily:
-    container: str
-    tag: str
-    kind: str
-    member: str
-
-
-CLASS_FAMILIES: Final = (
-    ClassFamily("objects", "objectClass", "object_class", "attribute"),
-    ClassFamily("interactions", "interactionClass", "interaction_class", "parameter"),
+NEUTRAL_RECORDS: Final = frozenset(
+    {
+        *RECORDS,
+        "OrientationStruct",
+        "VelocityVectorStruct",
+        "AccelerationVectorStruct",
+        "AngularVelocityVectorStruct",
+    }
+)
+CODECS: Final = frozenset(
+    {
+        *PROFILE,
+        *COMPOSITE_PROFILE,
+        *ARRAY_PROFILE,
+        "EntityIdentifierStruct",
+        "EntityTypeStruct",
+        "LocationStruct",
+        "OrientationStruct",
+    }
 )
 
 
 class Row(NamedTuple):
-    """Columns shared by the TSV catalog and native initializer."""
+    """Columns of a native catalog initializer."""
 
     key: str
     modules: str
@@ -71,63 +51,11 @@ class Row(NamedTuple):
     codec: str = ""
 
 
-def codec_status(
-    kind: str,
-    name: str,
-    *,
-    element_kind: str = "",
-    element_name: str = "",
-    encoding: str = "",
-    cardinality: str = "",
-    static_records: frozenset[str] = frozenset(),
-) -> str:
-    if kind in SCALAR_KINDS:
-        return "scalar"
-    if name in CODECS:
-        return "standalone"
-    if kind == "fixed_record" and name in static_records:
-        return "static_record"
-    if (
-        kind == "array"
-        and encoding == "HLAvariableArray"
-        and element_name in static_records
-    ):
-        bounds("simple", encoding, cardinality)  # Validate the declared count range.
-        return "static_record_array"
-    if (
-        kind == "array"
-        and bounds(element_kind, encoding, cardinality, element_name=element_name)
-        is not None
-    ):
-        return "scalar_array"
-    return ""
-
-
 def _value(element: ET.Element, name: str) -> str:
     value = element.findtext(f"{{*}}{name}")
     if not value or not value.strip():
         raise ValueError(f"missing {name} in {element.tag}")
     return value.strip()
-
-
-def _class_rows(
-    entry: ET.Element, prefix: str, tag: str, kind: str, module: str
-) -> Iterator[Row]:
-    local = _value(entry, "name")
-    name = f"{prefix}.{local}" if prefix else local
-    yield Row(f"{kind}:{name}", module)
-    if kind == "object_class" and name == "HLAobjectRoot.BaseEntity":
-        for node in entry.findall("{*}attribute"):
-            attribute = _value(node, "name")
-            if attribute in _NEUTRAL_ATTRIBUTES:
-                yield Row(
-                    f"attribute:{name}.{attribute}",
-                    module,
-                    _value(node, "dataType"),
-                    "",
-                )
-    for child in entry.findall(f"{{*}}{tag}"):
-        yield from _class_rows(child, name, tag, kind, module)
 
 
 def datatype_kinds(archive: Annex) -> dict[str, str]:
@@ -148,6 +76,7 @@ def xml_codec_status(
     return codec_status(
         kind,
         name,
+        standalone=CODECS,
         element_kind=types.get(
             node.findtext("{*}dataType", "").strip(),
             "external_type" if node.findtext("{*}dataType", "").strip() else "",
@@ -159,64 +88,16 @@ def xml_codec_status(
     )
 
 
-def rows(archive: Annex) -> list[Row]:
-    types = datatype_kinds(archive)
-    static = fixed_records(
-        ET.fromstring(archive.read(name)) for name in archive.namelist()
-    )
-    by_key: dict[str, Row] = {}
-
-    def add(row: Row) -> None:
-        key = row.key
-        existing = by_key.get(key)
-        if existing is not None:
-            if key.split(":", 1)[0] not in ("object_class", "interaction_class"):
-                raise ValueError(
-                    f"duplicate declaration: {key} in {existing.modules} and {row.modules}"
-                )
-            modules = ",".join(sorted(set(existing.modules.split(",")) | {row.modules}))
-            row = existing._replace(modules=modules)
-        by_key[key] = row
-
-    for filename in sorted(archive.namelist()):
-        module = Path(filename).stem
-        add(Row(f"module:{module}", module))
-        root = ET.fromstring(archive.read(filename))
-        datatypes = root.find("{*}dataTypes")
-        if datatypes is not None:
-            for group in datatypes:
-                for node in group:
-                    kind = KINDS[node.tag.split("}")[-1]]
-                    name = _value(node, "name")
-                    codec = xml_codec_status(kind, name, node, types, static)
-                    add(Row(f"{kind}:{name}", module, codec=codec))
-                    if kind == "fixed_record" and name in NEUTRAL_RECORDS:
-                        for field in node.findall("{*}field"):
-                            member = _value(field, "name")
-                            add(
-                                Row(
-                                    f"field:{name}.{member}",
-                                    module,
-                                    _value(field, "dataType"),
-                                    "",
-                                )
-                            )
-                    if kind == "enum" and name in _NEUTRAL_ENUMS:
-                        for entry in node.findall("{*}enumerator"):
-                            symbol = _value(entry, "name")
-                            add(
-                                Row(
-                                    f"enumerator:{name}.{symbol}",
-                                    module,
-                                    _value(entry, "value"),
-                                    "",
-                                )
-                            )
-        for family in CLASS_FAMILIES:
-            for node in root.findall(f"{{*}}{family.container}/{{*}}{family.tag}"):
-                for row in _class_rows(node, "", family.tag, family.kind, module):
-                    add(row)
-    return sorted(by_key.values(), key=lambda row: row.key)
+def rows(registry: list[Entry]) -> list[Row]:
+    return [
+        Row(
+            symbol.key,
+            ",".join(symbol.modules),
+            symbol.detail or "",
+            symbol.codec or "",
+        )
+        for symbol in catalog_symbols(registry, NEUTRAL_RECORDS)
+    ]
 
 
 def key_artifacts(entries: list[Row]) -> dict[str, str]:
@@ -249,7 +130,9 @@ def key_artifacts(entries: list[Row]) -> dict[str, str]:
         names: set[str] = set()
         hpp.extend(("", f"namespace {kind} {{"))
         py.extend(("", f"class {name}(StrEnum):"))
-        py.append(f'    """Qualified {kind.replace("_", " ")} names from the pinned FOM."""')
+        py.append(
+            f'    """Qualified {kind.replace("_", " ")} names from the pinned FOM."""'
+        )
         for entry in entries:
             key = entry.key
             if not key.startswith(prefix):
@@ -275,11 +158,25 @@ def key_artifacts(entries: list[Row]) -> dict[str, str]:
             )
         )
     hpp.extend(("", "} // namespace rpr3::keys", ""))
-    return {"include/rpr3/keys.hpp": "\n".join(hpp), "src/rpr_fom/rpr3/keys.py": "\n".join(py)}
+    return {
+        "include/rpr3/keys.hpp": "\n".join(hpp),
+        "src/rpr_fom/rpr3/keys.py": "\n".join(py),
+    }
 
 
 def artifacts(entries: list[Row]) -> dict[str, str]:
-    tsv = "".join("\t".join(col or "-" for col in row) + "\n" for row in entries)
+    selection = (
+        '"""Generated standalone wire and catalog selections for RPR 3.0."""\n\nfrom typing import Final\n\n'
+        + "".join(
+            f"{label}: Final = frozenset({{\n"
+            + "".join(f'    "{name}",\n' for name in sorted(names))
+            + "})\n"
+            for label, names in (
+                ("STANDALONE", CODECS),
+                ("NEUTRAL_RECORDS", NEUTRAL_RECORDS),
+            )
+        )
+    )
     inc = "".join(
         "    {" + ", ".join(json.dumps(col, ensure_ascii=False) for col in row) + "},\n"
         for row in entries
@@ -287,7 +184,7 @@ def artifacts(entries: list[Row]) -> dict[str, str]:
     return {
         **key_artifacts(entries),
         "include/rpr3/catalog_data.inc": inc,
-        "src/rpr_fom/rpr3/_data/catalog.tsv": tsv,
+        "src/rpr_fom/rpr3/_selection.py": selection,
     }
 
 
@@ -301,7 +198,7 @@ def main() -> None:
     args = parser.parse_args()
     root = args.checkout.resolve()
     archive = load_locked(args.archive, args.checkout)
-    entries = rows(archive)
+    entries = rows(parse(module_roots(archive), CODECS))
     n_modules = len(archive.namelist())
     outputs = artifacts(entries)
     for name, body in outputs.items():

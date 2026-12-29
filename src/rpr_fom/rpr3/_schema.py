@@ -1,7 +1,7 @@
 """Draft 2020-12 schemas for the named JSON representation."""
 
 from ._declarations import children, effective_members, variant_arms
-from .dynamic import _layouts
+from ._layouts import wire_layouts
 
 type _Schema = dict[str, object]
 
@@ -41,7 +41,7 @@ def schema(key: str) -> _Schema:
         return {"$ref": f"#/$defs/{name}"}
 
     def describe(name: str) -> _Schema:
-        shape = _layouts()[name]
+        shape = wire_layouts()[name]
         if shape.scalar:
             bounds = shape.integer_bounds
             if bounds is None:

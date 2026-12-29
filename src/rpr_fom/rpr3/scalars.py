@@ -3,11 +3,12 @@
 from collections.abc import Buffer, Mapping
 from dataclasses import dataclass
 from functools import cache
-from importlib.resources import files
 from struct import Struct
 from types import MappingProxyType
 
 from . import DecodeError, _wire_view
+from ._layouts import wire_layouts
+from ._profiles import SCALAR_KINDS
 
 __all__ = [
     "Scalar",
@@ -18,6 +19,7 @@ __all__ = [
 @dataclass(frozen=True, slots=True)
 class Scalar:
     """A fixed-width numeric codec backed by a single wire format."""
+
     _wire: Struct
 
     @property
@@ -46,10 +48,10 @@ class Scalar:
 @cache
 def codecs() -> Mapping[str, Scalar]:
     """All Annex A scalar codecs. Composite types are not included."""
-    values = files("rpr_fom.rpr3").joinpath("_data").joinpath("scalars.tsv").read_text(encoding="utf-8")
     return MappingProxyType(
         {
-            key: Scalar(Struct(">" + code))
-            for key, code in (line.split("\t") for line in values.splitlines())
+            key: Scalar(shape.scalar)
+            for key, shape in wire_layouts().items()
+            if shape.scalar is not None and key.partition(":")[0] in SCALAR_KINDS
         }
     )

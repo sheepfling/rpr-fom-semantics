@@ -8,12 +8,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from struct import Struct
 
+from src.rpr_fom.rpr3._declarations import Entry
+from src.rpr_fom.rpr3._profiles import HLA_ARRAY_SCALARS, bounds
+
 from .generate_catalog import CODECS
 from .generate_record_semantics import Note, cpp_comments, python_docstring
 from .generate_records import snake
-from .generate_registry import Entry
 from .generate_scalars import CPP
-from .scalar_array_profile import HLA_ARRAY_SCALARS, bounds
 
 
 @dataclass(frozen=True)
@@ -85,7 +86,7 @@ def _record_imports(imports: dict[str, set[str]]) -> list[str]:
     return lines
 
 
-def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
+def artifacts(entries: list[Entry], scalars: dict[str,str], *, notes: dict[str, tuple[Note, ...]] | None = None) -> dict[str, str]:
     descriptions = {entry.key: entry for entry in entries}
     layouts: dict[str, Layout] = {}
     leaves: dict[str, list[ScalarSlot]] = {}
@@ -95,8 +96,7 @@ def artifacts(entries: list[Entry], scalars: str, *, notes: dict[str, tuple[Note
             fields[item.owner].append(item)
     for items in fields.values():
         items.sort(key=lambda row: row.ordinal)
-    for row in scalars.splitlines():
-        key, code = row.split("\t")
+    for key, code in scalars.items():
         width = Struct(">" + code).size
         name = descriptions[key].name
         layouts[key] = Layout(

@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+from lzma import decompress
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Final
@@ -75,7 +76,7 @@ class RegenerateTests(TestCase):
                 str(out),
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("Regenerated 56", result.stdout)
+            self.assertIn("Regenerated 48", result.stdout)
             py = out / "src/rpr_fom/rpr3"
             tree = ast.parse((py / "record_semantics.py").read_text(encoding="utf-8"))
             catalog = tree.body[1]
@@ -108,15 +109,10 @@ class RegenerateTests(TestCase):
                 and node.name == "AngularVelocityVector"
             )
             self.assertIn("[editorial override]", ast.get_docstring(record) or "")
-            for name in (
-                "dynamic_layouts.jsonl",
-                "projection_strings.tsv",
-                "registry.tsv",
-            ):
-                self.assertEqual(
-                    (py / "_data" / name).read_bytes(),
-                    (_ROOT / "src/rpr_fom/rpr3/_data" / name).read_bytes(),
-                )
+            self.assertEqual(
+                decompress((py / "_data/annex.xml.xz").read_bytes()),
+                decompress((_ROOT / "src/rpr_fom/rpr3/_data/annex.xml.xz").read_bytes()),
+            )
 
     def test_module_uses_explicit_checkout_from_another_directory(self) -> None:
         source = annex_a().resolve()
@@ -131,7 +127,7 @@ class RegenerateTests(TestCase):
                 capture_output=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("Verified 54", result.stdout)
+            self.assertIn("Verified 46", result.stdout)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_unsafe_zip_is_rejected_before_staging(self) -> None:
@@ -164,7 +160,7 @@ class RegenerateTests(TestCase):
             for source_copy in (xml, repack):
                 result = run(source_copy, "--check")
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("Verified 54", result.stdout)
+                self.assertIn("Verified 46", result.stdout)
 
             out = root / "out"
             result = run(xml, "--output-root", str(out))

@@ -14,8 +14,11 @@ from rpr_fom.rpr3 import dynamic
 from rpr_fom.rpr3.catalog_cabi import CatalogCAbi
 from rpr_fom.rpr3.dynamic import Profile
 from rpr_fom.rpr3.registry import children
-
-from .rpr_3_0_framing import ANNEX_B_OMT_SHA256, ANNEX_B_SHA256, EXTENDED_LAYOUTS
+from src.rpr_fom.rpr3._framing import (
+    ANNEX_B_OMT_SHA256,
+    ANNEX_B_SHA256,
+    EXTENDED_LAYOUTS,
+)
 
 
 @dataclass(frozen=True, slots=True)

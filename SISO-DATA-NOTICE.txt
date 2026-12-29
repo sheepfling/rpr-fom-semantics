@@ -3,5 +3,6 @@ RPR FOM 3.0 SOURCE NOTICE
 Reprinted with permission from SISO Inc.
 
 Consult the original SISO-STD-001.1-2025 Annex A documents for the terms
-applicable to the FOM source material. The original XML and ZIP files are
-not distributed with this project.
+applicable to the FOM source material. The Python package includes schema-only
+XML derived from those modules. The original XML documents and ZIP archive
+are excluded.
